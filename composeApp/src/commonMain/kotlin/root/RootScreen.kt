@@ -1,0 +1,96 @@
+package root
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import com.arkivanov.decompose.extensions.compose.stack.Children
+
+@Composable
+fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
+    var selectedItem by remember { mutableIntStateOf(0) }
+    val screens by remember {
+        mutableStateOf(
+            listOf(
+                BottomSheetElement("Home", component::openHome, false),
+                BottomSheetElement("Favorites", component::openFavorites, false),
+                BottomSheetElement("Settings", component::openSettings, false),
+            )
+        )
+    }
+    Scaffold(
+        bottomBar = {
+            BottomAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                actions = {
+                    screens.forEachIndexed { index, screensBottom ->
+                        NavigationBarItem(
+                            icon = {
+                                when (screensBottom.name) {
+                                    "Home" -> Icon(Icons.Outlined.Home, contentDescription = "home")
+                                    "Favorites" -> Icon(
+                                        Icons.Outlined.Favorite,
+                                        contentDescription = "Favorites"
+                                    )
+
+                                    "Settings" -> Icon(
+                                        Icons.Outlined.Settings,
+                                        contentDescription = "settings"
+                                    )
+                                }
+                            },
+                            label = {
+                                Text(
+                                    text = screensBottom.name,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Light
+                                )
+                            },
+                            selected = selectedItem == index,
+                            onClick = {
+                                selectedItem = index
+                                screensBottom.openScreen()
+                            },
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary)
+                        )
+                    }
+                }
+            )
+
+        },
+        content = { innerpadding ->
+            Column(modifier = Modifier.padding(innerpadding)) {
+                Children(
+                    stack = component.childStack,
+                    modifier = modifier,
+                ) {
+                    when (val child = it.instance) {
+                        is RootComponent.Child.Home -> TODO("Add HomeContent(child.component)")
+                        is RootComponent.Child.Favorites -> TODO("Add FavoritesContent(child.component)")
+                        is RootComponent.Child.Settings -> TODO("Add SettingsContent(child.component)")
+
+                    }
+                }
+            }
+        })
+
+
+}
