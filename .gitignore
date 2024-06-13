@@ -1,6 +1,9 @@
 # Gradle files
 .gradle/
 build/
+.kotlin
+**/build/
+!src/**/build/
 
 # Local configuration file (sdk path, etc)
 local.properties
@@ -31,3 +34,13 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# iOS
+.DS_Store
+xcuserdata
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
