@@ -1,12 +1,16 @@
 package root
 
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
+import home.HomeComponent
 import kotlinx.serialization.Serializable
+import utils.ComponentFactory
 
 interface RootComponent {
     /**
@@ -21,7 +25,7 @@ interface RootComponent {
     fun openSettings()
 
     sealed class Child {
-        data object Home : Child()
+        data class Home(val component: HomeComponent) : Child()
         data object Favorites : Child()
         data object Settings : Child()
     }
@@ -30,6 +34,7 @@ interface RootComponent {
 
 class DefaultRootComponent(
     componentContext: ComponentContext,
+    private val componentFactory: ComponentFactory
 ) : RootComponent, ComponentContext by componentContext {
     private val navigation = StackNavigation<Config>()
 
@@ -59,8 +64,20 @@ class DefaultRootComponent(
         componentContext: ComponentContext
     ): RootComponent.Child = when (config) {
         Config.Favorites -> RootComponent.Child.Favorites
-        Config.Home -> RootComponent.Child.Home
+        Config.Home -> RootComponent.Child.Home(
+            componentFactory.createHomeComponent(
+                componentContext = componentContext,
+                onOutput = ::onHomeOutput
+            )
+        )
         Config.Settings -> RootComponent.Child.Settings
+        Config.Search -> TODO()
+    }
+
+    private fun onHomeOutput(output: HomeComponent.Output) {
+        when (output) {
+            HomeComponent.Output.Search -> navigation.push(Config.Search)
+        }
     }
 
 
@@ -74,5 +91,8 @@ class DefaultRootComponent(
 
         @Serializable
         data object Settings : Config()
+
+        @Serializable
+        data object Search : Config()
     }
 }
