@@ -2,8 +2,10 @@ import home.WordOfTheDay
 
 class DictionaryRepository {
 
-    suspend fun refreshLatestSearch(): List<String> {
-        return emptyList()
+    private val localStorage = LocalStorage
+
+    suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
+        return localStorage.getLatestWords().take(amountOfWords)
     }
 
     suspend fun getWordOfTheDay(): WordOfTheDay {

@@ -49,7 +49,7 @@ class DefaultHomeComponent(
         lifecycle.doOnResume {
             recentSearchUpdateJob?.cancel()
             recentSearchUpdateJob = componentScope.safeLaunch {
-                recentSearch.value = dictionaryRepository.refreshLatestSearch()
+                recentSearch.value = dictionaryRepository.getLatestSearch()
             }
         }
     }
