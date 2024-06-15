@@ -3,9 +3,9 @@ import search.Filter
 import search.SearchResult
 import word.WordDetails
 
-class DictionaryRepository {
-
-    private val localStorage = LocalStorage
+class DictionaryRepository(
+    private val localStorage: LocalStorage
+) {
 
     suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
         return emptyList()

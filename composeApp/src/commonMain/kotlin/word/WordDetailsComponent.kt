@@ -22,16 +22,16 @@ interface WordDetailsComponent {
 
 class DefaultWordDetailsComponent(
     componentContext: ComponentContext,
-    private val word: String,
     private val dictionaryRepository: DictionaryRepository,
+    private val word: String,
 ) : ComponentContext by componentContext, WordDetailsComponent {
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.emptyWord())
     override fun onSearchClicked() {
-        TODO("Not yet implemented")
+        TODO("Open Search")
     }
 
     override fun onRelatedWordClicked(word: String) {
-        TODO("Not yet implemented")
+        TODO("open Word Details")
     }
 
     override fun onAddToFavoriteClicked() {
