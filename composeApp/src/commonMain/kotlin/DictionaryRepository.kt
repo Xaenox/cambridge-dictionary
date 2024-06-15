@@ -1,11 +1,23 @@
 import home.WordOfTheDay
+import search.Filter
+import search.SearchResult
 
 class DictionaryRepository {
 
     private val localStorage = LocalStorage
 
+    suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
+        return emptyList()
+    }
+
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
         return localStorage.getLatestWords().take(amountOfWords)
+    }
+
+    suspend fun getListOfFilters(): List<Filter> {
+        return listOf(
+            Filter("Noun"), Filter("Adjectives"), Filter("Verb")
+        )
     }
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
