@@ -1,6 +1,7 @@
 import home.WordOfTheDay
 import search.Filter
 import search.SearchResult
+import word.WordDetails
 
 class DictionaryRepository {
 
@@ -22,10 +23,21 @@ class DictionaryRepository {
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
         return WordOfTheDay(
-            title = "flabbergast",
-            description = "to surprise someone so much that they do not know what to say or do",
+            word = "flabbergast",
+            explanation = "to surprise someone so much that they do not know what to say or do",
             type = "verb"
         )
     }
+
+    suspend fun addToFavorite(word: String) {
+        // add to local storage
+    }
+
+    suspend fun removeFromFavorite(word: String) {
+        // remove from local storage
+    }
+
+    // Combine data from remote and from local storage
+    suspend fun getWordDetails(word: String) = WordDetails.emptyWord()
 
 }
