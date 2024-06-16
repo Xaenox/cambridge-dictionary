@@ -21,9 +21,10 @@ interface SearchComponent {
 
     fun onFilterClicked(filter: Filter)
 
+    fun onSearchClicked(result: SearchResult)
 
     sealed interface Output {
-        data class OnSearchResult(val result: List<SearchResult>) : Output
+        data class OnClickOnSearchResult(val word: String) : Output
     }
 }
 
@@ -38,6 +39,10 @@ class DefaultSearchComponent(
 
     private var searchJob: Job? = null
 
+    override fun onSearchClicked(result: SearchResult) {
+        onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
+    }
+
     override fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
         searchJob?.cancel()
@@ -45,7 +50,6 @@ class DefaultSearchComponent(
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
                 searchResults.value = it
-                onOutput(SearchComponent.Output.OnSearchResult(it))
             }
         }
     }
