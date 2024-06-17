@@ -6,9 +6,13 @@ import root.DefaultRootComponent
 fun MainViewController(
     lifecycle: LifecycleRegistry
 ) = ComposeUIViewController {
+
+    initKoin()
+
     App(
         DefaultRootComponent(
-            DefaultComponentContext(lifecycle = lifecycle)
+            DefaultComponentContext(lifecycle = lifecycle),
+            getFactory()!!
         )
     )
 }

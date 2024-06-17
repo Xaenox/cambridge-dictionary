@@ -87,6 +87,8 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         is RootComponent.Child.Home -> HomeContent(child.component)
                         is RootComponent.Child.Favorites -> TODO("Add FavoritesContent(child.component)")
                         is RootComponent.Child.Settings -> TODO("Add SettingsContent(child.component)")
+                        is RootComponent.Child.Search -> TODO()
+                        is RootComponent.Child.WordDetails -> TODO()
                     }
                 }
             }

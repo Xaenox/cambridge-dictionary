@@ -10,7 +10,9 @@ import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import home.HomeComponent
 import kotlinx.serialization.Serializable
+import search.SearchComponent
 import utils.ComponentFactory
+import word.WordDetailsComponent
 
 interface RootComponent {
     /**
@@ -28,6 +30,10 @@ interface RootComponent {
         data class Home(val component: HomeComponent) : Child()
         data object Favorites : Child()
         data object Settings : Child()
+
+        data class Search(val component: SearchComponent) : Child()
+
+        data class WordDetails(val component: WordDetailsComponent) : Child()
     }
 
 }
@@ -71,13 +77,30 @@ class DefaultRootComponent(
             )
         )
         Config.Settings -> RootComponent.Child.Settings
-        Config.Search -> TODO()
+        // Move to inner navigation
+        Config.Search -> RootComponent.Child.Search(
+            componentFactory.createSearchComponent(
+                componentContext,
+                onOutput = ::onSearchOutput
+            )
+        )
+
+        is Config.WordDetails -> RootComponent.Child.WordDetails(
+            componentFactory.createWordDetailsComponent(
+                componentContext,
+                config.word
+            )
+        )
     }
 
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
             HomeComponent.Output.Search -> navigation.push(Config.Search)
         }
+    }
+
+    private fun onSearchOutput(output: SearchComponent.Output) {
+
     }
 
 
@@ -94,5 +117,8 @@ class DefaultRootComponent(
 
         @Serializable
         data object Search : Config()
+
+        @Serializable
+        data class WordDetails(val word: String) : Config()
     }
 }
