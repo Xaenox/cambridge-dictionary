@@ -1,6 +1,8 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -18,13 +20,18 @@ kotlin {
         }
     }
 
+    val xcframeworkName = "cambridge-dictionary"
+    val xcf = XCFramework(xcframeworkName)
+
     listOf(
         iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "ComposeApp"
+            baseName = xcframeworkName
+            binaryOption("bundleId", "dev.hut.dictionary.${xcframeworkName}")
+            xcf.add(this)
             isStatic = true
         }
     }
