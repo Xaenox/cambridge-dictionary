@@ -4,8 +4,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class WordOfTheDay(
-    val title: String,
-    val description: String,
+    val word: String,
+    val explanation: String,
     var type: String
 ) {
     companion object {

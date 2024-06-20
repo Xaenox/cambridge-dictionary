@@ -4,17 +4,18 @@ import App
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import com.arkivanov.decompose.defaultComponentContext
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import root.DefaultRootComponent
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), KoinComponent {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val root = DefaultRootComponent(defaultComponentContext(), get())
 
         setContent {
-            App(DefaultRootComponent(defaultComponentContext()))
+            App(root)
         }
     }
 }

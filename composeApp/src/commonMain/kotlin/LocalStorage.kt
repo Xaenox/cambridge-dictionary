@@ -1,4 +1,4 @@
-object LocalStorage {
+class LocalStorage {
 
     suspend fun saveWordToHistory(word: String) {
 
