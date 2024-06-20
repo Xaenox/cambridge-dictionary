@@ -8,6 +8,7 @@ import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
+import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
 import search.SearchComponent
@@ -28,7 +29,7 @@ interface RootComponent {
 
     sealed class Child {
         data class Home(val component: HomeComponent) : Child()
-        data object Favorites : Child()
+        data class Favorites(val component: FavoritesComponent) : Child()
         data object Settings : Child()
 
         data class Search(val component: SearchComponent) : Child()
@@ -69,7 +70,11 @@ class DefaultRootComponent(
         config: Config,
         componentContext: ComponentContext
     ): RootComponent.Child = when (config) {
-        Config.Favorites -> RootComponent.Child.Favorites
+        Config.Favorites -> RootComponent.Child.Favorites(
+            componentFactory.createFavoritesComponent(
+                componentContext
+            )
+        )
         Config.Home -> RootComponent.Child.Home(
             componentFactory.createHomeComponent(
                 componentContext = componentContext,
@@ -80,16 +85,16 @@ class DefaultRootComponent(
         // Move to inner navigation
         Config.Search -> RootComponent.Child.Search(
             componentFactory.createSearchComponent(
-                componentContext,
+                componentContext = componentContext,
                 onOutput = ::onSearchOutput
             )
         )
 
         is Config.WordDetails -> RootComponent.Child.WordDetails(
             componentFactory.createWordDetailsComponent(
-                componentContext,
-                config.word,
-                ::onWordDetailsOutput
+                componentContext = componentContext,
+                word = config.word,
+                onOutput = ::onWordDetailsOutput
             )
         )
     }

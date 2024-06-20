@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import favorites.FavoritesContent
 import home.HomeContent
 
 @Composable
@@ -85,7 +86,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 ) {
                     when (val child = it.instance) {
                         is RootComponent.Child.Home -> HomeContent(child.component)
-                        is RootComponent.Child.Favorites -> TODO("Add FavoritesContent(child.component)")
+                        is RootComponent.Child.Favorites -> FavoritesContent(child.component)
                         is RootComponent.Child.Settings -> TODO("Add SettingsContent(child.component)")
                         is RootComponent.Child.Search -> TODO()
                         is RootComponent.Child.WordDetails -> TODO()
