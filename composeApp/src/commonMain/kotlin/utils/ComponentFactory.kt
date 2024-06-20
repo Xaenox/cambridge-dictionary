@@ -1,6 +1,7 @@
 package utils
 
-import DictionaryRepository
+import audio.DefaultMediaPlayerComponent
+import audio.MediaPlayerComponent
 import com.arkivanov.decompose.ComponentContext
 import home.DefaultHomeComponent
 import home.HomeComponent
@@ -17,27 +18,36 @@ class ComponentFactory : KoinComponent {
         componentContext: ComponentContext,
         onOutput: OnOutput<HomeComponent.Output>
     ): HomeComponent = DefaultHomeComponent(
-        componentContext,
-        DictionaryRepository(get()),
-        onOutput
+        componentContext = componentContext,
+        dictionaryRepository = get(),
+        onOutput = onOutput
     )
 
     fun createSearchComponent(
         componentContext: ComponentContext,
         onOutput: OnOutput<SearchComponent.Output>
     ): SearchComponent = DefaultSearchComponent(
-        componentContext,
-        DictionaryRepository(get()),
-        onOutput
+        componentContext = componentContext,
+        dictionaryRepository = get(),
+        onOutput = onOutput
     )
 
     fun createWordDetailsComponent(
         componentContext: ComponentContext,
-        word: String
+        word: String,
+        onOutput: OnOutput<WordDetailsComponent.Output>
     ): WordDetailsComponent = DefaultWordDetailsComponent(
-        componentContext,
-        DictionaryRepository(get()),
-        word
+        componentContext = componentContext,
+        dictionaryRepository = get(),
+        word = word,
+        onOutput = onOutput
+    )
+
+    fun createMediaPlayerComponent(
+        componentContext: ComponentContext,
+    ): MediaPlayerComponent = DefaultMediaPlayerComponent(
+        componentContext = componentContext,
+        mediaController = get()
     )
 
 }

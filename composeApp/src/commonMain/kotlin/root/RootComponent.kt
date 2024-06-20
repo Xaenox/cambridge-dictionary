@@ -88,7 +88,8 @@ class DefaultRootComponent(
         is Config.WordDetails -> RootComponent.Child.WordDetails(
             componentFactory.createWordDetailsComponent(
                 componentContext,
-                config.word
+                config.word,
+                ::onWordDetailsOutput
             )
         )
     }
@@ -101,6 +102,13 @@ class DefaultRootComponent(
 
     private fun onSearchOutput(output: SearchComponent.Output) {
 
+    }
+
+    private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
+        when (output) {
+            WordDetailsComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            is WordDetailsComponent.Output.OnWordClicked -> TODO()
+        }
     }
 
 
