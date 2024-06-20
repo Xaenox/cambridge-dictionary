@@ -4,6 +4,7 @@ import audio.DefaultMediaPlayerComponent
 import audio.MediaPlayerComponent
 import com.arkivanov.decompose.ComponentContext
 import favorites.DefaultFavoritesComponent
+import favorites.Favorites
 import favorites.FavoritesComponent
 import home.DefaultHomeComponent
 import home.HomeComponent
@@ -26,10 +27,12 @@ class ComponentFactory : KoinComponent {
     )
 
     fun createFavoritesComponent(
-        componentContext: ComponentContext
+        componentContext: ComponentContext,
+        onOutput: OnOutput<FavoritesComponent.Output>
     ): FavoritesComponent = DefaultFavoritesComponent(
         componentContext = componentContext,
-        dictionaryRepository = get()
+        dictionaryRepository = get(),
+        onOutput = onOutput
     )
 
     fun createSearchComponent(

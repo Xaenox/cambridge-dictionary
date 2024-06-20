@@ -72,7 +72,8 @@ class DefaultRootComponent(
     ): RootComponent.Child = when (config) {
         Config.Favorites -> RootComponent.Child.Favorites(
             componentFactory.createFavoritesComponent(
-                componentContext
+                componentContext,
+                ::onFavouritesOutput
             )
         )
         Config.Home -> RootComponent.Child.Home(
@@ -107,6 +108,13 @@ class DefaultRootComponent(
 
     private fun onSearchOutput(output: SearchComponent.Output) {
 
+    }
+
+    private fun onFavouritesOutput(output: FavoritesComponent.Output) {
+        when (output) {
+            FavoritesComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            is FavoritesComponent.Output.OnWordClicked -> TODO()
+        }
     }
 
     private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
