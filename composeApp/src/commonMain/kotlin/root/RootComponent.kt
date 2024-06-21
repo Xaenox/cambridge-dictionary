@@ -83,7 +83,7 @@ class DefaultRootComponent(
             )
         )
         Config.Settings -> RootComponent.Child.Settings
-        // Move to inner navigation
+
         Config.Search -> RootComponent.Child.Search(
             componentFactory.createSearchComponent(
                 componentContext = componentContext,
@@ -113,14 +113,18 @@ class DefaultRootComponent(
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {
         when (output) {
             FavoritesComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
-            is FavoritesComponent.Output.OnWordClicked -> TODO()
+            is FavoritesComponent.Output.OnWordClicked -> navigation.push(Config.WordDetails(output.word))
         }
     }
 
     private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
         when (output) {
             WordDetailsComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
-            is WordDetailsComponent.Output.OnWordClicked -> TODO()
+            is WordDetailsComponent.Output.OnWordClicked -> navigation.push(
+                Config.WordDetails(
+                    output.word
+                )
+            )
         }
     }
 
