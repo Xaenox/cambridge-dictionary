@@ -4,6 +4,7 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import favorites.FavoritesList.Companion.toFavoritesList
 import search.SearchComponent
 import utils.OnOutput
 import utils.componentScope
@@ -12,7 +13,7 @@ import utils.safeLaunch
 
 interface FavoritesComponent {
 
-    val favouritesWord: Value<List<Favorites>>
+    val favouritesWord: Value<FavoritesList>
 
     fun onSwipeLeft(word: String)
 
@@ -32,7 +33,7 @@ class DefaultFavoritesComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val onOutput: OnOutput<FavoritesComponent.Output>
 ) : FavoritesComponent, ComponentContext by componentContext {
-    override val favouritesWord: MutableValue<List<Favorites>> = MutableValue(emptyList())
+    override val favouritesWord: MutableValue<FavoritesList> = MutableValue(FavoritesList.empty())
 
 
     override fun onSwipeLeft(word: String) {
@@ -57,7 +58,7 @@ class DefaultFavoritesComponent(
     }
 
     private suspend fun updateWordList() {
-        favouritesWord.value = dictionaryRepository.getFavorites()
+        favouritesWord.value = dictionaryRepository.getFavorites().toFavoritesList()
     }
 
 }

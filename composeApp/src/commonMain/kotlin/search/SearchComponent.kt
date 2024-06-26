@@ -6,14 +6,16 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import search.FilterList.Companion.toFilterList
+import search.SearchResultList.Companion.toSearchResultList
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
 interface SearchComponent {
     val searchQuery: Value<String>
-    val searchResults: Value<List<SearchResult>>
-    val filters: Value<List<Filter>>
+    val searchResults: Value<SearchResultList>
+    val filters: Value<FilterList>
 
     fun onSearchQueryChanged(query: String)
 
@@ -34,8 +36,9 @@ class DefaultSearchComponent(
     private val onOutput: OnOutput<SearchComponent.Output>
 ) : ComponentContext by componentContext, SearchComponent {
     override val searchQuery: MutableValue<String> = MutableValue("")
-    override val searchResults: MutableValue<List<SearchResult>> = MutableValue(emptyList())
-    override val filters: MutableValue<List<Filter>> = MutableValue(emptyList())
+    override val searchResults: MutableValue<SearchResultList> =
+        MutableValue(SearchResultList.empty())
+    override val filters: MutableValue<FilterList> = MutableValue(FilterList.empty())
 
     private var searchJob: Job? = null
 
@@ -49,33 +52,33 @@ class DefaultSearchComponent(
         searchJob = componentScope.safeLaunch {
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
-                searchResults.value = it
+                searchResults.value = it.toSearchResultList()
             }
         }
     }
 
     override fun onFilterClicked(filter: Filter) {
-        filters.value = filters.value.map {
+        filters.value = filters.value.list.map {
             if (it == filter)
                 filter.copy(isActive = !it.isActive)
             else
                 it
-        }
+        }.toFilterList()
     }
 
     override fun onSearchCleared() {
         searchQuery.value = ""
-        searchResults.value = emptyList()
+        searchResults.value = SearchResultList.empty()
     }
 
     private suspend fun search(query: String): List<SearchResult> {
-        val result = dictionaryRepository.search(query, filters.value.filter { it.isActive })
+        val result = dictionaryRepository.search(query, filters.value.list.filter { it.isActive })
         return result
     }
 
     init {
         componentScope.safeLaunch {
-            filters.value = dictionaryRepository.getListOfFilters()
+            filters.value = dictionaryRepository.getListOfFilters().toFilterList()
         }
     }
 
