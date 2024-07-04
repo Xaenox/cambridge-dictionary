@@ -1,3 +1,4 @@
+import favorites.Favorites
 import home.WordOfTheDay
 import search.Filter
 import search.SearchResult
@@ -27,6 +28,10 @@ class DictionaryRepository(
             explanation = "to surprise someone so much that they do not know what to say or do",
             type = "verb"
         )
+    }
+
+    suspend fun getFavorites(): List<Favorites> {
+        return emptyList()
     }
 
     suspend fun addToFavorite(word: String) {
