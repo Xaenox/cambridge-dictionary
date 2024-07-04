@@ -3,12 +3,12 @@ import ComposeApp
 
 @main
 struct iOSApp: App {
-//   private var lifecycle = LifecycleRegistryKt.LifecycleRegistry()
+	@UIApplicationDelegateAdaptor(AppDelegate.self)
+    var appDelegate: AppDelegate
 
 	var body: some Scene {
 		WindowGroup {
-            MainScreen()
-//			ContentView(lifecycle:lifecycle)
+            RootView(root: appDelegate.getRootComponent())
 		}
 	}
 }
