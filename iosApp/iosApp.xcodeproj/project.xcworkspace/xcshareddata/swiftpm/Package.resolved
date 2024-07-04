@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "swiftui-flow",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tevelee/SwiftUI-Flow.git",
+      "state" : {
+        "revision" : "c5c47e8917e018fb6c1d80c4c4fc2e1e7baa886d",
+        "version" : "1.5.1"
+      }
+    }
+  ],
+  "version" : 2
+}

@@ -1,12 +1,14 @@
 import SwiftUI
+import ComposeApp
 
 @main
 struct iOSApp: App {
-    private var lifecycle = LifecycleRegistryKt.LifecycleRegistry()
+//   private var lifecycle = LifecycleRegistryKt.LifecycleRegistry()
 
 	var body: some Scene {
 		WindowGroup {
-			ContentView(lifecycle:lifecycle)
+            MainScreen()
+//			ContentView(lifecycle:lifecycle)
 		}
 	}
 }
