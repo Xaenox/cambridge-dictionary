@@ -8,9 +8,12 @@ import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
+import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
+import search.SearchComponent
 import utils.ComponentFactory
+import word.WordDetailsComponent
 
 interface RootComponent {
     /**
@@ -26,8 +29,12 @@ interface RootComponent {
 
     sealed class Child {
         data class Home(val component: HomeComponent) : Child()
-        data object Favorites : Child()
+        data class Favorites(val component: FavoritesComponent) : Child()
         data object Settings : Child()
+
+        data class Search(val component: SearchComponent) : Child()
+
+        data class WordDetails(val component: WordDetailsComponent) : Child()
     }
 
 }
@@ -63,7 +70,12 @@ class DefaultRootComponent(
         config: Config,
         componentContext: ComponentContext
     ): RootComponent.Child = when (config) {
-        Config.Favorites -> RootComponent.Child.Favorites
+        Config.Favorites -> RootComponent.Child.Favorites(
+            componentFactory.createFavoritesComponent(
+                componentContext,
+                ::onFavouritesOutput
+            )
+        )
         Config.Home -> RootComponent.Child.Home(
             componentFactory.createHomeComponent(
                 componentContext = componentContext,
@@ -71,12 +83,48 @@ class DefaultRootComponent(
             )
         )
         Config.Settings -> RootComponent.Child.Settings
-        Config.Search -> TODO()
+
+        Config.Search -> RootComponent.Child.Search(
+            componentFactory.createSearchComponent(
+                componentContext = componentContext,
+                onOutput = ::onSearchOutput
+            )
+        )
+
+        is Config.WordDetails -> RootComponent.Child.WordDetails(
+            componentFactory.createWordDetailsComponent(
+                componentContext = componentContext,
+                word = config.word,
+                onOutput = ::onWordDetailsOutput
+            )
+        )
     }
 
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
             HomeComponent.Output.Search -> navigation.push(Config.Search)
+        }
+    }
+
+    private fun onSearchOutput(output: SearchComponent.Output) {
+
+    }
+
+    private fun onFavouritesOutput(output: FavoritesComponent.Output) {
+        when (output) {
+            FavoritesComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            is FavoritesComponent.Output.OnWordClicked -> navigation.push(Config.WordDetails(output.word))
+        }
+    }
+
+    private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
+        when (output) {
+            WordDetailsComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            is WordDetailsComponent.Output.OnWordClicked -> navigation.push(
+                Config.WordDetails(
+                    output.word
+                )
+            )
         }
     }
 
@@ -94,5 +142,8 @@ class DefaultRootComponent(
 
         @Serializable
         data object Search : Config()
+
+        @Serializable
+        data class WordDetails(val word: String) : Config()
     }
 }

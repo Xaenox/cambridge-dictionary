@@ -1,0 +1,29 @@
+package utils
+
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.AVFAudio.AVAudioPlayer
+import platform.Foundation.NSURL
+
+@OptIn(ExperimentalForeignApi::class)
+actual class MediaController {
+    private var audioPlayer: AVAudioPlayer? = null
+    private val delegate = AVAudioPlayerDelegate {
+        stopSound()
+    }
+
+    // TODO: Wrap in coroutine
+    actual fun playSound(uri: String) {
+        audioPlayer = AVAudioPlayer(NSURL(uri), null).apply {
+            delegate = this@MediaController.delegate
+            prepareToPlay()
+            play()
+        }
+
+    }
+
+    // TODO: Wrap in coroutine
+    actual fun stopSound() {
+        audioPlayer?.takeIf { it.isPlaying() }?.pause()
+    }
+
+}
