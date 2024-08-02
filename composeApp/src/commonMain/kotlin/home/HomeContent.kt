@@ -18,10 +18,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cambridge_dictionary.composeapp.generated.resources.Res
+import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
+@Preview
 fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
     val worldOfTheDay = component.wordOfTheDay.subscribeAsState()
@@ -138,7 +142,7 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
-                painter = painterResource(id = R.drawable.ic_word_of_the_day),
+                painter = painterResource(resource = Res.drawable.worldoftheday),
                 contentDescription = "Word of the Day Image",
                 modifier = Modifier.size(40.dp)
             )
