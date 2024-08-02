@@ -16,6 +16,7 @@ interface HomeComponent {
 
     val wordOfTheDay: Value<WordOfTheDay>
     val recentSearch: Value<List<String>>
+    val dailyQuiz: Value<DailyQuiz>
 
     fun openSearch()
 
@@ -32,6 +33,7 @@ class DefaultHomeComponent(
 ) : HomeComponent, ComponentContext by componentContext {
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
+    override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
 
     private var recentSearchUpdateJob: Job? = null
 
@@ -43,6 +45,7 @@ class DefaultHomeComponent(
         lifecycle.doOnCreate {
             componentScope.safeLaunch {
                 wordOfTheDay.value = dictionaryRepository.getWordOfTheDay()
+                dailyQuiz.value = dictionaryRepository.getDailyQuiz()
             }
         }
 
