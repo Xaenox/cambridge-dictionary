@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +40,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = "Cambridge Dictionary",
-            fontSize = 24.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -47,15 +49,15 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
         // TODO: Animation to SearchScreen
         BasicTextField(
             value = "",
-            onValueChange = { newValue -> newValue },
+            onValueChange = {},
             enabled = false,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
                     component.openSearch()
                 }
-                .background(Color.Gray.copy(alpha = 0.1f))
-                .padding(8.dp),
+                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+                .padding(12.dp),
             decorationBox = { innerTextField ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -129,8 +131,7 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.LightGray.copy(alpha = 0.2f))
-            .padding(16.dp)
+            .padding(vertical = 16.dp)
     ) {
         Text(
             text = "Word of the Day",
@@ -140,11 +141,11 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.Top) {
             Image(
                 painter = painterResource(resource = Res.drawable.worldoftheday),
                 contentDescription = "Word of the Day Image",
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(70.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column {
