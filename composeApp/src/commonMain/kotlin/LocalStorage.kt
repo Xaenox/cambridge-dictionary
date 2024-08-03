@@ -6,7 +6,7 @@ class LocalStorage {
 
     suspend fun getLatestWords(): List<String> {
         // return history sorted by date of adding
-        return emptyList()
+        return listOf("test", "test", "test", "test", "test", "test", "test")
     }
 
 }

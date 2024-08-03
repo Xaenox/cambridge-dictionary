@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -114,7 +115,6 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-
         Text(
             text = "Daily Quiz",
             fontSize = 18.sp,
@@ -187,11 +187,13 @@ fun RecentSearchItem(word: String) {
 
 @Composable
 fun QuizOptions(options: List<String>) {
-    options.forEach { option ->
-        Text(
-            text = option,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(vertical = 4.dp)
-        )
+    LazyRow {
+        items(options) { option ->
+            Text(
+                text = option,
+                fontSize = 16.sp,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
     }
 }
