@@ -79,7 +79,11 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
                         contentDescription = "Search Icon"
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Look up a word", color = Color.Gray)
+                    Text(
+                        text = "Look up a word",
+                        color = Color.Gray,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     innerTextField()
                 }
             }
@@ -101,6 +105,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Text(
             text = "Recent Searches",
+            style = MaterialTheme.typography.headlineMedium,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
@@ -119,6 +124,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Text(
             text = "Daily Quiz",
+            style = MaterialTheme.typography.headlineMedium,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
@@ -127,7 +133,9 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Text(
             text = dailyQuiz.value.question,
-            fontSize = 16.sp
+            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -146,6 +154,7 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
         Text(
             text = "Word of the Day",
             fontSize = 18.sp,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
@@ -161,16 +170,22 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
             Column {
                 Text(
                     text = word,
-                    fontSize = 20.sp,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = explanation,
-                    fontSize = 16.sp
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    fontSize = 14.sp
+
                 )
                 Text(
                     text = partOfSpeech,
-                    fontSize = 16.sp,
+                    fontSize = 14.sp,
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic
                 )
             }
@@ -183,6 +198,7 @@ fun RecentSearchItem(word: String) {
     Text(
         text = word,
         fontSize = 16.sp,
+        style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(vertical = 4.dp)
     )
 }
@@ -193,7 +209,9 @@ fun QuizOptions(options: List<String>) {
         items(options) { option ->
             Text(
                 text = option,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray,
+                fontSize = 14.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
