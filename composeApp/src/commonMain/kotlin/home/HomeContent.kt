@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,7 +92,6 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-
         with(worldOfTheDay.value) {
             WordOfTheDayComposable(
                 word = word,
@@ -103,46 +103,14 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Recent Searches",
-            style = MaterialTheme.typography.headlineMedium,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        with(recentSearches.value) {
-            LazyColumn {
-                items(this@with) { item ->
-                    RecentSearchItem(item)
-                }
-            }
-        }
+        RecentSearches(recentSearches.value)
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Daily Quiz",
-            style = MaterialTheme.typography.headlineMedium,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = dailyQuiz.value.question,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        QuizOptions(options = dailyQuiz.value.answers)
+        DailyQuiz(dailyQuiz)
     }
 }
+
 
 @Composable
 fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: String) {
@@ -194,13 +162,51 @@ fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: Stri
 }
 
 @Composable
-fun RecentSearchItem(word: String) {
+private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
     Text(
-        text = word,
-        fontSize = 16.sp,
-        style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(vertical = 4.dp)
+        text = "Daily Quiz",
+        style = MaterialTheme.typography.headlineMedium,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold
     )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = dailyQuiz.value.question,
+        fontSize = 16.sp,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    QuizOptions(options = dailyQuiz.value.answers)
+}
+
+@Composable
+private fun RecentSearches(recentSearches: List<String>) {
+    Text(
+        text = "Recent Searches",
+        style = MaterialTheme.typography.headlineMedium,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    with(recentSearches) {
+        LazyColumn {
+            items(this@with) { searchQuery ->
+                Text(
+                    text = searchQuery,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
+        }
+    }
 }
 
 @Composable
