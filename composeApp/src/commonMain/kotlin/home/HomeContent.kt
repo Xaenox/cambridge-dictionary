@@ -202,7 +202,7 @@ private fun RecentSearches(recentSearches: List<String>) {
                     text = searchQuery,
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    modifier = Modifier.padding(vertical = 12.dp)
                 )
             }
         }
