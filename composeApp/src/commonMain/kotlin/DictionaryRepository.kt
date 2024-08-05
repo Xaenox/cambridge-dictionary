@@ -10,7 +10,26 @@ class DictionaryRepository(
 ) {
 
     suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
-        return emptyList()
+        return listOf(
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+        )
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {

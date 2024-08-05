@@ -40,7 +40,7 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
     val filterList = component.filters.subscribeAsState()
 
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp).padding(top = 32.dp)
+        modifier = modifier.fillMaxSize().padding(16.dp)
     ) {
 
         // Add SharedTransition animation
