@@ -23,7 +23,7 @@ interface SearchComponent {
 
     fun onFilterClicked(filter: Filter)
 
-    fun onSearchClicked(result: SearchResult)
+    fun onSearchResultClicked(result: SearchResult)
 
     sealed interface Output {
         data class OnClickOnSearchResult(val word: String) : Output
@@ -42,7 +42,7 @@ class DefaultSearchComponent(
 
     private var searchJob: Job? = null
 
-    override fun onSearchClicked(result: SearchResult) {
+    override fun onSearchResultClicked(result: SearchResult) {
         onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
     }
 

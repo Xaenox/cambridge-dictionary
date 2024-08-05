@@ -17,11 +17,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -59,35 +61,37 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // TODO: Animation to SearchScreen
-        BasicTextField(
+        // Add SharedTransition animation, Unified this element
+        TextField(
             value = "",
-            onValueChange = {},
+            onValueChange = { },
+            leadingIcon = {
+                Icon(
+                    Icons.Default.Search,
+                    modifier = Modifier.size(36.dp),
+                    contentDescription = "Search Icon"
+                )
+            },
+            shape = RoundedCornerShape(8.dp),
+            placeholder = {
+                Text(
+                    text = "Look up a word",
+                    color = Color.Gray,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            colors = TextFieldDefaults.colors(
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent
+            ),
             enabled = false,
-            modifier = Modifier
-                .fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
                 .clickable {
                     component.openSearch()
                 }
-                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
-                .padding(12.dp),
-            decorationBox = { innerTextField ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Search Icon"
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Look up a word",
-                        color = Color.Gray,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    innerTextField()
-                }
-            }
+                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
         )
 
         Spacer(modifier = Modifier.height(16.dp))
