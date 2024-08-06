@@ -1,4 +1,5 @@
 import favorites.Favorites
+import home.DailyQuiz
 import home.WordOfTheDay
 import search.Filter
 import search.SearchResult
@@ -9,7 +10,26 @@ class DictionaryRepository(
 ) {
 
     suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
-        return emptyList()
+        return listOf(
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+            SearchResult(
+                "be",
+                "to exist in a state of being",
+                "Noun",
+                "www.lamprof.com"
+            ),
+        )
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
@@ -19,6 +39,13 @@ class DictionaryRepository(
     suspend fun getListOfFilters(): List<Filter> {
         return listOf(
             Filter("Noun"), Filter("Adjectives"), Filter("Verb")
+        )
+    }
+
+    suspend fun getDailyQuiz(): DailyQuiz {
+        return DailyQuiz(
+            question = "What does 'dearth' mean?",
+            answers = listOf("abundance", "scarcity", "quantity", "quality"),
         )
     }
 

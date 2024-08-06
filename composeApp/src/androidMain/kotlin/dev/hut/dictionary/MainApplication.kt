@@ -10,13 +10,12 @@ import utils.appKoinModule
 
 class MainApplication : Application() {
     override fun onCreate() {
-        super.onCreate()
-
         startKoin {
             androidContext(this@MainApplication)
             androidLogger()
             modules(appKoinModule, androidModule)
         }
+        super.onCreate()
     }
 }
 

@@ -1,8 +1,6 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
-
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -59,6 +57,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
+            implementation(libs.androidx.compose.font)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -102,4 +101,3 @@ android {
         debugImplementation(compose.uiTooling)
     }
 }
-

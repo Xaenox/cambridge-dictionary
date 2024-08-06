@@ -14,7 +14,7 @@ actual class MediaController {
     // TODO: Wrap in coroutine
     actual fun playSound(uri: String) {
         audioPlayer = AVAudioPlayer(NSURL(uri), null).apply {
-            delegate = this@MediaController.delegate
+            this.delegate = this@MediaController.delegate
             prepareToPlay()
             play()
         }
