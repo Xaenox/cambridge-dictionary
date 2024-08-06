@@ -60,7 +60,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Add SharedTransition animation, Unified this element
+        // Add SharedTransition animation, Unify this element with search Ui
         TextField(
             value = "",
             onValueChange = { },

@@ -151,7 +151,6 @@ private fun SearchTextField(
 
 @Composable
 private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
-    // Add sound player
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
