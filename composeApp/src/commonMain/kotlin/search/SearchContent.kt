@@ -84,25 +84,34 @@ private fun FilterButtons(
     filterList: State<FilterList>,
     component: SearchComponent
 ) {
+
+
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
     ) {
         items(filterList.value.list) { filter ->
+            val containerColor = if (filter.isActive) Color.Gray else Color.White
+            val contentColor = if (filter.isActive) Color.White else Color.Black
+
             Button(
                 onClick = { component.onFilterClicked(filter) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 colors = ButtonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Gray,
-                    disabledContentColor = Color.Gray,
-                    disabledContainerColor = Color.White
+                    containerColor = containerColor,
+                    contentColor = contentColor,
+                    disabledContentColor = contentColor,
+                    disabledContainerColor = containerColor
                 ),
                 border = BorderStroke(1.dp, Color.Gray),
-                modifier = Modifier.padding(end = 8.dp)
+                modifier = Modifier.padding(end = 12.dp)
             ) {
-                Text(text = filter.type)
+                Text(
+                    text = filter.type,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = 16.sp,
+                )
             }
         }
     }
