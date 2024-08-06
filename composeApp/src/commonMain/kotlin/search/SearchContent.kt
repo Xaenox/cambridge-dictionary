@@ -22,8 +22,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,16 +38,22 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
     val searchQuery = component.searchQuery.subscribeAsState()
     val filterList = component.filters.subscribeAsState()
 
+    val focusRequester = remember { FocusRequester() }
+
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp)
     ) {
 
         // Add SharedTransition animation
         SearchTextField(
-            searchQuery.value,
-            component::onSearchQueryChanged,
-            component::onSearchCleared
+            searchQuery = searchQuery.value,
+            onValueChange = component::onSearchQueryChanged,
+            onSearchCleared = component::onSearchCleared,
+            modifier = Modifier.focusRequester(focusRequester)
         )
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         // Filter Buttons
