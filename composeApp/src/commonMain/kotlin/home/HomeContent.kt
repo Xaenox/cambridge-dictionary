@@ -37,6 +37,7 @@ import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import search.SearchTextField
 
 @Composable
 @Preview
@@ -60,41 +61,13 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Add SharedTransition animation, Unify this element with search Ui
-        TextField(
-            value = "",
-            onValueChange = { },
-            leadingIcon = {
-                Icon(
-                    Icons.Default.Search,
-                    modifier = Modifier.size(36.dp),
-                    contentDescription = "Search Icon"
-                )
-            },
-            shape = RoundedCornerShape(16.dp),
-            placeholder = {
-                Text(
-                    text = "Look up a word",
-                    color = Color.Gray,
-                    fontSize = 16.sp,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            colors = TextFieldDefaults.colors(
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
-                unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
-                focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
-            ),
-            enabled = false,
-            modifier = Modifier.fillMaxWidth()
-                .clickable {
-                    component.openSearch()
-                }
-                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
-        )
+        // Add SharedTransition animation
+        SearchTextField(
+            "",
+            {},
+            {},
+            isEnabled = false,
+            Modifier.clickable { component.openSearch() })
 
         Spacer(modifier = Modifier.height(16.dp))
 

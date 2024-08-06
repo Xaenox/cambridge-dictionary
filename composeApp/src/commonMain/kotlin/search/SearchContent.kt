@@ -1,7 +1,6 @@
 package search
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,23 +9,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -45,7 +39,11 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
     ) {
 
         // Add SharedTransition animation
-        SearchTextField(searchQuery, component)
+        SearchTextField(
+            searchQuery.value,
+            component::onSearchQueryChanged,
+            component::onSearchCleared
+        )
         Spacer(modifier = Modifier.height(16.dp))
 
         // Filter Buttons
@@ -98,55 +96,6 @@ private fun FilterButtons(
             }
         }
     }
-}
-
-@Composable
-private fun SearchTextField(
-    searchQuery: State<String>,
-    component: SearchComponent
-) {
-    TextField(
-        value = searchQuery.value,
-        onValueChange = { component.onSearchQueryChanged(it) },
-        leadingIcon = {
-            Icon(
-                Icons.Default.Search,
-                modifier = Modifier.size(36.dp),
-                contentDescription = "Search Icon"
-            )
-        },
-        shape = RoundedCornerShape(16.dp),
-        placeholder = {
-            Text(
-                text = "Look up a word",
-                fontSize = 16.sp,
-                color = Color.Gray,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        singleLine = true,
-        colors = TextFieldDefaults.colors(
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
-            unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
-            focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
-        ),
-        trailingIcon = {
-            if (searchQuery.value.isNotEmpty()) {
-                IconButton(onClick = { component.onSearchCleared() }) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Clear Icon"
-                    )
-                }
-            }
-        },
-        modifier = Modifier.fillMaxWidth()
-            .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
-    )
-
 }
 
 @Composable
