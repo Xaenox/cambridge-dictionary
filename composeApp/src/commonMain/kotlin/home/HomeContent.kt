@@ -71,7 +71,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
                     contentDescription = "Search Icon"
                 )
             },
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(16.dp),
             placeholder = {
                 Text(
                     text = "Look up a word",
@@ -83,14 +83,17 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
             colors = TextFieldDefaults.colors(
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
+                disabledIndicatorColor = Color.Transparent,
+                disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
+                unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
+                focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
             ),
             enabled = false,
             modifier = Modifier.fillMaxWidth()
                 .clickable {
                     component.openSearch()
                 }
-                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -116,7 +119,7 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
 
 @Composable
-fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: String) {
+private fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -213,7 +216,7 @@ private fun RecentSearches(recentSearches: List<String>) {
 }
 
 @Composable
-fun QuizOptions(options: List<String>) {
+private fun QuizOptions(options: List<String>) {
     LazyRow {
         items(options) { option ->
             Text(

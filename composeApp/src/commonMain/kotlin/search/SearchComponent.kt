@@ -25,6 +25,8 @@ interface SearchComponent {
 
     fun onSearchResultClicked(result: SearchResult)
 
+    fun onPronounceClicked(searchResult: SearchResult)
+
     sealed interface Output {
         data class OnClickOnSearchResult(val word: String) : Output
     }
@@ -64,6 +66,10 @@ class DefaultSearchComponent(
             else
                 it
         }.toFilterList()
+    }
+
+    override fun onPronounceClicked(searchResult: SearchResult) {
+        TODO("Not yet implemented")
     }
 
     override fun onSearchCleared() {

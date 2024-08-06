@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -48,43 +49,59 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Filter Buttons
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-        ) {
-            items(filterList.value.list) { filter ->
-                Button(
-                    onClick = { component.onFilterClicked(filter) },
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Gray,
-                        disabledContentColor = Color.Gray,
-                        disabledContainerColor = Color.White
-                    ),
-                    border = BorderStroke(1.dp, Color.Gray),
-                    modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    Text(text = filter.type)
-                }
-            }
-        }
+        FilterButtons(filterList, component)
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Search Results
         val searchResult = component.searchResults.subscribeAsState()
-        LazyColumn {
-            items(searchResult.value.list) { result ->
-                SearchResultItem(result)
+        SearchResult(searchResult, component)
+    }
+}
+
+@Composable
+private fun SearchResult(
+    searchResult: State<SearchResultList>,
+    component: SearchComponent
+) {
+    LazyColumn {
+        items(searchResult.value.list) { result ->
+            SearchResultItem(result, component)
+        }
+    }
+}
+
+@Composable
+private fun FilterButtons(
+    filterList: State<FilterList>,
+    component: SearchComponent
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+    ) {
+        items(filterList.value.list) { filter ->
+            Button(
+                onClick = { component.onFilterClicked(filter) },
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Gray,
+                    disabledContentColor = Color.Gray,
+                    disabledContainerColor = Color.White
+                ),
+                border = BorderStroke(1.dp, Color.Gray),
+                modifier = Modifier.padding(end = 8.dp)
+            ) {
+                Text(text = filter.type)
             }
         }
     }
 }
 
 @Composable
-fun SearchTextField(
+private fun SearchTextField(
     searchQuery: State<String>,
     component: SearchComponent
 ) {
@@ -98,7 +115,7 @@ fun SearchTextField(
                 contentDescription = "Search Icon"
             )
         },
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp),
         placeholder = {
             Text(
                 text = "Look up a word",
@@ -111,7 +128,10 @@ fun SearchTextField(
         colors = TextFieldDefaults.colors(
             unfocusedIndicatorColor = Color.Transparent,
             focusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent
+            disabledIndicatorColor = Color.Transparent,
+            disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
+            unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
+            focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
         ),
         trailingIcon = {
             if (searchQuery.value.isNotEmpty()) {
@@ -124,24 +144,39 @@ fun SearchTextField(
             }
         },
         modifier = Modifier.fillMaxWidth()
-            .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+            .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
     )
 
 }
 
 @Composable
-fun SearchResultItem(result: SearchResult) {
+private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
     // Add sound player
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = result.word, style = MaterialTheme.typography.bodyMedium)
-        Text(
-            text = result.explanation,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
-        )
+        Column(
+            modifier = Modifier
+                .padding(vertical = 16.dp)
+        ) {
+            Text(
+                text = result.word,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                fontSize = 16.sp,
+                text = result.explanation,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray
+            )
+        }
+
+        IconButton(
+            onClick = { component.onPronounceClicked(searchResult = result) },
+        ) {
+            Icon(Icons.Default.Call, contentDescription = "Play")
+        }
     }
 }
