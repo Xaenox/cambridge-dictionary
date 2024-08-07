@@ -21,5 +21,6 @@ data class WordDetails(
 @Serializable
 data class WordUsageExamples(
     val sentence: String,
-    val date: Instant
+    val date: Instant,
+    val source: String
 )

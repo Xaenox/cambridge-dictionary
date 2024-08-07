@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
@@ -28,13 +30,16 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import search.SearchTextField
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Modifier) {
+    val wordDetails = component.wordDetails.subscribeAsState()
+
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
@@ -68,13 +73,13 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "euphoria",
+            text = wordDetails.value.word,
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            text = "noun",
+            text = wordDetails.value.type,
             fontSize = 16.sp,
             fontStyle = FontStyle.Italic,
             color = Color.Gray
@@ -83,7 +88,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "/juːˈfɔː.ri.ə/",
+            text = wordDetails.value.pronounce,
             fontSize = 16.sp,
             color = Color.Gray
         )
@@ -97,31 +102,29 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "a feeling of great happiness, confidence, or well-being",
+            text = wordDetails.value.explanation,
             fontSize = 18.sp
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Examples of euphoria",
+            text = "Examples of " + wordDetails.value.word,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        ExampleSentence(
-            sentence = "I was in a state of euphoria when I heard the news.",
-            date = "Sep 20, 2021",
-            source = "The Guardian"
-        )
-
-        ExampleSentence(
-            sentence = "There was an air of euphoria as people celebrated their victory.",
-            date = "Dec 2, 2021",
-            source = "Financial Times"
-        )
+        LazyColumn {
+            items(wordDetails.value.examples) { wordUsage ->
+                ExampleSentence(
+                    sentence = wordUsage.sentence,
+                    date = wordUsage.date.toString(), // FIXME: MMM dd, yyyy
+                    source = wordUsage.source
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -136,17 +139,17 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         FlowRow(
             Modifier
         ) {
-            RelatedWord(word = "happiness")
-            RelatedWord(word = "joy")
-            RelatedWord(word = "elation")
-            RelatedWord(word = "exhilaration")
-            RelatedWord(word = "euphoria")
+            wordDetails.value.relatedWords.forEach {
+                RelatedWord(word = it) {
+                    component.onRelatedWordClicked(it)
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = { /* Handle add to favorites */ },
+            onClick = { component.onAddToFavoriteClicked() },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp),
             colors = ButtonDefaults.buttonColors(backgroundColor = Color.LightGray)
@@ -167,10 +170,11 @@ fun ExampleSentence(sentence: String, date: String, source: String) {
 }
 
 @Composable
-fun RelatedWord(word: String) {
+fun RelatedWord(word: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .background(Color.Gray.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
             .padding(8.dp)
     ) {
         Text(text = word, fontSize = 14.sp)
