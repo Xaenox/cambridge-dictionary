@@ -4,8 +4,6 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import search.SearchComponent
-import search.SearchResult
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -13,7 +11,7 @@ import utils.safeLaunch
 interface WordDetailsComponent {
 
     val wordDetails: Value<WordDetails>
-    fun onSearchClicked()
+    fun openSearch()
 
     fun onRelatedWordClicked(word: String)
 
@@ -36,7 +34,7 @@ class DefaultWordDetailsComponent(
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.emptyWord())
-    override fun onSearchClicked() {
+    override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
     }
 
