@@ -14,7 +14,15 @@ data class WordDetails(
     val isFavorites: Boolean
 ) {
     companion object {
-        fun emptyWord() = WordDetails("", "", "", "", emptyList(), emptyList(), false)
+        fun mockWord() = WordDetails(
+            "word",
+            "type",
+            "pronounce",
+            "explanation",
+            listOf(WordUsageExamples.example()),
+            listOf("a", "b", "c"),
+            false
+        )
     }
 }
 
@@ -23,4 +31,8 @@ data class WordUsageExamples(
     val sentence: String,
     val date: Instant,
     val source: String
-)
+) {
+    companion object {
+        fun example() = WordUsageExamples("sentence", Instant.fromEpochSeconds(0), "source")
+    }
+}

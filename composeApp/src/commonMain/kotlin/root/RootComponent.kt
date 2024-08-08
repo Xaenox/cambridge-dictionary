@@ -103,11 +103,18 @@ class DefaultRootComponent(
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
             HomeComponent.Output.Search -> navigation.push(Config.Search)
+            is HomeComponent.Output.WordDetails -> navigation.push(Config.WordDetails(output.word))
         }
     }
 
     private fun onSearchOutput(output: SearchComponent.Output) {
-
+        when (output) {
+            is SearchComponent.Output.OnClickOnSearchResult -> navigation.push(
+                Config.WordDetails(
+                    output.word
+                )
+            )
+        }
     }
 
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {

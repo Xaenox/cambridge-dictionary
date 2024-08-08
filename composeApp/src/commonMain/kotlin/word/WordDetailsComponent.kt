@@ -33,7 +33,7 @@ class DefaultWordDetailsComponent(
     private val word: String,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
-    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.emptyWord())
+    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
     }

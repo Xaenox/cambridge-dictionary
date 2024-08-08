@@ -69,7 +69,9 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
                 word = word,
                 explanation = explanation,
                 partOfSpeech = type,
-            )
+            ) {
+                component.openWordDetails(it)
+            }
         }
 
 
@@ -85,11 +87,19 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
 
 @Composable
-private fun WordOfTheDayComposable(word: String, explanation: String, partOfSpeech: String) {
+private fun WordOfTheDayComposable(
+    word: String,
+    explanation: String,
+    partOfSpeech: String,
+    onClick: (String) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp)
+            .clickable {
+                onClick(word)
+            }
     ) {
         Text(
             text = "Word of the Day",

@@ -20,8 +20,11 @@ interface HomeComponent {
 
     fun openSearch()
 
+    fun openWordDetails(word: String)
+
     sealed class Output {
         data object Search : Output()
+        data class WordDetails(val word: String) : Output()
     }
 
 }
@@ -39,6 +42,10 @@ class DefaultHomeComponent(
 
     override fun openSearch() {
         onOutput(HomeComponent.Output.Search)
+    }
+
+    override fun openWordDetails(word: String) {
+        onOutput(HomeComponent.Output.WordDetails(word))
     }
 
     init {
