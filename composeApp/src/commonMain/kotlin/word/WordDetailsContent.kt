@@ -2,10 +2,12 @@ package word
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,11 +25,14 @@ import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -45,14 +50,14 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
     ) {
         TopAppBar(
             title = {
-                Text(text = "Word Details", fontSize = 18.sp)
+
             },
             navigationIcon = {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
                     modifier = Modifier
-                        .clickable { /* Handle back navigation */ }
+                        .clickable { component.onBackPressed() }
                         .padding(horizontal = 16.dp)
                 )
             },
@@ -72,15 +77,29 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = wordDetails.value.word,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = wordDetails.value.word,
+                fontSize = 32.sp,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            IconButton(
+                onClick = { component.onPronounceClicked() },
+            ) {
+                Icon(
+                    Icons.Filled.Call,
+                    contentDescription = "Pronunciation",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
 
         Text(
             text = wordDetails.value.type,
             fontSize = 16.sp,
+            style = MaterialTheme.typography.bodySmall,
             fontStyle = FontStyle.Italic,
             color = Color.Gray
         )
@@ -90,19 +109,15 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         Text(
             text = wordDetails.value.pronounce,
             fontSize = 16.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = Color.Gray
-        )
-
-        Icon(
-            Icons.Filled.Call,
-            contentDescription = "Pronunciation",
-            modifier = Modifier.size(24.dp)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = wordDetails.value.explanation,
+            style = MaterialTheme.typography.bodyMedium,
             fontSize = 18.sp
         )
 
@@ -110,7 +125,8 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Text(
             text = "Examples of " + wordDetails.value.word,
-            fontSize = 18.sp,
+            fontSize = 24.sp,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
@@ -130,7 +146,8 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Text(
             text = "Related Words",
-            fontSize = 18.sp,
+            fontSize = 24.sp,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
@@ -148,24 +165,40 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            onClick = { component.onAddToFavoriteClicked() },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-            colors = ButtonDefaults.buttonColors(backgroundColor = Color.LightGray)
-        ) {
-            Text(text = "Add to favorites")
-        }
+        Text(
+            text = "Add to favorites",
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+            fontSize = 16.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
+                .padding(16.dp)
+                .clickable { component.onAddToFavoriteClicked() }
+        )
     }
 }
 
 @Composable
 fun ExampleSentence(sentence: String, date: String, source: String) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(text = sentence, fontSize = 16.sp)
+        Text(
+            text = sentence, fontSize = 16.sp, style = MaterialTheme.typography.bodySmall,
+        )
         Spacer(modifier = Modifier.height(4.dp))
-        Text(text = date, fontSize = 12.sp, color = Color.Gray)
-        Text(text = source, fontSize = 12.sp, color = Color.Gray)
+        Text(
+            text = date,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            text = source,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
@@ -173,6 +206,7 @@ fun ExampleSentence(sentence: String, date: String, source: String) {
 fun RelatedWord(word: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
+            .padding(8.dp)
             .background(Color.Gray.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(8.dp)

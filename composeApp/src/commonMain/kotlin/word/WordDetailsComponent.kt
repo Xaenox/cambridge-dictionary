@@ -13,6 +13,10 @@ interface WordDetailsComponent {
     val wordDetails: Value<WordDetails>
     fun openSearch()
 
+    fun onPronounceClicked()
+
+    fun onBackPressed()
+
     fun onRelatedWordClicked(word: String)
 
     fun onAddToFavoriteClicked()
@@ -23,6 +27,8 @@ interface WordDetailsComponent {
         data class OnWordClicked(val word: String) : Output
 
         data object OnSearchClicked : Output
+
+        data object OnBackPressed : Output
     }
 
 }
@@ -40,6 +46,14 @@ class DefaultWordDetailsComponent(
 
     override fun onRelatedWordClicked(word: String) {
         onOutput(WordDetailsComponent.Output.OnWordClicked(word))
+    }
+
+    override fun onBackPressed() {
+        onOutput(WordDetailsComponent.Output.OnBackPressed)
+    }
+
+    override fun onPronounceClicked() {
+        TODO("Not yet implemented")
     }
 
     override fun onAddToFavoriteClicked() {

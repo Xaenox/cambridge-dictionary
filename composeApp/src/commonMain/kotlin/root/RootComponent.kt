@@ -1,11 +1,11 @@
 package root
 
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
@@ -127,6 +127,7 @@ class DefaultRootComponent(
     private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
         when (output) {
             WordDetailsComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            WordDetailsComponent.Output.OnBackPressed -> navigation.pop()
             is WordDetailsComponent.Output.OnWordClicked -> navigation.push(
                 Config.WordDetails(
                     output.word
