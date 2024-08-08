@@ -77,7 +77,9 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        RecentSearches(recentSearches.value)
+        RecentSearches(recentSearches.value) {
+            component.openWordDetails(it)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -167,7 +169,7 @@ private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
 }
 
 @Composable
-private fun RecentSearches(recentSearches: List<String>) {
+private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Unit) {
     Text(
         text = "Recent Searches",
         style = MaterialTheme.typography.headlineMedium,
@@ -184,7 +186,9 @@ private fun RecentSearches(recentSearches: List<String>) {
                     text = searchQuery,
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(vertical = 12.dp)
+                    modifier = Modifier.padding(vertical = 12.dp).clickable {
+                        onClick(searchQuery)
+                    }
                 )
             }
         }

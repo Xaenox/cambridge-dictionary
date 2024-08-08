@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
@@ -172,7 +170,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
             fontSize = 16.sp,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(top = 16.dp)
                 .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
                 .padding(16.dp)
                 .clickable { component.onAddToFavoriteClicked() }
