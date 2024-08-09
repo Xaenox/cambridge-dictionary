@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import search.SearchTextField
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Modifier) {
     val wordDetails = component.wordDetails.subscribeAsState()
@@ -121,44 +120,12 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Examples of " + wordDetails.value.word,
-            fontSize = 24.sp,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn {
-            items(wordDetails.value.examples) { wordUsage ->
-                ExampleSentence(
-                    sentence = wordUsage.sentence,
-                    date = wordUsage.date.toString(), // FIXME: MMM dd, yyyy
-                    source = wordUsage.source
-                )
-            }
-        }
+        ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Related Words",
-            fontSize = 24.sp,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        FlowRow(
-            Modifier
-        ) {
-            wordDetails.value.relatedWords.forEach {
-                RelatedWord(word = it) {
-                    component.onRelatedWordClicked(it)
-                }
-            }
+        RelatedWords(wordDetails.value.relatedWords) {
+            component.onRelatedWordClicked(it)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -179,7 +146,29 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 }
 
 @Composable
-fun ExampleSentence(sentence: String, date: String, source: String) {
+private fun ExamplesOfWord(word: String, examples: List<WordUsageExamples>) {
+    Text(
+        text = "Examples of $word",
+        fontSize = 24.sp,
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    LazyColumn {
+        items(examples) { wordUsage ->
+            ExampleSentence(
+                sentence = wordUsage.sentence,
+                date = wordUsage.formattedDate(),
+                source = wordUsage.source
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExampleSentence(sentence: String, date: String, source: String) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Text(
             text = sentence, fontSize = 16.sp, style = MaterialTheme.typography.bodySmall,
@@ -200,8 +189,31 @@ fun ExampleSentence(sentence: String, date: String, source: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RelatedWord(word: String, onClick: () -> Unit) {
+private fun RelatedWords(relatedWords: List<String>, onRelatedWordClicked: (String) -> Unit) {
+    Text(
+        text = "Related Words",
+        fontSize = 24.sp,
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    FlowRow(
+        Modifier
+    ) {
+        relatedWords.forEach {
+            RelatedWord(word = it) {
+                onRelatedWordClicked(it)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RelatedWord(word: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .padding(8.dp)

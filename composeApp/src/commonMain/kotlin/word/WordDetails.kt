@@ -1,6 +1,10 @@
 package word
 
 import kotlinx.datetime.Instant
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DateTimeComponents
+import kotlinx.datetime.format.DateTimeFormatBuilder
+import kotlinx.datetime.format.MonthNames
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -20,7 +24,7 @@ data class WordDetails(
             "pronounce",
             "explanation",
             listOf(WordUsageExamples.example()),
-            listOf("a", "b", "c"),
+            listOf("word1", "wordword2", "wordwordword3"),
             false
         )
     }
@@ -32,6 +36,19 @@ data class WordUsageExamples(
     val date: Instant,
     val source: String
 ) {
+
+    // Format to MMM dd, yyyy
+    fun formattedDate(): String {
+        val customFormatter = DateTimeComponents.Format {
+            monthName(MonthNames.ENGLISH_ABBREVIATED)
+            chars(" ")
+            dayOfMonth()
+            chars(", ")
+            year()
+        }
+        return date.format(customFormatter)
+    }
+
     companion object {
         fun example() = WordUsageExamples("sentence", Instant.fromEpochSeconds(0), "source")
     }
