@@ -37,7 +37,6 @@ data class WordUsageExamples(
     val source: String
 ) {
 
-    // Format to MMM dd, yyyy
     fun formattedDate(): String {
         val customFormatter = DateTimeComponents.Format {
             monthName(MonthNames.ENGLISH_ABBREVIATED)

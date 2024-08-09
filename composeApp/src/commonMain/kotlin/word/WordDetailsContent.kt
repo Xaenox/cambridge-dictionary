@@ -19,18 +19,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -45,23 +44,18 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        TopAppBar(
-            title = {
-
-            },
-            navigationIcon = {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    modifier = Modifier
-                        .clickable { component.onBackPressed() }
-                        .padding(horizontal = 16.dp)
-                )
-            },
-            backgroundColor = Color.White,
-            contentColor = Color.Black,
-            elevation = 0.dp
-        )
+        Box(
+            modifier = Modifier
+                .padding(vertical = 8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                modifier = Modifier
+                    .clickable { component.onBackPressed() }
+                    .padding(16.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -74,7 +68,11 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text(
                 text = wordDetails.value.word,
                 fontSize = 32.sp,
@@ -92,6 +90,8 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = wordDetails.value.type,
@@ -118,30 +118,32 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
             fontSize = 18.sp
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         RelatedWords(wordDetails.value.relatedWords) {
             component.onRelatedWordClicked(it)
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Add to favorites",
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            fontSize = 16.sp,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp)
                 .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
-                .padding(16.dp)
                 .clickable { component.onAddToFavoriteClicked() }
-        )
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Add to favorites",
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 16.sp
+            )
+        }
     }
 }
 
@@ -216,8 +218,9 @@ private fun RelatedWords(relatedWords: List<String>, onRelatedWordClicked: (Stri
 private fun RelatedWord(word: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .padding(8.dp)
-            .background(Color.Gray.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+            .padding(end = 8.dp)
+            .padding(vertical = 8.dp)
+            .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(8.dp)
     ) {
