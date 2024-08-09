@@ -46,7 +46,6 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
     ) {
         Box(
             modifier = Modifier
-                .padding(vertical = 8.dp)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -56,8 +55,6 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
                     .padding(16.dp)
             )
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         SearchTextField(
             "",
