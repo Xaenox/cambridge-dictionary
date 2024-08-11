@@ -121,6 +121,7 @@ class DefaultRootComponent(
         when (output) {
             FavoritesComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
             is FavoritesComponent.Output.OnWordClicked -> navigation.push(Config.WordDetails(output.word))
+            FavoritesComponent.Output.OnBackPressed -> navigation.pop()
         }
     }
 

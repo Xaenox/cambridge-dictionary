@@ -44,9 +44,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Box(
-            modifier = Modifier
-        ) {
+        Box {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",

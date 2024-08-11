@@ -11,11 +11,12 @@ data class Favorites(
 
 @Serializable
 data class FavoritesList(
-    val list: List<Favorites>
+    val symbolToFavourites: Map<String, List<Favorites>>
 ) {
     companion object {
-        fun empty() = FavoritesList(emptyList())
+        fun empty() = FavoritesList(emptyMap())
 
-        fun List<Favorites>.toFavoritesList() = FavoritesList(this)
+        fun List<Favorites>.toFavoritesList() =
+            FavoritesList(this.sortedBy { it.word }.groupBy { it.word.first().toString() })
     }
 }
