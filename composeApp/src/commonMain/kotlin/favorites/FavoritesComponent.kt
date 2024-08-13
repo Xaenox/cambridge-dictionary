@@ -20,6 +20,8 @@ interface FavoritesComponent {
 
     fun onWordClicked(word: String)
 
+    fun onPronounceClicked(word: Favorites)
+
     fun onBackPressed()
 
     sealed interface Output {
@@ -38,12 +40,15 @@ class DefaultFavoritesComponent(
 ) : FavoritesComponent, ComponentContext by componentContext {
     override val favoritesWord: MutableValue<FavoritesList> = MutableValue(FavoritesList.empty())
 
-
     override fun onSwipeLeft(word: String) {
         componentScope.safeLaunch {
             dictionaryRepository.removeFromFavorite(word)
             updateWordList()
         }
+    }
+
+    override fun onPronounceClicked(word: Favorites) {
+        TODO("Not yet implemented")
     }
 
     override fun openSearch() {

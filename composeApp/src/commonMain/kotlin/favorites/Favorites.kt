@@ -7,7 +7,13 @@ data class Favorites(
     val word: String,
     val type: String,
     val pronounceURI: String
-)
+) {
+    companion object {
+        fun empty() = Favorites("", "", "")
+
+        fun mock() = Favorites("abcdefg", "abcdefg", "www.abcdefg.hi")
+    }
+}
 
 @Serializable
 data class FavoritesList(
