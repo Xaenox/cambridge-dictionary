@@ -37,8 +37,8 @@ fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifie
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -46,9 +46,16 @@ fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifie
                 modifier = Modifier
                     .clickable { component.onBackPressed() }
                     .padding(16.dp)
+                    .align(Alignment.CenterStart)
             )
 
-            Text("Favorites")
+            Text(
+                "Favorites",
+                Modifier.align(Alignment.Center),
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         SearchTextField(
