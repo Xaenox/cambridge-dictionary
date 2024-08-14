@@ -1,12 +1,9 @@
 package search
 
+import IconSearch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import icons.IconCross
 
 @Composable
 fun SearchTextField(
@@ -32,8 +30,7 @@ fun SearchTextField(
         onValueChange = onValueChange,
         leadingIcon = {
             Icon(
-                Icons.Default.Search,
-                modifier = Modifier.size(36.dp),
+                IconSearch,
                 contentDescription = "Search Icon"
             )
         },
@@ -60,7 +57,7 @@ fun SearchTextField(
             if (searchQuery.isNotEmpty()) {
                 IconButton(onClick = onSearchCleared) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = IconCross,
                         contentDescription = "Clear Icon"
                     )
                 }

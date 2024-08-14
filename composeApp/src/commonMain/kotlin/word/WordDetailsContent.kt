@@ -1,5 +1,7 @@
 package word
 
+import IconBack
+import IconSound
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -46,7 +45,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
     ) {
         Box {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                imageVector = IconBack,
                 contentDescription = "Back",
                 modifier = Modifier
                     .clickable { component.onBackPressed() }
@@ -79,7 +78,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
                 onClick = { component.onPronounceClicked() },
             ) {
                 Icon(
-                    Icons.Filled.Call,
+                    IconSound,
                     contentDescription = "Pronunciation",
                     modifier = Modifier.size(24.dp)
                 )
