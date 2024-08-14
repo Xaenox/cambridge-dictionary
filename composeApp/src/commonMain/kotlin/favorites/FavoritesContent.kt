@@ -41,11 +41,12 @@ fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifie
         }
 
         SearchTextField(
-            "",
-            {},
-            {},
+            searchQuery = "",
+            onValueChange = {},
+            onSearchCleared = {},
             isEnabled = false,
-            Modifier.clickable { component.openSearch() })
+            placeholder = "Search",
+            modifier = Modifier.clickable { component.openSearch() })
 
         Spacer(modifier = Modifier.height(16.dp))
 

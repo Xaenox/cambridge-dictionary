@@ -23,6 +23,7 @@ fun SearchTextField(
     onValueChange: (String) -> Unit,
     onSearchCleared: () -> Unit,
     isEnabled: Boolean = true,
+    placeholder: String = "",
     modifier: Modifier = Modifier
 ) {
     TextField(
@@ -37,7 +38,7 @@ fun SearchTextField(
         shape = RoundedCornerShape(16.dp),
         placeholder = {
             Text(
-                text = "Look up a word",
+                text = placeholder,
                 fontSize = 16.sp,
                 color = Color.Gray,
                 style = MaterialTheme.typography.bodyMedium

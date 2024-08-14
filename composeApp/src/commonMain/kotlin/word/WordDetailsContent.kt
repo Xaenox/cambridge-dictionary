@@ -54,11 +54,12 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         }
 
         SearchTextField(
-            "",
-            {},
-            {},
+            searchQuery = "",
+            onValueChange = {},
+            onSearchCleared = {},
             isEnabled = false,
-            Modifier.clickable { component.openSearch() })
+            placeholder = wordDetails.value.word,
+            modifier = Modifier.clickable { component.openSearch() })
 
         Spacer(modifier = Modifier.height(16.dp))
 
