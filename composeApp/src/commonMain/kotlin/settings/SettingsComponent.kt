@@ -21,6 +21,10 @@ interface SettingsComponent {
 
     fun onHelpCenterClicked()
 
+    fun onSignInClicked()
+
+    fun onLogoutClicked()
+
     sealed interface Output
 
 }
@@ -30,6 +34,10 @@ class DefaultSettingsComponent(
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
+
+    init {
+
+    }
 
     override fun onManageAccountClicked() {
         TODO("Not yet implemented")
@@ -52,6 +60,14 @@ class DefaultSettingsComponent(
     }
 
     override fun onHelpCenterClicked() {
+        TODO("Not yet implemented")
+    }
+
+    override fun onSignInClicked() {
+        TODO("Not yet implemented")
+    }
+
+    override fun onLogoutClicked() {
         TODO("Not yet implemented")
     }
 }

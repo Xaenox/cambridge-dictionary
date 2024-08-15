@@ -1,7 +1,7 @@
 package settings
 
 data class Settings(
-    val account: Account,
+    val account: Account?,
     val currentPlan: Plan,
     val language: String,
 ) {
