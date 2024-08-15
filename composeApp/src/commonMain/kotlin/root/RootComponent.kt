@@ -12,6 +12,7 @@ import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
 import search.SearchComponent
+import settings.SettingsComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent
 
@@ -29,8 +30,10 @@ interface RootComponent {
 
     sealed class Child {
         data class Home(val component: HomeComponent) : Child()
+
         data class Favorites(val component: FavoritesComponent) : Child()
-        data object Settings : Child()
+
+        data class Settings(val component: SettingsComponent) : Child()
 
         data class Search(val component: SearchComponent) : Child()
 
@@ -76,13 +79,20 @@ class DefaultRootComponent(
                 ::onFavouritesOutput
             )
         )
+
         Config.Home -> RootComponent.Child.Home(
             componentFactory.createHomeComponent(
                 componentContext = componentContext,
                 onOutput = ::onHomeOutput
             )
         )
-        Config.Settings -> RootComponent.Child.Settings
+
+        Config.Settings -> RootComponent.Child.Settings(
+            componentFactory.createSettingsComponent(
+                componentContext = componentContext,
+                onOutput = ::onSettingsOutput
+            )
+        )
 
         Config.Search -> RootComponent.Child.Search(
             componentFactory.createSearchComponent(
@@ -98,6 +108,10 @@ class DefaultRootComponent(
                 onOutput = ::onWordDetailsOutput
             )
         )
+    }
+
+    private fun onSettingsOutput(output: SettingsComponent.Output) {
+
     }
 
     private fun onHomeOutput(output: HomeComponent.Output) {

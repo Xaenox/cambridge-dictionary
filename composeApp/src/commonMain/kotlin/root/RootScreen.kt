@@ -27,6 +27,7 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 import favorites.FavoritesContent
 import home.HomeContent
 import search.SearchContent
+import settings.SettingsContent
 import word.WordDetailsContent
 
 @Composable
@@ -90,7 +91,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     when (val child = it.instance) {
                         is RootComponent.Child.Home -> HomeContent(child.component)
                         is RootComponent.Child.Favorites -> FavoritesContent(child.component)
-                        is RootComponent.Child.Settings -> TODO("Add SettingsContent(child.component)")
+                        is RootComponent.Child.Settings -> SettingsContent(child.component)
                         is RootComponent.Child.Search -> SearchContent(child.component)
                         is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
                     }
