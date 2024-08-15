@@ -70,6 +70,6 @@ class DictionaryRepository(
     }
 
     // Combine data from remote and from local storage
-    suspend fun getWordDetails(word: String) = WordDetails.emptyWord()
+    suspend fun getWordDetails(word: String) = WordDetails.mockWord()
 
 }
