@@ -1,13 +1,12 @@
 package root
 
+import IconFavorite
+import IconHome
+import IconSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,14 +50,14 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         NavigationBarItem(
                             icon = {
                                 when (screensBottom.name) {
-                                    "Home" -> Icon(Icons.Outlined.Home, contentDescription = "home")
+                                    "Home" -> Icon(IconHome, contentDescription = "home")
                                     "Favorites" -> Icon(
-                                        Icons.Outlined.Favorite,
+                                        IconFavorite,
                                         contentDescription = "Favorites"
                                     )
 
                                     "Settings" -> Icon(
-                                        Icons.Outlined.Settings,
+                                        IconSettings,
                                         contentDescription = "settings"
                                     )
                                 }

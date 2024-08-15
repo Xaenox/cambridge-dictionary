@@ -56,11 +56,12 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         // Add SharedTransition animation
         SearchTextField(
-            "",
-            {},
-            {},
+            searchQuery = "",
+            onValueChange = {},
+            onSearchCleared = {},
             isEnabled = false,
-            Modifier.clickable { component.openSearch() })
+            placeholder = "Look up a word",
+            modifier = Modifier.clickable { component.openSearch() })
 
         Spacer(modifier = Modifier.height(16.dp))
 

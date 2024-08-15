@@ -58,7 +58,11 @@ class DictionaryRepository(
     }
 
     suspend fun getFavorites(): List<Favorites> {
-        return emptyList()
+        val list = mutableListOf<Favorites>()
+        repeat(10) {
+            list.add(Favorites.mock())
+        }
+        return list
     }
 
     suspend fun addToFavorite(word: String) {
