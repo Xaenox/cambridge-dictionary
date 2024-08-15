@@ -1,5 +1,6 @@
 package search
 
+import IconSound
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
@@ -135,7 +134,7 @@ private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
         IconButton(
             onClick = { component.onPronounceClicked(searchResult = result) },
         ) {
-            Icon(Icons.Default.Call, contentDescription = "Play")
+            Icon(IconSound, contentDescription = "Play")
         }
     }
 }
