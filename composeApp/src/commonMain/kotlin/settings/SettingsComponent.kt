@@ -11,13 +11,13 @@ interface SettingsComponent {
 
     fun onManageAccountClicked()
 
-    fun onUpgradeToProClicked()
+    fun onUpgradeToPremiumClicked()
 
     fun onNotificationClicked()
 
     fun onPrivacyPolicyClicked()
 
-    fun onTermsOfUseClicked()
+    fun onTermsOfServiceClicked()
 
     fun onHelpCenterClicked()
 
@@ -43,7 +43,7 @@ class DefaultSettingsComponent(
         TODO("Not yet implemented")
     }
 
-    override fun onUpgradeToProClicked() {
+    override fun onUpgradeToPremiumClicked() {
         TODO("Not yet implemented")
     }
 
@@ -55,7 +55,7 @@ class DefaultSettingsComponent(
         TODO("Not yet implemented")
     }
 
-    override fun onTermsOfUseClicked() {
+    override fun onTermsOfServiceClicked() {
         TODO("Not yet implemented")
     }
 

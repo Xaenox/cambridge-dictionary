@@ -12,10 +12,52 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.DictionaryButton
 
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
+    val settingsState = component.settings.subscribeAsState().value
 
+    Column(modifier = modifier) {
+        settingsState.account?.let {
+            AccountContent(account = it)
+        }
+
+        Title("Account")
+        ItemWithAction("Manage Account") {
+            component.onManageAccountClicked()
+        }
+
+        Title("Subscription")
+        ItemWithInfo("Current plan", settingsState.currentPlan.name)
+        ItemWithAction("Upgrade to premium") {
+            component.onUpgradeToPremiumClicked()
+        }
+
+        Title("Settings")
+        ItemWithInfo("Language", settingsState.language)
+        ItemWithAction("Notifications") {
+            component.onNotificationClicked()
+        }
+
+        Title("About")
+        ItemWithAction("Privacy policy") {
+            component.onPrivacyPolicyClicked()
+        }
+        ItemWithAction("Terms of service") {
+            component.onTermsOfServiceClicked()
+        }
+        ItemWithAction("Help center") {
+            component.onHelpCenterClicked()
+        }
+
+        settingsState.account?.let {
+            DictionaryButton("Log out") { component.onLogoutClicked() }
+        } ?: run {
+            DictionaryButton("Sign in") { component.onSignInClicked() }
+        }
+    }
 }
 
 @Composable

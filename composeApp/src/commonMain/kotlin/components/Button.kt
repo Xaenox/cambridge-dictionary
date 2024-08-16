@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DictionaryButton(onClick: () -> Unit) {
+fun DictionaryButton(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -26,7 +26,7 @@ fun DictionaryButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Add to favorites",
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 16.sp
         )

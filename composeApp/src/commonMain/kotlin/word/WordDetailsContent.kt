@@ -126,7 +126,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        DictionaryButton {
+        DictionaryButton("Add to favorites") {
             component.onAddToFavoriteClicked()
         }
     }
