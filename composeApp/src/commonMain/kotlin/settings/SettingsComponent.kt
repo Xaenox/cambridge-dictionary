@@ -3,8 +3,10 @@ package settings
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.PlatformInteractionRepository
+import utils.componentScope
 
 interface SettingsComponent {
 
@@ -37,12 +39,19 @@ interface SettingsComponent {
 class DefaultSettingsComponent(
     componentContext: ComponentContext,
     private val platformInteractionRepository: PlatformInteractionRepository,
+    private val settingsRepository: SettingsRepository,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
 
     init {
-
+        componentScope.launch {
+            settings.value = Settings(
+                account = settingsRepository.getAccount(),
+                currentPlan = settingsRepository.getCurrentPlan(),
+                language = settingsRepository.getLanguage()
+            )
+        }
     }
 
     override fun onManageAccountClicked() {
@@ -70,10 +79,14 @@ class DefaultSettingsComponent(
     }
 
     override fun onSignInClicked() {
-        TODO("Not yet implemented")
+        componentScope.launch {
+            settingsRepository.singIn()
+        }
     }
 
     override fun onLogoutClicked() {
-        TODO("Not yet implemented")
+        componentScope.launch {
+            settingsRepository.logOut()
+        }
     }
 }

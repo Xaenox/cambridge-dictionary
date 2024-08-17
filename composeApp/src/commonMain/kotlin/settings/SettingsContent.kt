@@ -1,19 +1,21 @@
 package settings
 
 import IconArrowRight
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
@@ -22,7 +24,7 @@ import components.DictionaryButton
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
     val settingsState = component.settings.subscribeAsState().value
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.padding(16.dp)) {
 
         Toolbar()
 
@@ -69,7 +71,7 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
 @Composable
 private fun Toolbar() {
     Box(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
     ) {
         Text(
             "Settings",
@@ -83,7 +85,9 @@ private fun Toolbar() {
 
 @Composable
 fun AccountContent(account: Account) {
-    Column {
+    Column(
+        Modifier.padding(vertical = 8.dp)
+    ) {
         // Image, use account.avatarURL
         Text(
             account.name, style = MaterialTheme.typography.bodyMedium,
@@ -100,7 +104,9 @@ fun AccountContent(account: Account) {
 @Composable
 fun Title(text: String) {
     Text(
-        text, style = MaterialTheme.typography.bodyMedium,
+        text,
+        modifier = Modifier.padding(vertical = 6.dp),
+        style = MaterialTheme.typography.bodyMedium,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold
     )
@@ -110,14 +116,17 @@ fun Title(text: String) {
 fun ItemWithInfo(text: String, info: String) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
     ) {
         Text(
-            text, style = MaterialTheme.typography.bodyMedium,
+            text,
+            style = MaterialTheme.typography.bodyMedium,
             fontSize = 16.sp,
         )
 
         Text(
-            info, style = MaterialTheme.typography.bodyMedium,
+            info,
+            style = MaterialTheme.typography.bodyMedium,
             fontSize = 16.sp,
         )
     }
@@ -127,17 +136,17 @@ fun ItemWithInfo(text: String, info: String) {
 fun ItemWithAction(text: String, onClick: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).clickable(onClick = onClick)
     ) {
         Text(
             text, style = MaterialTheme.typography.bodyMedium,
             fontSize = 16.sp,
         )
 
-        IconButton(onClick = onClick) {
-            Icon(
-                imageVector = IconArrowRight,
-                contentDescription = "Arrow right"
-            )
-        }
+        Icon(
+            imageVector = IconArrowRight,
+            contentDescription = "Arrow right"
+        )
     }
 }
