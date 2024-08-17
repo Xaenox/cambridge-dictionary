@@ -104,7 +104,7 @@ fun AccountContent(account: Account) {
         Modifier.padding(vertical = 8.dp)
     ) {
         SubcomposeAsyncImage(
-            modifier = Modifier.size(150.dp).clip(CircleShape),
+            modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
             model = account.avatarURL,
             contentDescription = null,
         )
