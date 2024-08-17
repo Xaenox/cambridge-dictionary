@@ -58,6 +58,9 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.androidx.compose.font)
+            implementation(libs.coil.core)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

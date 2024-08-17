@@ -8,15 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
 
@@ -88,7 +91,11 @@ fun AccountContent(account: Account) {
     Column(
         Modifier.padding(vertical = 8.dp)
     ) {
-        // Image, use account.avatarURL
+        SubcomposeAsyncImage(
+            modifier = Modifier.clip(CircleShape),
+            model = account.avatarURL,
+            contentDescription = null,
+        )
         Text(
             account.name, style = MaterialTheme.typography.bodyMedium,
             fontSize = 19.sp,

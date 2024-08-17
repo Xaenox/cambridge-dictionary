@@ -16,7 +16,12 @@ data class Account(
     val avatarURL: String,
 ) {
     companion object {
-        fun mock() = Account("Anton", "anton@anton.com", "www.")
+        // FIXME: Important to remove it later!
+        fun mock() = Account(
+            "Anton",
+            "anton@anton.com",
+            "https://brickmypicture.com/themes/custom/bricktheme/img/homepage/hero-example-1.png"
+        )
     }
 }
 
