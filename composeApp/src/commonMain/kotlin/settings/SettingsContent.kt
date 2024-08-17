@@ -156,7 +156,7 @@ fun ItemWithAction(text: String, onClick: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp)
     ) {
         Text(
             text, style = MaterialTheme.typography.bodyMedium,
