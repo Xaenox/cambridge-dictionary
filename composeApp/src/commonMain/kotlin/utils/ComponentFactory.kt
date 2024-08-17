@@ -32,6 +32,7 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<SettingsComponent.Output>
     ): SettingsComponent = DefaultSettingsComponent(
         componentContext = componentContext,
+        platformInteractionRepository = get(),
         onOutput = onOutput
     )
 

@@ -4,6 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import utils.OnOutput
+import utils.PlatformInteractionRepository
 
 interface SettingsComponent {
 
@@ -25,12 +26,17 @@ interface SettingsComponent {
 
     fun onLogoutClicked()
 
-    sealed interface Output
+    sealed interface Output {
+        data object OnManageAccountClicked : Output
+        data object OnUpgradeToPremiumClicked : Output
+        data object OnNotificationClicked : Output
+    }
 
 }
 
 class DefaultSettingsComponent(
     componentContext: ComponentContext,
+    private val platformInteractionRepository: PlatformInteractionRepository,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
@@ -40,27 +46,27 @@ class DefaultSettingsComponent(
     }
 
     override fun onManageAccountClicked() {
-        TODO("Not yet implemented")
+        onOutput(SettingsComponent.Output.OnManageAccountClicked)
     }
 
     override fun onUpgradeToPremiumClicked() {
-        TODO("Not yet implemented")
+        onOutput(SettingsComponent.Output.OnUpgradeToPremiumClicked)
     }
 
     override fun onNotificationClicked() {
-        TODO("Not yet implemented")
+        onOutput(SettingsComponent.Output.OnNotificationClicked)
     }
 
     override fun onPrivacyPolicyClicked() {
-        TODO("Not yet implemented")
+        platformInteractionRepository.openLink("https://google.com")
     }
 
     override fun onTermsOfServiceClicked() {
-        TODO("Not yet implemented")
+        platformInteractionRepository.openLink("https://google.com")
     }
 
     override fun onHelpCenterClicked() {
-        TODO("Not yet implemented")
+        platformInteractionRepository.openLink("https://google.com")
     }
 
     override fun onSignInClicked() {

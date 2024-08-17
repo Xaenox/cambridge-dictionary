@@ -6,6 +6,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import utils.MediaController
+import utils.PlatformInteractionRepository
 import utils.appKoinModule
 
 class MainApplication : Application() {
@@ -21,4 +22,5 @@ class MainApplication : Application() {
 
 val androidModule = module {
     single<MediaController> { MediaController(get()) }
+    single { PlatformInteractionRepository(get()) }
 }

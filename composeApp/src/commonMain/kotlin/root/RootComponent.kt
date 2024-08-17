@@ -111,7 +111,11 @@ class DefaultRootComponent(
     }
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
-
+        when (output) {
+            SettingsComponent.Output.OnManageAccountClicked -> TODO()
+            SettingsComponent.Output.OnNotificationClicked -> TODO()
+            SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
+        }
     }
 
     private fun onHomeOutput(output: HomeComponent.Output) {
