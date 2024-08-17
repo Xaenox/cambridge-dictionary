@@ -2,12 +2,16 @@ package settings
 
 import IconArrowRight
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +31,15 @@ import components.DictionaryButton
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
     val settingsState = component.settings.subscribeAsState().value
 
-    Column(modifier = modifier.padding(16.dp)) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp)
+            .scrollable(
+                rememberScrollState(),
+                orientation = Orientation.Vertical
+            )
+    ) {
 
         Toolbar()
 
@@ -92,7 +104,7 @@ fun AccountContent(account: Account) {
         Modifier.padding(vertical = 8.dp)
     ) {
         SubcomposeAsyncImage(
-            modifier = Modifier.clip(CircleShape),
+            modifier = Modifier.size(150.dp).clip(CircleShape),
             model = account.avatarURL,
             contentDescription = null,
         )
