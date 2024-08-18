@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.DictionaryButton
 import search.SearchTextField
 
 @Composable
@@ -125,22 +126,12 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
-                .clickable { component.onAddToFavoriteClicked() }
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Add to favorites",
-                style = MaterialTheme.typography.bodySmall,
-                fontSize = 16.sp
-            )
+        DictionaryButton("Add to favorites") {
+            component.onAddToFavoriteClicked()
         }
     }
 }
+
 
 @Composable
 private fun ExamplesOfWord(word: String, examples: List<WordUsageExamples>) {

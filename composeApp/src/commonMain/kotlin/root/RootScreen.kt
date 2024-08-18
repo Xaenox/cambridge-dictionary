@@ -11,7 +11,6 @@ import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 import favorites.FavoritesContent
 import home.HomeContent
 import search.SearchContent
+import settings.SettingsContent
 import word.WordDetailsContent
 
 @Composable
@@ -74,7 +74,6 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                 selectedItem = index
                                 screensBottom.openScreen()
                             },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary)
                         )
                     }
                 }
@@ -90,7 +89,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     when (val child = it.instance) {
                         is RootComponent.Child.Home -> HomeContent(child.component)
                         is RootComponent.Child.Favorites -> FavoritesContent(child.component)
-                        is RootComponent.Child.Settings -> TODO("Add SettingsContent(child.component)")
+                        is RootComponent.Child.Settings -> SettingsContent(child.component)
                         is RootComponent.Child.Search -> SearchContent(child.component)
                         is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
                     }

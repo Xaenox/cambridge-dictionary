@@ -1,0 +1,171 @@
+package settings
+
+import IconArrowRight
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.SubcomposeAsyncImage
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.DictionaryButton
+
+@Composable
+fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
+    val settingsState = component.settings.subscribeAsState().value
+
+    Column(
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp)
+            .scrollable(
+                rememberScrollState(),
+                orientation = Orientation.Vertical
+            )
+    ) {
+
+        Toolbar()
+
+        settingsState.account?.let {
+            AccountContent(account = it)
+        }
+
+        Title("Account")
+        ItemWithAction("Manage Account") {
+            component.onManageAccountClicked()
+        }
+
+        Title("Subscription")
+        ItemWithInfo("Current plan", settingsState.currentPlan.name)
+        ItemWithAction("Upgrade to premium") {
+            component.onUpgradeToPremiumClicked()
+        }
+
+        Title("Settings")
+        ItemWithInfo("Language", settingsState.language)
+        ItemWithAction("Notifications") {
+            component.onNotificationClicked()
+        }
+
+        Title("About")
+        ItemWithAction("Privacy policy") {
+            component.onPrivacyPolicyClicked()
+        }
+        ItemWithAction("Terms of service") {
+            component.onTermsOfServiceClicked()
+        }
+        ItemWithAction("Help center") {
+            component.onHelpCenterClicked()
+        }
+
+        settingsState.account?.let {
+            DictionaryButton("Log out") { component.onLogoutClicked() }
+        } ?: run {
+            DictionaryButton("Sign in") { component.onSignInClicked() }
+        }
+    }
+}
+
+@Composable
+private fun Toolbar() {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+    ) {
+        Text(
+            "Settings",
+            Modifier.align(Alignment.Center),
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun AccountContent(account: Account) {
+    Column(
+        Modifier.padding(vertical = 8.dp)
+    ) {
+        SubcomposeAsyncImage(
+            modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
+            model = account.avatarURL,
+            contentDescription = null,
+        )
+        Text(
+            account.name, style = MaterialTheme.typography.bodyMedium,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            account.email, style = MaterialTheme.typography.bodyMedium,
+            fontSize = 14.sp,
+        )
+    }
+}
+
+@Composable
+fun Title(text: String) {
+    Text(
+        text,
+        modifier = Modifier.padding(vertical = 6.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Bold
+    )
+}
+
+@Composable
+fun ItemWithInfo(text: String, info: String) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+        )
+
+        Text(
+            info,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+        )
+    }
+}
+
+@Composable
+fun ItemWithAction(text: String, onClick: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp)
+    ) {
+        Text(
+            text, style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+        )
+
+        Icon(
+            imageVector = IconArrowRight,
+            contentDescription = "Arrow right"
+        )
+    }
+}

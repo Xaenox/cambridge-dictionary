@@ -4,7 +4,6 @@ import audio.DefaultMediaPlayerComponent
 import audio.MediaPlayerComponent
 import com.arkivanov.decompose.ComponentContext
 import favorites.DefaultFavoritesComponent
-import favorites.Favorites
 import favorites.FavoritesComponent
 import home.DefaultHomeComponent
 import home.HomeComponent
@@ -12,6 +11,8 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import search.DefaultSearchComponent
 import search.SearchComponent
+import settings.DefaultSettingsComponent
+import settings.SettingsComponent
 import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
 
@@ -23,6 +24,16 @@ class ComponentFactory : KoinComponent {
     ): HomeComponent = DefaultHomeComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
+        onOutput = onOutput
+    )
+
+    fun createSettingsComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<SettingsComponent.Output>
+    ): SettingsComponent = DefaultSettingsComponent(
+        componentContext = componentContext,
+        platformInteractionRepository = get(),
+        settingsRepository = get(),
         onOutput = onOutput
     )
 
