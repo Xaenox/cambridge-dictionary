@@ -12,6 +12,6 @@ actual class FirebaseAuthDataSource {
 
     actual suspend fun isLoggedIn() = false
 
-    actual suspend fun getUser() = User.mock()
+    actual suspend fun getUser(): User? = User.mock()
 
 }

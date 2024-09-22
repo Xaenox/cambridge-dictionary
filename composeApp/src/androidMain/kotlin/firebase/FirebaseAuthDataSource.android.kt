@@ -30,8 +30,12 @@ actual class FirebaseAuthDataSource(
 
     actual suspend fun isLoggedIn(): Boolean = Firebase.auth.currentUser != null
 
-    actual suspend fun getUser(): User {
-        TODO("Not yet implemented")
+    actual suspend fun getUser(): User? = Firebase.auth.currentUser?.let { firebaseUser ->
+        User(
+            firebaseUser.displayName ?: "",
+            firebaseUser.email ?: "",
+            firebaseUser.photoUrl?.encodedPath
+        )
     }
 
 

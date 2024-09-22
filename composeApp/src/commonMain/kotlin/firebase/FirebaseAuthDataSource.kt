@@ -6,6 +6,6 @@ expect class FirebaseAuthDataSource {
     suspend fun signInApple()
     suspend fun signInWithLoginPassword(email: String, password: String)
     suspend fun isLoggedIn(): Boolean
-    suspend fun getUser(): User
+    suspend fun getUser(): User?
 
 }
