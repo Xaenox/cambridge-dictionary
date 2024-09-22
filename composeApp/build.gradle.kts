@@ -66,10 +66,6 @@ kotlin {
             implementation(libs.coil.core)
             implementation(libs.coil.compose)
             implementation(libs.coil.network)
-
-            implementation(libs.gitlive.firebase.auth)
-            implementation(libs.gitlive.firebase.common)
-            implementation(libs.gitlive.firebase.firestore)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
