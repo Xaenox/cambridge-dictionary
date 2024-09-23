@@ -17,6 +17,7 @@ class AuthRepository(
     }
 
     suspend fun signInWithApple() {
+        error("Add apple implementation")
         userState.value = firebaseAuthDataSource.signInWithApple().getOrNull().convertToUserState()
     }
 
@@ -34,6 +35,12 @@ class AuthRepository(
 
     suspend fun logout() {
         firebaseAuthDataSource.logout()
+        userState.value = firebaseAuthDataSource.getUser().convertToUserState()
+    }
+
+    suspend fun deleteAccount() {
+        // Required by https://support.google.com/googleplay/android-developer/answer/10144311?sjid=15305664772907419722-EU&visit_id=638626143770061855-2015760141&rd=1#account_deletion
+        firebaseAuthDataSource.deleteMe()
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
     }
 
