@@ -12,5 +12,5 @@ val appKoinModule = module {
     single<DictionaryRepository> { DictionaryRepository(get()) }
     single { ComponentFactory() }
     single { SettingsRepository() }
-    single { AuthRepository() }
+    single { AuthRepository(get()) }
 }

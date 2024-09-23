@@ -41,7 +41,7 @@ actual class FirebaseAuthDataSource(
         return authResult.getResultOfAuth()
     }
 
-    actual suspend fun getUser(): User? = Firebase.auth.currentUser?.let { firebaseUser ->
+    actual fun getUser(): User? = Firebase.auth.currentUser?.let { firebaseUser ->
         User(
             firebaseUser.displayName ?: "",
             firebaseUser.email ?: "",
