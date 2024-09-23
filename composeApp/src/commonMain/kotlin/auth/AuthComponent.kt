@@ -8,6 +8,9 @@ interface AuthComponent {
 
     val state: Value<AuthState>
 
+    fun onLoginChanged(login: String)
+    fun onPasswordChanged(password: String)
+    fun onTermsAccepted(bool: Boolean)
     fun onSignInClicked()
     fun onSignUpClicked()
     fun onGoogleAuthClicked()
@@ -40,10 +43,22 @@ class DefaultAuthComponent(
         TODO("Not yet implemented")
     }
 
+    override fun onLoginChanged(login: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onPasswordChanged(password: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onTermsAccepted(bool: Boolean) {
+        TODO("Not yet implemented")
+    }
 }
 
 data class AuthState(
     val login: String,
     val password: String,
+    val isTermsAccepted: Boolean,
     val isAvailableToLogin: Boolean
 )

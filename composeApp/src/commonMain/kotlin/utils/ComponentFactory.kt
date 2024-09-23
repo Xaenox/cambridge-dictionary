@@ -2,6 +2,8 @@ package utils
 
 import audio.DefaultMediaPlayerComponent
 import audio.MediaPlayerComponent
+import auth.AuthComponent
+import auth.DefaultAuthComponent
 import com.arkivanov.decompose.ComponentContext
 import favorites.DefaultFavoritesComponent
 import favorites.FavoritesComponent
@@ -71,6 +73,15 @@ class ComponentFactory : KoinComponent {
     ): MediaPlayerComponent = DefaultMediaPlayerComponent(
         componentContext = componentContext,
         mediaController = get()
+    )
+
+    fun createAuthComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<AuthComponent.Output>
+    ): AuthComponent = DefaultAuthComponent(
+        componentContext = componentContext,
+        authRepository = get(),
+        onOutput = onOutput
     )
 
 }
