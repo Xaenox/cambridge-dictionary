@@ -2,11 +2,11 @@ package firebase
 
 expect class FirebaseAuthDataSource {
 
-    suspend fun signInWithGoogle(idToken: String?, accessToken: String?)
-    suspend fun signInWithApple()
+    suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User>
+    suspend fun signInWithApple(): Result<User>
 
-    suspend fun signInWithLoginPassword(email: String, password: String)
-    suspend fun signUpWithLoginPassword(email: String, password: String)
+    suspend fun signInWithLoginPassword(email: String, password: String): Result<User>
+    suspend fun signUpWithLoginPassword(email: String, password: String): Result<User>
     suspend fun resetPassword(email: String)
 
     suspend fun getUser(): User?

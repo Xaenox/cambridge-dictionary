@@ -9,3 +9,5 @@ data class User(
         fun mock() = User("Aaa", "test@gmail.com", null)
     }
 }
+
+class AuthError(message: String) : Throwable()
