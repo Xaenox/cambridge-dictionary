@@ -18,11 +18,14 @@ ktor = "2.3.12"
 coroutines = "1.8.1"
 koin = "3.5.6"
 coil = "3.0.0-alpha10"
+playServicesAuth = "21.2.0"
 
 [libraries]
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-common = { module = "com.google.firebase:firebase-common" }
 firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
+
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }

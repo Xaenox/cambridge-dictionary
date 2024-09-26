@@ -89,15 +89,12 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             Text("Read more", color = Color.Blue)
         }
 
-        Button(
-            onClick = { component.onGoogleAuthClicked() },
-            colors = buttonColors(containerColor = Color.LightGray),
+        GoogleLoginButton(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp)
-        ) {
-            Text("Continue with Google")
-        }
+                .padding(bottom = 8.dp),
+            onResponse = component::onGoogleAuthClicked
+        )
 
         Button(
             onClick = { component.onSignInClicked() },

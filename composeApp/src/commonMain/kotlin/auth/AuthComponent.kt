@@ -2,7 +2,11 @@ package auth
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
 import utils.OnOutput
+import utils.componentScope
 
 interface AuthComponent {
 
@@ -13,7 +17,7 @@ interface AuthComponent {
     fun onTermsAccepted(bool: Boolean)
     fun onSignInClicked()
     fun onSignUpClicked()
-    fun onGoogleAuthClicked()
+    fun onGoogleAuthClicked(googleSignInData: GoogleSignInData)
 
     sealed interface Output {
         data object OnBackPressed : Output
@@ -39,8 +43,10 @@ class DefaultAuthComponent(
         TODO("Not yet implemented")
     }
 
-    override fun onGoogleAuthClicked() {
-        TODO("Not yet implemented")
+    override fun onGoogleAuthClicked(googleSignInData: GoogleSignInData) {
+        componentScope.launch(Dispatchers.IO) {
+            authRepository.signInWithGoogle(googleSignInData.idToken, googleSignInData.accessToken)
+        }
     }
 
     override fun onLoginChanged(login: String) {
