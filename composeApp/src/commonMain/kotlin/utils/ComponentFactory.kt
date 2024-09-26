@@ -81,6 +81,7 @@ class ComponentFactory : KoinComponent {
     ): AuthComponent = DefaultAuthComponent(
         componentContext = componentContext,
         authRepository = get(),
+        googleAuthUiProvider = get(),
         onOutput = onOutput
     )
 

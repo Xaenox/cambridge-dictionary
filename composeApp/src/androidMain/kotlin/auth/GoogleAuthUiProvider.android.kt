@@ -1,49 +1,70 @@
 package auth
 
-import android.app.Activity
+import android.content.Context
 import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
+import androidx.credentials.Credential
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 
-@Composable
-internal actual fun GoogleLoginButton(
-    onResponse: (GoogleSignInData) -> Unit,
-    modifier: Modifier
+actual class GoogleAuthUiProvider(
+    private val activityContext: Context,
+    private val credentialManager: CredentialManager,
+    private val credentials: GoogleAuthCredentials,
 ) {
-    val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-        .requestIdToken("1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com")
-        .requestEmail()
-        .build()
 
-    val activity = LocalContext.current as Activity
-    // Should we change it to https://developer.android.com/identity/sign-in/credential-manager-siwg ?
-    // No compose implementation yet..
-    val googleSignInClient = GoogleSignIn.getClient(activity, gso)
-
-    val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            try {
-                val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-                val account = task.getResult(ApiException::class.java)
-
-                if (account.idToken != null && account.serverAuthCode != null) {
-                    onResponse(GoogleSignInData(account.idToken!!, account.serverAuthCode!!))
-                }
-            } catch (e: ApiException) {
-                // Add exception broadcast
-
-                Log.w("TAG", "Google sign in failed", e)
-            }
+    actual suspend fun signIn(): GoogleSignInData? {
+        return try {
+            val credential = credentialManager.getCredential(
+                context = activityContext,
+                request = getCredentialRequest()
+            ).credential
+            getGoogleUserFromCredential(credential)
+        } catch (e: GetCredentialException) {
+            Log.e("GoogleAuthUiProvider", "error: ${e.message}")
+            null
+        } catch (e: NullPointerException) {
+            null
         }
+    }
 
-    GoogleButtonUI(
-        modifier = modifier,
-        onClick = { launcher.launch(googleSignInClient.signInIntent) },
-    )
+    private fun getGoogleUserFromCredential(credential: Credential): GoogleSignInData? {
+        return when {
+            credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {
+                try {
+                    val googleIdTokenCredential =
+                        GoogleIdTokenCredential.createFrom(credential.data)
+                    GoogleSignInData(
+                        idToken = googleIdTokenCredential.idToken,
+                    )
+                } catch (e: GoogleIdTokenParsingException) {
+                    Log.e(
+                        "GoogleAuthUiProvider",
+                        "Received an invalid google id token response: ${e.message}"
+                    )
+                    null
+                }
+            }
+
+            else -> null
+        }
+    }
+
+    private fun getCredentialRequest(): GetCredentialRequest {
+        return GetCredentialRequest.Builder()
+            .addCredentialOption(getGoogleIdOption(serverClientId = credentials.serverId))
+            .build()
+    }
+
+    private fun getGoogleIdOption(serverClientId: String): GetGoogleIdOption {
+        return GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setAutoSelectEnabled(true)
+            .setServerClientId(serverClientId)
+            .build()
+    }
 }

@@ -2,7 +2,7 @@ package firebase
 
 actual class FirebaseAuthDataSource {
 
-    actual suspend fun getUser(): User? = User.mock()
+    actual fun getUser(): User? = User.mock()
 
     actual suspend fun logout() {
     }

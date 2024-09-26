@@ -11,7 +11,7 @@ class AuthRepository(
     val userState =
         MutableStateFlow<UserState>(firebaseAuthDataSource.getUser().convertToUserState())
 
-    suspend fun signInWithGoogle(idToken: String, accessToken: String) {
+    suspend fun signInWithGoogle(idToken: String, accessToken: String?) {
         userState.value = firebaseAuthDataSource.signInWithGoogle(idToken, accessToken).getOrNull()
             .convertToUserState()
     }

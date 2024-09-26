@@ -4,6 +4,8 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.componentScope
@@ -12,12 +14,12 @@ interface AuthComponent {
 
     val state: Value<AuthState>
 
-    fun onLoginChanged(login: String)
-    fun onPasswordChanged(password: String)
-    fun onTermsAccepted(bool: Boolean)
+    fun onLoginChanged(value: String)
+    fun onPasswordChanged(value: String)
+    fun onTermsAccepted(value: Boolean)
     fun onSignInClicked()
     fun onSignUpClicked()
-    fun onGoogleAuthClicked(googleSignInData: GoogleSignInData)
+    fun onGoogleAuthClicked()
 
     sealed interface Output {
         data object OnBackPressed : Output
@@ -29,36 +31,51 @@ interface AuthComponent {
 class DefaultAuthComponent(
     componentContext: ComponentContext,
     private val authRepository: AuthRepository,
+    private val googleAuthUiProvider: GoogleAuthUiProvider,
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
-    override val state: Value<AuthState>
-        get() = TODO("Not yet implemented")
+    override val state: Value<AuthState> = combine(
+        login,
+        password,
+        terms
+    ) {
+        // TODO: state
+    }
+
+    private val password = MutableStateFlow<String>("")
+    private val login = MutableStateFlow<String>("")
+    private val terms = MutableStateFlow<Boolean>(false)
 
     override fun onSignInClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onSignUpClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onGoogleAuthClicked(googleSignInData: GoogleSignInData) {
         componentScope.launch(Dispatchers.IO) {
-            authRepository.signInWithGoogle(googleSignInData.idToken, googleSignInData.accessToken)
+            authRepository.signInWithLoginPassword(login.value, password.value)
         }
     }
 
-    override fun onLoginChanged(login: String) {
-        TODO("Not yet implemented")
+    override fun onSignUpClicked() {
+        componentScope.launch(Dispatchers.IO) {
+            authRepository.signUpWithLoginPassword(login.value, password.value)
+        }
     }
 
-    override fun onPasswordChanged(password: String) {
-        TODO("Not yet implemented")
+    override fun onGoogleAuthClicked() {
+        componentScope.launch(Dispatchers.IO) {
+            val googleSignInData = googleAuthUiProvider.signIn()
+            googleSignInData?.let { authRepository.signInWithGoogle(it.idToken, null) }
+        }
     }
 
-    override fun onTermsAccepted(bool: Boolean) {
-        TODO("Not yet implemented")
+    override fun onLoginChanged(value: String) {
+        login.value = value
+    }
+
+    override fun onPasswordChanged(value: String) {
+        password.value = value
+    }
+
+    override fun onTermsAccepted(value: Boolean) {
+        terms.value = value
     }
 }
 

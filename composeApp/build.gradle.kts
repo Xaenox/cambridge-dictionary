@@ -48,6 +48,8 @@ kotlin {
             implementation(libs.firebase.common)
             implementation(libs.firebase.firestore)
             implementation(libs.play.services.auth)
+            implementation(libs.androidx.credentials)
+            implementation(libs.googleid)
         }
         commonMain.dependencies {
             implementation(compose.runtime)

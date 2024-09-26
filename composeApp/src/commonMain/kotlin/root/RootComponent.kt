@@ -132,6 +132,9 @@ class DefaultRootComponent(
             SettingsComponent.Output.OnManageAccountClicked -> TODO()
             SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
+            SettingsComponent.Output.OnAuthClicked -> navigation.push(
+                Config.Auth
+            )
         }
     }
 
