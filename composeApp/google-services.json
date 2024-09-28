@@ -29,6 +29,13 @@
             {
               "client_id": "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "1044255754393-jvh34efgdhqibe5eb8iuhjhlne8pgoog.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "dev.xaenox.dictionary"
+              }
             }
           ]
         }

@@ -4,6 +4,7 @@ import App
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import auth.GoogleAuthUiProvider
 import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
@@ -28,7 +29,10 @@ class MainActivity : ComponentActivity(), KoinComponent {
     private fun initFirebase() {
         Firebase.initialize(this)
         loadKoinModules(module {
+            // Depends on Activity context
+
             factory { FirebaseAuthDataSource(this@MainActivity) }
+            factory { GoogleAuthUiProvider(this@MainActivity, get(), get()) }
         })
     }
 }

@@ -129,7 +129,9 @@ class DefaultRootComponent(
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.OnManageAccountClicked -> TODO()
+            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
+                Config.Auth
+            )
             SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
             SettingsComponent.Output.OnAuthClicked -> navigation.push(

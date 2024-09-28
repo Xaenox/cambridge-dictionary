@@ -1,11 +1,11 @@
 package auth
 
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.componentScope
@@ -35,17 +35,12 @@ class DefaultAuthComponent(
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
-    override val state: Value<AuthState> = combine(
-        login,
-        password,
-        terms
-    ) {
-        // TODO: state
-    }
-
     private val password = MutableStateFlow<String>("")
     private val login = MutableStateFlow<String>("")
     private val terms = MutableStateFlow<Boolean>(false)
+
+    override val state: MutableValue<AuthState> =
+        MutableValue<AuthState>(AuthState("", "", false, false))
 
     override fun onSignInClicked() {
         componentScope.launch(Dispatchers.IO) {
