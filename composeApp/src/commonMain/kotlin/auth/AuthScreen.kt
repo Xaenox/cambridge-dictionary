@@ -33,7 +33,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
@@ -64,30 +64,33 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 .padding(bottom = 8.dp)
         )
 
-        TextButton(onClick = { /* TODO */ }) {
-            Text("Forgot password?", color = Color.Blue)
+        TextButton(
+            onClick = { component.onPasswordReset() },
+            modifier = Modifier.padding(start = 24.dp)
+        ) {
+            Text("Forgot password?", color = Color.Gray)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text("Lorem ipsum dolor sit amet", modifier = Modifier.padding(bottom = 4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Read more", color = Color.Gray)
+            Checkbox(
+                checked = state.value.isTermsAccepted,
+                onCheckedChange = { component.onTermsAccepted(it) }
+            )
+        }
         Text(
             "By continuing, you agree to our terms of service",
             textAlign = TextAlign.Center,
             fontSize = 12.sp
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = state.value.isTermsAccepted,
-                onCheckedChange = { component.onTermsAccepted(it) }
-            )
-            Text("Read more", color = Color.Blue)
-        }
 
         Button(
             onClick = { component.onGoogleAuthClicked() },

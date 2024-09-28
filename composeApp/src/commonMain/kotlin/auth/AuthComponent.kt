@@ -17,6 +17,7 @@ interface AuthComponent {
     fun onLoginChanged(value: String)
     fun onPasswordChanged(value: String)
     fun onTermsAccepted(value: Boolean)
+    fun onPasswordReset()
     fun onSignInClicked()
     fun onSignUpClicked()
     fun onGoogleAuthClicked()
@@ -51,6 +52,12 @@ class DefaultAuthComponent(
     override fun onSignUpClicked() {
         componentScope.launch(Dispatchers.IO) {
             authRepository.signUpWithLoginPassword(login.value, password.value)
+        }
+    }
+
+    override fun onPasswordReset() {
+        componentScope.launch(Dispatchers.IO) {
+            authRepository.passwordReset(login.value)
         }
     }
 

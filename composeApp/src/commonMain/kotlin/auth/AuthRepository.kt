@@ -33,6 +33,10 @@ class AuthRepository(
                 .convertToUserState()
     }
 
+    suspend fun passwordReset(email: String) {
+        firebaseAuthDataSource.resetPassword(email)
+    }
+
     suspend fun logout() {
         firebaseAuthDataSource.logout()
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
