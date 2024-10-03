@@ -3,6 +3,7 @@ package dev.hut.dictionary
 import android.app.Application
 import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
+import firebase.FirebaseFirestoreDataSource
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -31,4 +32,5 @@ val androidModule = module {
         )
     }
     factory { CredentialManager.create(get()) }
+    single { FirebaseFirestoreDataSource() }
 }

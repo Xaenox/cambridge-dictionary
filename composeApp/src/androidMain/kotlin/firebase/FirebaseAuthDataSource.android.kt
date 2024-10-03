@@ -43,6 +43,7 @@ actual class FirebaseAuthDataSource(
 
     actual fun getUser(): User? = Firebase.auth.currentUser?.let { firebaseUser ->
         User(
+            firebaseUser.uid,
             firebaseUser.displayName ?: "",
             firebaseUser.email ?: "",
             firebaseUser.photoUrl?.encodedPath
@@ -64,6 +65,7 @@ actual class FirebaseAuthDataSource(
     private fun AuthResult.getResultOfAuth(): Result<User> = user?.let { firebaseUser ->
         Result.success(
             User(
+                firebaseUser.uid,
                 firebaseUser.displayName ?: "",
                 firebaseUser.email ?: "",
                 firebaseUser.photoUrl?.encodedPath

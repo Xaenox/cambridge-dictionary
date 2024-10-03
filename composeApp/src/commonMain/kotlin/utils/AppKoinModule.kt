@@ -8,9 +8,9 @@ import settings.SettingsRepository
 
 
 val appKoinModule = module {
-    single<LocalStorage> { LocalStorage() }
-    single<DictionaryRepository> { DictionaryRepository(get()) }
+    single { LocalStorage() }
+    single { DictionaryRepository(get()) }
     single { ComponentFactory() }
     single { SettingsRepository() }
-    single { AuthRepository(get()) }
+    single { AuthRepository(get(), get()) }
 }

@@ -1,24 +1,30 @@
 package auth
 
 import firebase.FirebaseAuthDataSource
+import firebase.FirebaseFirestoreDataSource
 import firebase.User
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class AuthRepository(
-    private val firebaseAuthDataSource: FirebaseAuthDataSource
+    private val firebaseAuthDataSource: FirebaseAuthDataSource,
+    private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource
 ) {
 
-    val userState =
-        MutableStateFlow<UserState>(firebaseAuthDataSource.getUser().convertToUserState())
+    val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
 
     suspend fun signInWithGoogle(idToken: String, accessToken: String?) {
-        userState.value = firebaseAuthDataSource.signInWithGoogle(idToken, accessToken).getOrNull()
-            .convertToUserState()
+        firebaseAuthDataSource.signInWithGoogle(idToken, accessToken).getOrNull()?.let {
+            userState.value = it.convertToUserState()
+            it.addToFirestore()
+        }
     }
 
     suspend fun signInWithApple() {
         error("Add apple implementation")
-        userState.value = firebaseAuthDataSource.signInWithApple().getOrNull().convertToUserState()
+        firebaseAuthDataSource.signInWithApple().getOrNull()?.let {
+            userState.value = it.convertToUserState()
+            it.addToFirestore()
+        }
     }
 
     suspend fun signInWithLoginPassword(email: String, password: String) {
@@ -28,9 +34,10 @@ class AuthRepository(
     }
 
     suspend fun signUpWithLoginPassword(email: String, password: String) {
-        userState.value =
-            firebaseAuthDataSource.signUpWithLoginPassword(email, password).getOrNull()
-                .convertToUserState()
+        firebaseAuthDataSource.signUpWithLoginPassword(email, password).getOrNull()?.let {
+            userState.value = it.convertToUserState()
+            it.addToFirestore()
+        }
     }
 
     suspend fun passwordReset(email: String) {
@@ -46,6 +53,10 @@ class AuthRepository(
         // Required by https://support.google.com/googleplay/android-developer/answer/10144311?sjid=15305664772907419722-EU&visit_id=638626143770061855-2015760141&rd=1#account_deletion
         firebaseAuthDataSource.deleteMe()
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
+    }
+
+    private suspend fun User.addToFirestore() {
+        firebaseFirestoreDataSource.add("user", id, mapOf("name" to name, "email" to email))
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

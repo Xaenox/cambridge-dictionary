@@ -5,12 +5,12 @@ import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.tasks.await
 
 actual class FirebaseFirestoreDataSource {
-    actual suspend fun add(collection: String, data: Any) {
-        Firebase.firestore.collection(collection).add(data).await()
+    actual suspend fun add(collection: String, document: String, data: Any) {
+        Firebase.firestore.collection(collection).document(document).set(data).await()
     }
 
-    actual suspend fun update(collection: String, id: String, data: Any) {
-        Firebase.firestore.collection(collection).document().update(mapOf(id to data)).await()
+    actual suspend fun update(collection: String, document: String, data: Map<String, Any>) {
+        Firebase.firestore.collection(collection).document(document).update(data)
     }
 
     actual suspend fun get(collection: String): Any? {
