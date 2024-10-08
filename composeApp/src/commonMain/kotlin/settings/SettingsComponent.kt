@@ -32,6 +32,7 @@ interface SettingsComponent {
         data object OnManageAccountClicked : Output
         data object OnUpgradeToPremiumClicked : Output
         data object OnNotificationClicked : Output
+        data object OnAuthClicked : Output
     }
 
 }
@@ -85,6 +86,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onLogoutClicked() {
+        onOutput(SettingsComponent.Output.OnAuthClicked)
         componentScope.launch {
             settingsRepository.logOut()
         }

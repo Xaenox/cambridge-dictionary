@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "1044255754393",
+    "project_id": "cambridge-dictionary-ba0a2",
+    "storage_bucket": "cambridge-dictionary-ba0a2.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1044255754393:android:524e108e8f2654fe4cd008",
+        "android_client_info": {
+          "package_name": "dev.xaenox.dictionary"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAClgeOGh_elTbSR3fHIIvn8iz9yrjrBQg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1044255754393-jvh34efgdhqibe5eb8iuhjhlne8pgoog.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "dev.xaenox.dictionary"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

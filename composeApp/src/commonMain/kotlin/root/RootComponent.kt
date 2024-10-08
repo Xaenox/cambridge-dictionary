@@ -1,5 +1,6 @@
 package root
 
+import auth.AuthComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -38,6 +39,8 @@ interface RootComponent {
         data class Search(val component: SearchComponent) : Child()
 
         data class WordDetails(val component: WordDetailsComponent) : Child()
+
+        data class Auth(val component: AuthComponent) : Child()
     }
 
 }
@@ -108,13 +111,32 @@ class DefaultRootComponent(
                 onOutput = ::onWordDetailsOutput
             )
         )
+
+        Config.Auth -> RootComponent.Child.Auth(
+            componentFactory.createAuthComponent(
+                componentContext = componentContext,
+                onOutput = ::onAuthOutput
+            )
+        )
+    }
+
+    private fun onAuthOutput(output: AuthComponent.Output) {
+        when (output) {
+            AuthComponent.Output.OnBackPressed -> navigation.pop()
+            AuthComponent.Output.OnLoginFinished -> navigation.pop()
+        }
     }
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.OnManageAccountClicked -> TODO()
+            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
+                Config.Auth
+            )
             SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
+            SettingsComponent.Output.OnAuthClicked -> navigation.push(
+                Config.Auth
+            )
         }
     }
 
@@ -172,5 +194,8 @@ class DefaultRootComponent(
 
         @Serializable
         data class WordDetails(val word: String) : Config()
+
+        @Serializable
+        data object Auth : Config()
     }
 }

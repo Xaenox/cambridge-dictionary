@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.google.services)
     alias(libs.plugins.kotlinxSerialization)
 }
 
@@ -18,7 +19,7 @@ kotlin {
         }
     }
 
-    val xcframeworkName = "cambridge-dictionary"
+    val xcframeworkName = "dictionary"
     val xcf = XCFramework(xcframeworkName)
 
     listOf(
@@ -28,7 +29,7 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = xcframeworkName
-            binaryOption("bundleId", "dev.hut.dictionary.${xcframeworkName}")
+            binaryOption("bundleId", "dev.xaenox.${xcframeworkName}")
             xcf.add(this)
             isStatic = true
         }
@@ -42,6 +43,13 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
+            implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.2.0")) // Move to libs.versions
+            implementation(libs.firebase.auth)
+            implementation(libs.firebase.common)
+            implementation(libs.firebase.firestore)
+            implementation(libs.play.services.auth)
+            implementation(libs.androidx.credentials)
+            implementation(libs.googleid)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -77,7 +85,7 @@ android {
     sourceSets["main"].resources.srcDirs("src/commonMain/resources")
 
     defaultConfig {
-        applicationId = "dev.hut.dictionary"
+        applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

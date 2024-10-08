@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import auth.AuthScreen
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import favorites.FavoritesContent
 import home.HomeContent
@@ -92,6 +93,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         is RootComponent.Child.Settings -> SettingsContent(child.component)
                         is RootComponent.Child.Search -> SearchContent(child.component)
                         is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
+                        is RootComponent.Child.Auth -> AuthScreen(child.component)
                     }
                 }
             }
