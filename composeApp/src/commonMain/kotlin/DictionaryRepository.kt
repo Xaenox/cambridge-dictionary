@@ -3,7 +3,8 @@ import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
 import search.Filter
-import search.SearchResult
+import search.SearchResultList
+import search.api.convertToSearchResults
 import word.api.convertToWordDetails
 
 class DictionaryRepository(
@@ -11,27 +12,8 @@ class DictionaryRepository(
     private val remoteStorage: RemoteStorage
 ) {
 
-    suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
-        return listOf(
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-        )
+    suspend fun search(query: String, filter: List<Filter>): SearchResultList {
+        return remoteStorage.search(query).convertToSearchResults()
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
