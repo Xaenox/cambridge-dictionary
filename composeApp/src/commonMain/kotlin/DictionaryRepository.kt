@@ -1,12 +1,14 @@
 import favorites.Favorites
 import home.DailyQuiz
 import home.WordOfTheDay
+import home.api.convertToWordOfTheDay
 import search.Filter
 import search.SearchResult
 import word.WordDetails
 
 class DictionaryRepository(
-    private val localStorage: LocalStorage
+    private val localStorage: LocalStorage,
+    private val remoteStorage: RemoteStorage
 ) {
 
     suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
@@ -50,11 +52,7 @@ class DictionaryRepository(
     }
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
-        return WordOfTheDay(
-            word = "flabbergast",
-            explanation = "to surprise someone so much that they do not know what to say or do",
-            type = "verb"
-        )
+        return remoteStorage.getWordOfTheDay().convertToWordOfTheDay()
     }
 
     suspend fun getFavorites(): List<Favorites> {
