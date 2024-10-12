@@ -4,7 +4,7 @@ import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
 import search.Filter
 import search.SearchResult
-import word.WordDetails
+import word.api.convertToWordDetails
 
 class DictionaryRepository(
     private val localStorage: LocalStorage,
@@ -72,6 +72,9 @@ class DictionaryRepository(
     }
 
     // Combine data from remote and from local storage
-    suspend fun getWordDetails(word: String) = WordDetails.mockWord()
+    suspend fun getWordDetails(word: String) =
+        remoteStorage.getWordDetails(word).convertToWordDetails(
+            localStorage.checkIsInFavorites(word)
+        )
 
 }
