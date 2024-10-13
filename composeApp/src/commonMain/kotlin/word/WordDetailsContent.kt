@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,10 +42,10 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Box {
+        Box(Modifier.padding(top = 16.dp)) {
             Icon(
                 imageVector = IconBack,
                 contentDescription = "Back",
@@ -132,23 +130,25 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
         DictionaryButton("Add to favorites") {
             component.onAddToFavoriteClicked()
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
 
 @Composable
 private fun ExamplesOfWord(word: String, examples: List<WordUsageExamples>) {
-    Text(
-        text = "Examples of $word",
-        fontSize = 24.sp,
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold
-    )
+    Column {
+        Text(
+            text = "Examples of $word",
+            fontSize = 24.sp,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
 
-    Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-    LazyColumn {
-        items(examples) { wordUsage ->
+        examples.forEach { wordUsage ->
             ExampleSentence(
                 sentence = wordUsage.sentence,
                 date = wordUsage.formattedDate(),

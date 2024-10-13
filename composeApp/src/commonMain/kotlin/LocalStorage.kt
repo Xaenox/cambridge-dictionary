@@ -1,4 +1,9 @@
-class LocalStorage {
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+
+class LocalStorage(
+    private val favoritesStore: DataStore<Preferences>
+) {
 
     suspend fun saveWordToHistory(word: String) {
 
