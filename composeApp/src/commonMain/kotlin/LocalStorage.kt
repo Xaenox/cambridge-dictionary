@@ -16,4 +16,16 @@ class LocalStorage(
 
     suspend fun checkIsInFavorites(word: String) = false
 
+    suspend fun addToFavorites(word: String) {
+
+    }
+
+    suspend fun removeFromFavorites(word: String) {
+
+    }
+
+    suspend fun getAllFavorites(): List<String> {
+
+    }
+
 }

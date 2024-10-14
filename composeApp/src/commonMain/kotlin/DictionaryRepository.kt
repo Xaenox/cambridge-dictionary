@@ -38,19 +38,15 @@ class DictionaryRepository(
     }
 
     suspend fun getFavorites(): List<Favorites> {
-        val list = mutableListOf<Favorites>()
-        repeat(10) {
-            list.add(Favorites.mock())
-        }
-        return list
+        return localStorage.getAllFavorites()
     }
 
     suspend fun addToFavorite(word: String) {
-        // add to local storage
+        localStorage.addToFavorites(word)
     }
 
     suspend fun removeFromFavorite(word: String) {
-        // remove from local storage
+        localStorage.removeFromFavorites(word)
     }
 
     // Combine data from remote and from local storage
