@@ -58,14 +58,18 @@ class DefaultWordDetailsComponent(
 
     override fun onAddToFavoriteClicked() {
         componentScope.safeLaunch {
-            dictionaryRepository.addToFavorite(word)
+            dictionaryRepository.addToFavorite(
+                word,
+                wordDetails.value.type,
+                wordDetails.value.pronounce
+            )
             updateWord()
         }
     }
 
     override fun onRemoveFromFavoriteClicked() {
         componentScope.safeLaunch {
-            dictionaryRepository.addToFavorite(word)
+            dictionaryRepository.removeFromFavorite(word)
             updateWord()
         }
     }

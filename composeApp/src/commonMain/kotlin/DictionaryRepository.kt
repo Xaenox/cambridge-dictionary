@@ -41,8 +41,8 @@ class DictionaryRepository(
         return localStorage.getAllFavorites()
     }
 
-    suspend fun addToFavorite(word: String) {
-        localStorage.addToFavorites(word)
+    suspend fun addToFavorite(word: String, type: String, pronounceURI: String) {
+        localStorage.addToFavorites(Favorites(word, type, pronounceURI))
     }
 
     suspend fun removeFromFavorite(word: String) {

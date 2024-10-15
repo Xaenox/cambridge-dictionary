@@ -17,6 +17,7 @@ googleid = "1.1.1"
 junit = "4.13.2"
 kotlin = "2.0.0"
 decompose = "3.1.0"
+kotlinxSerializationJson = "1.7.3"
 ktor = "3.0.0"
 coroutines = "1.9.0"
 koin = "3.5.6"
@@ -30,6 +31,7 @@ firebase-common = { module = "com.google.firebase:firebase-common" }
 firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
 
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 
