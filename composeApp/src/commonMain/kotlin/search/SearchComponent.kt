@@ -44,7 +44,10 @@ class DefaultSearchComponent(
     private var searchJob: Job? = null
 
     override fun onSearchResultClicked(result: SearchResult) {
-        onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
+        componentScope.safeLaunch {
+            dictionaryRepository.storeToLatestSearch(result.word)
+            onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
+        }
     }
 
     override fun onSearchQueryChanged(query: String) {

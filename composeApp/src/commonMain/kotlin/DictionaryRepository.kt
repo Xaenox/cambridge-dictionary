@@ -16,6 +16,10 @@ class DictionaryRepository(
         return remoteStorage.search(query).convertToSearchResults()
     }
 
+    suspend fun storeToLatestSearch(word: String) {
+        localStorage.storeToLatestSearch(word)
+    }
+
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
         return localStorage.getLatestWords().take(amountOfWords)
     }

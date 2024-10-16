@@ -12,15 +12,28 @@ import kotlinx.serialization.json.Json
 class LocalStorage(
     private val store: DataStore<Preferences>
 ) {
-    val favoriteKey = stringSetPreferencesKey("DictionaryAppListOfFavorites")
+    private val favoriteKey = stringSetPreferencesKey("DictionaryAppListOfFavorites")
+    private val searchHistoryKey = stringPreferencesKey("DictionaryAppListOfSearches")
 
-    suspend fun saveWordToHistory(word: String) {
-
+    suspend fun storeToLatestSearch(word: String) {
+        store.edit {
+            val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
+                Json.decodeFromString<ArrayDeque<String>>(encodedQueue)
+            } ?: ArrayDeque()
+            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeLast()
+            queueSearch.addFirst(word)
+            it[searchHistoryKey] = Json.encodeToString(queueSearch)
+        }
     }
 
     suspend fun getLatestWords(): List<String> {
         // return history sorted by date of adding
-        return listOf("test", "oblivion", "viper")
+        return store.data.map {
+            val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
+                Json.decodeFromString<ArrayDeque<String>>(encodedQueue)
+            } ?: ArrayDeque()
+            queueSearch.toList()
+        }.last()
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
@@ -62,6 +75,10 @@ class LocalStorage(
                 }
             } ?: emptyList()
         }.last()
+    }
+
+    companion object {
+        private const val MAX_HISTORY_SIZE = 50
     }
 
 }
