@@ -21,6 +21,7 @@ interface AuthComponent {
     fun onSignInClicked()
     fun onSignUpClicked()
     fun onGoogleAuthClicked()
+    fun onAppleAuthClicked()
 
     sealed interface Output {
         data object OnBackPressed : Output
@@ -59,6 +60,10 @@ class DefaultAuthComponent(
         componentScope.launch(Dispatchers.IO) {
             authRepository.passwordReset(login.value)
         }
+    }
+
+    override fun onAppleAuthClicked() {
+        TODO("Not yet implemented")
     }
 
     override fun onGoogleAuthClicked() {
