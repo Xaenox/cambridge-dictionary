@@ -1,8 +1,6 @@
 package root
 
-import IconFavorite
-import IconHome
-import IconSettings
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import auth.AuthScreen
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import components.icons.Favorites
+import components.icons.FavoritesSelected
+import components.icons.Home
+import components.icons.HomeSelected
+import components.icons.Settings
+import components.icons.SettingsSelected
 import favorites.FavoritesContent
 import home.HomeContent
 import search.SearchContent
@@ -51,15 +55,19 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         NavigationBarItem(
                             icon = {
                                 when (screensBottom.name) {
-                                    "Home" -> Icon(IconHome, contentDescription = "home")
+                                    "Home" -> Icon(
+                                        if (screensBottom.isSelected) HomeSelected else Home,
+                                        contentDescription = "Home"
+                                    )
+
                                     "Favorites" -> Icon(
-                                        IconFavorite,
+                                        if (screensBottom.isSelected) FavoritesSelected else Favorites,
                                         contentDescription = "Favorites"
                                     )
 
                                     "Settings" -> Icon(
-                                        IconSettings,
-                                        contentDescription = "settings"
+                                        if (screensBottom.isSelected) SettingsSelected else Settings,
+                                        contentDescription = "Settings"
                                     )
                                 }
                             },
