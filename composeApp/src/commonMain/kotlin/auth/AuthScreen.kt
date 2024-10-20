@@ -106,7 +106,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             modifier = Modifier.align(Alignment.BottomCenter),
             ) {
             Button(
-                onClick = { component.onSignUpClicked() },
+                onClick = { component.onLoginClicked() },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A73E8)),
                 shape = RoundedCornerShape(30.dp),
                 modifier = Modifier
