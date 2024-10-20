@@ -40,7 +40,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val screens by remember {
         mutableStateOf(
             listOf(
-                BottomSheetElement("Home", component::openHome, false),
+                BottomSheetElement("Home", component::openHome, true),
                 BottomSheetElement("Favorites", component::openFavorites, false),
                 BottomSheetElement("Settings", component::openSettings, false),
             )
@@ -81,6 +81,8 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                             selected = selectedItem == index,
                             onClick = {
                                 selectedItem = index
+                                screens.forEach { it.isSelected = false }
+                                screens[index].isSelected = true
                                 screensBottom.openScreen()
                             },
                         )
@@ -106,6 +108,5 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 }
             }
         })
-
 
 }
