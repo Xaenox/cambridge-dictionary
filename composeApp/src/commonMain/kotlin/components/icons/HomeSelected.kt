@@ -15,8 +15,8 @@ public val HomeSelected: ImageVector
         if (_homeSelected != null) {
             return _homeSelected!!
         }
-        _homeSelected = Builder(name = "HomeSelected", defaultWidth = 18.0.dp, defaultHeight =
-                19.0.dp, viewportWidth = 18.0f, viewportHeight = 19.0f).apply {
+        _homeSelected = Builder(name = "HomeSelected", defaultWidth = 24.0.dp, defaultHeight =
+                24.0.dp, viewportWidth = 18.0f, viewportHeight = 19.0f).apply {
             path(fill = SolidColor(Color(0xFF121217)), stroke = null, strokeLineWidth = 0.0f,
                     strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
                     pathFillType = EvenOdd) {
