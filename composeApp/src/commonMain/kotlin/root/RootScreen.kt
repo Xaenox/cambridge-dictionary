@@ -37,6 +37,7 @@ import word.WordDetailsContent
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     var selectedItem by remember { mutableIntStateOf(0) }
+    var isBottomBarHidden by remember { mutableIntStateOf(0) }
     val screens by remember {
         mutableStateOf(
             listOf(
@@ -48,48 +49,49 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     }
     Scaffold(
         bottomBar = {
-            BottomAppBar(
-                modifier = Modifier.fillMaxWidth(),
-                actions = {
-                    screens.forEachIndexed { index, screensBottom ->
-                        NavigationBarItem(
-                            icon = {
-                                when (screensBottom.name) {
-                                    "Home" -> Icon(
-                                        if (screensBottom.isSelected) HomeSelected else Home,
-                                        contentDescription = "Home"
-                                    )
+            if (isBottomBarHidden == 0)
+                BottomAppBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    actions = {
+                        screens.forEachIndexed { index, screensBottom ->
+                            NavigationBarItem(
+                                icon = {
+                                    when (screensBottom.name) {
+                                        "Home" -> Icon(
+                                            if (screensBottom.isSelected) HomeSelected else Home,
+                                            contentDescription = "Home"
+                                        )
 
-                                    "Favorites" -> Icon(
-                                        if (screensBottom.isSelected) FavoritesSelected else Favorites,
-                                        contentDescription = "Favorites"
-                                    )
+                                        "Favorites" -> Icon(
+                                            if (screensBottom.isSelected) FavoritesSelected else Favorites,
+                                            contentDescription = "Favorites"
+                                        )
 
-                                    "Settings" -> Icon(
-                                        if (screensBottom.isSelected) SettingsSelected else Settings,
-                                        contentDescription = "Settings"
+                                        "Settings" -> Icon(
+                                            if (screensBottom.isSelected) SettingsSelected else Settings,
+                                            contentDescription = "Settings"
+                                        )
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = screensBottom.name,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Light
                                     )
-                                }
-                            },
-                            label = {
-                                Text(
-                                    text = screensBottom.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Light
-                                )
-                            },
-                            selected = selectedItem == index,
-                            onClick = {
-                                selectedItem = index
-                                screens.forEach { it.isSelected = false }
-                                screens[index].isSelected = true
-                                screensBottom.openScreen()
-                            },
-                        )
+                                },
+                                selected = selectedItem == index,
+                                onClick = {
+                                    // Move to RootComponent and bottom app bar state. Avoid logic in UI
+                                    selectedItem = index
+                                    screens.forEach { it.isSelected = false }
+                                    screens[index].isSelected = true
+                                    screensBottom.openScreen()
+                                },
+                            )
+                        }
                     }
-                }
-            )
-
+                )
         },
         content = { innerpadding ->
             Column(modifier = Modifier.padding(innerpadding)) {
@@ -98,12 +100,35 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     modifier = modifier.background(Color.White),
                 ) {
                     when (val child = it.instance) {
-                        is RootComponent.Child.Home -> HomeContent(child.component)
-                        is RootComponent.Child.Favorites -> FavoritesContent(child.component)
-                        is RootComponent.Child.Settings -> SettingsContent(child.component)
-                        is RootComponent.Child.Search -> SearchContent(child.component)
-                        is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
-                        is RootComponent.Child.Auth -> AuthScreen(child.component)
+                        is RootComponent.Child.Home -> {
+                            HomeContent(child.component)
+                            isBottomBarHidden = 0
+                        }
+
+                        is RootComponent.Child.Favorites -> {
+                            FavoritesContent(child.component)
+                            isBottomBarHidden = 0
+                        }
+
+                        is RootComponent.Child.Settings -> {
+                            SettingsContent(child.component)
+                            isBottomBarHidden = 0
+                        }
+
+                        is RootComponent.Child.Search -> {
+                            SearchContent(child.component)
+                            isBottomBarHidden = 0
+                        }
+
+                        is RootComponent.Child.WordDetails -> {
+                            WordDetailsContent(child.component)
+                            isBottomBarHidden = 1
+                        }
+
+                        is RootComponent.Child.Auth -> {
+                            AuthScreen(child.component)
+                            isBottomBarHidden = 1
+                        }
                     }
                 }
             }
