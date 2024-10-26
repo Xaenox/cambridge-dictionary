@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import auth.AuthScreen
 import com.arkivanov.decompose.extensions.compose.stack.Children
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.icons.Favorites
 import components.icons.FavoritesSelected
 import components.icons.Home
@@ -36,24 +37,14 @@ import word.WordDetailsContent
 
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
-    var selectedItem by remember { mutableIntStateOf(0) }
-    var isBottomBarHidden by remember { mutableIntStateOf(0) }
-    val screens by remember {
-        mutableStateOf(
-            listOf(
-                BottomSheetElement("Home", component::openHome, true),
-                BottomSheetElement("Favorites", component::openFavorites, false),
-                BottomSheetElement("Settings", component::openSettings, false),
-            )
-        )
-    }
+    val state = component.rootState.subscribeAsState()
     Scaffold(
         bottomBar = {
-            if (isBottomBarHidden == 0)
+            if (state.value.isBottomBarEnabled)
                 BottomAppBar(
                     modifier = Modifier.fillMaxWidth(),
                     actions = {
-                        screens.forEachIndexed { index, screensBottom ->
+                        state.value.bottomElements.forEachIndexed { index, screensBottom ->
                             NavigationBarItem(
                                 icon = {
                                     when (screensBottom.name) {
@@ -80,12 +71,8 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                         fontWeight = FontWeight.Light
                                     )
                                 },
-                                selected = selectedItem == index,
+                                selected = screensBottom.isSelected,
                                 onClick = {
-                                    // Move to RootComponent and bottom app bar state. Avoid logic in UI
-                                    selectedItem = index
-                                    screens.forEach { it.isSelected = false }
-                                    screens[index].isSelected = true
                                     screensBottom.openScreen()
                                 },
                             )
@@ -99,35 +86,30 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     stack = component.childStack,
                     modifier = modifier.background(Color.White),
                 ) {
+                    component.onChildComponentChanged(it.instance)
                     when (val child = it.instance) {
                         is RootComponent.Child.Home -> {
                             HomeContent(child.component)
-                            isBottomBarHidden = 0
                         }
 
                         is RootComponent.Child.Favorites -> {
                             FavoritesContent(child.component)
-                            isBottomBarHidden = 0
                         }
 
                         is RootComponent.Child.Settings -> {
                             SettingsContent(child.component)
-                            isBottomBarHidden = 0
                         }
 
                         is RootComponent.Child.Search -> {
                             SearchContent(child.component)
-                            isBottomBarHidden = 0
                         }
 
                         is RootComponent.Child.WordDetails -> {
                             WordDetailsContent(child.component)
-                            isBottomBarHidden = 1
                         }
 
                         is RootComponent.Child.Auth -> {
                             AuthScreen(child.component)
-                            isBottomBarHidden = 1
                         }
                     }
                 }
