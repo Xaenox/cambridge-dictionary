@@ -106,11 +106,14 @@ fun AccountContent(account: Account) {
     Column(
         Modifier.padding(vertical = 8.dp)
     ) {
-        SubcomposeAsyncImage(
-            modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
-            model = account.avatarURL,
-            contentDescription = null,
-        )
+        account.avatarURL?.let {
+            SubcomposeAsyncImage(
+                modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
+                model = it,
+                contentDescription = null,
+            )
+        } // TODO: Add default avatar
+
         Text(
             account.name, style = MaterialTheme.typography.bodyMedium,
             fontSize = 19.sp,

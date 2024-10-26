@@ -36,6 +36,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         platformInteractionRepository = get(),
         settingsRepository = get(),
+        authRepository = get(),
         onOutput = onOutput
     )
 
