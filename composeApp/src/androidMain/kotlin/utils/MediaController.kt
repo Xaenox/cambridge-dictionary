@@ -3,25 +3,45 @@ package utils
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
+import androidx.core.net.toUri
+import io.ktor.client.HttpClient
+import io.ktor.client.request.header
+import io.ktor.client.request.prepareRequest
+import io.ktor.client.request.url
+import io.ktor.client.statement.bodyAsBytes
+import java.io.File
 
 actual class MediaController(
     private val applicationContext: Context
 ) {
     private var mediaPlayer: MediaPlayer? = null
 
-    actual fun playSound(uri: String) {
-        val myUri: Uri = Uri.parse(uri)
+    private val httpClient by lazy { HttpClient {} }
+
+    actual suspend fun playSound(uri: String) {
+        val bufferFile = File("soundToPlay.mp3")
+
+        httpClient.prepareRequest {
+            header("Connection", "keep-alive")
+            url(uri)
+        }.execute { resp ->
+            bufferFile.writeBytes(resp.bodyAsBytes())
+        }
+
         mediaPlayer = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setUsage(AudioAttributes.USAGE_UNKNOWN)
                     .build()
             )
-            setDataSource(applicationContext, myUri)
-            prepare()
-            start()
+            setDataSource(applicationContext, bufferFile.toUri())
+            prepareAsync()
+            setOnPreparedListener {
+                setVolume(1f, 1f)
+                start()
+                seekTo(0)
+            }
         }
     }
 

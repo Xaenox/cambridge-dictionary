@@ -2,6 +2,8 @@ package audio
 
 import com.arkivanov.decompose.ComponentContext
 import utils.MediaController
+import utils.componentScope
+import utils.safeLaunch
 
 interface MediaPlayerComponent {
 
@@ -17,7 +19,9 @@ class DefaultMediaPlayerComponent(
 ) : MediaPlayerComponent, ComponentContext by componentContext {
 
     override fun playMediaFile(uri: String) {
-        mediaController.playSound(uri)
+        componentScope.safeLaunch {
+            mediaController.playSound(uri)
+        }
     }
 
     override fun stopAllPlayedMedia() {

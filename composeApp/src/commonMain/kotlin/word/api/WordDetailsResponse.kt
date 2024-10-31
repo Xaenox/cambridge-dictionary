@@ -44,6 +44,7 @@ fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails
     word = word,
     type = pos.joinToString { "$it " },
     pronounce = pronunciation.map { it.pron }.first(),
+    pronounceURI = pronunciation.map { it.url }.first(),
     explanation = definition.map { it.meaning.text }.joinToString { "$it" },
     examples = definition.flatMap { definition ->
         definition.example.map {

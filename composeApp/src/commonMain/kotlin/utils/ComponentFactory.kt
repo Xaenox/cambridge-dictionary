@@ -46,6 +46,7 @@ class ComponentFactory : KoinComponent {
     ): FavoritesComponent = DefaultFavoritesComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
+        mediaController = get(),
         onOutput = onOutput
     )
 
@@ -55,6 +56,7 @@ class ComponentFactory : KoinComponent {
     ): SearchComponent = DefaultSearchComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
+        mediaController = get(),
         onOutput = onOutput
     )
 
@@ -66,6 +68,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         word = word,
+        mediaController = get(),
         onOutput = onOutput
     )
 

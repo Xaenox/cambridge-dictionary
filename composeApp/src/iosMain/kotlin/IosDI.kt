@@ -5,6 +5,7 @@ import utils.ComponentFactory
 import utils.MediaController
 import utils.PlatformInteractionRepository
 import utils.appKoinModule
+import utils.createDataStore
 
 
 var koinInstance: Koin? = null
@@ -23,4 +24,5 @@ fun initKoin() {
 val iosModule = module {
     single<MediaController> { MediaController() }
     single { PlatformInteractionRepository() }
+    single { createDataStore() }
 }
