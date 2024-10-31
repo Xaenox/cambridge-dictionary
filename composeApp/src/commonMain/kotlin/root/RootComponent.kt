@@ -8,6 +8,7 @@ import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.push
+import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
 import home.HomeComponent
@@ -22,12 +23,15 @@ interface RootComponent {
      * The stack of child components.
      */
     val childStack: Value<ChildStack<*, Child>>
+    val rootState: Value<RootState>
 
     fun openHome()
 
     fun openFavorites()
 
     fun openSettings()
+
+    fun onChildComponentChanged(child: Child)
 
     sealed class Child {
         data class Home(val component: HomeComponent) : Child()
@@ -43,6 +47,11 @@ interface RootComponent {
         data class Auth(val component: AuthComponent) : Child()
     }
 
+
+    data class RootState(
+        val bottomElements: List<BottomSheetElement>,
+        val isBottomBarEnabled: Boolean
+    )
 }
 
 class DefaultRootComponent(
@@ -50,6 +59,16 @@ class DefaultRootComponent(
     private val componentFactory: ComponentFactory
 ) : RootComponent, ComponentContext by componentContext {
     private val navigation = StackNavigation<Config>()
+    override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
+        RootComponent.RootState(
+            listOf(
+                BottomSheetElement("Home", ::openHome, true),
+                BottomSheetElement("Favorites", ::openFavorites, false),
+                BottomSheetElement("Settings", ::openSettings, false),
+            ),
+            true
+        )
+    )
 
     override val childStack: Value<ChildStack<*, RootComponent.Child>> = childStack(
         source = navigation,
@@ -61,16 +80,34 @@ class DefaultRootComponent(
 
     override fun openHome() {
         navigation.bringToFront(Config.Home)
+        onBottomBarElementSelected("Home")
     }
 
     override fun openFavorites() {
         navigation.bringToFront(Config.Favorites)
+        onBottomBarElementSelected("Favorites")
     }
 
     override fun openSettings() {
         navigation.bringToFront(Config.Settings)
+        onBottomBarElementSelected("Settings")
     }
 
+    private fun onBottomBarElementSelected(name: String) {
+        val updatedBottomElements = mutableListOf<BottomSheetElement>()
+        rootState.value.bottomElements.forEach {
+            updatedBottomElements.add(it.copy(isSelected = it.name == name))
+        }
+
+        rootState.value = RootComponent.RootState(
+            bottomElements = updatedBottomElements,
+            isBottomBarEnabled = true
+        )
+    }
+
+    override fun onChildComponentChanged(child: RootComponent.Child) {
+        rootState.value = rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
+    }
 
     private fun createChild(
         config: Config,
@@ -132,6 +169,7 @@ class DefaultRootComponent(
             SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
                 Config.Auth
             )
+
             SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
             SettingsComponent.Output.OnAuthClicked -> navigation.push(
@@ -198,4 +236,6 @@ class DefaultRootComponent(
         @Serializable
         data object Auth : Config()
     }
+
 }
+

@@ -1,5 +1,7 @@
 package settings
 
+import auth.AuthRepository
+import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -41,17 +43,26 @@ class DefaultSettingsComponent(
     componentContext: ComponentContext,
     private val platformInteractionRepository: PlatformInteractionRepository,
     private val settingsRepository: SettingsRepository,
+    private val authRepository: AuthRepository,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
 
+    private val authState = authRepository.userState
+
     init {
         componentScope.launch {
             settings.value = Settings(
-                account = settingsRepository.getAccount(),
+                account = authState.value.toAccount(),
                 currentPlan = settingsRepository.getCurrentPlan(),
                 language = settingsRepository.getLanguage()
             )
+        }
+
+        componentScope.launch {
+            authState.collect {
+                settings.value = settings.value.copy(account = it.toAccount())
+            }
         }
     }
 
@@ -80,15 +91,23 @@ class DefaultSettingsComponent(
     }
 
     override fun onSignInClicked() {
-        componentScope.launch {
-            settingsRepository.singIn()
-        }
+        onOutput(SettingsComponent.Output.OnManageAccountClicked)
     }
 
     override fun onLogoutClicked() {
         onOutput(SettingsComponent.Output.OnAuthClicked)
         componentScope.launch {
-            settingsRepository.logOut()
+            authRepository.logout()
         }
+    }
+
+    private fun UserState.toAccount() = if(this is UserState.LoggedIn) {
+        Account(
+            name = user.name,
+            email = user.email,
+            avatarURL = user.avatarURL
+        )
+    } else {
+        null
     }
 }

@@ -13,7 +13,7 @@ data class Settings(
 data class Account(
     val name: String,
     val email: String,
-    val avatarURL: String,
+    val avatarURL: String?,
 ) {
     companion object {
         // FIXME: Important to remove it later!

@@ -6,6 +6,10 @@ import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.componentScope
@@ -18,9 +22,11 @@ interface AuthComponent {
     fun onPasswordChanged(value: String)
     fun onTermsAccepted(value: Boolean)
     fun onPasswordReset()
+    fun onLoginClicked()
     fun onSignInClicked()
     fun onSignUpClicked()
     fun onGoogleAuthClicked()
+    fun onAppleAuthClicked()
 
     sealed interface Output {
         data object OnBackPressed : Output
@@ -36,28 +42,38 @@ class DefaultAuthComponent(
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
-    private val password = MutableStateFlow<String>("")
-    private val login = MutableStateFlow<String>("")
-    private val terms = MutableStateFlow<Boolean>(false)
+    override val state: MutableValue<AuthState> = MutableValue(AuthState.emptyState())
 
-    override val state: MutableValue<AuthState> =
-        MutableValue<AuthState>(AuthState("", "", false, false))
-
-    override fun onSignInClicked() {
-        componentScope.launch(Dispatchers.IO) {
-            authRepository.signInWithLoginPassword(login.value, password.value)
+    override fun onLoginClicked() {
+        val currentState = state.value
+        if (currentState.isSignIn) {
+            componentScope.launch(Dispatchers.IO) {
+                authRepository.signInWithLoginPassword(currentState.login, currentState.password)
+            }
+        } else {
+            componentScope.launch(Dispatchers.IO) {
+                authRepository.signUpWithLoginPassword(currentState.login, currentState.password)
+            }
         }
     }
 
+    override fun onSignInClicked() {
+        state.value = state.value.copy(isSignIn = true)
+    }
+
     override fun onSignUpClicked() {
-        componentScope.launch(Dispatchers.IO) {
-            authRepository.signUpWithLoginPassword(login.value, password.value)
-        }
+        state.value = state.value.copy(isSignIn = false)
     }
 
     override fun onPasswordReset() {
         componentScope.launch(Dispatchers.IO) {
-            authRepository.passwordReset(login.value)
+            authRepository.passwordReset(state.value.login)
+        }
+    }
+
+    override fun onAppleAuthClicked() {
+        componentScope.launch {
+            authRepository.signInWithApple()
         }
     }
 
@@ -69,15 +85,15 @@ class DefaultAuthComponent(
     }
 
     override fun onLoginChanged(value: String) {
-        login.value = value
+        state.value = state.value.copy(login = value)
     }
 
     override fun onPasswordChanged(value: String) {
-        password.value = value
+        state.value = state.value.copy(password = value)
     }
 
     override fun onTermsAccepted(value: Boolean) {
-        terms.value = value
+        state.value = state.value.copy(isTermsAccepted = value)
     }
 }
 
@@ -85,5 +101,10 @@ data class AuthState(
     val login: String,
     val password: String,
     val isTermsAccepted: Boolean,
-    val isAvailableToLogin: Boolean
-)
+    val isAvailableToLogin: Boolean,
+    val isSignIn: Boolean
+) {
+    companion object {
+        fun emptyState() = AuthState("", "", false, false, true)
+    }
+}
