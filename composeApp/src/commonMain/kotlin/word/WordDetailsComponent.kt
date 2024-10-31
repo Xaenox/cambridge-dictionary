@@ -4,6 +4,10 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
+import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -37,6 +41,7 @@ class DefaultWordDetailsComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
     private val word: String,
+    private val mediaController: MediaController,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
@@ -53,19 +58,26 @@ class DefaultWordDetailsComponent(
     }
 
     override fun onPronounceClicked() {
-        TODO("Not yet implemented")
+        componentScope.launch(Dispatchers.IO) {
+            mediaController.stopSound()
+            mediaController.playSound(wordDetails.value.pronounceURI)
+        }
     }
 
     override fun onAddToFavoriteClicked() {
         componentScope.safeLaunch {
-            dictionaryRepository.addToFavorite(word)
+            dictionaryRepository.addToFavorite(
+                word,
+                wordDetails.value.type,
+                wordDetails.value.pronounce
+            )
             updateWord()
         }
     }
 
     override fun onRemoveFromFavoriteClicked() {
         componentScope.safeLaunch {
-            dictionaryRepository.addToFavorite(word)
+            dictionaryRepository.removeFromFavorite(word)
             updateWord()
         }
     }

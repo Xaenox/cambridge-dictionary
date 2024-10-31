@@ -5,6 +5,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import favorites.FavoritesList.Companion.toFavoritesList
+import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -36,6 +37,7 @@ interface FavoritesComponent {
 class DefaultFavoritesComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
+    private val mediaController: MediaController,
     private val onOutput: OnOutput<FavoritesComponent.Output>
 ) : FavoritesComponent, ComponentContext by componentContext {
     override val favoritesWord: MutableValue<FavoritesList> = MutableValue(FavoritesList.empty())
@@ -48,7 +50,10 @@ class DefaultFavoritesComponent(
     }
 
     override fun onPronounceClicked(word: Favorites) {
-        TODO("Not yet implemented")
+        componentScope.safeLaunch {
+            mediaController.stopSound()
+            mediaController.playSound(word.pronounceURI)
+        }
     }
 
     override fun openSearch() {

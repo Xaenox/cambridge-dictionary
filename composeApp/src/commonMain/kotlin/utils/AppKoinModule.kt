@@ -10,7 +10,7 @@ import settings.SettingsRepository
 
 
 val appKoinModule = module {
-    single { LocalStorage() }
+    single { LocalStorage(get()) }
     single<HttpClient> { getHttpClient() }
     single { RemoteStorage(get()) }
     single { DictionaryRepository(get(), get()) }

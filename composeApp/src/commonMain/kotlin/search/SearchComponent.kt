@@ -7,6 +7,7 @@ import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import search.FilterList.Companion.toFilterList
+import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -34,6 +35,7 @@ interface SearchComponent {
 class DefaultSearchComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
+    private val mediaController: MediaController,
     private val onOutput: OnOutput<SearchComponent.Output>
 ) : ComponentContext by componentContext, SearchComponent {
     override val searchQuery: MutableValue<String> = MutableValue("")
@@ -44,7 +46,10 @@ class DefaultSearchComponent(
     private var searchJob: Job? = null
 
     override fun onSearchResultClicked(result: SearchResult) {
-        onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
+        componentScope.safeLaunch {
+            dictionaryRepository.storeToLatestSearch(result.word)
+            onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
+        }
     }
 
     override fun onSearchQueryChanged(query: String) {
@@ -68,7 +73,11 @@ class DefaultSearchComponent(
     }
 
     override fun onPronounceClicked(searchResult: SearchResult) {
-        TODO("Not yet implemented")
+        componentScope.safeLaunch {
+            mediaController.stopSound()
+            mediaController.playSound(searchResult.pronounceURI)
+        }
+
     }
 
     override fun onSearchCleared() {
