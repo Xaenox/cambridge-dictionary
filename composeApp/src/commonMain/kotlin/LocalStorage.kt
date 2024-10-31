@@ -9,4 +9,6 @@ class LocalStorage {
         return listOf("test", "oblivion", "viper")
     }
 
+    suspend fun checkIsInFavorites(word: String) = false
+
 }

@@ -17,6 +17,29 @@ data class SearchResultList(
     companion object {
         fun empty() = SearchResultList(emptyList())
 
+        fun mock() = SearchResultList(
+            listOf(
+                SearchResult(
+                    "be",
+                    "to exist in a state of being",
+                    "Noun",
+                    "www.lamprof.com"
+                ),
+                SearchResult(
+                    "be",
+                    "to exist in a state of being",
+                    "Noun",
+                    "www.lamprof.com"
+                ),
+                SearchResult(
+                    "be",
+                    "to exist in a state of being",
+                    "Noun",
+                    "www.lamprof.com"
+                ),
+            )
+        )
+
         fun List<SearchResult>.toSearchResultList() = SearchResultList(this)
     }
 }

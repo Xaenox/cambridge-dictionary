@@ -1,35 +1,19 @@
 import favorites.Favorites
 import home.DailyQuiz
 import home.WordOfTheDay
+import home.api.convertToWordOfTheDay
 import search.Filter
-import search.SearchResult
-import word.WordDetails
+import search.SearchResultList
+import search.api.convertToSearchResults
+import word.api.convertToWordDetails
 
 class DictionaryRepository(
-    private val localStorage: LocalStorage
+    private val localStorage: LocalStorage,
+    private val remoteStorage: RemoteStorage
 ) {
 
-    suspend fun search(query: String, filter: List<Filter>): List<SearchResult> {
-        return listOf(
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-            SearchResult(
-                "be",
-                "to exist in a state of being",
-                "Noun",
-                "www.lamprof.com"
-            ),
-        )
+    suspend fun search(query: String, filter: List<Filter>): SearchResultList {
+        return remoteStorage.search(query).convertToSearchResults()
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
@@ -50,11 +34,7 @@ class DictionaryRepository(
     }
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
-        return WordOfTheDay(
-            word = "flabbergast",
-            explanation = "to surprise someone so much that they do not know what to say or do",
-            type = "verb"
-        )
+        return remoteStorage.getWordOfTheDay().convertToWordOfTheDay()
     }
 
     suspend fun getFavorites(): List<Favorites> {
@@ -74,6 +54,9 @@ class DictionaryRepository(
     }
 
     // Combine data from remote and from local storage
-    suspend fun getWordDetails(word: String) = WordDetails.mockWord()
+    suspend fun getWordDetails(word: String) =
+        remoteStorage.getWordDetails(word).convertToWordDetails(
+            localStorage.checkIsInFavorites(word)
+        )
 
 }

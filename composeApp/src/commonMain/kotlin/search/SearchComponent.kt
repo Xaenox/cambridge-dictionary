@@ -7,7 +7,6 @@ import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import search.FilterList.Companion.toFilterList
-import search.SearchResultList.Companion.toSearchResultList
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -54,7 +53,7 @@ class DefaultSearchComponent(
         searchJob = componentScope.safeLaunch {
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
-                searchResults.value = it.toSearchResultList()
+                searchResults.value = it
             }
         }
     }
@@ -77,10 +76,8 @@ class DefaultSearchComponent(
         searchResults.value = SearchResultList.empty()
     }
 
-    private suspend fun search(query: String): List<SearchResult> {
-        val result = dictionaryRepository.search(query, filters.value.list.filter { it.isActive })
-        return result
-    }
+    private suspend fun search(query: String) =
+        dictionaryRepository.search(query, filters.value.list.filter { it.isActive })
 
     init {
         componentScope.safeLaunch {
