@@ -78,13 +78,15 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        RecentSearches(recentSearches.value) {
-            component.openWordDetails(it)
-        }
+        if (recentSearches.value.isNotEmpty())
+            RecentSearches(recentSearches.value) {
+                component.openWordDetails(it)
+            }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        DailyQuiz(dailyQuiz)
+        // Not the part of MVP
+        // DailyQuiz(dailyQuiz)
     }
 }
 
