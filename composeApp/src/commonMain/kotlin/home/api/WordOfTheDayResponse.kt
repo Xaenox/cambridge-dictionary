@@ -14,7 +14,8 @@ data class WordOfTheDayResponse(
 @Serializable
 data class WordWithMean(
     val word: Word,
-    val mean: Mean
+    val mean: Mean,
+    val pos: String
 )
 
 @Serializable
@@ -35,5 +36,5 @@ data class Url(
 fun WordOfTheDayResponse.convertToWordOfTheDay() = WordOfTheDay(
     word = wordWithMean.word.value,
     explanation = wordWithMean.mean.text,
-    type = "Could not get from the API"
+    type = wordWithMean.pos
 )
