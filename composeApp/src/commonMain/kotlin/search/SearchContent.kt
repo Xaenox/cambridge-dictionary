@@ -57,7 +57,7 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Filter Buttons
-        FilterButtons(filterList, component)
+        // FilterButtons(filterList, component)
 
         Spacer(modifier = Modifier.height(16.dp))
 
