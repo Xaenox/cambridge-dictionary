@@ -121,9 +121,9 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        RelatedWords(wordDetails.value.relatedWords) {
-            component.onRelatedWordClicked(it)
-        }
+//        RelatedWords(wordDetails.value.relatedWords) {
+//            component.onRelatedWordClicked(it)
+//        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
