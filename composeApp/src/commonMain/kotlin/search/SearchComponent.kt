@@ -16,6 +16,7 @@ interface SearchComponent {
     val searchQuery: Value<String>
     val searchResults: Value<SearchResultList>
     val filters: Value<FilterList>
+    val isLoading: Value<Boolean>
 
     fun onSearchQueryChanged(query: String)
 
@@ -42,6 +43,7 @@ class DefaultSearchComponent(
     override val searchResults: MutableValue<SearchResultList> =
         MutableValue(SearchResultList.empty())
     override val filters: MutableValue<FilterList> = MutableValue(FilterList.empty())
+    override val isLoading: MutableValue<Boolean> = MutableValue(false)
 
     private var searchJob: Job? = null
 
@@ -54,11 +56,13 @@ class DefaultSearchComponent(
 
     override fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
+        isLoading.value = true
         searchJob?.cancel()
         searchJob = componentScope.safeLaunch {
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
                 searchResults.value = it
+                isLoading.value = false
             }
         }
     }
