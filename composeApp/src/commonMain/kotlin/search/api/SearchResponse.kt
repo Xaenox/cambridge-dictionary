@@ -42,10 +42,10 @@ data class Pronunciation(
 fun SearchResponse.convertToSearchResults() = SearchResultList(
     results.map {
         SearchResult(
-            it.wordWithMean.word.value,
-            it.wordWithMean.mean.text,
-            "API DOES NOT PROVIDE TYPE",
-            it.pronunciation.first().url,
+            word = it.wordWithMean.word.value,
+            explanation = it.wordWithMean.mean.text,
+            type = "API DOES NOT PROVIDE TYPE",
+            pronounceURI = it.pronunciation.first().url,
         )
     }
 )

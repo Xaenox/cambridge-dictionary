@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import favorites.Favorites
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
@@ -18,22 +19,21 @@ class LocalStorage(
     suspend fun storeToLatestSearch(word: String) {
         store.edit {
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
-                Json.decodeFromString<ArrayDeque<String>>(encodedQueue)
-            } ?: ArrayDeque()
+                Json.decodeFromString<MutableList<String>>(encodedQueue)
+            } ?: mutableListOf()
             if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeLast()
-            queueSearch.addFirst(word)
+            queueSearch.add(0, word)
             it[searchHistoryKey] = Json.encodeToString(queueSearch)
         }
     }
 
     suspend fun getLatestWords(): List<String> {
-        // return history sorted by date of adding
         return store.data.map {
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
-                Json.decodeFromString<ArrayDeque<String>>(encodedQueue)
-            } ?: ArrayDeque()
+                Json.decodeFromString<MutableList<String>>(encodedQueue)
+            } ?: mutableListOf()
             queueSearch.toList()
-        }.last()
+        }.first()
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {

@@ -22,7 +22,7 @@ class DictionaryRepository(
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
-        return localStorage.getLatestWords().take(amountOfWords)
+        return localStorage.getLatestWords().toSet().take(amountOfWords)
     }
 
     suspend fun getListOfFilters(): List<Filter> {

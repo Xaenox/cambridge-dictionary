@@ -3,16 +3,15 @@ package utils
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import androidx.core.net.toUri
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsBytes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-
 
 
 actual class MediaController(
@@ -23,7 +22,9 @@ actual class MediaController(
     private val httpClient by lazy { HttpClient {} }
 
     actual suspend fun playSound(uri: String) {
-        val tempFile = File.createTempFile("audio", ".mp3")
+        val tempFile = withContext(Dispatchers.IO) {
+            File.createTempFile("audio", ".mp3")
+        }
 
         httpClient.prepareRequest {
             header("Connection", "keep-alive")
