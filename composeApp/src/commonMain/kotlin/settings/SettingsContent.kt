@@ -3,9 +3,9 @@ package settings
 import IconArrowRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,6 +115,7 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSelector(
     currentLanguage: Language,
@@ -129,8 +130,11 @@ fun LanguageSelector(
     )
 
     if (isBottomSheetVisible) {
-        BottomSheetElement(
-            onDismissRequest = onDismissRequest
+        val sheetState = rememberModalBottomSheetState()
+        
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = sheetState
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -166,6 +170,8 @@ fun LanguageSelector(
                         }
                     }
                 }
+                // Add some padding at the bottom to account for system navigation
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
     }
