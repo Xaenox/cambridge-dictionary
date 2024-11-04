@@ -178,9 +178,8 @@ class DefaultRootComponent(
             SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
                 Config.Auth
             )
-
-            SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
+            SettingsComponent.Output.OnNotificationClicked -> TODO()
             SettingsComponent.Output.OnAuthClicked -> navigation.push(
                 Config.Auth
             )
