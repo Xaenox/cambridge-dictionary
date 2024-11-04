@@ -15,6 +15,7 @@ import settings.SettingsRepository
 import settings.DefaultSettingsRepository
 
 val appKoinModule = module {
+    includes(platformModule)
     single { LocalStorage(get()) }
     single<HttpClient> { getHttpClient() }
     single { RemoteStorage(get()) }
