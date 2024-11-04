@@ -1,6 +1,13 @@
 package settings
 
 import IconArrowRight
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
@@ -75,7 +82,10 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         }
 
         Title("Settings")
-        ItemWithInfo("Language", settingsState.language)
+        LanguageSelector(
+            currentLanguage = settingsState.language,
+            onLanguageSelected = { component.onLanguageChanged(it) }
+        )
         ItemWithAction("Notifications") {
             component.onNotificationClicked()
         }
@@ -97,6 +107,43 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             DictionaryButton("Sign in") { component.onSignInClicked() }
         }
         Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+fun LanguageSelector(
+    currentLanguage: Language,
+    onLanguageSelected: (Language) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    
+    Column {
+        Text(
+            text = "Language",
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 16.sp,
+        )
+        Box {
+            TextButton(
+                onClick = { expanded = true }
+            ) {
+                Text(currentLanguage.displayName)
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                Language.values().forEach { language ->
+                    DropdownMenuItem(
+                        text = { Text(language.displayName) },
+                        onClick = {
+                            onLanguageSelected(language)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
     }
 }
 

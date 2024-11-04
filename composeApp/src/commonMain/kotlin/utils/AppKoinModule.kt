@@ -19,7 +19,7 @@ val appKoinModule = module {
     single { RemoteStorage(get()) }
     single { DictionaryRepository(get(), get()) }
     single { ComponentFactory() }
-    single { SettingsRepository() }
+    single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single { AuthRepository(get(), get(), get()) }
     
     // Subscription related dependencies
