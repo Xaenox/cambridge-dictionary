@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class AuthRepository(
     private val firebaseAuthDataSource: FirebaseAuthDataSource,
-    private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource
+    private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource,
+    private val revenueCatRepository: RevenueCatRepository
 ) {
 
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
@@ -16,6 +17,9 @@ class AuthRepository(
         firebaseAuthDataSource.signInWithGoogle(idToken, accessToken).getOrNull()?.let {
             userState.value = it.convertToUserState()
             it.addToFirestore()
+            revenueCatRepository.identify(it.id)
+            revenueCatRepository.identify(it.id)
+            revenueCatRepository.identify(it.id)
         }
     }
 
@@ -28,9 +32,10 @@ class AuthRepository(
     }
 
     suspend fun signInWithLoginPassword(email: String, password: String) {
-        userState.value =
-            firebaseAuthDataSource.signInWithLoginPassword(email, password).getOrNull()
-                .convertToUserState()
+        firebaseAuthDataSource.signInWithLoginPassword(email, password).getOrNull()?.let {
+            userState.value = UserState.LoggedIn(it)
+            revenueCatRepository.identify(it.id)
+        }
     }
 
     suspend fun signUpWithLoginPassword(email: String, password: String) {
@@ -46,12 +51,14 @@ class AuthRepository(
 
     suspend fun logout() {
         firebaseAuthDataSource.logout()
+        revenueCatRepository.logout()
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
     }
 
     suspend fun deleteAccount() {
         // Required by https://support.google.com/googleplay/android-developer/answer/10144311?sjid=15305664772907419722-EU&visit_id=638626143770061855-2015760141&rd=1#account_deletion
         firebaseAuthDataSource.deleteMe()
+        revenueCatRepository.reset()
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
     }
 
