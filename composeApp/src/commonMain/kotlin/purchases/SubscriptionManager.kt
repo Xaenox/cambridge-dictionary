@@ -1,5 +1,6 @@
 package purchases
 
+import com.revenuecat.purchases.kmp.datetime.expirationInstant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
