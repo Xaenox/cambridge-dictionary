@@ -28,6 +28,7 @@ class ComponentFactory : KoinComponent {
     ): HomeComponent = DefaultHomeComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
+        subscriptionManager = get(),
         onOutput = onOutput
     )
 
@@ -72,6 +73,7 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         word = word,
         mediaController = get(),
+        subscriptionManager = get(),
         onOutput = onOutput
     )
 

@@ -33,11 +33,15 @@ interface HomeComponent {
 class DefaultHomeComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
+    private val subscriptionManager: SubscriptionManager,
     private val onOutput: OnOutput<HomeComponent.Output>
 ) : HomeComponent, ComponentContext by componentContext {
     
     fun onPremiumFeatureClicked() {
-        onOutput(HomeComponent.Output.ShowPaywall)
+        if (!subscriptionManager.isPremiumUser()) {
+            onOutput(HomeComponent.Output.ShowPaywall)
+        }
+        // else handle premium feature
     }
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())

@@ -46,11 +46,15 @@ class DefaultWordDetailsComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val word: String,
     private val mediaController: MediaController,
+    private val subscriptionManager: SubscriptionManager,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
 
     fun onPremiumFeatureClicked() {
-        onOutput(WordDetailsComponent.Output.ShowPaywall)
+        if (!subscriptionManager.isPremiumUser()) {
+            onOutput(WordDetailsComponent.Output.ShowPaywall)
+        }
+        // else handle premium feature
     }
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
