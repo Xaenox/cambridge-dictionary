@@ -4,6 +4,7 @@ import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
 import kotlinx.coroutines.flow.MutableStateFlow
+import purchases.RevenueCatRepository
 
 class AuthRepository(
     private val firebaseAuthDataSource: FirebaseAuthDataSource,

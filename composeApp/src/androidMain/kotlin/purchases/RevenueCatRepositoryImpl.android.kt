@@ -1,17 +1,20 @@
 package purchases
 
 import com.revenuecat.purchases.kmp.Purchases
+import com.revenuecat.purchases.kmp.ktx.awaitLogIn
+import com.revenuecat.purchases.kmp.ktx.awaitLogOut
 
 class RevenueCatRepositoryImpl : RevenueCatRepository {
     override suspend fun identify(userId: String) {
-        Purchases.sharedInstance.logIn(userId)
+        Purchases.sharedInstance.awaitLogIn(userId)
     }
 
     override suspend fun logout() {
-        Purchases.sharedInstance.logOut()
+        Purchases.sharedInstance.awaitLogOut()
     }
 
     override suspend fun reset() {
-        Purchases.sharedInstance.reset()
+        // For account deletion, we should log out
+        logout()
     }
 }
