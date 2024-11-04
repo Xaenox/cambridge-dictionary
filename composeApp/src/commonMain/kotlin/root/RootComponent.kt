@@ -48,6 +48,8 @@ interface RootComponent {
         data class Auth(val component: AuthComponent) : Child()
         
         data class Paywall(val component: PaywallComponent) : Child()
+        
+        data class Notifications(val component: NotificationsComponent) : Child()
     }
 
 
@@ -152,6 +154,13 @@ class DefaultRootComponent(
             )
         )
 
+        Config.Notifications -> RootComponent.Child.Notifications(
+            componentFactory.createNotificationsComponent(
+                componentContext = componentContext,
+                onOutput = ::onNotificationsOutput
+            )
+        )
+
         Config.Auth -> RootComponent.Child.Auth(
             componentFactory.createAuthComponent(
                 componentContext = componentContext,
@@ -180,7 +189,7 @@ class DefaultRootComponent(
                 Config.Auth
             )
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
-            SettingsComponent.Output.OnNotificationClicked -> TODO()
+            SettingsComponent.Output.NavigateToNotifications -> navigation.push(Config.Notifications)
             SettingsComponent.Output.OnAuthClicked -> navigation.push(
                 Config.Auth
             )
@@ -236,6 +245,12 @@ class DefaultRootComponent(
         }
     }
 
+    private fun onNotificationsOutput(output: NotificationsComponent.Output) {
+        when (output) {
+            NotificationsComponent.Output.OnBackClicked -> navigation.pop()
+        }
+    }
+
 
     @Serializable
     private sealed class Config {
@@ -259,6 +274,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object Paywall : Config()
+
+        @Serializable
+        data object Notifications : Config()
     }
 
 }
