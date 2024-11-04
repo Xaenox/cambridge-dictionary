@@ -16,9 +16,15 @@ fun App(component: RootComponent) {
     val settingsRepository = koinInject<SettingsRepository>()
     val currentLanguage by settingsRepository.languageFlow.collectAsState(initial = Language.ENGLISH)
     
+    // Set up app-wide language configuration
+    // Note: Platform-specific locale handling should be implemented
+    // in androidMain and iosMain source sets
+    
     MaterialTheme(
         typography = NewsreaderTypography()
     ) {
-        RootScreen(component = component)
+        CompositionLocalProvider {
+            RootScreen(component = component)
+        }
     }
 }

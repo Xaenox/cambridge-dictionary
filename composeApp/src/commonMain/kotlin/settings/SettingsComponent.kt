@@ -39,13 +39,6 @@ interface SettingsComponent {
         data object OnNotificationClicked : Output
         data object OnAuthClicked : Output
     }
-
-    override fun onLanguageChanged(language: Language) {
-        componentScope.launch {
-            settingsRepository.setLanguage(language)
-        }
-    }
-
 }
 
 class DefaultSettingsComponent(
@@ -122,6 +115,12 @@ class DefaultSettingsComponent(
         onOutput(SettingsComponent.Output.OnAuthClicked)
         componentScope.launch {
             authRepository.logout()
+        }
+    }
+
+    override fun onLanguageChanged(language: Language) {
+        componentScope.launch {
+            settingsRepository.setLanguage(language)
         }
     }
 
