@@ -13,6 +13,7 @@ import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
+import purchases.PaywallComponent
 import search.SearchComponent
 import settings.SettingsComponent
 import utils.ComponentFactory

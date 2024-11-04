@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
+import purchases.SubscriptionState
 
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {

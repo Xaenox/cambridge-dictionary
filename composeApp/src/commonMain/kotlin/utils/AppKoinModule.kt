@@ -7,7 +7,9 @@ import auth.AuthRepository
 import io.ktor.client.HttpClient
 import org.koin.dsl.module
 import purchases.PurchasesRepository
+import purchases.PurchasesRepositoryImpl
 import purchases.RevenueCatRepository
+import purchases.RevenueCatRepositoryImpl
 import purchases.SubscriptionManager
 import settings.SettingsRepository
 
@@ -18,7 +20,7 @@ val appKoinModule = module {
     single { DictionaryRepository(get(), get()) }
     single { ComponentFactory() }
     single { SettingsRepository() }
-    single { AuthRepository(get(), get()) }
+    single { AuthRepository(get(), get(), get()) }
     
     // Subscription related dependencies
     single<RevenueCatRepository> { RevenueCatRepositoryImpl() }

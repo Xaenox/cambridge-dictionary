@@ -31,6 +31,7 @@ import components.icons.Settings
 import components.icons.SettingsSelected
 import favorites.FavoritesContent
 import home.HomeContent
+import purchases.PaywallContent
 import search.SearchContent
 import settings.SettingsContent
 import word.WordDetailsContent

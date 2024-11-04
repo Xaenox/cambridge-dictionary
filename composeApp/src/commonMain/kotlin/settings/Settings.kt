@@ -1,5 +1,7 @@
 package settings
 
+import purchases.SubscriptionState
+
 data class Settings(
     val account: Account?,
     val currentPlan: Plan,

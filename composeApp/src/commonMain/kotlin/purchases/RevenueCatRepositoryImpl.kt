@@ -1,6 +1,6 @@
 package purchases
 
-import com.revenuecat.purchases.kmp.CustomerInfo
+import com.revenuecat.purchases.kmp.models.CustomerInfo
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.PurchasesConfiguration
 import com.revenuecat.purchases.kmp.ktx.awaitCustomerInfo

@@ -11,6 +11,8 @@ import home.DefaultHomeComponent
 import home.HomeComponent
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import purchases.DefaultPaywallComponent
+import purchases.PaywallComponent
 import search.DefaultSearchComponent
 import search.SearchComponent
 import settings.DefaultSettingsComponent
@@ -37,6 +39,7 @@ class ComponentFactory : KoinComponent {
         platformInteractionRepository = get(),
         settingsRepository = get(),
         authRepository = get(),
+        subscriptionManager = get(),
         onOutput = onOutput
     )
 
@@ -89,11 +92,12 @@ class ComponentFactory : KoinComponent {
         onOutput = onOutput
     )
 
-}fun createPaywallComponent(
-    componentContext: ComponentContext,
-    onOutput: (PaywallComponent.Output) -> Unit
-): PaywallComponent = DefaultPaywallComponent(
-    componentContext = componentContext,
-    subscriptionManager = get(),
-    onOutput = onOutput
-)
+    fun createPaywallComponent(
+        componentContext: ComponentContext,
+        onOutput: (PaywallComponent.Output) -> Unit
+    ): PaywallComponent = DefaultPaywallComponent(
+        componentContext = componentContext,
+        subscriptionManager = get(),
+        onOutput = onOutput
+    )
+}

@@ -1,6 +1,5 @@
 package purchases
 
-import android.content.Context
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.ktx.awaitPurchase
 import com.revenuecat.purchases.kmp.ktx.awaitRestore
@@ -8,11 +7,10 @@ import com.revenuecat.purchases.kmp.PurchasesConfiguration
 import com.revenuecat.purchases.kmp.ktx.awaitOfferings
 import com.revenuecat.purchases.kmp.models.Package
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-class AndroidPurchasesRepository(
-    private val context: Context
-) : PurchasesRepository {
+class PurchasesRepositoryImpl : PurchasesRepository {
 
     override suspend fun initialize(apiKey: String) {
         Purchases.configure(PurchasesConfiguration.Builder(apiKey).build())
