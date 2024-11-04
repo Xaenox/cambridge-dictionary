@@ -15,6 +15,7 @@ import home.HomeComponent
 import kotlinx.serialization.Serializable
 import purchases.PaywallComponent
 import search.SearchComponent
+import settings.NotificationsComponent
 import settings.SettingsComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent

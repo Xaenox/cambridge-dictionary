@@ -1,12 +1,13 @@
 package settings
 
+import IconBack
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import components.icons.IconBack
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.launch
@@ -46,6 +47,7 @@ class DefaultNotificationsComponent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(
     component: NotificationsComponent,
