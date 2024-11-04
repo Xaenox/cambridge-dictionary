@@ -12,6 +12,7 @@ import purchases.RevenueCatRepository
 import purchases.RevenueCatRepositoryImpl
 import purchases.SubscriptionManager
 import settings.SettingsRepository
+import settings.DefaultSettingsRepository
 
 val appKoinModule = module {
     single { LocalStorage(get()) }
