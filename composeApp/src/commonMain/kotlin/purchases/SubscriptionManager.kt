@@ -75,7 +75,7 @@ class SubscriptionManager(
             
             _subscriptionState.value = if (premiumEntitlement?.isActive == true) {
                 SubscriptionState.Premium(
-                    expirationDate = premiumEntitlement.expirationDate?.toString()
+                    expirationDate = premiumEntitlement.expirationInstant?.toString()
                 )
             } else {
                 SubscriptionState.Free
