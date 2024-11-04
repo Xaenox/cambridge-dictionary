@@ -7,6 +7,7 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnResume
 import kotlinx.coroutines.Job
+import purchases.SubscriptionManager
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch

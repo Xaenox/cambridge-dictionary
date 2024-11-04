@@ -20,6 +20,7 @@ class AuthRepository(
             it.addToFirestore()
             revenueCatRepository.identify(it.id)
             revenueCatRepository.identify(it.id)
+            revenueCatRepository.identify(it.id)
         }
     }
 

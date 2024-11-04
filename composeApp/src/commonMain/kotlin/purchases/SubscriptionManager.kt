@@ -50,23 +50,6 @@ class SubscriptionManager(
         }
     }
 
-    suspend fun identifyUser(userId: String) {
-        try {
-            revenueCatRepository.identify(userId)
-            checkSubscriptionStatus()
-        } catch (e: Exception) {
-            // Handle identification error
-        }
-    }
-
-    suspend fun logout() {
-        try {
-            revenueCatRepository.logout()
-            _subscriptionState.value = SubscriptionState.Free
-        } catch (e: Exception) {
-            // Handle logout error
-        }
-    }
 
     private suspend fun checkSubscriptionStatus() {
         try {
