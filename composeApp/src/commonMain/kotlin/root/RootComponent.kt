@@ -190,6 +190,7 @@ class DefaultRootComponent(
         when (output) {
             HomeComponent.Output.Search -> navigation.push(Config.Search)
             is HomeComponent.Output.WordDetails -> navigation.push(Config.WordDetails(output.word))
+            HomeComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
         }
     }
 
@@ -220,6 +221,7 @@ class DefaultRootComponent(
                     output.word
                 )
             )
+            WordDetailsComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
         }
     }
 

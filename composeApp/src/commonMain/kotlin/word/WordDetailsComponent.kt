@@ -35,6 +35,8 @@ interface WordDetailsComponent {
         data object OnSearchClicked : Output
 
         data object OnBackPressed : Output
+        
+        data object ShowPaywall : Output
     }
 
 }
@@ -46,6 +48,10 @@ class DefaultWordDetailsComponent(
     private val mediaController: MediaController,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
+
+    fun onPremiumFeatureClicked() {
+        onOutput(WordDetailsComponent.Output.ShowPaywall)
+    }
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override fun openSearch() {

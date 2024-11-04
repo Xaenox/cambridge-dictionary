@@ -25,6 +25,7 @@ interface HomeComponent {
     sealed class Output {
         data object Search : Output()
         data class WordDetails(val word: String) : Output()
+        data object ShowPaywall : Output()
     }
 
 }
@@ -34,6 +35,10 @@ class DefaultHomeComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val onOutput: OnOutput<HomeComponent.Output>
 ) : HomeComponent, ComponentContext by componentContext {
+    
+    fun onPremiumFeatureClicked() {
+        onOutput(HomeComponent.Output.ShowPaywall)
+    }
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
     override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
