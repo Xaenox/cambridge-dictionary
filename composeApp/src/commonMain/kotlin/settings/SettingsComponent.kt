@@ -5,6 +5,7 @@ import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import kotlinx.coroutines.launch
 import purchases.SubscriptionManager
 import utils.OnOutput
