@@ -102,4 +102,13 @@ class ComponentFactory : KoinComponent {
         subscriptionManager = get(),
         onOutput = onOutput
     )
+
+    fun createNotificationsComponent(
+        componentContext: ComponentContext,
+        onOutput: (NotificationsComponent.Output) -> Unit
+    ): NotificationsComponent = DefaultNotificationsComponent(
+        componentContext = componentContext,
+        settingsRepository = get(),
+        onBack = { onOutput(NotificationsComponent.Output.OnBackClicked) }
+    )
 }
