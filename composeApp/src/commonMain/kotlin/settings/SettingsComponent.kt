@@ -30,12 +30,20 @@ interface SettingsComponent {
     fun onSignInClicked()
 
     fun onLogoutClicked()
+    
+    fun onLanguageChanged(language: Language)
 
     sealed interface Output {
         data object OnManageAccountClicked : Output
         data object OnUpgradeToPremiumClicked : Output
         data object OnNotificationClicked : Output
         data object OnAuthClicked : Output
+    }
+
+    override fun onLanguageChanged(language: Language) {
+        componentScope.launch {
+            settingsRepository.setLanguage(language)
+        }
     }
 
 }
@@ -59,6 +67,12 @@ class DefaultSettingsComponent(
                 currentPlan = settingsRepository.getCurrentPlan(),
                 language = settingsRepository.getLanguage()
             )
+        }
+
+        componentScope.launch {
+            settingsRepository.languageFlow.collect { language ->
+                settings.value = settings.value.copy(language = language)
+            }
         }
 
         componentScope.launch {
