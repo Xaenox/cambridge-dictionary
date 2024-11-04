@@ -227,7 +227,10 @@ class DefaultRootComponent(
     private fun onPaywallOutput(output: PaywallComponent.Output) {
         when (output) {
             PaywallComponent.Output.Dismissed -> navigation.pop()
-            is PaywallComponent.Output.PurchaseCompleted -> navigation.pop()
+            is PaywallComponent.Output.PurchaseCompleted -> {
+                navigation.pop()
+                // Could trigger a subscription status refresh here if needed
+            }
         }
     }
 

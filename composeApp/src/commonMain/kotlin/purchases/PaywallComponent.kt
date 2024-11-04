@@ -51,8 +51,12 @@ class DefaultPaywallComponent(
     
     override fun onPackageSelected(package: Package) {
         componentScope.launch {
-            subscriptionManager.purchasePackage(package.identifier)
-            onOutput(PaywallComponent.Output.PurchaseCompleted(package))
+            try {
+                subscriptionManager.purchasePackage(package.identifier)
+                onOutput(PaywallComponent.Output.PurchaseCompleted(package))
+            } catch (e: Exception) {
+                state.value = state.value.copy(error = e.message)
+            }
         }
     }
     

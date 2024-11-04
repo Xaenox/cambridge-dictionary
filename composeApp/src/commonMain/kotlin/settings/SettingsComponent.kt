@@ -81,11 +81,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onUpgradeToPremiumClicked() {
-        componentScope.launch {
-            val packages = subscriptionManager.showPaywall()
-            // Handle showing paywall UI
-            onOutput(SettingsComponent.Output.OnUpgradeToPremiumClicked)
-        }
+        onOutput(SettingsComponent.Output.OnUpgradeToPremiumClicked)
     }
 
     override fun onNotificationClicked() {
