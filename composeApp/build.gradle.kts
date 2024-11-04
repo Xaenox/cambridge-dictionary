@@ -22,6 +22,13 @@ kotlin {
     val xcframeworkName = "dictionary"
     val xcf = XCFramework(xcframeworkName)
 
+//    cocoapods {
+//        pod("PurchasesHybridCommon") {
+//            version = libs.versions.purchases.common.get()
+//            extraOpts += listOf("-compiler-option", "-fmodules")
+//        }
+//    }
+
     listOf(
         iosX64(),
         iosArm64(),
@@ -36,6 +43,12 @@ kotlin {
     }
 
     sourceSets {
+        // Add ExperimentalForeignApi opt-in for iOS
+        named { it.lowercase().startsWith("ios") }.configureEach {
+            languageSettings {
+                optIn("kotlinx.cinterop.ExperimentalForeignApi")
+            }
+        }
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -69,6 +82,8 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.androidx.compose.font)
+            implementation(libs.purchases.core)
+            implementation(libs.purchases.datetime)
             implementation(libs.coil.core)
             implementation(libs.coil.compose)
             implementation(libs.coil.network)
