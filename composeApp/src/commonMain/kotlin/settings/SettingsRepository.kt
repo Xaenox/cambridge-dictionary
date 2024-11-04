@@ -11,6 +11,10 @@ interface SettingsRepository {
     suspend fun getLanguage(): Language
     val languageFlow: Flow<Language>
     suspend fun getCurrentPlan(): Plan = Plan.Free
+    
+    suspend fun getNotificationsSettings(): NotificationsSettings
+    suspend fun updateNotificationsSettings(settings: NotificationsSettings)
+    val notificationsSettingsFlow: Flow<NotificationsSettings>
 }
 
 class DefaultSettingsRepository(
@@ -21,9 +25,13 @@ class DefaultSettingsRepository(
     
     private val _languageFlow = MutableStateFlow(Language.ENGLISH)
     override val languageFlow = _languageFlow.asStateFlow()
+    
+    private val _notificationsSettingsFlow = MutableStateFlow(NotificationsSettings())
+    override val notificationsSettingsFlow = _notificationsSettingsFlow.asStateFlow()
 
     companion object {
         private const val LANGUAGE_KEY = "app_language"
+        private const val NOTIFICATIONS_SETTINGS_KEY = "notifications_settings"
     }
 
     fun cleanup() {
@@ -51,6 +59,30 @@ class DefaultSettingsRepository(
     init {
         launch {
             _languageFlow.value = getLanguage()
+            _notificationsSettingsFlow.value = getNotificationsSettings()
+        }
+    }
+
+    override suspend fun getNotificationsSettings(): NotificationsSettings {
+        return withContext(Dispatchers.IO) {
+            try {
+                val settingsJson = settings.getString(NOTIFICATIONS_SETTINGS_KEY, null)
+                if (settingsJson != null) {
+                    Json.decodeFromString(settingsJson)
+                } else {
+                    NotificationsSettings()
+                }
+            } catch (e: Exception) {
+                NotificationsSettings()
+            }
+        }
+    }
+    
+    override suspend fun updateNotificationsSettings(settings: NotificationsSettings) {
+        withContext(Dispatchers.IO) {
+            val settingsJson = Json.encodeToString(settings)
+            this@DefaultSettingsRepository.settings.putString(NOTIFICATIONS_SETTINGS_KEY, settingsJson)
+            _notificationsSettingsFlow.value = settings
         }
     }
 }

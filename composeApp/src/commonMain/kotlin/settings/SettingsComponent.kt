@@ -42,6 +42,7 @@ interface SettingsComponent {
         data object OnUpgradeToPremiumClicked : Output
         data object OnNotificationClicked : Output
         data object OnAuthClicked : Output
+        data object NavigateToNotifications : Output
     }
 }
 
@@ -107,7 +108,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onNotificationClicked() {
-        onOutput(SettingsComponent.Output.OnNotificationClicked)
+        onOutput(SettingsComponent.Output.NavigateToNotifications)
     }
 
     override fun onPrivacyPolicyClicked() {
