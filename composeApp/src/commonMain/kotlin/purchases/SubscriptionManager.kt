@@ -90,9 +90,6 @@ class SubscriptionManager(
         return subscriptionState.value is SubscriptionState.Premium
     }
 
-    suspend fun refreshSubscriptionStatus() {
-        checkSubscriptionStatus()
-    }
 }
 
 sealed interface SubscriptionState {
