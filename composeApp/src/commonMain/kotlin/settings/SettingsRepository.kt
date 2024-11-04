@@ -49,7 +49,7 @@ class DefaultSettingsRepository(
     }
 
     init {
-        scope.launch {
+        launch {
             _languageFlow.value = getLanguage()
         }
     }
