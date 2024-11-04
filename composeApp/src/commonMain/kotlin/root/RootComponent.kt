@@ -171,7 +171,7 @@ class DefaultRootComponent(
             )
 
             SettingsComponent.Output.OnNotificationClicked -> TODO()
-            SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
+            SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
             SettingsComponent.Output.OnAuthClicked -> navigation.push(
                 Config.Auth
             )
@@ -235,6 +235,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object Auth : Config()
+
+        @Serializable
+        data object Paywall : Config()
     }
 
 }
