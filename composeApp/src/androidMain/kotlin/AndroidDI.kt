@@ -1,5 +1,6 @@
 import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
+import dev.hut.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
 import org.koin.dsl.module
 import utils.MediaController
@@ -11,7 +12,7 @@ val androidModule = module {
     single { PlatformInteractionRepository(get()) }
     single {
         GoogleAuthCredentials(
-            serverId = "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
+            serverId = BuildConfig.GOOGLE_AUTH_SERVER_ID,
         )
     }
     factory { CredentialManager.create(get()) }

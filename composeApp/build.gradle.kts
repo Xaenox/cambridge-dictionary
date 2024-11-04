@@ -1,8 +1,9 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+import java.util.Properties
 
-val localProperties = java.util.Properties().apply {
+val localProperties = Properties().apply {
     val localPropertiesFile = rootProject.file("local.properties")
     if (localPropertiesFile.exists()) {
         load(localPropertiesFile.inputStream())
@@ -128,9 +129,11 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
         }
         getByName("debug") {
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
         }
     }
     compileOptions {
