@@ -32,6 +32,9 @@ interface SettingsComponent {
 
     fun onLogoutClicked()
     
+    val isLanguageBottomSheetVisible: Value<Boolean>
+    fun onLanguageSelectorClicked()
+    fun onLanguageBottomSheetDismissed()
     fun onLanguageChanged(language: Language)
 
     sealed interface Output {
@@ -53,6 +56,8 @@ class DefaultSettingsComponent(
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
 
     private val authState = authRepository.userState
+    private val _isLanguageBottomSheetVisible = MutableValue(false)
+    override val isLanguageBottomSheetVisible: Value<Boolean> = _isLanguageBottomSheetVisible
 
     init {
         // Add lifecycle observer for cleanup
@@ -126,6 +131,14 @@ class DefaultSettingsComponent(
         componentScope.launch {
             authRepository.logout()
         }
+    }
+
+    override fun onLanguageSelectorClicked() {
+        _isLanguageBottomSheetVisible.value = true
+    }
+
+    override fun onLanguageBottomSheetDismissed() {
+        _isLanguageBottomSheetVisible.value = false
     }
 
     override fun onLanguageChanged(language: Language) {

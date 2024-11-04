@@ -1,6 +1,8 @@
 package settings
 
 import IconArrowRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
@@ -84,7 +86,10 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         Title("Settings")
         LanguageSelector(
             currentLanguage = settingsState.language,
-            onLanguageSelected = { component.onLanguageChanged(it) }
+            onLanguageSelected = { component.onLanguageChanged(it) },
+            isBottomSheetVisible = component.isLanguageBottomSheetVisible.subscribeAsState().value,
+            onSelectorClicked = { component.onLanguageSelectorClicked() },
+            onDismissRequest = { component.onLanguageBottomSheetDismissed() }
         )
         ItemWithAction("Notifications") {
             component.onNotificationClicked()
@@ -113,34 +118,53 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
 @Composable
 fun LanguageSelector(
     currentLanguage: Language,
-    onLanguageSelected: (Language) -> Unit
+    onLanguageSelected: (Language) -> Unit,
+    isBottomSheetVisible: Boolean,
+    onSelectorClicked: () -> Unit,
+    onDismissRequest: () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    
-    Column {
-        Text(
-            text = "Language",
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-        )
-        Box {
-            TextButton(
-                onClick = { expanded = true }
+    ItemWithAction(
+        text = "Language (${currentLanguage.displayName})",
+        onClick = onSelectorClicked
+    )
+
+    if (isBottomSheetVisible) {
+        BottomSheetElement(
+            onDismissRequest = onDismissRequest
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text(currentLanguage.displayName)
-            }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
+                Text(
+                    "Select Language",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(16.dp)
+                )
+                
                 Language.values().forEach { language ->
-                    DropdownMenuItem(
-                        text = { Text(language.displayName) },
-                        onClick = {
-                            onLanguageSelected(language)
-                            expanded = false
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onLanguageSelected(language)
+                                onDismissRequest()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            language.displayName,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        if (language == currentLanguage) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Selected",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
-                    )
+                    }
                 }
             }
         }
