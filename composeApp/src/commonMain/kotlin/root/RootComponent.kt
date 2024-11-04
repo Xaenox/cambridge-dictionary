@@ -45,6 +45,8 @@ interface RootComponent {
         data class WordDetails(val component: WordDetailsComponent) : Child()
 
         data class Auth(val component: AuthComponent) : Child()
+        
+        data class Paywall(val component: PaywallComponent) : Child()
     }
 
 
@@ -155,6 +157,13 @@ class DefaultRootComponent(
                 onOutput = ::onAuthOutput
             )
         )
+
+        Config.Paywall -> RootComponent.Child.Paywall(
+            componentFactory.createPaywallComponent(
+                componentContext = componentContext,
+                onOutput = ::onPaywallOutput
+            )
+        )
     }
 
     private fun onAuthOutput(output: AuthComponent.Output) {
@@ -212,6 +221,13 @@ class DefaultRootComponent(
                     output.word
                 )
             )
+        }
+    }
+
+    private fun onPaywallOutput(output: PaywallComponent.Output) {
+        when (output) {
+            PaywallComponent.Output.Dismissed -> navigation.pop()
+            is PaywallComponent.Output.PurchaseCompleted -> navigation.pop()
         }
     }
 

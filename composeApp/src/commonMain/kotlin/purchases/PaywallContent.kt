@@ -65,7 +65,13 @@ fun PaywallContent(component: PaywallComponent) {
         }
 
         // Packages
-        if (state.isLoading) {
+        if (state.error != null) {
+            Text(
+                state.error,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(16.dp)
+            )
+        } else if (state.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )

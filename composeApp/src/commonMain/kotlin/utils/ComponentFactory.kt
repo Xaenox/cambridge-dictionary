@@ -89,4 +89,11 @@ class ComponentFactory : KoinComponent {
         onOutput = onOutput
     )
 
-}
+}fun createPaywallComponent(
+    componentContext: ComponentContext,
+    onOutput: (PaywallComponent.Output) -> Unit
+): PaywallComponent = DefaultPaywallComponent(
+    componentContext = componentContext,
+    subscriptionManager = get(),
+    onOutput = onOutput
+)

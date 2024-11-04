@@ -16,7 +16,8 @@ interface PaywallComponent {
     
     data class State(
         val packages: List<Package> = emptyList(),
-        val isLoading: Boolean = false
+        val isLoading: Boolean = false,
+        val error: String? = null
     )
     
     sealed interface Output {
