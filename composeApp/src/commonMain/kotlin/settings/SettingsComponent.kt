@@ -44,6 +44,7 @@ class DefaultSettingsComponent(
     private val platformInteractionRepository: PlatformInteractionRepository,
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
+    private val subscriptionManager: SubscriptionManager,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
@@ -64,6 +65,14 @@ class DefaultSettingsComponent(
                 settings.value = settings.value.copy(account = it.toAccount())
             }
         }
+
+        componentScope.launch {
+            subscriptionManager.subscriptionState.collect { state ->
+                settings.value = settings.value.copy(
+                    subscriptionState = state
+                )
+            }
+        }
     }
 
     override fun onManageAccountClicked() {
@@ -71,7 +80,11 @@ class DefaultSettingsComponent(
     }
 
     override fun onUpgradeToPremiumClicked() {
-        onOutput(SettingsComponent.Output.OnUpgradeToPremiumClicked)
+        componentScope.launch {
+            val packages = subscriptionManager.showPaywall()
+            // Handle showing paywall UI
+            onOutput(SettingsComponent.Output.OnUpgradeToPremiumClicked)
+        }
     }
 
     override fun onNotificationClicked() {
