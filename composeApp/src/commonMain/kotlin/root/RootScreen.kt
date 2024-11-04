@@ -111,6 +111,10 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         is RootComponent.Child.Auth -> {
                             AuthScreen(child.component)
                         }
+
+                        is RootComponent.Child.Paywall -> {
+                            PaywallContent(child.component)
+                        }
                     }
                 }
             }

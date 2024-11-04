@@ -55,9 +55,22 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         }
 
         Title("Subscription")
-        ItemWithInfo("Current plan", settingsState.currentPlan.name)
-        ItemWithAction("Upgrade to premium") {
-            component.onUpgradeToPremiumClicked()
+        when (val subState = settingsState.subscriptionState) {
+            is SubscriptionState.Premium -> {
+                ItemWithInfo("Current plan", "Premium")
+                subState.expirationDate?.let { date ->
+                    ItemWithInfo("Expires", date)
+                }
+            }
+            is SubscriptionState.Free -> {
+                ItemWithInfo("Current plan", "Free")
+                ItemWithAction("Upgrade to premium") {
+                    component.onUpgradeToPremiumClicked()
+                }
+            }
+            SubscriptionState.Loading -> {
+                ItemWithInfo("Current plan", "Loading...")
+            }
         }
 
         Title("Settings")
