@@ -74,6 +74,7 @@ kotlin {
             implementation(libs.coil.network)
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.compose.shimmer)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
