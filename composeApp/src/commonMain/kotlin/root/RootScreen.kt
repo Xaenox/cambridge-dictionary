@@ -89,37 +89,14 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 ) {
                     component.onChildComponentChanged(it.instance)
                     when (val child = it.instance) {
-                        is RootComponent.Child.Home -> {
-                            HomeContent(child.component)
-                        }
-
-                        is RootComponent.Child.Favorites -> {
-                            FavoritesContent(child.component)
-                        }
-
-                        is RootComponent.Child.Settings -> {
-                            SettingsContent(child.component)
-                        }
-
-                        is RootComponent.Child.Search -> {
-                            SearchContent(child.component)
-                        }
-
-                        is RootComponent.Child.WordDetails -> {
-                            WordDetailsContent(child.component)
-                        }
-
-                        is RootComponent.Child.Auth -> {
-                            AuthScreen(child.component)
-                        }
-
-                        is RootComponent.Child.Paywall -> {
-                            PaywallContent(child.component)
-                        }
-                        
-                        is RootComponent.Child.Notifications -> {
-                            NotificationsScreen(child.component)
-                        }
+                        is RootComponent.Child.Home -> HomeContent(child.component)
+                        is RootComponent.Child.Favorites -> FavoritesContent(child.component)
+                        is RootComponent.Child.Settings -> SettingsContent(child.component)
+                        is RootComponent.Child.Search -> SearchContent(child.component)
+                        is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
+                        is RootComponent.Child.Auth -> AuthScreen(child.component)
+                        is RootComponent.Child.Paywall -> PaywallContent(child.component)
+                        is RootComponent.Child.Notifications -> NotificationsScreen(child.component)
                     }
                 }
             }
