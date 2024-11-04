@@ -11,29 +11,86 @@ class SubscriptionManager(
     val subscriptionState: StateFlow<SubscriptionState> = _subscriptionState
 
     suspend fun initialize(apiKey: String) {
-        purchasesRepository.initialize(apiKey)
-        checkSubscriptionStatus()
+        try {
+            purchasesRepository.initialize(apiKey)
+            revenueCatRepository.initialize(apiKey)
+            checkSubscriptionStatus()
+        } catch (e: Exception) {
+            // Handle initialization error
+            _subscriptionState.value = SubscriptionState.Free
+        }
     }
 
     suspend fun showPaywall(): List<com.revenuecat.purchases.kmp.models.Package> {
-        return purchasesRepository.getOffers()
+        return try {
+            purchasesRepository.getOffers()
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     suspend fun purchasePackage(packageId: String) {
-        purchasesRepository.purchasePackage(packageId)
-        checkSubscriptionStatus()
+        try {
+            purchasesRepository.purchasePackage(packageId)
+            checkSubscriptionStatus()
+        } catch (e: Exception) {
+            // Handle purchase error
+            throw e
+        }
     }
 
     suspend fun restorePurchases() {
-        purchasesRepository.restorePurchases()
-        checkSubscriptionStatus()
+        try {
+            purchasesRepository.restorePurchases()
+            checkSubscriptionStatus()
+        } catch (e: Exception) {
+            // Handle restore error
+            _subscriptionState.value = SubscriptionState.Free
+        }
+    }
+
+    suspend fun identifyUser(userId: String) {
+        try {
+            revenueCatRepository.identify(userId)
+            checkSubscriptionStatus()
+        } catch (e: Exception) {
+            // Handle identification error
+        }
+    }
+
+    suspend fun logout() {
+        try {
+            revenueCatRepository.logout()
+            _subscriptionState.value = SubscriptionState.Free
+        } catch (e: Exception) {
+            // Handle logout error
+        }
     }
 
     private suspend fun checkSubscriptionStatus() {
-        // Here you would implement the logic to check subscription status
-        // This would typically involve checking RevenueCat's customer info
-        // For now, we'll use a placeholder
-        _subscriptionState.value = SubscriptionState.Free
+        try {
+            val customerInfo = revenueCatRepository.getCustomerInfo()
+            
+            val premiumEntitlement = customerInfo.entitlements.all["premium"]
+            
+            _subscriptionState.value = if (premiumEntitlement?.isActive == true) {
+                SubscriptionState.Premium(
+                    expirationDate = premiumEntitlement.expirationDate?.toString()
+                )
+            } else {
+                SubscriptionState.Free
+            }
+        } catch (e: Exception) {
+            _subscriptionState.value = SubscriptionState.Free
+        }
+    }
+
+    fun isPremiumUser(): Boolean {
+        return subscriptionState.value is SubscriptionState.Premium
+    }
+
+    suspend fun refreshSubscriptionStatus() {
+        checkSubscriptionStatus()
     }
 }
 
