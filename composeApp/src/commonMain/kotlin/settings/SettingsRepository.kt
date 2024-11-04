@@ -1,6 +1,7 @@
 package settings
 
 import com.russhwolf.settings.Settings
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,27 +18,32 @@ class DefaultSettingsRepository(
 ) : SettingsRepository {
     private val _languageFlow = MutableStateFlow(Language.ENGLISH)
     override val languageFlow = _languageFlow.asStateFlow()
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     companion object {
         private const val LANGUAGE_KEY = "app_language"
     }
 
     override suspend fun setLanguage(language: Language) {
-        settings.putString(LANGUAGE_KEY, language.code)
-        _languageFlow.value = language
+        withContext(Dispatchers.IO) {
+            settings.putString(LANGUAGE_KEY, language.code)
+            _languageFlow.value = language
+        }
     }
 
     override suspend fun getLanguage(): Language {
-        return try {
-            val languageCode = settings.getString(LANGUAGE_KEY, Language.ENGLISH.code)
-            Language.fromCode(languageCode)
-        } catch (e: Exception) {
-            Language.ENGLISH
+        return withContext(Dispatchers.IO) {
+            try {
+                val languageCode = settings.getString(LANGUAGE_KEY, Language.ENGLISH.code)
+                Language.fromCode(languageCode)
+            } catch (e: Exception) {
+                Language.ENGLISH
+            }
         }
     }
 
     init {
-        kotlinx.coroutines.MainScope().launch {
+        scope.launch {
             _languageFlow.value = getLanguage()
         }
     }
