@@ -6,8 +6,10 @@ import RemoteStorage
 import auth.AuthRepository
 import io.ktor.client.HttpClient
 import org.koin.dsl.module
+import purchases.PurchasesRepository
+import purchases.RevenueCatRepository
+import purchases.SubscriptionManager
 import settings.SettingsRepository
-
 
 val appKoinModule = module {
     single { LocalStorage(get()) }
@@ -17,4 +19,9 @@ val appKoinModule = module {
     single { ComponentFactory() }
     single { SettingsRepository() }
     single { AuthRepository(get(), get()) }
+    
+    // Subscription related dependencies
+    single<RevenueCatRepository> { RevenueCatRepositoryImpl() }
+    single<PurchasesRepository> { PurchasesRepositoryImpl() }
+    single { SubscriptionManager(get(), get()) }
 }
