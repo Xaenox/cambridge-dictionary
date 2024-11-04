@@ -10,7 +10,7 @@ import utils.componentScope
 interface PaywallComponent {
     val state: Value<State>
     
-    fun onPackageSelected(package: Package)
+    fun onPackageSelected(pck: Package)
     fun onRestorePurchases()
     fun onDismiss()
     
@@ -22,7 +22,7 @@ interface PaywallComponent {
     
     sealed interface Output {
         data object Dismissed : Output
-        data class PurchaseCompleted(val package: Package) : Output
+        data class PurchaseCompleted(val pck: Package) : Output
     }
 }
 
@@ -49,11 +49,11 @@ class DefaultPaywallComponent(
         }
     }
     
-    override fun onPackageSelected(package: Package) {
+    override fun onPackageSelected(pck: Package) {
         componentScope.launch {
             try {
-                subscriptionManager.purchasePackage(package.identifier)
-                onOutput(PaywallComponent.Output.PurchaseCompleted(package))
+                subscriptionManager.purchasePackage(pck.identifier)
+                onOutput(PaywallComponent.Output.PurchaseCompleted(pck))
             } catch (e: Exception) {
                 state.value = state.value.copy(error = e.message)
             }
