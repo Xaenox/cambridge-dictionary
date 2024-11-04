@@ -9,7 +9,7 @@ data class Settings(
     val subscriptionState: SubscriptionState = SubscriptionState.Free
 ) {
     companion object {
-        fun mock() = Settings(Account.mock(), Plan.Free, "English")
+        fun mock() = Settings(Account.mock(), Plan.Free, Language.ENGLISH)
     }
 }
 

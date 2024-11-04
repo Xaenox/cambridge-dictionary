@@ -3,6 +3,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import settings.Language
 import org.koin.compose.koinInject
 import settings.SettingsRepository
 import org.jetbrains.compose.ui.tooling.preview.Preview
