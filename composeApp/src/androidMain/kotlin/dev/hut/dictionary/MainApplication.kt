@@ -26,7 +26,7 @@ class MainApplication : Application() {
         // Initialize RevenueCat
         applicationScope.launch {
             val subscriptionManager: SubscriptionManager = get(SubscriptionManager::class.java)
-            subscriptionManager.initialize("your_revenuecat_api_key") // Replace with actual key
+            subscriptionManager.initialize(BuildConfig.REVENUECAT_API_KEY)
         }
         
         super.onCreate()
