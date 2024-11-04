@@ -17,6 +17,10 @@ interface NotificationsComponent {
     val settings: Value<NotificationsSettings>
     fun onBackClicked()
     fun onSettingChanged(settings: NotificationsSettings)
+
+    sealed interface Output {
+        data object OnBackClicked : Output
+    }
 }
 
 class DefaultNotificationsComponent(

@@ -68,7 +68,7 @@ class DefaultSettingsRepository(
     override suspend fun getNotificationsSettings(): NotificationsSettings {
         return withContext(Dispatchers.IO) {
             try {
-                val settingsJson = settings.getString(NOTIFICATIONS_SETTINGS_KEY, null)
+                val settingsJson = settings.getString(NOTIFICATIONS_SETTINGS_KEY, "")
                 if (settingsJson != null) {
                     Json.decodeFromString(settingsJson)
                 } else {

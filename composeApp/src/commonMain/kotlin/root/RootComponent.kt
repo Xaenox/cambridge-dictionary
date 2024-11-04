@@ -186,14 +186,11 @@ class DefaultRootComponent(
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
-                Config.Auth
-            )
+            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(Config.Auth)
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
             SettingsComponent.Output.NavigateToNotifications -> navigation.push(Config.Notifications)
-            SettingsComponent.Output.OnAuthClicked -> navigation.push(
-                Config.Auth
-            )
+            SettingsComponent.Output.OnAuthClicked -> navigation.push(Config.Auth)
+            SettingsComponent.Output.OnNotificationClicked -> navigation.push(Config.Notifications)
         }
     }
 
