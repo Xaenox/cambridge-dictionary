@@ -98,6 +98,7 @@ kotlin {
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.shimmer)
+            implementation("com.russhwolf:multiplatform-settings:1.0.0")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
