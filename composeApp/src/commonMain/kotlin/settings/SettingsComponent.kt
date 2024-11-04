@@ -6,6 +6,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.launch
+import purchases.SubscriptionManager
 import utils.OnOutput
 import utils.PlatformInteractionRepository
 import utils.componentScope

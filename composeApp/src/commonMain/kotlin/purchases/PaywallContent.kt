@@ -67,7 +67,7 @@ fun PaywallContent(component: PaywallComponent) {
         // Packages
         if (state.error != null) {
             Text(
-                state.error,
+                state.error!!,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(16.dp)
             )
@@ -82,7 +82,7 @@ fun PaywallContent(component: PaywallComponent) {
             ) {
                 items(state.packages) { pkg ->
                     PackageItem(
-                        package = pkg,
+                        packageInfo = pkg,
                         onClick = { component.onPackageSelected(pkg) }
                     )
                 }
@@ -132,10 +132,10 @@ private fun FeatureItem(feature: PremiumFeature) {
 
 @Composable
 private fun PackageItem(
-    package: com.revenuecat.purchases.kmp.models.Package,
+    packageInfo: com.revenuecat.purchases.kmp.models.Package,
     onClick: () -> Unit
 ) {
-    DictionaryButton(
+    Button(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -143,12 +143,12 @@ private fun PackageItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                package.product.title,
+                packageInfo.storeProduct.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                package.product.price,
+                packageInfo.storeProduct.price.formatted,
                 style = MaterialTheme.typography.bodyLarge
             )
         }
@@ -165,11 +165,11 @@ private val premiumFeatures = listOf(
     PremiumFeature(
         "Unlimited Searches",
         "Search for any word without limitations",
-        components.icons.IconSearch
+        components.icons.SettingsSelected
     ),
     PremiumFeature(
         "Offline Access",
         "Access your favorite words offline",
-        components.icons.IconFavorites
+        components.icons.FavoritesSelected
     )
 )
