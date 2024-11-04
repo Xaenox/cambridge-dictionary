@@ -1,4 +1,6 @@
 [versions]
+purchases-kmp = "1.1.0+13.3.0"
+purchases-common = "13.3.0"
 agp = "8.2.2"
 android-compileSdk = "34"
 android-minSdk = "24"
@@ -73,6 +75,8 @@ koin-ktor = { group = "io.insert-koin", name = "koin-ktor", version.ref = "koin"
 coil-core = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-ktor2", version.ref = "coil" }
+purchases-core = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "purchases-kmp" }
+purchases-datetime = { module = "com.revenuecat.purchases:purchases-kmp-datetime", version.ref = "purchases-kmp" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
