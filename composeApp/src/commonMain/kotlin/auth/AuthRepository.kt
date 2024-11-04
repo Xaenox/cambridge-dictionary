@@ -20,7 +20,6 @@ class AuthRepository(
             it.addToFirestore()
             revenueCatRepository.identify(it.id)
             revenueCatRepository.identify(it.id)
-            revenueCatRepository.identify(it.id)
         }
     }
 
@@ -35,6 +34,7 @@ class AuthRepository(
     suspend fun signInWithLoginPassword(email: String, password: String) {
         firebaseAuthDataSource.signInWithLoginPassword(email, password).getOrNull()?.let {
             userState.value = UserState.LoggedIn(it)
+            revenueCatRepository.identify(it.id)
             revenueCatRepository.identify(it.id)
         }
     }
