@@ -15,13 +15,19 @@ interface SettingsRepository {
 
 class DefaultSettingsRepository(
     private val settings: com.russhwolf.settings.Settings
-) : SettingsRepository {
+) : SettingsRepository, CoroutineScope {
+    private val job = SupervisorJob()
+    override val coroutineContext = Dispatchers.Default + job
+    
     private val _languageFlow = MutableStateFlow(Language.ENGLISH)
     override val languageFlow = _languageFlow.asStateFlow()
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     companion object {
         private const val LANGUAGE_KEY = "app_language"
+    }
+
+    fun cleanup() {
+        job.cancel()
     }
 
     override suspend fun setLanguage(language: Language) {

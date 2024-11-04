@@ -54,6 +54,15 @@ class DefaultSettingsComponent(
     private val authState = authRepository.userState
 
     init {
+        // Add lifecycle observer for cleanup
+        lifecycle.subscribe(object : Lifecycle.Callbacks {
+            override fun onDestroy() {
+                if (settingsRepository is DefaultSettingsRepository) {
+                    settingsRepository.cleanup()
+                }
+            }
+        })
+
         componentScope.launch {
             settings.value = Settings(
                 account = authState.value.toAccount(),
