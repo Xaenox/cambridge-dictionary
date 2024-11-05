@@ -51,10 +51,15 @@ class DefaultAuthComponent(
 
     private val _state = MutableValue(AuthComponent.State())
     override val state: Value<AuthComponent.State> = _state
+    
+    // Add StateFlows for buttons
+    private val mainButtonState = MutableStateFlow(_state.value.mainButton)
+    private val googleButtonState = MutableStateFlow(_state.value.googleButton) 
+    private val appleButtonState = MutableStateFlow(_state.value.appleButton)
 
     override fun onLoginClicked() {
         val currentState = state.value
-        componentScope.safeLaunchWithLoading(_state.value.mainButton) {
+        componentScope.safeLaunchWithLoading(mainButtonState) {
             if (currentState.isSignIn) {
                 authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
             } else {
@@ -81,7 +86,7 @@ class DefaultAuthComponent(
     }
 
     override fun onAppleAuthClicked() {
-        componentScope.safeLaunchWithLoading(_state.value.appleButton) {
+        componentScope.safeLaunchWithLoading(appleButtonState) {
             authRepository.signInWithApple()
             withContext(Dispatchers.Main) {
                 onOutput(AuthComponent.Output.OnLoginFinished)
@@ -90,7 +95,7 @@ class DefaultAuthComponent(
     }
 
     override fun onGoogleAuthClicked() {
-        componentScope.safeLaunchWithLoading(_state.value.googleButton) {
+        componentScope.safeLaunchWithLoading(googleButtonState) {
             val googleSignInData = googleAuthUiProvider.signIn()
             googleSignInData?.let {
                 authRepository.signInWithGoogle(it.idToken, null)
@@ -108,7 +113,7 @@ class DefaultAuthComponent(
             else -> null
         }
         
-        state.value = state.value.copy(
+        _state.value = _state.value.copy(
             login = state.value.login.copy(
                 text = value,
                 error = error
@@ -124,7 +129,7 @@ class DefaultAuthComponent(
             else -> null
         }
         
-        state.value = state.value.copy(
+        _state.value = _state.value.copy(
             password = state.value.password.copy(
                 text = value,
                 error = error
