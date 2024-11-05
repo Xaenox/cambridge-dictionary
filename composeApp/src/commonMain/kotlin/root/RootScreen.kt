@@ -113,7 +113,11 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
                         is RootComponent.Child.Auth -> AuthScreen(child.component)
                         is RootComponent.Child.Paywall -> PaywallContent(child.component)
-                        is RootComponent.Child.Notifications -> NotificationsScreen(child.component)
+                        is RootComponent.Child.Notifications -> NotificationsScreen(
+                            component = child.component,
+                            permissionHandler = get(),
+                            modifier = Modifier
+                        )
                     }
                 }
             }
