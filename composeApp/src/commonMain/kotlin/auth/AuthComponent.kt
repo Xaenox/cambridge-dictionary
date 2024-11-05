@@ -8,6 +8,7 @@ import components.TextField
 import components.safeLaunchWithLoading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import utils.OnOutput
@@ -52,7 +53,6 @@ class DefaultAuthComponent(
     private val _state = MutableValue(AuthComponent.State())
     override val state: Value<AuthComponent.State> = _state
     
-    // Add StateFlows for buttons
     private val mainButtonState = MutableStateFlow(_state.value.mainButton)
     private val googleButtonState = MutableStateFlow(_state.value.googleButton) 
     private val appleButtonState = MutableStateFlow(_state.value.appleButton)
