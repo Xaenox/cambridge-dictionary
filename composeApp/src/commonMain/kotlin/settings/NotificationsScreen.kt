@@ -11,6 +11,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.launch
+import notifications.NotificationTopicManager
 import utils.componentScope
 
 interface NotificationsComponent {
@@ -26,10 +27,10 @@ interface NotificationsComponent {
 class DefaultNotificationsComponent(
     componentContext: ComponentContext,
     private val settingsRepository: SettingsRepository,
+    private val notificationTopicManager: NotificationTopicManager,
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
     
-    private val notificationTopicManager: NotificationTopicManager
     private val _settings = MutableValue(NotificationsSettings())
     override val settings: Value<NotificationsSettings> = _settings
     
