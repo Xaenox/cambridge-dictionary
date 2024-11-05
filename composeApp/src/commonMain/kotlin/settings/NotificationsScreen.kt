@@ -132,14 +132,10 @@ private fun NotificationSettingItem(
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    permissionHandler: NotificationPermissionHandler
+    modifier: Modifier = Modifier
 ) {
-    val isPermissionGranted = remember { 
-        permissionHandler.areNotificationsPermissionGranted() 
-    }
-    
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween
@@ -150,19 +146,14 @@ private fun NotificationSettingItem(
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = if (isPermissionGranted == false) {
-                    "Enable notifications in system settings to receive updates"
-                } else {
-                    description
-                },
+                text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Switch(
-            checked = checked && isPermissionGranted,
-            onCheckedChange = { if (isPermissionGranted) onCheckedChange(it) },
-            enabled = isPermissionGranted
+            checked = checked,
+            onCheckedChange = onCheckedChange
         )
     }
 }

@@ -28,6 +28,7 @@ class MainApplication : Application() {
         val notificationModule = module {
             single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(get()) }
             single<NotificationTopicManager> { NotificationTopicManagerImpl() }
+            single<NotificationManager> { NotificationManagerImpl(get()) }
             single<Settings> { SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE)) }
             single { NotificationPreferences(get()) }
         }
