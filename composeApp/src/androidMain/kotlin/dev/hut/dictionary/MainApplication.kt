@@ -2,6 +2,7 @@ package dev.hut.dictionary
 
 import android.app.Application
 import androidModule
+import dev.xaenox.dictionary.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
