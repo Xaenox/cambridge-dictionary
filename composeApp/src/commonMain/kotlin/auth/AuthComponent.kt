@@ -49,10 +49,12 @@ class DefaultAuthComponent(
         if (currentState.isSignIn) {
             componentScope.launch(Dispatchers.IO) {
                 authRepository.signInWithLoginPassword(currentState.login, currentState.password)
+                onOutput(AuthComponent.Output.OnLoginFinished)
             }
         } else {
             componentScope.launch(Dispatchers.IO) {
                 authRepository.signUpWithLoginPassword(currentState.login, currentState.password)
+                onOutput(AuthComponent.Output.OnLoginFinished)
             }
         }
     }
@@ -68,13 +70,17 @@ class DefaultAuthComponent(
     override fun onAppleAuthClicked() {
         componentScope.launch {
             authRepository.signInWithApple()
+            onOutput(AuthComponent.Output.OnLoginFinished)
         }
     }
 
     override fun onGoogleAuthClicked() {
         componentScope.launch(Dispatchers.IO) {
             val googleSignInData = googleAuthUiProvider.signIn()
-            googleSignInData?.let { authRepository.signInWithGoogle(it.idToken, null) }
+            googleSignInData?.let { 
+                authRepository.signInWithGoogle(it.idToken, null)
+                onOutput(AuthComponent.Output.OnLoginFinished)
+            }
         }
     }
 
