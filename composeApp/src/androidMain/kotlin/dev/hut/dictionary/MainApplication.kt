@@ -10,13 +10,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import notifications.NotificationPermissionHandler
-import notifications.NotificationPreferences
+import notifications.NotificationTopicManager
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.koin.java.KoinJavaComponent.get
 import purchases.SubscriptionManager
+import settings.NotificationPreferences
 import utils.appKoinModule
 
 class MainApplication : Application() {
@@ -27,7 +28,7 @@ class MainApplication : Application() {
         
         val notificationModule = module {
             single { NotificationPermissionHandler(get()) }
-            single { SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE)) as Settings }
+            single<Settings> { SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE)) }
             single { NotificationPreferences(get()) }
         }
         

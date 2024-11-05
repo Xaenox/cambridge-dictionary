@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import dev.hut.dictionary.R
+import dev.xaenox.dictionary.R
 
 class NotificationManagerImpl(private val context: Context) : NotificationManager {
     

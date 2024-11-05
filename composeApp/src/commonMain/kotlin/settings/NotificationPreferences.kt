@@ -1,9 +1,6 @@
 package settings
 
 import com.russhwolf.settings.Settings
-import notifications.NotificationTopicManager.Companion.TOPIC_NEW_FEATURES
-import notifications.NotificationTopicManager.Companion.TOPIC_WEEKLY_DIGEST
-import notifications.NotificationTopicManager.Companion.TOPIC_WORD_OF_THE_DAY
 
 class NotificationPreferences(private val settings: Settings) {
     var wordOfTheDayEnabled: Boolean

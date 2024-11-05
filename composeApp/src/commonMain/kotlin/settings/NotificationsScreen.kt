@@ -29,7 +29,7 @@ class DefaultNotificationsComponent(
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
     
-    private val notificationTopicManager: NotificationTopicManager by inject()
+    private val notificationTopicManager: NotificationTopicManager = get()
     private val _settings = MutableValue(NotificationsSettings())
     override val settings: Value<NotificationsSettings> = _settings
     
@@ -131,8 +131,10 @@ private fun NotificationSettingItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    val permissionHandler: NotificationPermissionHandler = remember { get() }
-    val isPermissionGranted = remember { permissionHandler.areNotificationsPermissionGranted() }
+    val permissionHandler: NotificationPermissionHandler = get()
+    val isPermissionGranted by remember { 
+        mutableStateOf(permissionHandler.areNotificationsPermissionGranted()) 
+    }
     
     Row(
         modifier = Modifier
@@ -146,7 +148,7 @@ private fun NotificationSettingItem(
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = if (!isPermissionGranted) {
+                text = if (isPermissionGranted == false) {
                     "Enable notifications in system settings to receive updates"
                 } else {
                     description
