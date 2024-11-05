@@ -15,11 +15,13 @@ import notifications.NotificationPermissionHandler
 import notifications.NotificationPermissionHandlerImpl
 import notifications.NotificationTopicManager
 import notifications.NotificationTopicManagerImpl
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.androidx.compose.get
+import org.koin.core.context.GlobalContext.get
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
-import org.koin.java.KoinComponent.get
 import purchases.SubscriptionManager
 import settings.NotificationPreferences
 import utils.appKoinModule
@@ -47,13 +49,13 @@ class MainApplication : Application() {
         // Initialize RevenueCat and notifications
         applicationScope.launch {
             try {
-                val subscriptionManager: SubscriptionManager = get(SubscriptionManager::class.java)
+                val subscriptionManager: SubscriptionManager = get()
                 subscriptionManager.initialize(BuildConfig.REVENUECAT_API_KEY)
                 
                 // Initialize FCM topic subscriptions based on preferences
-                val topicManager: NotificationTopicManager = get(NotificationTopicManager::class.java)
-                val notificationPrefs: NotificationPreferences = get(NotificationPreferences::class.java)
-                val permissionHandler: NotificationPermissionHandler = get(NotificationPermissionHandler::class.java)
+                val topicManager: NotificationTopicManager = get()
+                val notificationPrefs: NotificationPreferences = get()
+                val permissionHandler: NotificationPermissionHandler = get()
                 
                 if (permissionHandler.areNotificationsPermissionGranted()) {
                     if (notificationPrefs.wordOfTheDayEnabled) {

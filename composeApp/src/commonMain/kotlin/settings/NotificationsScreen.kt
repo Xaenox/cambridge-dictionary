@@ -11,6 +11,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.launch
+import notifications.NotificationPermissionHandler
 import notifications.NotificationTopicManager
 import utils.componentScope
 

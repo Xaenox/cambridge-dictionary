@@ -3,7 +3,7 @@ import auth.GoogleAuthCredentials
 import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
 import notifications.NotificationManagerImpl
-import notifications.NotificationPermissionHandler
+import notifications.NotificationPermissionHandlerImpl
 import org.koin.dsl.module
 import utils.MediaController
 import utils.PlatformInteractionRepository
@@ -21,5 +21,5 @@ val androidModule = module {
     single { FirebaseFirestoreDataSource() }
     single { createDataStore(context = get()) }
     single { NotificationManagerImpl(get()) }
-    single { NotificationPermissionHandler(get()) }
+    single { NotificationPermissionHandlerImpl(get()) }
 }

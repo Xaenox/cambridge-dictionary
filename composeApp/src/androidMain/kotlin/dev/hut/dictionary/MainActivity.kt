@@ -20,6 +20,7 @@ import notifications.NotificationManager
 import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandler
 import notifications.NotificationPermissionHandlerImpl
+import notifications.NotificationTopicManager
 import notifications.NotificationTopicManagerImpl
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get

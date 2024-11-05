@@ -9,7 +9,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import notifications.NotificationManager
+import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandler
+import notifications.NotificationPermissionHandlerImpl
+import notifications.NotificationTopicManager
+import notifications.NotificationTopicManagerImpl
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
