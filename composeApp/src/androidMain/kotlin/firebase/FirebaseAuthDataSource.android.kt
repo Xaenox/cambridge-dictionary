@@ -7,16 +7,22 @@ import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.auth
 import dev.xaenox.dictionary.MainActivity
 import kotlinx.coroutines.tasks.await
+import auth.UserTokenManager
 
 actual class FirebaseAuthDataSource(
-    private val activity: MainActivity
+    private val activity: MainActivity,
+    private val userTokenManager: UserTokenManager
 ) {
 
     actual suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User> {
         val authCredential = GoogleAuthProvider.getCredential(idToken, accessToken)
         val authResult = Firebase.auth.signInWithCredential(authCredential).await()
-
-        return authResult.getResultOfAuth()
+        
+        val result = authResult.getResultOfAuth()
+        result.onSuccess { user ->
+            userTokenManager.updateUserToken(user.id)
+        }
+        return result
     }
 
     actual suspend fun signInWithLoginPassword(email: String, password: String): Result<User> {

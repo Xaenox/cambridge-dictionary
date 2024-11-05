@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
         Firebase.initialize(this)
         loadKoinModules(module {
             // Depends on Activity context
-            factory { FirebaseAuthDataSource(this@MainActivity) }
+            factory { FirebaseAuthDataSource(this@MainActivity, get()) }
             factory { GoogleAuthUiProvider(this@MainActivity, get(), get()) }
             
             // Notification related
