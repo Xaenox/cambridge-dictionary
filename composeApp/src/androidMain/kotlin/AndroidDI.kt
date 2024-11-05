@@ -2,6 +2,8 @@ import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
 import dev.hut.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
+import notifications.NotificationManagerImpl
+import notifications.NotificationPermissionHandler
 import org.koin.dsl.module
 import utils.MediaController
 import utils.PlatformInteractionRepository
@@ -18,4 +20,6 @@ val androidModule = module {
     factory { CredentialManager.create(get()) }
     single { FirebaseFirestoreDataSource() }
     single { createDataStore(context = get()) }
+    single { NotificationManagerImpl(get()) }
+    single { NotificationPermissionHandler(get()) }
 }
