@@ -15,6 +15,10 @@ import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseAuthDataSource
+import notifications.FCMTokenManager
+import notifications.NotificationManager
+import notifications.NotificationManagerImpl
+import notifications.NotificationTopicManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.context.loadKoinModules
@@ -68,7 +72,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
             factory { GoogleAuthUiProvider(this@MainActivity, get(), get()) }
             
             // Notification related
-            single { NotificationManagerImpl(this@MainActivity) as NotificationManager }
+            single<NotificationManager> { NotificationManagerImpl(this@MainActivity) }
             single { FCMTokenManager() }
             single { NotificationTopicManager() }
         })
