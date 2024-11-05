@@ -29,6 +29,7 @@ class DefaultNotificationsComponent(
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
     
+    private val notificationTopicManager: NotificationTopicManager by inject()
     private val _settings = MutableValue(NotificationsSettings())
     override val settings: Value<NotificationsSettings> = _settings
     
@@ -47,6 +48,25 @@ class DefaultNotificationsComponent(
     override fun onSettingChanged(settings: NotificationsSettings) {
         componentScope.launch {
             settingsRepository.updateNotificationsSettings(settings)
+            
+            // Update topic subscriptions
+            if (settings.wordOfTheDay) {
+                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
+            } else {
+                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
+            }
+            
+            if (settings.newFeatures) {
+                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
+            } else {
+                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
+            }
+            
+            if (settings.weeklyDigest) {
+                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
+            } else {
+                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
+            }
         }
     }
 }
@@ -111,6 +131,9 @@ private fun NotificationSettingItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val permissionHandler: NotificationPermissionHandler = remember { get() }
+    val isPermissionGranted = remember { permissionHandler.areNotificationsPermissionGranted() }
+    
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -123,14 +146,19 @@ private fun NotificationSettingItem(
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = description,
+                text = if (!isPermissionGranted) {
+                    "Enable notifications in system settings to receive updates"
+                } else {
+                    description
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
+            checked = checked && isPermissionGranted,
+            onCheckedChange = { if (isPermissionGranted) onCheckedChange(it) },
+            enabled = isPermissionGranted
         )
     }
 }

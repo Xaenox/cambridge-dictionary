@@ -39,24 +39,28 @@ class MainApplication : Application() {
         
         // Initialize RevenueCat and notifications
         applicationScope.launch {
-            val subscriptionManager: SubscriptionManager = get(SubscriptionManager::class.java)
-            subscriptionManager.initialize(BuildConfig.REVENUECAT_API_KEY)
-            
-            // Initialize FCM topic subscriptions based on preferences
-            val topicManager: NotificationTopicManager = get(NotificationTopicManager::class.java)
-            val notificationPrefs: NotificationPreferences = get(NotificationPreferences::class.java)
-            val permissionHandler: NotificationPermissionHandler = get(NotificationPermissionHandler::class.java)
-            
-            if (permissionHandler.areNotificationsPermissionGranted()) {
-                if (notificationPrefs.wordOfTheDayEnabled) {
-                    topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
+            try {
+                val subscriptionManager: SubscriptionManager = get(SubscriptionManager::class.java)
+                subscriptionManager.initialize(BuildConfig.REVENUECAT_API_KEY)
+                
+                // Initialize FCM topic subscriptions based on preferences
+                val topicManager: NotificationTopicManager = get(NotificationTopicManager::class.java)
+                val notificationPrefs: NotificationPreferences = get(NotificationPreferences::class.java)
+                val permissionHandler: NotificationPermissionHandler = get(NotificationPermissionHandler::class.java)
+                
+                if (permissionHandler.areNotificationsPermissionGranted()) {
+                    if (notificationPrefs.wordOfTheDayEnabled) {
+                        topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
+                    }
+                    if (notificationPrefs.newFeaturesEnabled) {
+                        topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
+                    }
+                    if (notificationPrefs.weeklyDigestEnabled) {
+                        topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
+                    }
                 }
-                if (notificationPrefs.newFeaturesEnabled) {
-                    topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
-                }
-                if (notificationPrefs.weeklyDigestEnabled) {
-                    topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
-                }
+            } catch (e: Exception) {
+                // Log error or handle appropriately
             }
         }
     }
