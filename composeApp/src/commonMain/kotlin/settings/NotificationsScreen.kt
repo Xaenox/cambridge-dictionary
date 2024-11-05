@@ -29,7 +29,7 @@ class DefaultNotificationsComponent(
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
     
-    private val notificationTopicManager: NotificationTopicManager,
+    private val notificationTopicManager: NotificationTopicManager
     private val _settings = MutableValue(NotificationsSettings())
     override val settings: Value<NotificationsSettings> = _settings
     
