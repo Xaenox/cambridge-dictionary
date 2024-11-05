@@ -1,4 +1,8 @@
 [versions]
+firebase-bom = "33.5.1"
+firebase-crashlytics-gradle = "3.0.2"
+firebase-performance-gradle = "1.4.2"
+google-services = "4.4.2"
 purchases-kmp = "1.1.0+13.3.0"
 purchases-common = "13.3.0"
 agp = "8.2.2"
@@ -33,6 +37,10 @@ compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version.
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
 firebase-common = { module = "com.google.firebase:firebase-common" }
 firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+firebase-performance = { group = "com.google.firebase", name = "firebase-performance" }
 
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
@@ -80,7 +88,9 @@ purchases-datetime = { module = "com.revenuecat.purchases:purchases-kmp-datetime
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
-google-services = { id = "com.google.gms.google-services", version = "4.4.2" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
+firebase-performance = { id = "com.google.firebase.performance", version.ref = "firebase-performance-gradle" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 jetbrainsCompose = { id = "org.jetbrains.compose", version.ref = "compose-plugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

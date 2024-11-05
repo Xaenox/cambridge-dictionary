@@ -16,6 +16,7 @@ plugins {
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlinxSerialization)
 }
 
@@ -65,10 +66,12 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
             implementation("androidx.core:core-ktx:1.12.0")
-            implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.2.0")) // Move to libs.versions
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
             implementation(libs.firebase.firestore)
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.analytics)
+            implementation(libs.firebase.crashlytics)
             implementation(libs.play.services.auth)
             implementation(libs.androidx.credentials)
             implementation(libs.googleid)
@@ -109,7 +112,7 @@ kotlin {
 }
 
 android {
-    namespace = "dev.hut.dictionary"
+    namespace = "dev.xaenox.dictionary"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
