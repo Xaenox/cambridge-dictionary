@@ -33,6 +33,7 @@ import favorites.FavoritesContent
 import home.HomeContent
 import purchases.PaywallContent
 import search.SearchContent
+import settings.NotificationsScreen
 import settings.SettingsContent
 import word.WordDetailsContent
 

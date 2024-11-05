@@ -2,7 +2,6 @@ package notifications
 
 import android.Manifest
 import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -11,6 +10,8 @@ import androidx.core.app.NotificationManagerCompat
 import dev.hut.dictionary.R
 
 class NotificationManagerImpl(private val context: Context) : NotificationManager {
+    
+    private val notificationManager = NotificationManagerCompat.from(context)
     
     init {
         createNotificationChannels()
@@ -22,27 +23,26 @@ class NotificationManagerImpl(private val context: Context) : NotificationManage
                 NotificationChannel(
                     CHANNEL_WORD_OF_THE_DAY,
                     "Word of the Day",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
                     description = "Daily notifications for new words"
                 },
                 NotificationChannel(
                     CHANNEL_NEW_FEATURES,
                     "New Features",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
                     description = "Updates about new app features"
                 },
                 NotificationChannel(
                     CHANNEL_WEEKLY_DIGEST,
                     "Weekly Digest",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
                     description = "Weekly summary of your learning progress"
                 }
             )
             
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             channels.forEach { channel ->
                 notificationManager.createNotificationChannel(channel)
             }
@@ -90,23 +90,21 @@ class NotificationManagerImpl(private val context: Context) : NotificationManage
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
             
-            with(NotificationManagerCompat.from(context)) {
-                if (areNotificationsEnabled()) {
-                    notify(notificationId, builder.build())
-                }
+            if (areNotificationsEnabled()) {
+                notificationManager.notify(notificationId, builder.build())
             }
         } catch (e: SecurityException) {
             // Handle the case where notification permission is not granted
         }
     }
 
-    private fun NotificationManagerCompat.areNotificationsEnabled(): Boolean {
+    private fun areNotificationsEnabled(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            areNotificationsEnabled() && context.checkSelfPermission(
+            notificationManager.areNotificationsEnabled() && context.checkSelfPermission(
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
         } else {
-            areNotificationsEnabled()
+            notificationManager.areNotificationsEnabled()
         }
     }
     
