@@ -1,55 +1,61 @@
 package utils
 
-import io.github.aakira.napier.Napier
+import io.github.aakira.napier.Antilog
 import io.github.aakira.napier.LogLevel
+import io.github.aakira.napier.Napier
 
 object Logger {
-    private var currentLogLevel: LogLevel = LogLevel.DEBUG
-
-    fun init(logLevel: LogLevel = LogLevel.DEBUG) {
-        currentLogLevel = logLevel
-        Napier.base(object : Napier.Base() {
+    fun init(isDebug: Boolean) {
+        val logLevel = if (isDebug) LogLevel.DEBUG else LogLevel.INFO
+        Napier.takeLogarithm()  // Initialize Napier
+        Napier.base(object : Antilog() {
             override fun performLog(
                 priority: LogLevel,
                 tag: String?,
                 throwable: Throwable?,
                 message: String?
             ) {
-                if (priority >= currentLogLevel) {
-                    super.performLog(priority, tag, throwable, message)
+                // Only log if priority is >= configured level
+                if (priority.ordinal >= logLevel.ordinal) {
+                    println("${priority.name} $tag: $message")
+                    throwable?.printStackTrace()
                 }
             }
         })
     }
 
-    private fun log(entry: LogEntry) {
-        if (entry.level >= currentLogLevel) {
-            val contextString = if (entry.context.isNotEmpty()) {
-                " | Context: ${entry.context.entries.joinToString { "${it.key}=${it.value}" }}"
-            } else ""
-            
-            val fullMessage = "${entry.message}$contextString"
-            Napier.log(entry.level, entry.tag, fullMessage, entry.throwable)
-        }
-    }
-
     fun d(message: String, tag: String? = null, throwable: Throwable? = null, context: Map<String, Any> = emptyMap()) {
-        log(LogEntry(LogLevel.DEBUG, message, tag, throwable, context))
+        val contextMessage = if (context.isNotEmpty()) {
+            " | Context: ${context.entries.joinToString { "${it.key}=${it.value}" }}"
+        } else ""
+        Napier.d(message + contextMessage, tag = tag, throwable = throwable)
     }
 
     fun i(message: String, tag: String? = null, throwable: Throwable? = null, context: Map<String, Any> = emptyMap()) {
-        log(LogEntry(LogLevel.INFO, message, tag, throwable, context))
+        val contextMessage = if (context.isNotEmpty()) {
+            " | Context: ${context.entries.joinToString { "${it.key}=${it.value}" }}"
+        } else ""
+        Napier.i(message + contextMessage, tag = tag, throwable = throwable)
     }
 
     fun w(message: String, tag: String? = null, throwable: Throwable? = null, context: Map<String, Any> = emptyMap()) {
-        log(LogEntry(LogLevel.WARNING, message, tag, throwable, context))
+        val contextMessage = if (context.isNotEmpty()) {
+            " | Context: ${context.entries.joinToString { "${it.key}=${it.value}" }}"
+        } else ""
+        Napier.w(message + contextMessage, tag = tag, throwable = throwable)
     }
 
     fun e(message: String, tag: String? = null, throwable: Throwable? = null, context: Map<String, Any> = emptyMap()) {
-        log(LogEntry(LogLevel.ERROR, message, tag, throwable, context))
+        val contextMessage = if (context.isNotEmpty()) {
+            " | Context: ${context.entries.joinToString { "${it.key}=${it.value}" }}"
+        } else ""
+        Napier.e(message + contextMessage, tag = tag, throwable = throwable)
     }
 
     fun v(message: String, tag: String? = null, throwable: Throwable? = null, context: Map<String, Any> = emptyMap()) {
-        log(LogEntry(LogLevel.VERBOSE, message, tag, throwable, context))
+        val contextMessage = if (context.isNotEmpty()) {
+            " | Context: ${context.entries.joinToString { "${it.key}=${it.value}" }}"
+        } else ""
+        Napier.v(message + contextMessage, tag = tag, throwable = throwable)
     }
 }

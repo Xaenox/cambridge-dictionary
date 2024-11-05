@@ -19,6 +19,7 @@ import org.koin.core.component.get
 import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
 import root.DefaultRootComponent
+import utils.Logger
 
 class MainActivity : ComponentActivity(), KoinComponent {
     private val requestPermissionLauncher = registerForActivityResult(

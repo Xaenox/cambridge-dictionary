@@ -2,6 +2,7 @@ package error.domain
 
 import message.domain.Message
 import message.domain.MessageInteractor
+import utils.Logger
 
 class ErrorHandler(
     private val defaultErrorConvertor: ErrorConvertor,
@@ -23,7 +24,7 @@ class ErrorHandler(
     }
 
     private fun logError(tag: String?, throwable: Throwable) {
-        println("$tag: $throwable")
+        Logger.e("Handled error", tag, throwable)
     }
 }
 
