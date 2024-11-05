@@ -3,6 +3,7 @@ package auth
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import components.TextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -24,11 +25,9 @@ interface AuthComponent {
     fun onCloseClicked()
 
     data class State(
-        val login: String = "",
-        val password: String = "",
+        val login: TextField = TextField(text = "", label = "Email", minLength = 1),
+        val password: TextField = TextField(text = "", label = "Password", minLength = 6),
         val isSignIn: Boolean = true,
-        val loginError: String? = null,
-        val passwordError: String? = null,
         val isFormValid: Boolean = false
     )
 
@@ -51,14 +50,14 @@ class DefaultAuthComponent(
         val currentState = state.value
         if (currentState.isSignIn) {
             componentScope.safeLaunch(Dispatchers.IO) {
-                authRepository.signInWithLoginPassword(currentState.login, currentState.password)
+                authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
                 }
             }
         } else {
             componentScope.safeLaunch(Dispatchers.IO) {
-                authRepository.signUpWithLoginPassword(currentState.login, currentState.password)
+                authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
                 }
@@ -96,18 +95,34 @@ class DefaultAuthComponent(
     }
 
     override fun onLoginChanged(value: String) {
+        val error = when {
+            value.isEmpty() -> "Email cannot be empty"
+            !value.contains("@") -> "Invalid email format"
+            else -> null
+        }
+        
         state.value = state.value.copy(
-            login = value,
-            loginError = validateEmail(value),
-            isFormValid = isFormValid(value, state.value.password)
+            login = state.value.login.copy(
+                text = value,
+                error = error
+            ),
+            isFormValid = isFormValid()
         )
     }
 
     override fun onPasswordChanged(value: String) {
+        val error = when {
+            value.isEmpty() -> "Password cannot be empty"
+            value.length < 6 -> "Password must be at least 6 characters"
+            else -> null
+        }
+        
         state.value = state.value.copy(
-            password = value,
-            passwordError = validatePassword(value),
-            isFormValid = isFormValid(state.value.login, value)
+            password = state.value.password.copy(
+                text = value,
+                error = error
+            ),
+            isFormValid = isFormValid()
         )
     }
 
@@ -115,23 +130,7 @@ class DefaultAuthComponent(
         onOutput(AuthComponent.Output.OnBackPressed)
     }
 
-    private fun validateEmail(email: String): String? {
-        return when {
-            email.isEmpty() -> "Email cannot be empty"
-            !email.contains("@") -> "Invalid email format"
-            else -> null
-        }
-    }
-
-    private fun validatePassword(password: String): String? {
-        return when {
-            password.isEmpty() -> "Password cannot be empty"
-            password.length < 6 -> "Password must be at least 6 characters"
-            else -> null
-        }
-    }
-
-    private fun isFormValid(email: String, password: String): Boolean {
-        return validateEmail(email) == null && validatePassword(password) == null
+    private fun isFormValid(): Boolean {
+        return state.value.login.isValid && state.value.password.isValid
     }
 }

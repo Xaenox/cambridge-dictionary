@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.TextField
 import components.icons.IconApple
 import components.icons.IconGoogle
 
@@ -74,23 +75,17 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             )
 
             AuthValueTextField(
-                value = state.value.login,
+                textField = state.value.login,
                 onValueChange = { component.onLoginChanged(it) },
-                placeholder = "Email",
-                keyboardType = KeyboardType.Email,
-                isError = state.value.loginError != null,
-                errorMessage = state.value.loginError
+                keyboardType = KeyboardType.Email
             )
 
             Spacer(Modifier.height(16.dp))
 
             AuthValueTextField(
-                value = state.value.password,
+                textField = state.value.password,
                 onValueChange = { component.onPasswordChanged(it) },
-                placeholder = "Password",
-                keyboardType = KeyboardType.Password,
-                isError = state.value.passwordError != null,
-                errorMessage = state.value.passwordError
+                keyboardType = KeyboardType.Password
             )
 
             Spacer(Modifier.height(32.dp))
@@ -182,51 +177,48 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
 }
 @Composable
 fun AuthValueTextField(
-    value: String,
+    textField: TextField,
     onValueChange: (String) -> Unit,
-    placeholder: String = "",
     modifier: Modifier = Modifier,
-    keyboardType: KeyboardType,
-    isError: Boolean = false,
-    errorMessage: String? = null
+    keyboardType: KeyboardType
 ) {
     Column {
         TextField(
-        value = value,
-        onValueChange = onValueChange,
-        shape = RoundedCornerShape(16.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        label = { Text(placeholder) },
-        placeholder = {
-            Text(
-                text = placeholder,
-                fontSize = 16.sp,
-                color = Color.Gray,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        singleLine = true,
-        colors = TextFieldDefaults.colors(
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
-            unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
-            focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
-        ),
-        isError = isError,
-        modifier = modifier.fillMaxWidth()
-            .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
-    )
-    
-    if (isError && errorMessage != null) {
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+            value = textField.text,
+            onValueChange = onValueChange,
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            label = { Text(textField.label) },
+            placeholder = {
+                Text(
+                    text = textField.label,
+                    fontSize = 16.sp,
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                unfocusedIndicatorColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                disabledContainerColor = Color.Gray.copy(alpha = 0.1f),
+                unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
+                focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
+            ),
+            isError = textField.error != null,
+            modifier = modifier.fillMaxWidth()
+                .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
         )
+    
+        if (textField.error != null) {
+            Text(
+                text = textField.error,
+                color = Color.Red,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+            )
+        }
     }
-  }
 }
 
