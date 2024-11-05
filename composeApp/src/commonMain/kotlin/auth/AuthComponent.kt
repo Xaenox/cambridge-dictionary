@@ -5,34 +5,29 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.componentScope
 
 interface AuthComponent {
-
-    val state: Value<AuthState>
-
+    val state: Value<State>
+    
     fun onLoginChanged(value: String)
     fun onPasswordChanged(value: String)
-    fun onTermsAccepted(value: Boolean)
-    fun onPasswordReset()
     fun onLoginClicked()
-    fun onSignInClicked()
-    fun onSignUpClicked()
     fun onGoogleAuthClicked()
-    fun onAppleAuthClicked()
+    fun onAppleAuthClicked() 
+    fun onSignUpClicked()
+    fun onSignInClicked()
 
-    sealed interface Output {
-        data object OnBackPressed : Output
-
-        data object OnLoginFinished : Output
-    }
+    data class State(
+        val login: String = "",
+        val password: String = "",
+        val isSignIn: Boolean = true,
+        val loginError: String? = null,
+        val passwordError: String? = null,
+        val isFormValid: Boolean = false
+    )
 }
 
 class DefaultAuthComponent(
@@ -42,7 +37,7 @@ class DefaultAuthComponent(
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
-    override val state: MutableValue<AuthState> = MutableValue(AuthState.emptyState())
+    override val state: MutableValue<AuthComponent.State> = MutableValue(AuthComponent.State())
 
     override fun onLoginClicked() {
         val currentState = state.value
@@ -65,12 +60,6 @@ class DefaultAuthComponent(
         state.value = state.value.copy(isSignIn = false)
     }
 
-    override fun onPasswordReset() {
-        componentScope.launch(Dispatchers.IO) {
-            authRepository.passwordReset(state.value.login)
-        }
-    }
-
     override fun onAppleAuthClicked() {
         componentScope.launch {
             authRepository.signInWithApple()
@@ -85,49 +74,38 @@ class DefaultAuthComponent(
     }
 
     override fun onLoginChanged(value: String) {
-        state.value = state.value.copy(login = value)
+        state.value = state.value.copy(
+            login = value,
+            loginError = validateEmail(value),
+            isFormValid = isFormValid(value, state.value.password)
+        )
     }
 
     override fun onPasswordChanged(value: String) {
-        state.value = state.value.copy(password = value)
+        state.value = state.value.copy(
+            password = value,
+            passwordError = validatePassword(value),
+            isFormValid = isFormValid(state.value.login, value)
+        )
     }
 
-    override fun onTermsAccepted(value: Boolean) {
-        state.value = state.value.copy(isTermsAccepted = value)
+    private fun validateEmail(email: String): String? {
+        return when {
+            email.isEmpty() -> "Email cannot be empty"
+            !email.contains("@") -> "Invalid email format"
+            else -> null
+        }
     }
-}
 
-data class AuthState(
-    val login: String,
-    val password: String,
-    val isTermsAccepted: Boolean,
-    val isAvailableToLogin: Boolean,
-    val isSignIn: Boolean
-) {
-    companion object {
-        fun emptyState() = AuthState("", "", false, false, true)
+    private fun validatePassword(password: String): String? {
+        return when {
+            password.isEmpty() -> "Password cannot be empty"
+            password.length < 6 -> "Password must be at least 6 characters"
+            else -> null
+        }
     }
-}package auth
 
-import com.arkivanov.decompose.value.Value
-
-interface AuthComponent {
-    val state: Value<State>
-    
-    fun onLoginChanged(value: String)
-    fun onPasswordChanged(value: String)
-    fun onLoginClicked()
-    fun onGoogleAuthClicked()
-    fun onAppleAuthClicked() 
-    fun onSignUpClicked()
-    fun onSignInClicked()
-
-    data class State(
-        val login: String = "",
-        val password: String = "",
-        val isSignIn: Boolean = true,
-        val loginError: String? = null,
-        val passwordError: String? = null,
-        val isFormValid: Boolean = false
-    )
+    private fun isFormValid(email: String, password: String): Boolean {
+        return validateEmail(email) == null && validatePassword(password) == null
+    }
 }
