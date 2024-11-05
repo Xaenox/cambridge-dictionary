@@ -28,6 +28,12 @@ class MainApplication : Application() {
         applicationScope.launch {
             val subscriptionManager: SubscriptionManager = get(SubscriptionManager::class.java)
             subscriptionManager.initialize(BuildConfig.REVENUECAT_API_KEY)
+            
+            // Initialize FCM topic subscriptions
+            val topicManager: NotificationTopicManager = get(NotificationTopicManager::class.java)
+            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
+            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
+            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
         }
         
         super.onCreate()

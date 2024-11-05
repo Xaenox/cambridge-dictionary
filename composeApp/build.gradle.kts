@@ -75,6 +75,8 @@ kotlin {
             implementation(libs.play.services.auth)
             implementation(libs.androidx.credentials)
             implementation(libs.googleid)
+            implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
+            implementation("com.google.firebase:firebase-messaging-ktx")
         }
         commonMain.dependencies {
             implementation(compose.runtime)
