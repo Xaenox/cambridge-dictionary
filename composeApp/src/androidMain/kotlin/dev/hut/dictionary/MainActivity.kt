@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
             // Notification related
             single<NotificationManager> { NotificationManagerImpl(this@MainActivity) }
             single { FCMTokenManager() }
-            single { NotificationTopicManager() }
+            single<NotificationTopicManager> { NotificationTopicManagerImpl() }
         })
     }
 }

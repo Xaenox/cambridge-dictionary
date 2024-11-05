@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 
-class NotificationPermissionHandler(private val context: Context) {
+class NotificationPermissionHandler(private val context: Context) : NotificationPermissionHandler {
     
     fun areNotificationsPermissionGranted(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
