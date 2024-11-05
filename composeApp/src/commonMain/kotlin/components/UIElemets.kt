@@ -1,5 +1,6 @@
 package components
 
+import error.domain.ErrorHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -65,9 +66,10 @@ fun CoroutineScope.launchWithLoading(
 
 fun CoroutineScope.safeLaunchWithLoading(
     buttonState: MutableStateFlow<Button>,
+    errorHandler: ErrorHandler? = null,
     block: suspend () -> Unit
 ) {
-    safeLaunch {
+    safeLaunch(errorHandler = errorHandler) {
         runWithLoading(buttonState, block)
     }
 }

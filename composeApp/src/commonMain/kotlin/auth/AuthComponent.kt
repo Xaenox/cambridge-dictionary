@@ -6,6 +6,7 @@ import com.arkivanov.decompose.value.Value
 import components.Button
 import components.TextField
 import components.safeLaunchWithLoading
+import error.domain.ErrorHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,7 @@ class DefaultAuthComponent(
     componentContext: ComponentContext,
     private val authRepository: AuthRepository,
     private val googleAuthUiProvider: GoogleAuthUiProvider,
+    private val errorHandler: ErrorHandler,
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
@@ -59,17 +61,17 @@ class DefaultAuthComponent(
     private val appleButtonState = MutableStateFlow(_state.value.appleButton)
 
     init {
-        componentScope.launch {
+        componentScope.safeLaunch {
             mainButtonState.collect { button ->
                 _state.value = _state.value.copy(mainButton = button)
             }
         }
-        componentScope.launch {
+        componentScope.safeLaunch {
             googleButtonState.collect { button ->
                 _state.value = _state.value.copy(googleButton = button)
             }
         }
-        componentScope.launch {
+        componentScope.safeLaunch {
             appleButtonState.collect { button ->
                 _state.value = _state.value.copy(appleButton = button)
             }
@@ -89,8 +91,7 @@ class DefaultAuthComponent(
             )
         )
         
-        componentScope.safeLaunchWithLoading(mainButtonState) {
-            try {
+        componentScope.safeLaunchWithLoading(mainButtonState, errorHandler) {
                 if (currentState.isSignIn) {
                     Logger.d(
                         message = "Attempting sign in with email",
@@ -115,10 +116,6 @@ class DefaultAuthComponent(
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
                 }
-            } catch (e: Exception) {
-                Logger.e("Authentication failed", throwable = e)
-                throw e
-            }
         }
     }
 
@@ -134,7 +131,7 @@ class DefaultAuthComponent(
         _state.value = _state.value.copy(
             isSignIn = true
         )
-        componentScope.launch {
+        componentScope.safeLaunch {
             mainButtonState.emit(
                 mainButtonState.value.copy(
                     text = "Sign In",
@@ -156,7 +153,7 @@ class DefaultAuthComponent(
         _state.value = _state.value.copy(
             isSignIn = false
         )
-        componentScope.launch {
+        componentScope.safeLaunch {
             mainButtonState.emit(
                 mainButtonState.value.copy(
                     text = "Sign Up",
@@ -167,7 +164,7 @@ class DefaultAuthComponent(
     }
 
     override fun onAppleAuthClicked() {
-        componentScope.safeLaunchWithLoading(appleButtonState) {
+        componentScope.safeLaunchWithLoading(appleButtonState, errorHandler) {
             authRepository.signInWithApple()
             withContext(Dispatchers.Main) {
                 onOutput(AuthComponent.Output.OnLoginFinished)
@@ -177,30 +174,23 @@ class DefaultAuthComponent(
 
     override fun onGoogleAuthClicked() {
         Logger.d("Google auth clicked")
-        componentScope.safeLaunchWithLoading(googleButtonState) {
-            try {
-                val googleSignInData = googleAuthUiProvider.signIn()
-                googleSignInData?.let {
-                    Logger.d("Google sign in successful, proceeding with Firebase auth")
-                    authRepository.signInWithGoogle(it.idToken, null)
-                    withContext(Dispatchers.Main) {
-                        onOutput(AuthComponent.Output.OnLoginFinished)
-                    }
-                    Logger.i("Google authentication completed")
-                } ?: Logger.w("Google sign in returned null data")
-            } catch (e: Exception) {
-                Logger.e("Google authentication failed", throwable = e)
-                throw e
-            }
+        componentScope.safeLaunchWithLoading(googleButtonState, errorHandler) {
+            val googleSignInData = googleAuthUiProvider.signIn()
+            googleSignInData?.let {
+                Logger.d("Google sign in successful, proceeding with Firebase auth")
+                authRepository.signInWithGoogle(it.idToken, null)
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
+                }
+                Logger.i("Google authentication completed")
+            } ?: Logger.w("Google sign in returned null data")
         }
     }
 
     private fun updateMainButtonState() {
-        componentScope.launch {
+        componentScope.safeLaunch {
             mainButtonState.emit(
-                mainButtonState.value.copy(
-                    isEnabled = _state.value.isFormValid
-                )
+                mainButtonState.value.copy(isEnabled = _state.value.isFormValid)
             )
         }
     }
@@ -250,17 +240,7 @@ class DefaultAuthComponent(
         val isValid = state.login.text.isNotEmpty() && 
                state.login.text.contains("@") &&
                state.password.text.length >= 6
-        Logger.v(
-            message = "Form validation result",
-            tag = "AuthComponent",
-            context = mapOf(
-                "isValid" to isValid,
-                "emailPresent" to state.login.text.isNotEmpty(),
-                "emailHasAt" to state.login.text.contains("@"),
-                "passwordLength" to state.password.text.length,
-                "passwordValid" to (state.password.text.length >= 6)
-            )
-        )
+
         return isValid
     }
 }

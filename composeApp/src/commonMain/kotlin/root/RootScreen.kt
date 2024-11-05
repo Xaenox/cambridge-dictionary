@@ -43,6 +43,7 @@ import components.icons.Settings
 import components.icons.SettingsSelected
 import favorites.FavoritesContent
 import home.HomeContent
+import message.presentation.MessageComponent
 import purchases.PaywallContent
 import search.SearchContent
 import settings.NotificationsScreen
@@ -52,7 +53,7 @@ import word.WordDetailsContent
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
-    val messageState by (component as DefaultRootComponent).messageComponent.state.collectAsState()
+    val messageState by component.messageComponent.state.collectAsState()
     
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -135,7 +136,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         tonalElevation = 2.dp
                     ) {
                         Text(
-                            text = msg.message.text,
+                            text = msg.message.message,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -2,6 +2,7 @@ package root
 
 import auth.AuthComponent
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
@@ -13,6 +14,8 @@ import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
+import message.di.createMessageComponent
+import message.presentation.MessageComponent
 import purchases.PaywallComponent
 import search.SearchComponent
 import settings.NotificationsComponent
@@ -26,6 +29,7 @@ interface RootComponent {
      */
     val childStack: Value<ChildStack<*, Child>>
     val rootState: Value<RootState>
+    val messageComponent: MessageComponent
 
     fun openHome()
 
@@ -47,9 +51,9 @@ interface RootComponent {
         data class WordDetails(val component: WordDetailsComponent) : Child()
 
         data class Auth(val component: AuthComponent) : Child()
-        
+
         data class Paywall(val component: PaywallComponent) : Child()
-        
+
         data class Notifications(val component: NotificationsComponent) : Child()
     }
 
@@ -64,10 +68,8 @@ class DefaultRootComponent(
     componentContext: ComponentContext,
     private val componentFactory: ComponentFactory
 ) : RootComponent, ComponentContext by componentContext {
-    val messageComponent: MessageComponent = DefaultMessageComponent(
-        componentContext = componentContext,
-        messageInteractor = componentFactory.createMessageInteractor()
-    )
+    override val messageComponent: MessageComponent =
+        componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
     private val navigation = StackNavigation<Config>()
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
@@ -116,7 +118,8 @@ class DefaultRootComponent(
     }
 
     override fun onChildComponentChanged(child: RootComponent.Child) {
-        rootState.value = rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
+        rootState.value =
+            rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
     }
 
     private fun createChild(
@@ -233,6 +236,7 @@ class DefaultRootComponent(
                     output.word
                 )
             )
+
             WordDetailsComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
         }
     }

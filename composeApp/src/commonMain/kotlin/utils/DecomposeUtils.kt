@@ -4,6 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import error.domain.ErrorHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -42,15 +43,14 @@ fun ComponentContext.componentCoroutineScope(): CoroutineScope {
     return scope
 }
 
-fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate, finally: suspend  () -> Unit = {}, block: suspend () -> Unit) = launch(dispatcher) {
+fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate, errorHandler: ErrorHandler? = null, finally: suspend  () -> Unit = {}, block: suspend () -> Unit) = launch(dispatcher) {
     try {
         block()
     } catch (e: CancellationException) {
         Logger.w("${this.coroutineContext} was cancelled", tag = "CoroutineScope")
         throw e
     } catch (e: Exception) {
-        Logger.e(e.toString(), tag = "CoroutineScope", throwable = e)
-        Logger.e(e.stackTraceToString(), tag = "CoroutineScope")
+        errorHandler?.handle(e, "CoroutineScope")
     } finally {
         finally()
     }

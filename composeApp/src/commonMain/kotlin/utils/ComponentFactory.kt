@@ -93,6 +93,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         authRepository = get(),
         googleAuthUiProvider = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
