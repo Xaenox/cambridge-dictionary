@@ -73,24 +73,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 keyboardType = KeyboardType.Password
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "By continuing, you agree to our terms of service",
-                    color = Color.Gray,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 12.sp
-                )
-                Checkbox(
-                    checked = state.value.isTermsAccepted,
-                    onCheckedChange = { component.onTermsAccepted(it) }
-                )
-            }
+            Spacer(Modifier.height(32.dp))
         }
 
         Column(
