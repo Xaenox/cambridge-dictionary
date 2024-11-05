@@ -88,22 +88,3 @@ class DefaultSettingsRepository(
         }
     }
 }
-package settings
-
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-interface SettingsRepository {
-    val notificationsSettingsFlow: Flow<NotificationsSettings>
-    suspend fun updateNotificationsSettings(settings: NotificationsSettings)
-}
-
-class DefaultSettingsRepository : SettingsRepository {
-    private val _notificationsSettings = MutableStateFlow(NotificationsSettings())
-    override val notificationsSettingsFlow = _notificationsSettings.asStateFlow()
-
-    override suspend fun updateNotificationsSettings(settings: NotificationsSettings) {
-        _notificationsSettings.value = settings
-    }
-}
