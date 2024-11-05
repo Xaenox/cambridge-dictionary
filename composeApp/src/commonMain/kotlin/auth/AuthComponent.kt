@@ -77,14 +77,33 @@ class DefaultAuthComponent(
 
     override fun onLoginClicked() {
         val currentState = state.value
-        Logger.d("Login clicked. Is Sign In: ${currentState.isSignIn}")
+        Logger.d(
+            message = "Login clicked",
+            tag = "AuthComponent",
+            context = mapOf(
+                "isSignIn" to currentState.isSignIn,
+                "login" to currentState.login.text
+            )
+        )
         
         componentScope.safeLaunchWithLoading(mainButtonState) {
             try {
                 if (currentState.isSignIn) {
-                    Logger.d("Attempting sign in with email")
+                    Logger.d(
+                        message = "Attempting sign in with email",
+                        tag = "AuthComponent",
+                        context = mapOf(
+                            "login" to currentState.login.text
+                        )
+                    )
                     authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
-                    Logger.i("Sign in successful")
+                    Logger.i(
+                        message = "Sign in successful",
+                        tag = "AuthComponent",
+                        context = mapOf(
+                            "login" to currentState.login.text
+                        )
+                    )
                 } else {
                     Logger.d("Attempting sign up with email")
                     authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
