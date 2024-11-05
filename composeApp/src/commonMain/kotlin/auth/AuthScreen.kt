@@ -103,18 +103,20 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
             ) {
-                Image(
-                    IconGoogle, contentDescription = "Google Icon",
-                    modifier = Modifier.align(
-                        Alignment.CenterVertically
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        IconGoogle, 
+                        contentDescription = "Google Icon"
                     )
-                )
-                Text(
-                    "Continue with Google", color = Color.Black, fontSize = 16.sp,
-                    modifier = Modifier.align(
-                        Alignment.CenterVertically
+                    Text(
+                        "Continue with Google", 
+                        color = Color.Black, 
+                        fontSize = 16.sp
                     )
-                )
+                }
             }
 
             Button(
@@ -124,19 +126,20 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                Image(
-                    IconApple,
-                    contentDescription = "Apple Icon",
-                    modifier = Modifier.align(
-                        Alignment.CenterVertically
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        IconApple,
+                        contentDescription = "Apple Icon"
                     )
-                )
-                Text(
-                    "Continue with Apple", color = Color.Black, fontSize = 16.sp,
-                    modifier = Modifier.align(
-                        Alignment.CenterVertically
+                    Text(
+                        "Continue with Apple", 
+                        color = Color.Black, 
+                        fontSize = 16.sp
                     )
-                )
+                }
             }
 
 
