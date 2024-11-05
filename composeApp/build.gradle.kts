@@ -100,6 +100,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.shimmer)
             implementation("com.russhwolf:multiplatform-settings:1.0.0")
+            implementation("io.github.aakira:napier:2.6.1")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

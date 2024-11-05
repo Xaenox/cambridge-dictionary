@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Logger.init(BuildConfig.DEBUG)
         val root = DefaultRootComponent(defaultComponentContext(), get())
         initFirebase()
         checkNotificationPermission()
