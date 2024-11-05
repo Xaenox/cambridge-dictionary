@@ -28,7 +28,10 @@ interface AuthComponent {
         val login: TextField = TextField(text = "", label = "Email", minLength = 1),
         val password: TextField = TextField(text = "", label = "Password", minLength = 6),
         val isSignIn: Boolean = true,
-        val isFormValid: Boolean = false
+        val isFormValid: Boolean = false,
+        val mainButton: Button = Button(text = "Sign In"),
+        val googleButton: Button = Button(text = "Continue with Google"),
+        val appleButton: Button = Button(text = "Continue with Apple")
     )
 
     sealed interface Output {
@@ -44,37 +47,39 @@ class DefaultAuthComponent(
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
-    override val state: MutableValue<AuthComponent.State> = MutableValue(AuthComponent.State())
+    private val _state = MutableValue(AuthComponent.State())
+    override val state: Value<AuthComponent.State> = _state
 
     override fun onLoginClicked() {
         val currentState = state.value
-        if (currentState.isSignIn) {
-            componentScope.safeLaunch(Dispatchers.IO) {
+        componentScope.safeLaunchWithLoading(_state.value.mainButton) {
+            if (currentState.isSignIn) {
                 authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
-                withContext(Dispatchers.Main) {
-                    onOutput(AuthComponent.Output.OnLoginFinished)
-                }
-            }
-        } else {
-            componentScope.safeLaunch(Dispatchers.IO) {
+            } else {
                 authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
-                withContext(Dispatchers.Main) {
-                    onOutput(AuthComponent.Output.OnLoginFinished)
-                }
+            }
+            withContext(Dispatchers.Main) {
+                onOutput(AuthComponent.Output.OnLoginFinished)
             }
         }
     }
 
     override fun onSignInClicked() {
-        state.value = state.value.copy(isSignIn = true)
+        _state.value = _state.value.copy(
+            isSignIn = true,
+            mainButton = _state.value.mainButton.copy(text = "Sign In")
+        )
     }
 
     override fun onSignUpClicked() {
-        state.value = state.value.copy(isSignIn = false)
+        _state.value = _state.value.copy(
+            isSignIn = false,
+            mainButton = _state.value.mainButton.copy(text = "Sign Up")
+        )
     }
 
     override fun onAppleAuthClicked() {
-        componentScope.safeLaunch {
+        componentScope.safeLaunchWithLoading(_state.value.appleButton) {
             authRepository.signInWithApple()
             withContext(Dispatchers.Main) {
                 onOutput(AuthComponent.Output.OnLoginFinished)
@@ -83,9 +88,9 @@ class DefaultAuthComponent(
     }
 
     override fun onGoogleAuthClicked() {
-        componentScope.safeLaunch(Dispatchers.IO) {
+        componentScope.safeLaunchWithLoading(_state.value.googleButton) {
             val googleSignInData = googleAuthUiProvider.signIn()
-            googleSignInData?.let { 
+            googleSignInData?.let {
                 authRepository.signInWithGoogle(it.idToken, null)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)

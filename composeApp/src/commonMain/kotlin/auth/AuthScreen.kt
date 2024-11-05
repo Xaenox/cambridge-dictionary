@@ -94,65 +94,55 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Button(
-                onClick = { component.onLoginClicked() },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229)),
-                shape = RoundedCornerShape(12.dp),
-                enabled = state.value.isFormValid,
+            AuthButton(
+                button = state.value.mainButton.copy(
+                    isEnabled = state.value.isFormValid,
+                    action = { component.onLoginClicked() }
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
-                    .height(56.dp)
-            ) {
-                Text(
-                    if (state.value.isSignIn) "Sign In" else "Sign Up",
-                    color = Color.White,
-                    fontSize = 16.sp
-                )
-            }
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
+            )
 
-            Button(
-                onClick = { component.onGoogleAuthClicked() },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray),
-                shape = RoundedCornerShape(8.dp),
+            AuthButton(
+                button = state.value.googleButton.copy(
+                    action = { component.onGoogleAuthClicked() }
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 8.dp)
+                    .padding(bottom = 8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        IconGoogle, 
-                        contentDescription = "Google Icon"
-                    )
+                    Image(IconGoogle, contentDescription = "Google Icon")
                     Text(
-                        "Continue with Google", 
-                        color = Color.Black, 
+                        state.value.googleButton.text,
+                        color = Color.Black,
                         fontSize = 16.sp
                     )
                 }
             }
 
-            Button(
-                onClick = { component.onAppleAuthClicked() },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
+            AuthButton(
+                button = state.value.appleButton.copy(
+                    action = { component.onAppleAuthClicked() }
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        IconApple,
-                        contentDescription = "Apple Icon"
-                    )
+                    Image(IconApple, contentDescription = "Apple Icon")
                     Text(
-                        "Continue with Apple", 
-                        color = Color.Black, 
+                        state.value.appleButton.text,
+                        color = Color.Black,
                         fontSize = 16.sp
                     )
                 }
@@ -172,6 +162,35 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 )
             }
 
+        }
+    }
+}
+
+@Composable
+private fun AuthButton(
+    button: Button,
+    modifier: Modifier = Modifier,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    content: @Composable (() -> Unit)? = null
+) {
+    Button(
+        onClick = button.action,
+        enabled = button.isEnabled && !button.isLoading,
+        colors = colors,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+    ) {
+        if (button.isLoading) {
+            CircularProgressIndicator(
+                color = Color.White,
+                modifier = Modifier.size(24.dp)
+            )
+        } else {
+            content?.invoke() ?: Text(
+                button.text,
+                color = Color.White,
+                fontSize = 16.sp
+            )
         }
     }
 }
