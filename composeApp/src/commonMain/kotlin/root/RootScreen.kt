@@ -1,24 +1,36 @@
 package root
 
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import auth.AuthScreen
 import com.arkivanov.decompose.extensions.compose.stack.Children
@@ -40,7 +52,10 @@ import word.WordDetailsContent
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
-    Scaffold(
+    val messageState by (component as DefaultRootComponent).messageComponent.state.collectAsState()
+    
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
         bottomBar = {
             if (state.value.isBottomBarEnabled)
                 BottomAppBar(
@@ -102,5 +117,33 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 }
             }
         })
-
+        
+        AnimatedVisibility(
+            visible = messageState is MessageComponent.State.Showing,
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            when (val msg = messageState) {
+                is MessageComponent.State.Showing -> {
+                    Surface(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .padding(bottom = if (state.value.isBottomBarEnabled) 80.dp else 16.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 2.dp
+                    ) {
+                        Text(
+                            text = msg.message.text,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                is MessageComponent.State.NotShowing -> {}
+            }
+        }
+    }
 }

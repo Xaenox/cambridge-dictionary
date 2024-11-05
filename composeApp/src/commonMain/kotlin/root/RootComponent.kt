@@ -64,6 +64,10 @@ class DefaultRootComponent(
     componentContext: ComponentContext,
     private val componentFactory: ComponentFactory
 ) : RootComponent, ComponentContext by componentContext {
+    val messageComponent: MessageComponent = DefaultMessageComponent(
+        componentContext = componentContext,
+        messageInteractor = componentFactory.createMessageInteractor()
+    )
     private val navigation = StackNavigation<Config>()
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
