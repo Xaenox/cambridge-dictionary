@@ -159,10 +159,10 @@ class DefaultAuthComponent(
             login = _state.value.login.copy(
                 text = value,
                 error = error
-            ),
-            isFormValid = isFormValid()
+            )
         )
         
+        _state.value = _state.value.copy(isFormValid = isFormValid())
         updateMainButtonState()
     }
 
@@ -177,10 +177,10 @@ class DefaultAuthComponent(
             password = _state.value.password.copy(
                 text = value,
                 error = error
-            ),
-            isFormValid = isFormValid()
+            )
         )
         
+        _state.value = _state.value.copy(isFormValid = isFormValid())
         updateMainButtonState()
     }
 
@@ -189,6 +189,9 @@ class DefaultAuthComponent(
     }
 
     private fun isFormValid(): Boolean {
-        return state.value.login.isValid && state.value.password.isValid
+        val state = _state.value
+        return state.login.text.isNotEmpty() && 
+               state.login.text.contains("@") &&
+               state.password.text.length >= 6
     }
 }
