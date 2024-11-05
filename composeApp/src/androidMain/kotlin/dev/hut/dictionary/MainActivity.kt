@@ -13,6 +13,7 @@ import auth.GoogleAuthUiProvider
 import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
+import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseAuthDataSource
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
