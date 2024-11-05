@@ -76,6 +76,7 @@ class DefaultNotificationsComponent(
 @Composable
 fun NotificationsScreen(
     component: NotificationsComponent,
+    permissionHandler: NotificationPermissionHandler,
     modifier: Modifier = Modifier
 ) {
     val settings by component.settings.subscribeAsState()
