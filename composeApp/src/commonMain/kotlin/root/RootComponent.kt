@@ -58,13 +58,6 @@ interface RootComponent {
         val bottomElements: List<BottomSheetElement>,
         val isBottomBarEnabled: Boolean
     )
-
-    sealed interface Output {
-        object NavigateBack : Output
-        object NavigateToMain : Output
-        object NavigateToAuth : Output
-        object NavigateToPaywall : Output
-    }
 }
 
 class DefaultRootComponent(
