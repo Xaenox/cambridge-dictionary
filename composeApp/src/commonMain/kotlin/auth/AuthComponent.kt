@@ -21,6 +21,7 @@ interface AuthComponent {
     fun onAppleAuthClicked() 
     fun onSignUpClicked()
     fun onSignInClicked()
+    fun onCloseClicked()
 
     data class State(
         val login: String = "",
@@ -108,6 +109,10 @@ class DefaultAuthComponent(
             passwordError = validatePassword(value),
             isFormValid = isFormValid(state.value.login, value)
         )
+    }
+
+    override fun onCloseClicked() {
+        onOutput(AuthComponent.Output.OnBackPressed)
     }
 
     private fun validateEmail(email: String): String? {
