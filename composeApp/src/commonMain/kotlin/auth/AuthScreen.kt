@@ -164,7 +164,6 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
         }
     }
 }
-
 @Composable
 fun AuthValueTextField(
     value: String,
