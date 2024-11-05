@@ -6,9 +6,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 
-class NotificationPermissionHandler(private val context: Context) : NotificationPermissionHandler {
-    
-    fun areNotificationsPermissionGranted(): Boolean {
+class NotificationPermissionHandlerImpl(private val context: Context) : NotificationPermissionHandler {
+    override fun areNotificationsPermissionGranted(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 context,
@@ -17,9 +16,5 @@ class NotificationPermissionHandler(private val context: Context) : Notification
         } else {
             true
         }
-    }
-    
-    companion object {
-        const val PERMISSION_REQUEST_CODE = 123
     }
 }
