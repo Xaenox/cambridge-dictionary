@@ -1,14 +1,16 @@
 package notifications
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.hut.dictionary.R
 
-class NotificationManagerImpl(private val context: Context) {
+class NotificationManagerImpl(private val context: Context) : NotificationManager {
     
     init {
         createNotificationChannels()
@@ -80,15 +82,32 @@ class NotificationManagerImpl(private val context: Context) {
         content: String,
         notificationId: Int
     ) {
-        val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(content)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
-        
-        with(NotificationManagerCompat.from(context)) {
-            notify(notificationId, builder.build())
+        try {
+            val builder = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(content)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+            
+            with(NotificationManagerCompat.from(context)) {
+                if (areNotificationsEnabled()) {
+                    notify(notificationId, builder.build())
+                }
+            }
+        } catch (e: SecurityException) {
+            // Handle the case where notification permission is not granted
+            // You might want to log this or handle it in some way
+        }
+    }
+
+    private fun NotificationManagerCompat.areNotificationsEnabled(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            areNotificationsEnabled() && context.checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            areNotificationsEnabled()
         }
     }
     
