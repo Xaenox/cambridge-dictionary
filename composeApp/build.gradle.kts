@@ -64,6 +64,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
+            implementation("androidx.core:core-ktx:1.12.0")
             implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.2.0")) // Move to libs.versions
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
