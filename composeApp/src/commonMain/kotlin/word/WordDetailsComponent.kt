@@ -46,7 +46,7 @@ class DefaultWordDetailsComponent(
     private val mediaController: MediaController,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
-    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
+    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.empty())
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
@@ -92,7 +92,9 @@ class DefaultWordDetailsComponent(
     }
 
     private suspend fun updateWord() {
+        isLoading.value = true
         wordDetails.value = dictionaryRepository.getWordDetails(word)
+        isLoading.value = false
     }
 
 }

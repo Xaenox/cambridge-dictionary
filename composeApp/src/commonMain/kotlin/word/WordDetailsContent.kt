@@ -35,15 +35,18 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.valentinilk.shimmer.shimmer
 import components.DictionaryButton
 import search.SearchTextField
+import utils.conditional
 
 @Composable
 fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Modifier) {
     val wordDetails = component.wordDetails.subscribeAsState()
 
+    val isLoading = component.isLoading.subscribeAsState()
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .shimmer()
+            .conditional(isLoading.value, { shimmer() })
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {

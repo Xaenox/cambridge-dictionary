@@ -21,12 +21,23 @@ data class WordDetails(
     companion object {
         fun mockWord() = WordDetails(
             "word",
-            "type",
+            "part of speech",
             "pronounce",
             "",
             "explanation",
             listOf(WordUsageExamples.example()),
-            listOf("word1", "wordword2", "wordwordword3"),
+            listOf("word", "word", "word"),
+            false
+        )
+
+        fun empty() = WordDetails(
+            "",
+            "",
+            "",
+            "",
+            "",
+            emptyList(),
+            emptyList(),
             false
         )
     }
@@ -52,5 +63,6 @@ data class WordUsageExamples(
 
     companion object {
         fun example() = WordUsageExamples("sentence", Instant.fromEpochSeconds(0), "source")
+        fun empty() = WordUsageExamples("", Instant.fromEpochSeconds(0), "")
     }
 }
