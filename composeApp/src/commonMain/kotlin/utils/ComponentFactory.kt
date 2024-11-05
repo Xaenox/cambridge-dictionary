@@ -112,6 +112,7 @@ class ComponentFactory : KoinComponent {
     ): NotificationsComponent = DefaultNotificationsComponent(
         componentContext = componentContext,
         settingsRepository = get(),
+        notificationTopicManager = get(),
         onBack = { onOutput(NotificationsComponent.Output.OnBackClicked) }
     )
 }
