@@ -5,11 +5,11 @@ import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.auth
-import dev.hut.dictionary.MainActivity
+import dev.xaenox.dictionary.MainActivity
 import kotlinx.coroutines.tasks.await
 
 actual class FirebaseAuthDataSource(
-    val activity: MainActivity
+    private val activity: MainActivity
 ) {
 
     actual suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User> {

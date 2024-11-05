@@ -1,4 +1,4 @@
-package dev.hut.dictionary
+package dev.xaenox.dictionary
 
 import App
 import android.Manifest
@@ -13,7 +13,6 @@ import auth.GoogleAuthUiProvider
 import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
-import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseAuthDataSource
 import notifications.FCMTokenManager
 import notifications.NotificationManager
