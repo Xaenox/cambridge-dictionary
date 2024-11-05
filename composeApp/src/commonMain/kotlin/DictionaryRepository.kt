@@ -5,6 +5,7 @@ import home.api.convertToWordOfTheDay
 import search.Filter
 import search.SearchResultList
 import search.api.convertToSearchResults
+import utils.ErrorException
 import word.api.convertToWordDetails
 
 class DictionaryRepository(
@@ -21,7 +22,7 @@ class DictionaryRepository(
     }
 
     suspend fun getLatestSearch(amountOfWords: Int = 15): List<String> {
-        return localStorage.getLatestWords().take(amountOfWords)
+        return localStorage.getLatestWords().toSet().take(amountOfWords)
     }
 
     suspend fun getListOfFilters(): List<Filter> {
@@ -38,7 +39,13 @@ class DictionaryRepository(
     }
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
-        return remoteStorage.getWordOfTheDay().convertToWordOfTheDay()
+        return try {
+            remoteStorage.getWordOfTheDay().convertToWordOfTheDay()
+        } catch (e: ErrorException) {
+            WordOfTheDay(e.code, e.customErrorMessage, "")
+        } catch (e: Exception) {
+            WordOfTheDay.emptyWord()
+        }
     }
 
     suspend fun getFavorites(): List<Favorites> {

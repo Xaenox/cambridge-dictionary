@@ -22,7 +22,7 @@ data class Pronunciation(
 
 @Serializable
 data class Definition(
-    val id: Int,
+    val id: String,
     val pos: String,
     val source: String,
     val meaning: Meaning,

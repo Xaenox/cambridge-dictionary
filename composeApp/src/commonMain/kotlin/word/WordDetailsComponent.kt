@@ -15,6 +15,8 @@ import utils.safeLaunch
 interface WordDetailsComponent {
 
     val wordDetails: Value<WordDetails>
+    val isLoading: Value<Boolean>
+
     fun openSearch()
 
     fun onPronounceClicked()
@@ -45,6 +47,7 @@ class DefaultWordDetailsComponent(
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
+    override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
     }

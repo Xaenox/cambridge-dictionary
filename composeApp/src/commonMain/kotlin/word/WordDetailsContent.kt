@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.valentinilk.shimmer.shimmer
 import components.DictionaryButton
 import search.SearchTextField
 
@@ -42,6 +43,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
     Column(
         modifier = modifier
             .fillMaxSize()
+            .shimmer()
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -117,13 +119,14 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
+        if(wordDetails.value.examples.isNotEmpty())
+            ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        RelatedWords(wordDetails.value.relatedWords) {
-            component.onRelatedWordClicked(it)
-        }
+//        RelatedWords(wordDetails.value.relatedWords) {
+//            component.onRelatedWordClicked(it)
+//        }
 
         Spacer(modifier = Modifier.height(24.dp))
 

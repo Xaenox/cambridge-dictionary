@@ -1,12 +1,17 @@
 package utils
 
 import io.ktor.client.HttpClient
+import io.ktor.client.call.NoTransformationFoundException
+import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 fun getHttpClient() = HttpClient {
@@ -27,4 +32,25 @@ fun getHttpClient() = HttpClient {
         url("https://cambridge-dictionary-go-api.vercel.app/api/")
         contentType(ContentType.Application.Json)
     }
+    HttpResponseValidator {
+        validateResponse { response ->
+            try {
+                val error: ErrorResponse = response.body()
+                throw ErrorException(error.code, error.message)
+            } catch (ignore: JsonConvertException) {
+
+            }
+        }
+    }
 }
+
+@Serializable
+data class ErrorResponse(
+    val code: String,
+    val message: String
+)
+
+class ErrorException(
+    val code: String,
+    val customErrorMessage: String
+) : Throwable(message = customErrorMessage)
