@@ -78,10 +78,9 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (recentSearches.value.isNotEmpty())
-            RecentSearches(recentSearches.value) {
-                component.openWordDetails(it)
-            }
+        RecentSearches(recentSearches.value) {
+            component.openWordDetails(it)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

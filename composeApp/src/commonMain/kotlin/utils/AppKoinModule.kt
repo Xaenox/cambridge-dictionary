@@ -4,7 +4,9 @@ import DictionaryRepository
 import LocalStorage
 import RemoteStorage
 import auth.AuthRepository
+import il.gov.tlv.tlvbox.error.di.errorModule
 import io.ktor.client.HttpClient
+import message.di.messageModule
 import org.koin.dsl.module
 import purchases.PurchasesRepository
 import purchases.PurchasesRepositoryImpl
@@ -16,6 +18,8 @@ import settings.DefaultSettingsRepository
 
 val appKoinModule = module {
     includes(platformModule)
+    includes(errorModule())
+    includes(messageModule())
     single { LocalStorage(get()) }
     single<HttpClient> { getHttpClient() }
     single { RemoteStorage(get()) }
