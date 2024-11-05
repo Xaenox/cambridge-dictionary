@@ -28,6 +28,11 @@ interface AuthComponent {
         val passwordError: String? = null,
         val isFormValid: Boolean = false
     )
+
+    sealed interface Output {
+        object NavigateBack : Output
+        object NavigateToMain : Output
+    }
 }
 
 class DefaultAuthComponent(
