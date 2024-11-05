@@ -30,8 +30,8 @@ interface AuthComponent {
     )
 
     sealed interface Output {
-        object NavigateBack : Output
-        object NavigateToMain : Output
+        object OnBackPressed : Output
+        object OnLoginFinished : Output
     }
 }
 
