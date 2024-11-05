@@ -78,11 +78,13 @@ class DefaultAuthComponent(
     override fun onLoginClicked() {
         val currentState = state.value
         Logger.d(
-            message = "Login clicked",
+            message = "Login button clicked",
             tag = "AuthComponent",
             context = mapOf(
                 "isSignIn" to currentState.isSignIn,
-                "login" to currentState.login.text
+                "login" to currentState.login.text,
+                "hasPassword" to currentState.password.text.isNotEmpty(),
+                "isFormValid" to currentState.isFormValid
             )
         )
         
@@ -120,6 +122,14 @@ class DefaultAuthComponent(
     }
 
     override fun onSignInClicked() {
+        Logger.d(
+            message = "Switching to Sign In mode",
+            tag = "AuthComponent",
+            context = mapOf(
+                "previousMode" to "SignUp",
+                "login" to _state.value.login.text
+            )
+        )
         _state.value = _state.value.copy(
             isSignIn = true
         )
@@ -134,6 +144,14 @@ class DefaultAuthComponent(
     }
 
     override fun onSignUpClicked() {
+        Logger.d(
+            message = "Switching to Sign Up mode",
+            tag = "AuthComponent",
+            context = mapOf(
+                "previousMode" to "SignIn",
+                "login" to _state.value.login.text
+            )
+        )
         _state.value = _state.value.copy(
             isSignIn = false
         )
@@ -231,7 +249,17 @@ class DefaultAuthComponent(
         val isValid = state.login.text.isNotEmpty() && 
                state.login.text.contains("@") &&
                state.password.text.length >= 6
-        Logger.v("Form validation: $isValid")
+        Logger.v(
+            message = "Form validation result",
+            tag = "AuthComponent",
+            context = mapOf(
+                "isValid" to isValid,
+                "emailPresent" to state.login.text.isNotEmpty(),
+                "emailHasAt" to state.login.text.contains("@"),
+                "passwordLength" to state.password.text.length,
+                "passwordValid" to (state.password.text.length >= 6)
+            )
+        )
         return isValid
     }
 }
