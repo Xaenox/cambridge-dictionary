@@ -7,6 +7,7 @@ import favorites.Favorites
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -37,18 +38,14 @@ class LocalStorage(
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
-        var inFavorites = false
-        store.edit {
-            inFavorites = it[favoriteKey]?.contains(word) ?: false
-        }
-        return inFavorites
+        return store.data.first()[favoriteKey]?.contains(word) ?: false
     }
 
     suspend fun addToFavorites(word: Favorites) {
         val wordKey = stringPreferencesKey(word.word)
         store.edit {
             val setOfFavorites =
-                it[favoriteKey]?.let { set -> set as MutableSet<String> } ?: mutableSetOf()
+                it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
             setOfFavorites.add(word.word)
             it[favoriteKey] = setOfFavorites.toSet()
             it[wordKey] = Json.encodeToString(word)
@@ -59,7 +56,7 @@ class LocalStorage(
         val wordKey = stringPreferencesKey(word)
         store.edit {
             val setOfFavorites =
-                it[favoriteKey]?.let { set -> set as MutableSet<String> } ?: mutableSetOf()
+                it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
             setOfFavorites.remove(word)
             it[favoriteKey] = setOfFavorites
             it[wordKey] = ""
@@ -67,14 +64,14 @@ class LocalStorage(
     }
 
     suspend fun getAllFavorites(): List<Favorites> {
-        return store.data.map {
+        return store.data.first().let {
             it[favoriteKey]?.mapNotNull { word ->
                 val wordKey = stringPreferencesKey(word)
                 it[wordKey]?.takeIf { str -> str.isNotEmpty() }?.let { encodedString ->
                     Json.decodeFromString<Favorites>(encodedString)
                 }
-            } ?: emptyList()
-        }.last()
+            }
+        } ?: emptyList()
     }
 
     companion object {

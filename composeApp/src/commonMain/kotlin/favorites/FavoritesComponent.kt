@@ -4,6 +4,7 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.lifecycle.doOnResume
 import favorites.FavoritesList.Companion.toFavoritesList
 import utils.MediaController
 import utils.OnOutput
@@ -69,8 +70,10 @@ class DefaultFavoritesComponent(
     }
 
     init {
-        componentScope.safeLaunch {
-            updateWordList()
+        lifecycle.doOnResume {
+            componentScope.safeLaunch {
+                updateWordList()
+            }
         }
     }
 

@@ -23,6 +23,6 @@ data class FavoritesList(
         fun empty() = FavoritesList(emptyMap())
 
         fun List<Favorites>.toFavoritesList() =
-            FavoritesList(this.sortedBy { it.word }.groupBy { it.word.first().toString() })
+            FavoritesList(this.sortedBy { it.word.lowercase() }.groupBy { it.word.first().lowercase() })
     }
 }

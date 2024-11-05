@@ -72,7 +72,7 @@ class DefaultWordDetailsComponent(
             dictionaryRepository.addToFavorite(
                 word,
                 wordDetails.value.type,
-                wordDetails.value.pronounce
+                wordDetails.value.pronounceURI
             )
             updateWord()
         }
