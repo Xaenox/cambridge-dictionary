@@ -2,6 +2,7 @@ package utils
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,7 +35,7 @@ fun ComponentContext.componentCoroutineScope(): CoroutineScope {
     return scope
 }
 
-fun CoroutineScope.safeLaunch(block: suspend () -> Unit) = launch {
+fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate, block: suspend () -> Unit) = launch {
     try {
         block()
     } catch (e: Exception) {

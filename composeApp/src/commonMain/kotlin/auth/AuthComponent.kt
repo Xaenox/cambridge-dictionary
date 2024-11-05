@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import utils.OnOutput
 import utils.componentScope
+import utils.safeLaunch
 
 interface AuthComponent {
     val state: Value<State>
@@ -48,14 +49,14 @@ class DefaultAuthComponent(
     override fun onLoginClicked() {
         val currentState = state.value
         if (currentState.isSignIn) {
-            componentScope.launch(Dispatchers.IO) {
+            componentScope.safeLaunch(Dispatchers.IO) {
                 authRepository.signInWithLoginPassword(currentState.login, currentState.password)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
                 }
             }
         } else {
-            componentScope.launch(Dispatchers.IO) {
+            componentScope.safeLaunch(Dispatchers.IO) {
                 authRepository.signUpWithLoginPassword(currentState.login, currentState.password)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
@@ -73,7 +74,7 @@ class DefaultAuthComponent(
     }
 
     override fun onAppleAuthClicked() {
-        componentScope.launch {
+        componentScope.safeLaunch {
             authRepository.signInWithApple()
             withContext(Dispatchers.Main) {
                 onOutput(AuthComponent.Output.OnLoginFinished)
@@ -82,7 +83,7 @@ class DefaultAuthComponent(
     }
 
     override fun onGoogleAuthClicked() {
-        componentScope.launch(Dispatchers.IO) {
+        componentScope.safeLaunch(Dispatchers.IO) {
             val googleSignInData = googleAuthUiProvider.signIn()
             googleSignInData?.let { 
                 authRepository.signInWithGoogle(it.idToken, null)
