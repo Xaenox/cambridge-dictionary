@@ -1,6 +1,8 @@
 package root
 
-
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import notifications.NotificationPermissionHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,6 +56,12 @@ import word.WordDetailsContent
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
     val messageState by component.messageComponent.state.collectAsState()
+    
+    val permissionHandler = remember {
+        object : KoinComponent {
+            val handler: NotificationPermissionHandler by inject()
+        }.handler
+    }
     
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -115,7 +123,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                         is RootComponent.Child.Paywall -> PaywallContent(child.component)
                         is RootComponent.Child.Notifications -> NotificationsScreen(
                             component = child.component,
-                            permissionHandler = get(),
+                            permissionHandler = permissionHandler,
                             modifier = Modifier
                         )
                     }
