@@ -27,8 +27,14 @@ actual class FirebaseAuthDataSource(
 
     actual suspend fun signInWithLoginPassword(email: String, password: String): Result<User> {
         val authResult = Firebase.auth.signInWithEmailAndPassword(email, password).await()
+        authResult.getResultOfAuth().let { user ->
+            user.onSuccess {
+                userTokenManager.updateUserToken(it.id)
+            }
 
+        }
         return authResult.getResultOfAuth()
+
     }
 
     actual suspend fun signUpWithLoginPassword(email: String, password: String): Result<User> {

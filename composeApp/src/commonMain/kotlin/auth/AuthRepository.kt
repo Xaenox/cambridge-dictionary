@@ -19,8 +19,6 @@ class AuthRepository(
             userState.value = it.convertToUserState()
             it.addToFirestore()
             revenueCatRepository.identify(it.id)
-            revenueCatRepository.identify(it.id)
-            revenueCatRepository.identify(it.id)
         }
     }
 
@@ -65,7 +63,7 @@ class AuthRepository(
     }
 
     private suspend fun User.addToFirestore() {
-        firebaseFirestoreDataSource.add("user", id, mapOf("name" to name, "email" to email))
+        firebaseFirestoreDataSource.add("users", id, mapOf("name" to name, "email" to email))
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

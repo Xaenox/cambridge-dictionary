@@ -15,6 +15,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import firebase.FirebaseAuthDataSource
 import notifications.FCMTokenManager
+import notifications.FCMTokenManagerImpl
 import notifications.NotificationManager
 import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandler
@@ -75,7 +76,6 @@ class MainActivity : ComponentActivity(), KoinComponent {
             
             // Notification related
             single<NotificationManager> { NotificationManagerImpl(this@MainActivity) }
-            single { FCMTokenManager() }
             single<NotificationTopicManager> { NotificationTopicManagerImpl() }
             single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(this@MainActivity) }
         })

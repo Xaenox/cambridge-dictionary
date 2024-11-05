@@ -5,6 +5,7 @@ import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
 import firebase.FirebaseAuthDataSource
 import notifications.FCMTokenManager
+import notifications.FCMTokenManagerImpl
 import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandlerImpl
 import org.koin.dsl.module
