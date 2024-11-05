@@ -77,14 +77,25 @@ class DefaultAuthComponent(
 
     override fun onLoginClicked() {
         val currentState = state.value
+        Logger.d("Login clicked. Is Sign In: ${currentState.isSignIn}")
+        
         componentScope.safeLaunchWithLoading(mainButtonState) {
-            if (currentState.isSignIn) {
-                authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
-            } else {
-                authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
-            }
-            withContext(Dispatchers.Main) {
-                onOutput(AuthComponent.Output.OnLoginFinished)
+            try {
+                if (currentState.isSignIn) {
+                    Logger.d("Attempting sign in with email")
+                    authRepository.signInWithLoginPassword(currentState.login.text, currentState.password.text)
+                    Logger.i("Sign in successful")
+                } else {
+                    Logger.d("Attempting sign up with email")
+                    authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
+                    Logger.i("Sign up successful")
+                }
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
+                }
+            } catch (e: Exception) {
+                Logger.e("Authentication failed", throwable = e)
+                throw e
             }
         }
     }
@@ -127,13 +138,21 @@ class DefaultAuthComponent(
     }
 
     override fun onGoogleAuthClicked() {
+        Logger.d("Google auth clicked")
         componentScope.safeLaunchWithLoading(googleButtonState) {
-            val googleSignInData = googleAuthUiProvider.signIn()
-            googleSignInData?.let {
-                authRepository.signInWithGoogle(it.idToken, null)
-                withContext(Dispatchers.Main) {
-                    onOutput(AuthComponent.Output.OnLoginFinished)
-                }
+            try {
+                val googleSignInData = googleAuthUiProvider.signIn()
+                googleSignInData?.let {
+                    Logger.d("Google sign in successful, proceeding with Firebase auth")
+                    authRepository.signInWithGoogle(it.idToken, null)
+                    withContext(Dispatchers.Main) {
+                        onOutput(AuthComponent.Output.OnLoginFinished)
+                    }
+                    Logger.i("Google authentication completed")
+                } ?: Logger.w("Google sign in returned null data")
+            } catch (e: Exception) {
+                Logger.e("Google authentication failed", throwable = e)
+                throw e
             }
         }
     }
@@ -190,8 +209,10 @@ class DefaultAuthComponent(
 
     private fun isFormValid(): Boolean {
         val state = _state.value
-        return state.login.text.isNotEmpty() && 
+        val isValid = state.login.text.isNotEmpty() && 
                state.login.text.contains("@") &&
                state.password.text.length >= 6
+        Logger.v("Form validation: $isValid")
+        return isValid
     }
 }
