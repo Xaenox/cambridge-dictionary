@@ -107,4 +107,27 @@ data class AuthState(
     companion object {
         fun emptyState() = AuthState("", "", false, false, true)
     }
+}package auth
+
+import com.arkivanov.decompose.value.Value
+
+interface AuthComponent {
+    val state: Value<State>
+    
+    fun onLoginChanged(value: String)
+    fun onPasswordChanged(value: String)
+    fun onLoginClicked()
+    fun onGoogleAuthClicked()
+    fun onAppleAuthClicked() 
+    fun onSignUpClicked()
+    fun onSignInClicked()
+
+    data class State(
+        val login: String = "",
+        val password: String = "",
+        val isSignIn: Boolean = true,
+        val loginError: String? = null,
+        val passwordError: String? = null,
+        val isFormValid: Boolean = false
+    )
 }

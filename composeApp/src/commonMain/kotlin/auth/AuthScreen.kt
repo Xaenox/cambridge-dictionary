@@ -211,5 +211,6 @@ fun AuthValueTextField(
             modifier = Modifier.padding(start = 16.dp, top = 4.dp)
         )
     }
+  }
 }
 
