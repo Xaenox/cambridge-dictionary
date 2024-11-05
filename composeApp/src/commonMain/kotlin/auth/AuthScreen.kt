@@ -200,9 +200,18 @@ fun AuthValueTextField(
             unfocusedContainerColor = Color.Gray.copy(alpha = 0.1f),
             focusedContainerColor = Color.Gray.copy(alpha = 0.1f)
         ),
+        isError = isError,
         modifier = modifier.fillMaxWidth()
             .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
     )
-
+    
+    if (isError && errorMessage != null) {
+        Text(
+            text = errorMessage,
+            color = Color.Red,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+        )
+    }
 }
 
