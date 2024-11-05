@@ -6,6 +6,7 @@ import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import utils.OnOutput
 import utils.componentScope
 
@@ -49,12 +50,16 @@ class DefaultAuthComponent(
         if (currentState.isSignIn) {
             componentScope.launch(Dispatchers.IO) {
                 authRepository.signInWithLoginPassword(currentState.login, currentState.password)
-                onOutput(AuthComponent.Output.OnLoginFinished)
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
+                }
             }
         } else {
             componentScope.launch(Dispatchers.IO) {
                 authRepository.signUpWithLoginPassword(currentState.login, currentState.password)
-                onOutput(AuthComponent.Output.OnLoginFinished)
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
+                }
             }
         }
     }
@@ -70,7 +75,9 @@ class DefaultAuthComponent(
     override fun onAppleAuthClicked() {
         componentScope.launch {
             authRepository.signInWithApple()
-            onOutput(AuthComponent.Output.OnLoginFinished)
+            withContext(Dispatchers.Main) {
+                onOutput(AuthComponent.Output.OnLoginFinished)
+            }
         }
     }
 
@@ -79,7 +86,9 @@ class DefaultAuthComponent(
             val googleSignInData = googleAuthUiProvider.signIn()
             googleSignInData?.let { 
                 authRepository.signInWithGoogle(it.idToken, null)
-                onOutput(AuthComponent.Output.OnLoginFinished)
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
+                }
             }
         }
     }
