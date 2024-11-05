@@ -61,7 +61,9 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 value = state.value.login,
                 onValueChange = { component.onLoginChanged(it) },
                 placeholder = "Email",
-                keyboardType = KeyboardType.Email
+                keyboardType = KeyboardType.Email,
+                isError = state.value.loginError != null,
+                errorMessage = state.value.loginError
             )
 
             Spacer(Modifier.height(16.dp))
@@ -70,7 +72,9 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 value = state.value.password,
                 onValueChange = { component.onPasswordChanged(it) },
                 placeholder = "Password",
-                keyboardType = KeyboardType.Password
+                keyboardType = KeyboardType.Password,
+                isError = state.value.passwordError != null,
+                errorMessage = state.value.passwordError
             )
 
             Spacer(Modifier.height(32.dp))
@@ -83,6 +87,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 onClick = { component.onLoginClicked() },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229)),
                 shape = RoundedCornerShape(12.dp),
+                enabled = state.value.isFormValid,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
@@ -167,9 +172,12 @@ fun AuthValueTextField(
     onValueChange: (String) -> Unit,
     placeholder: String = "",
     modifier: Modifier = Modifier,
-    keyboardType: KeyboardType
+    keyboardType: KeyboardType,
+    isError: Boolean = false,
+    errorMessage: String? = null
 ) {
-    TextField(
+    Column {
+        TextField(
         value = value,
         onValueChange = onValueChange,
         shape = RoundedCornerShape(16.dp),
