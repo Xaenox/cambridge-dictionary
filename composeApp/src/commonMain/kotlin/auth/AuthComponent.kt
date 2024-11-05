@@ -57,6 +57,24 @@ class DefaultAuthComponent(
     private val googleButtonState = MutableStateFlow(_state.value.googleButton) 
     private val appleButtonState = MutableStateFlow(_state.value.appleButton)
 
+    init {
+        componentScope.launch {
+            mainButtonState.collect { button ->
+                _state.value = _state.value.copy(mainButton = button)
+            }
+        }
+        componentScope.launch {
+            googleButtonState.collect { button ->
+                _state.value = _state.value.copy(googleButton = button)
+            }
+        }
+        componentScope.launch {
+            appleButtonState.collect { button ->
+                _state.value = _state.value.copy(appleButton = button)
+            }
+        }
+    }
+
     override fun onLoginClicked() {
         val currentState = state.value
         componentScope.safeLaunchWithLoading(mainButtonState) {
@@ -73,16 +91,30 @@ class DefaultAuthComponent(
 
     override fun onSignInClicked() {
         _state.value = _state.value.copy(
-            isSignIn = true,
-            mainButton = _state.value.mainButton.copy(text = "Sign In")
+            isSignIn = true
         )
+        componentScope.launch {
+            mainButtonState.emit(
+                mainButtonState.value.copy(
+                    text = "Sign In",
+                    isEnabled = _state.value.isFormValid
+                )
+            )
+        }
     }
 
     override fun onSignUpClicked() {
         _state.value = _state.value.copy(
-            isSignIn = false,
-            mainButton = _state.value.mainButton.copy(text = "Sign Up")
+            isSignIn = false
         )
+        componentScope.launch {
+            mainButtonState.emit(
+                mainButtonState.value.copy(
+                    text = "Sign Up",
+                    isEnabled = _state.value.isFormValid
+                )
+            )
+        }
     }
 
     override fun onAppleAuthClicked() {
@@ -106,6 +138,16 @@ class DefaultAuthComponent(
         }
     }
 
+    private fun updateMainButtonState() {
+        componentScope.launch {
+            mainButtonState.emit(
+                mainButtonState.value.copy(
+                    isEnabled = _state.value.isFormValid
+                )
+            )
+        }
+    }
+
     override fun onLoginChanged(value: String) {
         val error = when {
             value.isEmpty() -> "Email cannot be empty"
@@ -114,12 +156,14 @@ class DefaultAuthComponent(
         }
         
         _state.value = _state.value.copy(
-            login = state.value.login.copy(
+            login = _state.value.login.copy(
                 text = value,
                 error = error
             ),
             isFormValid = isFormValid()
         )
+        
+        updateMainButtonState()
     }
 
     override fun onPasswordChanged(value: String) {
@@ -130,12 +174,14 @@ class DefaultAuthComponent(
         }
         
         _state.value = _state.value.copy(
-            password = state.value.password.copy(
+            password = _state.value.password.copy(
                 text = value,
                 error = error
             ),
             isFormValid = isFormValid()
         )
+        
+        updateMainButtonState()
     }
 
     override fun onCloseClicked() {
