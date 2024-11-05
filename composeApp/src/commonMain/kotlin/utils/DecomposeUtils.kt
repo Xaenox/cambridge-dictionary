@@ -46,11 +46,11 @@ fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main
     try {
         block()
     } catch (e: CancellationException) {
-        println("${this.coroutineContext} was cancelled")
+        Logger.w("${this.coroutineContext} was cancelled", tag = "CoroutineScope")
         throw e
     } catch (e: Exception) {
-        println(e.toString())
-        println(e.stackTraceToString())
+        Logger.e(e.toString(), tag = "CoroutineScope", throwable = e)
+        Logger.e(e.stackTraceToString(), tag = "CoroutineScope")
     } finally {
         finally()
     }

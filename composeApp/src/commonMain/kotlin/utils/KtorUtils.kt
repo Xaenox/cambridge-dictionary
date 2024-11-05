@@ -36,8 +36,13 @@ fun getHttpClient() = HttpClient {
         validateResponse { response ->
             try {
                 val error: ErrorResponse = response.body()
+                Logger.e("HTTP Error Response: ${error.message}", tag = "KtorClient", context = mapOf(
+                    "code" to error.code,
+                    "message" to error.message
+                ))
                 throw ErrorException(error.code, error.message)
             } catch (ignore: JsonConvertException) {
+                Logger.d("Ignored JSON conversion exception", tag = "KtorClient")
 
             }
         }
