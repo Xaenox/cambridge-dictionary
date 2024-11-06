@@ -3,6 +3,7 @@ import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
 import search.Filter
+import search.SearchResult
 import search.SearchResultList
 import search.api.convertToSearchResults
 import utils.ErrorException
@@ -14,7 +15,14 @@ class DictionaryRepository(
 ) {
 
     suspend fun search(query: String, filter: List<Filter>): SearchResultList {
-        return remoteStorage.search(query).convertToSearchResults()
+        return try {
+            remoteStorage.search(query).convertToSearchResults()
+        }catch (e: ErrorException) {
+            SearchResultList(listOf(SearchResult(e.code, e.message.orEmpty(), "", null)))
+        } catch (e: Exception) {
+            SearchResultList(listOf(SearchResult("Smth went wrong", e.message.orEmpty(), "", null)))
+        }
+
     }
 
     suspend fun storeToLatestSearch(word: String) {
