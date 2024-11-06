@@ -57,7 +57,7 @@ class DefaultWordDetailsComponent(
         }
         // else handle premium feature
     }
-    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.mockWord())
+    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.empty())
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
@@ -83,7 +83,7 @@ class DefaultWordDetailsComponent(
             dictionaryRepository.addToFavorite(
                 word,
                 wordDetails.value.type,
-                wordDetails.value.pronounce
+                wordDetails.value.pronounceURI
             )
             updateWord()
         }
@@ -103,7 +103,9 @@ class DefaultWordDetailsComponent(
     }
 
     private suspend fun updateWord() {
+        isLoading.value = true
         wordDetails.value = dictionaryRepository.getWordDetails(word)
+        isLoading.value = false
     }
 
 }

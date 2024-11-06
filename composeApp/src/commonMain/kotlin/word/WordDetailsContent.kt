@@ -35,15 +35,18 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.valentinilk.shimmer.shimmer
 import components.DictionaryButton
 import search.SearchTextField
+import utils.conditional
 
 @Composable
 fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Modifier) {
     val wordDetails = component.wordDetails.subscribeAsState()
 
+    val isLoading = component.isLoading.subscribeAsState()
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .shimmer()
+            .conditional(isLoading.value, { shimmer() })
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -119,7 +122,7 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        if(wordDetails.value.examples.isNotEmpty())
+        if (wordDetails.value.examples.isNotEmpty())
             ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -130,8 +133,14 @@ fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Mod
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        DictionaryButton("Add to favorites") {
-            component.onAddToFavoriteClicked()
+        if (wordDetails.value.isFavorites) {
+            DictionaryButton("Remove from favorites") {
+                component.onRemoveFromFavoriteClicked()
+            }
+        } else {
+            DictionaryButton("Add to favorites") {
+                component.onAddToFavoriteClicked()
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
