@@ -59,7 +59,7 @@ interface RootComponent {
 
 
     data class RootState(
-        val bottomElements: List<BottomSheetElement>,
+        val bottomElements: List<BottomBarElement>,
         val isBottomBarEnabled: Boolean
     )
 }
@@ -74,9 +74,9 @@ class DefaultRootComponent(
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
             listOf(
-                BottomSheetElement("Home", ::openHome, true),
-                BottomSheetElement("Favorites", ::openFavorites, false),
-                BottomSheetElement("Settings", ::openSettings, false),
+                BottomBarElement("Home", ::openHome, true),
+                BottomBarElement("Favorites", ::openFavorites, false),
+                BottomBarElement("Settings", ::openSettings, false),
             ),
             true
         )
@@ -106,7 +106,7 @@ class DefaultRootComponent(
     }
 
     private fun onBottomBarElementSelected(name: String) {
-        val updatedBottomElements = mutableListOf<BottomSheetElement>()
+        val updatedBottomElements = mutableListOf<BottomBarElement>()
         rootState.value.bottomElements.forEach {
             updatedBottomElements.add(it.copy(isSelected = it.name == name))
         }
