@@ -25,22 +25,4 @@ actual class FirebaseFirestoreDataSource {
         }
     }
 
-    actual suspend fun updateUserFcmToken(userId: String, token: String) {
-        try {
-            firestore.collection("users").document(userId)
-                .update(mapOf(
-                    "fcmToken" to token,
-                    "tokenUpdatedAt" to com.google.firebase.Timestamp.now()
-                ))
-                .await()
-        } catch (e: Exception) {
-            // If document doesn't exist, create it
-            firestore.collection("users").document(userId)
-                .set(mapOf(
-                    "fcmToken" to token,
-                    "tokenUpdatedAt" to com.google.firebase.Timestamp.now()
-                ))
-                .await()
-        }
-    }
 }

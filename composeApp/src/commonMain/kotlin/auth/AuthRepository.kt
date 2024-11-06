@@ -62,6 +62,29 @@ class AuthRepository(
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
     }
 
+    suspend fun updateUserFcmToken(userId: String, token: String) {
+        try {
+            firebaseFirestoreDataSource.update(
+                collection = "users",
+                document = userId,
+                data = mapOf(
+                    "fcmToken" to token,
+                    "tokenUpdatedAt" to System.currentTimeMillis()
+                )
+            )
+        } catch (e: Exception) {
+            // If document doesn't exist, create it
+            firebaseFirestoreDataSource.add(
+                collection = "users",
+                document = userId,
+                data = mapOf(
+                    "fcmToken" to token,
+                    "tokenUpdatedAt" to System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
     private suspend fun User.addToFirestore() {
         firebaseFirestoreDataSource.add("users", id, mapOf("name" to name, "email" to email))
     }
