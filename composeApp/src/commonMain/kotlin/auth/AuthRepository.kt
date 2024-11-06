@@ -4,6 +4,7 @@ import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.Clock
 import purchases.RevenueCatRepository
 
 class AuthRepository(
@@ -69,7 +70,7 @@ class AuthRepository(
                 document = userId,
                 data = mapOf(
                     "fcmToken" to token,
-                    "tokenUpdatedAt" to System.currentTimeMillis()
+                    "tokenUpdatedAt" to Clock.System.now().toEpochMilliseconds()
                 )
             )
         } catch (e: Exception) {
@@ -79,7 +80,7 @@ class AuthRepository(
                 document = userId,
                 data = mapOf(
                     "fcmToken" to token,
-                    "tokenUpdatedAt" to System.currentTimeMillis()
+                    "tokenUpdatedAt" to Clock.System.now().toEpochMilliseconds()
                 )
             )
         }
