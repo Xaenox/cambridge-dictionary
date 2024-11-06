@@ -10,29 +10,18 @@ import kotlinx.coroutines.tasks.await
 import auth.UserTokenManager
 
 actual class FirebaseAuthDataSource(
-    private val activity: MainActivity,
-    private val userTokenManager: UserTokenManager
+    private val activity: MainActivity
 ) {
 
     actual suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User> {
         val authCredential = GoogleAuthProvider.getCredential(idToken, accessToken)
         val authResult = Firebase.auth.signInWithCredential(authCredential).await()
         
-        val result = authResult.getResultOfAuth()
-        result.onSuccess { user ->
-            userTokenManager.updateUserToken(user.id)
-        }
-        return result
+        return authResult.getResultOfAuth()
     }
 
     actual suspend fun signInWithLoginPassword(email: String, password: String): Result<User> {
         val authResult = Firebase.auth.signInWithEmailAndPassword(email, password).await()
-        authResult.getResultOfAuth().let { user ->
-            user.onSuccess {
-                userTokenManager.updateUserToken(it.id)
-            }
-
-        }
         return authResult.getResultOfAuth()
 
     }

@@ -10,7 +10,8 @@ import purchases.RevenueCatRepository
 class AuthRepository(
     private val firebaseAuthDataSource: FirebaseAuthDataSource,
     private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource,
-    private val revenueCatRepository: RevenueCatRepository
+    private val revenueCatRepository: RevenueCatRepository,
+    private val userTokenManager: UserTokenManager
 ) {
 
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
@@ -20,6 +21,7 @@ class AuthRepository(
             userState.value = it.convertToUserState()
             it.addToFirestore()
             revenueCatRepository.identify(it.id)
+            userTokenManager.updateUserToken(it.id)
         }
     }
 
@@ -35,7 +37,7 @@ class AuthRepository(
         firebaseAuthDataSource.signInWithLoginPassword(email, password).getOrNull()?.let {
             userState.value = UserState.LoggedIn(it)
             revenueCatRepository.identify(it.id)
-            revenueCatRepository.identify(it.id)
+            userTokenManager.updateUserToken(it.id)
         }
     }
 
