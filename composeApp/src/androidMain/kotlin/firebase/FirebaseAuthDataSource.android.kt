@@ -7,7 +7,6 @@ import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.auth
 import dev.xaenox.dictionary.MainActivity
 import kotlinx.coroutines.tasks.await
-import auth.UserTokenManager
 
 actual class FirebaseAuthDataSource(
     private val activity: MainActivity

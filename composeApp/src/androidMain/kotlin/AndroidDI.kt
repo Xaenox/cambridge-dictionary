@@ -1,6 +1,5 @@
 import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
-import auth.UserTokenManager
 import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
 import firebase.FirebaseAuthDataSource
@@ -27,6 +26,5 @@ val androidModule = module {
     single { NotificationManagerImpl(get()) }
     single { NotificationPermissionHandlerImpl(get()) }
     single<FCMTokenManager> { FCMTokenManagerImpl() }
-    single { UserTokenManager(get(), get()) }
     single { FirebaseAuthDataSource(get()) }
 }

@@ -5,14 +5,15 @@ import firebase.FirebaseFirestoreDataSource
 import firebase.User
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.Clock
+import notifications.FCMTokenManager
 import purchases.RevenueCatRepository
 
 class AuthRepository(
     private val firebaseAuthDataSource: FirebaseAuthDataSource,
     private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource,
     private val revenueCatRepository: RevenueCatRepository,
-    private val userTokenManager: UserTokenManager
-) {
+    private val fcmTokenManager: FCMTokenManager,
+    ) {
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
 
     suspend fun signInWithGoogle(idToken: String, accessToken: String?) {
@@ -72,7 +73,7 @@ class AuthRepository(
             addUserToFirestore(user)
         }
         revenueCatRepository.identify(user.id)
-        userTokenManager.updateUserToken(user.id)
+        updateUserToken(user.id)
     }
 
     private suspend fun hasUser(user: User): Boolean = firebaseFirestoreDataSource.exists(USERS_COLLECTION, user.id)
@@ -90,6 +91,16 @@ class AuthRepository(
 
     private fun updateUserState() {
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
+    }
+
+    private suspend fun updateUserToken(userId: String) {
+        try {
+            fcmTokenManager.getToken()?.let { token ->
+                updateUserFcmToken(userId, token)
+            }
+        } catch (e: Exception) {
+            // Handle error appropriately
+        }
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

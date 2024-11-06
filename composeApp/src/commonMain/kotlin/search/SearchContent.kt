@@ -144,7 +144,7 @@ private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
 
         result.pronounceURI?.let {
             IconButton(
-                onClick = { component.onPronounceClicked(searchResult = result) },
+                onClick = { component.onPronounceClicked(pronounceURI = it) },
             ) {
                 Icon(IconSound, contentDescription = "Play")
             }
