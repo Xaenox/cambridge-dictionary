@@ -26,7 +26,7 @@ val appKoinModule = module {
     single { DictionaryRepository(get(), get()) }
     single { ComponentFactory() }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
-    single { AuthRepository(get(), get(), get()) }
+    single { AuthRepository(get(), get(), get(), get()) }
     
     // Subscription related dependencies
     single<RevenueCatRepository> { RevenueCatRepositoryImpl() }
