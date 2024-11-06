@@ -1,5 +1,6 @@
 package notifications
 
+import auth.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -12,7 +13,7 @@ import org.koin.core.component.inject
 
 class DictionaryFirebaseMessagingService : FirebaseMessagingService(), KoinComponent {
     private val notificationManager: NotificationManager by inject()
-    private val firestoreDataSource: FirebaseFirestoreDataSource by inject()
+    private val authRepository : AuthRepository by inject()
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
@@ -46,7 +47,7 @@ class DictionaryFirebaseMessagingService : FirebaseMessagingService(), KoinCompo
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 FirebaseAuth.getInstance().currentUser?.uid?.let { userId ->
-                    firestoreDataSource.updateUserFcmToken(userId, token)
+                    authRepository.updateUserFcmToken(userId, token)
                 }
             } catch (e: Exception) {
                 // Handle error appropriately

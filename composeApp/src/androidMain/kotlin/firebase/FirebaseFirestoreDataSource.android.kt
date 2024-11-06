@@ -18,11 +18,14 @@ actual class FirebaseFirestoreDataSource {
         return firestore.collection(collection).get().await()
     }
 
+    actual suspend fun exists(collection: String, document: String): Boolean {
+        return firestore.collection(collection).document(document).get().await().exists()
+    }
+
     actual suspend fun delete(collection: String) {
         val documents = firestore.collection(collection).get().await()
         for (document in documents) {
             document.reference.delete().await()
         }
     }
-
 }

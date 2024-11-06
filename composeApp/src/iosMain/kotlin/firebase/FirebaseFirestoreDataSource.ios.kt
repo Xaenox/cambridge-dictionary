@@ -18,4 +18,8 @@ actual class FirebaseFirestoreDataSource {
     ) {
     }
 
+    actual suspend fun exists(collection: String, document: String): Boolean {
+        TODO("Not yet implemented")
+    }
+
 }
