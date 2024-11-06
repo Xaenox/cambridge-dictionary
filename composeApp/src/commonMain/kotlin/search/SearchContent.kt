@@ -142,10 +142,12 @@ private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
             )
         }
 
-        IconButton(
-            onClick = { component.onPronounceClicked(searchResult = result) },
-        ) {
-            Icon(IconSound, contentDescription = "Play")
+        result.pronounceURI?.let {
+            IconButton(
+                onClick = { component.onPronounceClicked(searchResult = result) },
+            ) {
+                Icon(IconSound, contentDescription = "Play")
+            }
         }
     }
 }

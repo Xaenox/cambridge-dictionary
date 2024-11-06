@@ -7,7 +7,7 @@ data class SearchResult(
     val word: String,
     val explanation: String,
     val type: String,
-    val pronounceURI: String
+    val pronounceURI: String?
 )
 
 @Serializable

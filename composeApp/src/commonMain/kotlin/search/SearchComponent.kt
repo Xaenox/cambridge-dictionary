@@ -26,7 +26,7 @@ interface SearchComponent {
 
     fun onSearchResultClicked(result: SearchResult)
 
-    fun onPronounceClicked(searchResult: SearchResult)
+    fun onPronounceClicked(pronounceURI: String)
 
     sealed interface Output {
         data class OnClickOnSearchResult(val word: String) : Output
@@ -76,10 +76,10 @@ class DefaultSearchComponent(
         }.toFilterList()
     }
 
-    override fun onPronounceClicked(searchResult: SearchResult) {
+    override fun onPronounceClicked(pronounceURI: String) {
         componentScope.safeLaunch {
             mediaController.stopSound()
-            mediaController.playSound(searchResult.pronounceURI)
+            mediaController.playSound(pronounceURI)
         }
 
     }
