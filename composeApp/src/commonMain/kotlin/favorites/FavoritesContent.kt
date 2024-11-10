@@ -2,6 +2,9 @@ package favorites
 
 import IconBack
 import IconSound
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,8 +30,14 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import search.SearchTextField
 
+@ExperimentalSharedTransitionApi
 @Composable
-fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifier) {
+fun FavoritesContent(
+    component: FavoritesComponent,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
     val favoritesData = component.favoritesWord.subscribeAsState()
 
     Column(

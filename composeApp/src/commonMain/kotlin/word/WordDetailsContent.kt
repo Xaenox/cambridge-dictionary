@@ -2,6 +2,9 @@ package word
 
 import IconBack
 import IconSound
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,8 +40,14 @@ import components.DictionaryButton
 import search.SearchTextField
 import utils.conditional
 
+@ExperimentalSharedTransitionApi
 @Composable
-fun WordDetailsContent(component: WordDetailsComponent, modifier: Modifier = Modifier) {
+fun WordDetailsContent(
+    component: WordDetailsComponent,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
     val wordDetails = component.wordDetails.subscribeAsState()
 
     val isLoading = component.isLoading.subscribeAsState()

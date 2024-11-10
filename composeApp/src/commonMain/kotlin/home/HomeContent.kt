@@ -1,5 +1,8 @@
 package home
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -32,9 +35,15 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import search.SearchTextField
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 @Preview
-fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
+fun HomeContent(
+    component: HomeComponent,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
 
     val worldOfTheDay = component.wordOfTheDay.subscribeAsState()
     val recentSearches = component.recentSearch.subscribeAsState()
@@ -55,13 +64,20 @@ fun HomeContent(component: HomeComponent, modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Add SharedTransition animation
-        SearchTextField(
-            searchQuery = "",
-            onValueChange = {},
-            onSearchCleared = {},
-            isEnabled = false,
-            placeholder = "Look up a word",
-            modifier = Modifier.clickable { component.openSearch() })
+        with(sharedTransitionScope) {
+            SearchTextField(
+                searchQuery = "",
+                onValueChange = {},
+                onSearchCleared = {},
+                isEnabled = false,
+                placeholder = "Look up a word",
+                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                    rememberSharedContentState(key = "search"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                )
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
