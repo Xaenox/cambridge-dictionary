@@ -99,9 +99,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     ChildStack(
                         stack = component.childStack,
                         modifier = modifier.background(Color.White),
-                        animation = stackAnimation(
-                            animator = fade() + scale(),
-                        )
+                        animation = stackAnimation()
                     ) { childElement ->
                         component.onChildComponentChanged(childElement.instance)
                         when (val child = childElement.instance) {

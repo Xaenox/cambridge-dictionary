@@ -63,7 +63,6 @@ fun HomeContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Add SharedTransition animation
         with(sharedTransitionScope) {
             SearchTextField(
                 searchQuery = "",

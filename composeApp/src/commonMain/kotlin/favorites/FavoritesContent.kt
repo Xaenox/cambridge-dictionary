@@ -49,13 +49,20 @@ fun FavoritesContent(
             component.onBackPressed()
         }
 
-        SearchTextField(
-            searchQuery = "",
-            onValueChange = {},
-            onSearchCleared = {},
-            isEnabled = false,
-            placeholder = "Search",
-            modifier = Modifier.clickable { component.openSearch() })
+        with(sharedTransitionScope) {
+            SearchTextField(
+                searchQuery = "",
+                onValueChange = {},
+                onSearchCleared = {},
+                isEnabled = false,
+                placeholder = "Search",
+                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                    rememberSharedContentState(key = "search"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                )
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

@@ -69,13 +69,20 @@ fun WordDetailsContent(
             )
         }
 
-        SearchTextField(
-            searchQuery = "",
-            onValueChange = {},
-            onSearchCleared = {},
-            isEnabled = false,
-            placeholder = wordDetails.value.word,
-            modifier = Modifier.clickable { component.openSearch() })
+        with(sharedTransitionScope) {
+            SearchTextField(
+                searchQuery = "",
+                onValueChange = {},
+                onSearchCleared = {},
+                isEnabled = false,
+                placeholder = wordDetails.value.word,
+                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                    rememberSharedContentState(key = "search"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                )
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
