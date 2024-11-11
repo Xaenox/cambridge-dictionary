@@ -30,8 +30,8 @@ data class WordDetails(
             false
         )
 
-        fun empty() = WordDetails(
-            "",
+        fun base(word: String) = WordDetails(
+            word,
             "",
             "",
             "",
