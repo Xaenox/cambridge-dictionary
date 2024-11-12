@@ -2,6 +2,9 @@ package favorites
 
 import IconBack
 import IconSound
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,8 +30,14 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import search.SearchTextField
 
+@ExperimentalSharedTransitionApi
 @Composable
-fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifier) {
+fun FavoritesContent(
+    component: FavoritesComponent,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
     val favoritesData = component.favoritesWord.subscribeAsState()
 
     Column(
@@ -40,13 +49,20 @@ fun FavoritesContent(component: FavoritesComponent, modifier: Modifier = Modifie
             component.onBackPressed()
         }
 
-        SearchTextField(
-            searchQuery = "",
-            onValueChange = {},
-            onSearchCleared = {},
-            isEnabled = false,
-            placeholder = "Search",
-            modifier = Modifier.clickable { component.openSearch() })
+        with(sharedTransitionScope) {
+            SearchTextField(
+                searchQuery = "",
+                onValueChange = {},
+                onSearchCleared = {},
+                isEnabled = false,
+                placeholder = "Search",
+                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                    rememberSharedContentState(key = "search"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                )
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

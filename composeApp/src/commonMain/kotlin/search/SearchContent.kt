@@ -1,6 +1,11 @@
 package search
 
 import IconSound
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,8 +41,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 
+@ExperimentalSharedTransitionApi
 @Composable
-fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
+fun SearchContent(
+    component: SearchComponent,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
     val searchQuery = component.searchQuery.subscribeAsState()
     val filterList = component.filters.subscribeAsState()
     val isLoading = component.isLoading.subscribeAsState()
@@ -45,7 +56,7 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
     val focusRequester = remember { FocusRequester() }
 
     Box {
-        if(isLoading.value)
+        if (isLoading.value)
             CircularProgressIndicator(Modifier.align(Alignment.Center))
 
         Column(
@@ -53,12 +64,19 @@ fun SearchContent(component: SearchComponent, modifier: Modifier = Modifier) {
         ) {
 
             // Add SharedTransition animation
-            SearchTextField(
-                searchQuery = searchQuery.value,
-                onValueChange = component::onSearchQueryChanged,
-                onSearchCleared = component::onSearchCleared,
-                modifier = Modifier.focusRequester(focusRequester)
-            )
+            with(sharedTransitionScope) {
+                SearchTextField(
+                    searchQuery = searchQuery.value,
+                    onValueChange = component::onSearchQueryChanged,
+                    onSearchCleared = component::onSearchCleared,
+                    modifier = Modifier.focusRequester(focusRequester).sharedBounds(
+                        rememberSharedContentState(key = "search"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                    )
+                )
+            }
+
             LaunchedEffect(Unit) {
                 focusRequester.requestFocus()
             }
@@ -144,7 +162,7 @@ private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
 
         result.pronounceURI?.let {
             IconButton(
-                onClick = { component.onPronounceClicked(searchResult = result) },
+                onClick = { component.onPronounceClicked(pronounceURI = result.pronounceURI) },
             ) {
                 Icon(IconSound, contentDescription = "Play")
             }

@@ -61,6 +61,7 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.decompose.main)
             implementation(libs.decompose.extentsions.compose)
+            implementation(libs.decompose.extentsions.compose.experimental)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.client.serialization)
