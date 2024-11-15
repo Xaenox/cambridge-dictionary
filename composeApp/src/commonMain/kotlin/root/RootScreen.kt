@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalSharedTransitionApi::class)
+
 package root
 
 import org.koin.core.component.KoinComponent
@@ -8,6 +10,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +40,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import auth.AuthScreen
+import com.arkivanov.decompose.ExperimentalDecomposeApi
+import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.PredictiveBackParams
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.fade
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.plus
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.scale
+import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.icons.Favorites
@@ -52,6 +64,7 @@ import settings.NotificationsScreen
 import settings.SettingsContent
 import word.WordDetailsContent
 
+@ExperimentalDecomposeApi
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
@@ -107,25 +120,62 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 )
         },
         content = { innerpadding ->
-            Column(modifier = Modifier.padding(innerpadding)) {
-                Children(
-                    stack = component.childStack,
-                    modifier = modifier.background(Color.White),
-                ) {
-                    component.onChildComponentChanged(it.instance)
-                    when (val child = it.instance) {
-                        is RootComponent.Child.Home -> HomeContent(child.component)
-                        is RootComponent.Child.Favorites -> FavoritesContent(child.component)
-                        is RootComponent.Child.Settings -> SettingsContent(child.component)
-                        is RootComponent.Child.Search -> SearchContent(child.component)
-                        is RootComponent.Child.WordDetails -> WordDetailsContent(child.component)
-                        is RootComponent.Child.Auth -> AuthScreen(child.component)
-                        is RootComponent.Child.Paywall -> PaywallContent(child.component)
+            SharedTransitionLayout {
+                Column(modifier = Modifier.padding(innerpadding)) {
+                    ChildStack(
+                        stack = component.childStack,
+                        modifier = modifier.background(Color.White),
+                        animation = stackAnimation()
+                    ) { childElement ->
+                        component.onChildComponentChanged(childElement.instance)
+                        when (val child = childElement.instance) {
+                            is RootComponent.Child.Home -> {
+                                HomeContent(
+                                    child.component,
+                                    sharedTransitionScope = this@SharedTransitionLayout,
+                                    animatedVisibilityScope = this
+                                )
+                            }
+
+                            is RootComponent.Child.Favorites -> {
+                                FavoritesContent(
+                                    child.component,
+                                    sharedTransitionScope = this@SharedTransitionLayout,
+                                    animatedVisibilityScope = this
+                                )
+                            }
+
+                            is RootComponent.Child.Settings -> {
+                                SettingsContent(child.component)
+                            }
+
+                            is RootComponent.Child.Search -> {
+                                SearchContent(
+                                    child.component,
+                                    sharedTransitionScope = this@SharedTransitionLayout,
+                                    animatedVisibilityScope = this
+                                )
+                            }
+
+                            is RootComponent.Child.WordDetails -> {
+                                WordDetailsContent(
+                                    child.component,
+                                    sharedTransitionScope = this@SharedTransitionLayout,
+                                    animatedVisibilityScope = this
+                                )
+                            }
+
+                            is RootComponent.Child.Auth -> {
+                                AuthScreen(child.component)
+                            }
                         is RootComponent.Child.Notifications -> NotificationsScreen(
                             component = child.component,
                             permissionHandler = permissionHandler,
                             modifier = Modifier
                         )
+
+                            is RootComponent.Child.Paywall -> PaywallContent(child.component)
+                        }
                     }
                 }
             }

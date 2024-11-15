@@ -57,7 +57,7 @@ class DefaultWordDetailsComponent(
         }
         // else handle premium feature
     }
-    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.empty())
+    override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.base(word))
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
