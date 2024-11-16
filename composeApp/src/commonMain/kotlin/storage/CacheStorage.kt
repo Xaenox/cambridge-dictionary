@@ -82,8 +82,23 @@ class CacheStorage(
     private fun searchKey(query: String) = "search_$query"
     private fun wordDetailsKey(word: String) = "word_details_$word"
 
+    suspend fun clearWordDetails(word: String) {
+        cacheMutex.withLock {
+            localStorage.clearData(wordDetailsKey(word))
+        }
+    }
+
+    suspend fun clearSearchCache() {
+        cacheMutex.withLock {
+            // Clear all search-related cache entries
+            // This is a basic implementation - you may want to track search keys for more precise clearing
+            localStorage.clearData(SEARCH_CACHE_PREFIX)
+        }
+    }
+
     companion object {
         private const val WORD_OF_DAY_KEY = "word_of_day_cache"
+        private const val SEARCH_CACHE_PREFIX = "search_"
         private const val WORD_OF_DAY_CACHE_DURATION = 24 * 60 * 60 * 1000L // 24 hours
         private const val SEARCH_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000L // 7 days
         private const val WORD_DETAILS_CACHE_DURATION = 30 * 24 * 60 * 60 * 1000L // 30 days

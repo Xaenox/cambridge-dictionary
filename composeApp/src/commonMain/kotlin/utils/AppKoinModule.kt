@@ -23,7 +23,8 @@ val appKoinModule = module {
     single { LocalStorage(get()) }
     single<HttpClient> { getHttpClient() }
     single { RemoteStorage(get()) }
-    single { DictionaryRepository(get(), get()) }
+    single { CacheStorage(get()) }
+    single { DictionaryRepository(get(), get(), get()) }
     single { ComponentFactory() }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single { AuthRepository(get(), get(), get(), get()) }
