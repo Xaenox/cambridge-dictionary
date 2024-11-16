@@ -1,11 +1,14 @@
 package utils
 
+import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -15,7 +18,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 fun getHttpClient() = HttpClient {
-    install(Logging)
+    install(Logging) {
+        logger = object : Logger {
+            override fun log(message: String) {
+                Napier.d(message = message, tag = "KtorClient")
+            }
+        }
+        level = LogLevel.ALL
+    }
     install(ContentNegotiation) {
         json(contentType = ContentType.Text.Plain) // Remove when response header will contains application/json
         json(Json {
