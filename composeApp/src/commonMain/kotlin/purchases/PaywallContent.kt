@@ -3,6 +3,12 @@ package purchases
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.MailOutline
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -164,12 +170,32 @@ private data class PremiumFeature(
 private val premiumFeatures = listOf(
     PremiumFeature(
         "Unlimited Searches",
-        "Search for any word without limitations",
-        components.icons.SettingsSelected
+        "Search for any word without daily limits",
+        Icons.Default.Search
+    ),
+    PremiumFeature(
+        "Audio Pronunciation",
+        "Listen to native pronunciations for all words",
+        Icons.Default.PlayArrow
+    ),
+    PremiumFeature(
+        "Advanced Definitions",
+        "Access complete definitions, etymology, and usage examples",
+        Icons.Default.MailOutline
+    ),
+    PremiumFeature(
+        "Custom Word Lists",
+        "Create and organize multiple word lists",
+        Icons.Default.List
     ),
     PremiumFeature(
         "Offline Access",
-        "Access your favorite words offline",
-        components.icons.FavoritesSelected
-    )
+        "Access your saved words and definitions without internet",
+        Icons.Default.ArrowDropDown
+    ),
+//    PremiumFeature(
+//        "No Ads",
+//        "Enjoy an ad-free experience",
+//        Icons.Default.Block
+//    )
 )
