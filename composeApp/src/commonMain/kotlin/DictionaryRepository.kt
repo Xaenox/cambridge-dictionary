@@ -105,4 +105,8 @@ class DictionaryRepository(
         cacheStorage.clearCache()
     }
 
+    suspend fun clearWordCache(word: String) {
+        cacheStorage.clearWordDetails(word)
+    }
+
 }
