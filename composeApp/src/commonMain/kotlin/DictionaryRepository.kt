@@ -11,18 +11,26 @@ import word.api.convertToWordDetails
 
 class DictionaryRepository(
     private val localStorage: LocalStorage,
-    private val remoteStorage: RemoteStorage
+    private val remoteStorage: RemoteStorage,
+    private val cacheStorage: CacheStorage
 ) {
 
     suspend fun search(query: String, filter: List<Filter>): SearchResultList {
         return try {
-            remoteStorage.search(query).convertToSearchResults()
-        }catch (e: ErrorException) {
+            // Try to get from cache first
+            cacheStorage.getCachedSearch(query)?.let {
+                return it.convertToSearchResults()
+            }
+            
+            // If not in cache, fetch from remote
+            val response = remoteStorage.search(query)
+            cacheStorage.cacheSearch(query, response)
+            response.convertToSearchResults()
+        } catch (e: ErrorException) {
             SearchResultList(listOf(SearchResult(e.code, e.message.orEmpty(), "", null)))
         } catch (e: Exception) {
             SearchResultList(listOf(SearchResult("Smth went wrong", e.message.orEmpty(), "", null)))
         }
-
     }
 
     suspend fun storeToLatestSearch(word: String) {
@@ -48,7 +56,15 @@ class DictionaryRepository(
 
     suspend fun getWordOfTheDay(): WordOfTheDay {
         return try {
-            remoteStorage.getWordOfTheDay().convertToWordOfTheDay()
+            // Try to get from cache first
+            cacheStorage.getCachedWordOfDay()?.let {
+                return it.convertToWordOfTheDay()
+            }
+            
+            // If not in cache, fetch from remote
+            val response = remoteStorage.getWordOfTheDay()
+            cacheStorage.cacheWordOfDay(response)
+            response.convertToWordOfTheDay()
         } catch (e: ErrorException) {
             WordOfTheDay(e.code, e.customErrorMessage, "")
         } catch (e: Exception) {
@@ -68,10 +84,25 @@ class DictionaryRepository(
         localStorage.removeFromFavorites(word)
     }
 
-    // Combine data from remote and from local storage
-    suspend fun getWordDetails(word: String) =
-        remoteStorage.getWordDetails(word).convertToWordDetails(
-            localStorage.checkIsInFavorites(word)
-        )
+    // Combine data from remote and from local storage with caching
+    suspend fun getWordDetails(word: String) {
+        return try {
+            // Try to get from cache first
+            cacheStorage.getCachedWordDetails(word)?.let {
+                return it.convertToWordDetails(localStorage.checkIsInFavorites(word))
+            }
+            
+            // If not in cache, fetch from remote
+            val response = remoteStorage.getWordDetails(word)
+            cacheStorage.cacheWordDetails(word, response)
+            response.convertToWordDetails(localStorage.checkIsInFavorites(word))
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+
+    suspend fun clearCache() {
+        cacheStorage.clearCache()
+    }
 
 }

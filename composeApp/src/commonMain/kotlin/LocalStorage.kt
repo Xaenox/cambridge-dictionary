@@ -74,6 +74,24 @@ class LocalStorage(
         } ?: emptyList()
     }
 
+    suspend fun storeData(key: String, data: String) {
+        store.edit { preferences ->
+            preferences[stringPreferencesKey(key)] = data
+        }
+    }
+
+    suspend fun getData(key: String): String? {
+        return store.data.map { preferences ->
+            preferences[stringPreferencesKey(key)]
+        }.first()
+    }
+
+    suspend fun clearData(key: String) {
+        store.edit { preferences ->
+            preferences.remove(stringPreferencesKey(key))
+        }
+    }
+
     companion object {
         private const val MAX_HISTORY_SIZE = 50
     }
