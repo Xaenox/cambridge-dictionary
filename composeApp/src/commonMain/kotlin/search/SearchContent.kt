@@ -52,44 +52,45 @@ fun SearchContent(
     val searchQuery = component.searchQuery.subscribeAsState()
     val filterList = component.filters.subscribeAsState()
     val isLoading = component.isLoading.subscribeAsState()
+    val searchResult = component.searchResults.subscribeAsState()
 
     val focusRequester = remember { FocusRequester() }
 
-    Box {
-        if (isLoading.value)
-            CircularProgressIndicator(Modifier.align(Alignment.Center))
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp)
+    ) {
+        // Search TextField with SharedTransition
+        with(sharedTransitionScope) {
+            SearchTextField(
+                searchQuery = searchQuery.value,
+                onValueChange = component::onSearchQueryChanged,
+                onSearchCleared = component::onSearchCleared,
+                modifier = Modifier.focusRequester(focusRequester).sharedBounds(
+                    rememberSharedContentState(key = "search"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                )
+            )
+        }
 
-        Column(
-            modifier = modifier.fillMaxSize().padding(16.dp)
-        ) {
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
 
-            // Add SharedTransition animation
-            with(sharedTransitionScope) {
-                SearchTextField(
-                    searchQuery = searchQuery.value,
-                    onValueChange = component::onSearchQueryChanged,
-                    onSearchCleared = component::onSearchCleared,
-                    modifier = Modifier.focusRequester(focusRequester).sharedBounds(
-                        rememberSharedContentState(key = "search"),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Show results only when not loading
+            if (!isLoading.value) {
+                SearchResult(searchResult, component)
+            }
+            
+            // Show loader in center when loading
+            if (isLoading.value) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
                 )
             }
-
-            LaunchedEffect(Unit) {
-                focusRequester.requestFocus()
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Filter Buttons
-            // FilterButtons(filterList, component)
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Search Results
-            val searchResult = component.searchResults.subscribeAsState()
-            SearchResult(searchResult, component)
         }
     }
 
