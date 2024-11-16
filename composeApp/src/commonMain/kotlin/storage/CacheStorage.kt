@@ -1,9 +1,12 @@
+package storage
+
+import LocalStorage
+import home.api.WordOfTheDayResponse
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Clock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import home.api.WordOfTheDayResponse
 import search.api.SearchResponse
 import word.api.WordDetailsResponse
 
@@ -12,9 +15,9 @@ class CacheStorage(
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     private val cacheMutex = Mutex()
-    
+
     suspend fun getCachedWordOfDay(): WordOfTheDayResponse? {
-        return localStorage.getData(WORD_OF_DAY_KEY)?.let { cached ->
+        return localStorage.getCacheData(WORD_OF_DAY_KEY)?.let { cached ->
             json.decodeFromString<CachedData<WordOfTheDayResponse>>(cached)
                 .takeIf { !isExpired(it, WORD_OF_DAY_CACHE_DURATION) }
                 ?.data
@@ -27,12 +30,12 @@ class CacheStorage(
                 data = response,
                 timestamp = Clock.System.now().toEpochMilliseconds()
             )
-            localStorage.storeData(WORD_OF_DAY_KEY, json.encodeToString(cachedData))
+            localStorage.storeCacheData(WORD_OF_DAY_KEY, json.encodeToString(cachedData))
         }
     }
 
     suspend fun getCachedSearch(query: String): SearchResponse? {
-        return localStorage.getData(searchKey(query))?.let { cached ->
+        return localStorage.getCacheData(searchKey(query))?.let { cached ->
             json.decodeFromString<CachedData<SearchResponse>>(cached)
                 .takeIf { !isExpired(it, SEARCH_CACHE_DURATION) }
                 ?.data
@@ -45,12 +48,12 @@ class CacheStorage(
                 data = response,
                 timestamp = Clock.System.now().toEpochMilliseconds()
             )
-            localStorage.storeData(searchKey(query), json.encodeToString(cachedData))
+            localStorage.storeCacheData(searchKey(query), json.encodeToString(cachedData))
         }
     }
 
     suspend fun getCachedWordDetails(word: String): WordDetailsResponse? {
-        return localStorage.getData(wordDetailsKey(word))?.let { cached ->
+        return localStorage.getCacheData(wordDetailsKey(word))?.let { cached ->
             json.decodeFromString<CachedData<WordDetailsResponse>>(cached)
                 .takeIf { !isExpired(it, WORD_DETAILS_CACHE_DURATION) }
                 ?.data
@@ -63,14 +66,13 @@ class CacheStorage(
                 data = response,
                 timestamp = Clock.System.now().toEpochMilliseconds()
             )
-            localStorage.storeData(wordDetailsKey(word), json.encodeToString(cachedData))
+            localStorage.storeCacheData(wordDetailsKey(word), json.encodeToString(cachedData))
         }
     }
 
     suspend fun clearCache() {
         cacheMutex.withLock {
-            localStorage.clearData(WORD_OF_DAY_KEY)
-            // Clear other cached data as needed
+            localStorage.clearCache()
         }
     }
 
@@ -79,26 +81,13 @@ class CacheStorage(
         return (now - cachedData.timestamp) > duration
     }
 
-    private fun searchKey(query: String) = "search_$query"
-    private fun wordDetailsKey(word: String) = "word_details_$word"
-
-    suspend fun clearWordDetails(word: String) {
-        cacheMutex.withLock {
-            localStorage.clearData(wordDetailsKey(word))
-        }
-    }
-
-    suspend fun clearSearchCache() {
-        cacheMutex.withLock {
-            // Clear all search-related cache entries
-            // This is a basic implementation - you may want to track search keys for more precise clearing
-            localStorage.clearData(SEARCH_CACHE_PREFIX)
-        }
-    }
+    private fun searchKey(query: String) = "$SEARCH_CACHE_PREFIX$query"
+    private fun wordDetailsKey(word: String) = "$WORD_DETAILS_CACHE_PREFIX$word"
 
     companion object {
         private const val WORD_OF_DAY_KEY = "word_of_day_cache"
         private const val SEARCH_CACHE_PREFIX = "search_"
+        private const val WORD_DETAILS_CACHE_PREFIX = "word_details_"
         private const val WORD_OF_DAY_CACHE_DURATION = 24 * 60 * 60 * 1000L // 24 hours
         private const val SEARCH_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000L // 7 days
         private const val WORD_DETAILS_CACHE_DURATION = 30 * 24 * 60 * 60 * 1000L // 30 days

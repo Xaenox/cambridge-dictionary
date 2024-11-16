@@ -1,20 +1,25 @@
 package settings
 
 import com.russhwolf.settings.Settings
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import utils.Logger
+import utils.safeLaunch
 
 interface SettingsRepository {
     suspend fun setLanguage(language: Language)
     suspend fun getLanguage(): Language
     val languageFlow: Flow<Language>
     suspend fun getCurrentPlan(): Plan = Plan.Free
-    
+
     suspend fun getNotificationsSettings(): NotificationsSettings
     suspend fun updateNotificationsSettings(settings: NotificationsSettings)
     val notificationsSettingsFlow: Flow<NotificationsSettings>
@@ -22,23 +27,19 @@ interface SettingsRepository {
 
 class DefaultSettingsRepository(
     private val settings: Settings
-) : SettingsRepository, CoroutineScope {
+) : SettingsRepository {
     private val job = SupervisorJob()
-    override val coroutineContext = Dispatchers.Default + job
-    
+    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Default + job)
+
     private val _languageFlow = MutableStateFlow(Language.ENGLISH)
     override val languageFlow = _languageFlow.asStateFlow()
-    
+
     private val _notificationsSettingsFlow = MutableStateFlow(NotificationsSettings())
     override val notificationsSettingsFlow = _notificationsSettingsFlow.asStateFlow()
 
     companion object {
         private const val LANGUAGE_KEY = "app_language"
         private const val NOTIFICATIONS_SETTINGS_KEY = "notifications_settings"
-    }
-
-    fun cleanup() {
-        job.cancel()
     }
 
     override suspend fun setLanguage(language: Language) {
@@ -61,7 +62,7 @@ class DefaultSettingsRepository(
     }
 
     init {
-        launch {
+        coroutineScope.safeLaunch {
             _languageFlow.value = getLanguage()
             _notificationsSettingsFlow.value = getNotificationsSettings()
         }
@@ -82,11 +83,14 @@ class DefaultSettingsRepository(
             }
         }
     }
-    
+
     override suspend fun updateNotificationsSettings(settings: NotificationsSettings) {
         withContext(Dispatchers.IO) {
             val settingsJson = Json.encodeToString(settings)
-            this@DefaultSettingsRepository.settings.putString(NOTIFICATIONS_SETTINGS_KEY, settingsJson)
+            this@DefaultSettingsRepository.settings.putString(
+                NOTIFICATIONS_SETTINGS_KEY,
+                settingsJson
+            )
             _notificationsSettingsFlow.value = settings
         }
     }

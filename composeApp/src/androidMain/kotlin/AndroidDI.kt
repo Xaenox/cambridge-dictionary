@@ -8,9 +8,12 @@ import notifications.FCMTokenManagerImpl
 import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandlerImpl
 import org.koin.dsl.module
+import utils.CachesDataStoreQualifier
 import utils.MediaController
 import utils.PlatformInteractionRepository
-import utils.createDataStore
+import utils.PreferencesDataStoreQualifier
+import utils.createCachesDataStore
+import utils.createPreferencesDataStore
 
 val androidModule = module {
     single<MediaController> { MediaController(get()) }
@@ -22,7 +25,8 @@ val androidModule = module {
     }
     factory { CredentialManager.create(get()) }
     single { FirebaseFirestoreDataSource() }
-    single { createDataStore(context = get()) }
+    single(qualifier = PreferencesDataStoreQualifier) { createPreferencesDataStore(context = get()) }
+    single(qualifier = CachesDataStoreQualifier) { createCachesDataStore(context = get()) }
     single { NotificationManagerImpl(get(), get()) }
     single { NotificationPermissionHandlerImpl(get()) }
     single<FCMTokenManager> { FCMTokenManagerImpl() }

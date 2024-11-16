@@ -5,6 +5,7 @@ import home.api.convertToWordOfTheDay
 import search.Filter
 import search.SearchResultList
 import search.api.convertToSearchResults
+import storage.CacheStorage
 import word.WordDetails
 import word.api.convertToWordDetails
 
@@ -80,14 +81,11 @@ class DictionaryRepository(
 
         // If not in cache, fetch from remote
         val response = remoteStorage.getWordDetails(word)
+        cacheStorage.cacheWordDetails(word, response)
         return response.convertToWordDetails(localStorage.checkIsInFavorites(word))
     }
 
     suspend fun clearCache() {
         cacheStorage.clearCache()
-    }
-
-    suspend fun clearWordCache(word: String) {
-        cacheStorage.clearWordDetails(word)
     }
 }

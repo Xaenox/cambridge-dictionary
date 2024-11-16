@@ -5,7 +5,6 @@ import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.lifecycle.Lifecycle
 import kotlinx.coroutines.launch
 import purchases.SubscriptionManager
 import utils.OnOutput
@@ -31,7 +30,7 @@ interface SettingsComponent {
     fun onSignInClicked()
 
     fun onLogoutClicked()
-    
+
     val isLanguageBottomSheetVisible: Value<Boolean>
     fun onLanguageSelectorClicked()
     fun onLanguageBottomSheetDismissed()
@@ -61,15 +60,6 @@ class DefaultSettingsComponent(
     override val isLanguageBottomSheetVisible: Value<Boolean> = _isLanguageBottomSheetVisible
 
     init {
-        // Add lifecycle observer for cleanup
-        lifecycle.subscribe(object : Lifecycle.Callbacks {
-            override fun onDestroy() {
-                if (settingsRepository is DefaultSettingsRepository) {
-                    settingsRepository.cleanup()
-                }
-            }
-        })
-
         componentScope.launch {
             settings.value = Settings(
                 account = authState.value.toAccount(),
@@ -152,7 +142,7 @@ class DefaultSettingsComponent(
         }
     }
 
-    private fun UserState.toAccount() = if(this is UserState.LoggedIn) {
+    private fun UserState.toAccount() = if (this is UserState.LoggedIn) {
         Account(
             name = user.name,
             email = user.email,

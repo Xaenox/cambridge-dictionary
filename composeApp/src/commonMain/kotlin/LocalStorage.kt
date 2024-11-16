@@ -5,20 +5,19 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import favorites.Favorites
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class LocalStorage(
-    private val store: DataStore<Preferences>
+    private val preferencesDataStore: DataStore<Preferences>,
+    private val cachesDataStore: DataStore<Preferences>
 ) {
     private val favoriteKey = stringSetPreferencesKey("DictionaryAppListOfFavorites")
     private val searchHistoryKey = stringPreferencesKey("DictionaryAppListOfSearches")
 
     suspend fun storeToLatestSearch(word: String) {
-        store.edit {
+        preferencesDataStore.edit {
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
                 Json.decodeFromString<MutableList<String>>(encodedQueue)
             } ?: mutableListOf()
@@ -29,7 +28,7 @@ class LocalStorage(
     }
 
     suspend fun getLatestWords(): List<String> {
-        return store.data.map {
+        return preferencesDataStore.data.map {
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
                 Json.decodeFromString<MutableList<String>>(encodedQueue)
             } ?: mutableListOf()
@@ -38,12 +37,12 @@ class LocalStorage(
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
-        return store.data.first()[favoriteKey]?.contains(word) ?: false
+        return preferencesDataStore.data.first()[favoriteKey]?.contains(word) ?: false
     }
 
     suspend fun addToFavorites(word: Favorites) {
         val wordKey = stringPreferencesKey(word.word)
-        store.edit {
+        preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
             setOfFavorites.add(word.word)
@@ -54,7 +53,7 @@ class LocalStorage(
 
     suspend fun removeFromFavorites(word: String) {
         val wordKey = stringPreferencesKey(word)
-        store.edit {
+        preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
             setOfFavorites.remove(word)
@@ -64,7 +63,7 @@ class LocalStorage(
     }
 
     suspend fun getAllFavorites(): List<Favorites> {
-        return store.data.first().let {
+        return preferencesDataStore.data.first().let {
             it[favoriteKey]?.mapNotNull { word ->
                 val wordKey = stringPreferencesKey(word)
                 it[wordKey]?.takeIf { str -> str.isNotEmpty() }?.let { encodedString ->
@@ -74,21 +73,27 @@ class LocalStorage(
         } ?: emptyList()
     }
 
-    suspend fun storeData(key: String, data: String) {
-        store.edit { preferences ->
+    suspend fun storeCacheData(key: String, data: String) {
+        cachesDataStore.edit { preferences ->
             preferences[stringPreferencesKey(key)] = data
         }
     }
 
-    suspend fun getData(key: String): String? {
-        return store.data.map { preferences ->
+    suspend fun getCacheData(key: String): String? {
+        return cachesDataStore.data.map { preferences ->
             preferences[stringPreferencesKey(key)]
         }.first()
     }
 
     suspend fun clearData(key: String) {
-        store.edit { preferences ->
+        preferencesDataStore.edit { preferences ->
             preferences.remove(stringPreferencesKey(key))
+        }
+    }
+
+    suspend fun clearCache() {
+        preferencesDataStore.edit { preferences ->
+            preferences.clear()
         }
     }
 

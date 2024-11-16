@@ -1,6 +1,5 @@
 package utils
 
-import CacheStorage
 import DictionaryRepository
 import LocalStorage
 import RemoteStorage
@@ -14,14 +13,20 @@ import purchases.PurchasesRepositoryImpl
 import purchases.RevenueCatRepository
 import purchases.RevenueCatRepositoryImpl
 import purchases.SubscriptionManager
-import settings.SettingsRepository
 import settings.DefaultSettingsRepository
+import settings.SettingsRepository
+import storage.CacheStorage
 
 val appKoinModule = module {
     includes(platformModule)
     includes(errorModule())
     includes(messageModule())
-    single { LocalStorage(get()) }
+    single {
+        LocalStorage(
+            get(qualifier = PreferencesDataStoreQualifier),
+            get(qualifier = CachesDataStoreQualifier)
+        )
+    }
     single<HttpClient> { getHttpClient() }
     single { RemoteStorage(get()) }
     single { CacheStorage(get()) }
@@ -29,7 +34,7 @@ val appKoinModule = module {
     single { ComponentFactory() }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single { AuthRepository(get(), get(), get(), get()) }
-    
+
     // Subscription related dependencies
     single<RevenueCatRepository> { RevenueCatRepositoryImpl() }
     single<PurchasesRepository> { PurchasesRepositoryImpl() }
