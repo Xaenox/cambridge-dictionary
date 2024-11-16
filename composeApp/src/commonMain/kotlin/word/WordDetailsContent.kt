@@ -55,7 +55,6 @@ fun WordDetailsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .conditional(isLoading.value, { shimmer() })
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -109,15 +108,19 @@ fun WordDetailsContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .conditional(isLoading.value, { shimmer() })
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = wordDetails.value.type,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodySmall,
-            fontStyle = FontStyle.Italic,
-            color = Color.Gray
-        )
+            Text(
+                text = wordDetails.value.type,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = Color.Gray
+            )
 
         Spacer(modifier = Modifier.height(8.dp))
 
