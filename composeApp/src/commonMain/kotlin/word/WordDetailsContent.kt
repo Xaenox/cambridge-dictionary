@@ -3,8 +3,7 @@ package word
 import IconBack
 import IconSound
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.core.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -123,47 +122,48 @@ fun WordDetailsContent(
                 color = Color.Gray
             )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = wordDetails.value.pronounce,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
-        )
+            Text(
+                text = wordDetails.value.pronounce,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = wordDetails.value.explanation,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 18.sp
-        )
+            Text(
+                text = wordDetails.value.explanation,
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 18.sp
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-        if (wordDetails.value.examples.isNotEmpty())
-            ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
+            if (wordDetails.value.examples.isNotEmpty())
+                ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
 //        RelatedWords(wordDetails.value.relatedWords) {
 //            component.onRelatedWordClicked(it)
 //        }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        if (wordDetails.value.isFavorites) {
-            DictionaryButton("Remove from favorites") {
-                component.onRemoveFromFavoriteClicked()
+            if (wordDetails.value.isFavorites) {
+                DictionaryButton("Remove from favorites") {
+                    component.onRemoveFromFavoriteClicked()
+                }
+            } else {
+                DictionaryButton("Add to favorites") {
+                    component.onAddToFavoriteClicked()
+                }
             }
-        } else {
-            DictionaryButton("Add to favorites") {
-                component.onAddToFavoriteClicked()
-            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

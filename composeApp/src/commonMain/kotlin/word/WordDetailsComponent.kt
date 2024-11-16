@@ -4,6 +4,7 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import error.domain.ErrorHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -48,6 +49,7 @@ class DefaultWordDetailsComponent(
     private val word: String,
     private val mediaController: MediaController,
     private val subscriptionManager: SubscriptionManager,
+    private val errorHandler: ErrorHandler,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
 
@@ -97,7 +99,7 @@ class DefaultWordDetailsComponent(
     }
 
     init {
-        componentScope.safeLaunch {
+        componentScope.safeLaunch(errorHandler = errorHandler) {
             updateWord()
         }
     }
@@ -107,5 +109,4 @@ class DefaultWordDetailsComponent(
         wordDetails.value = dictionaryRepository.getWordDetails(word)
         isLoading.value = false
     }
-
 }

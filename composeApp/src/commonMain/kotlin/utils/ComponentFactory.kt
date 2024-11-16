@@ -78,6 +78,7 @@ class ComponentFactory : KoinComponent {
         word = word,
         mediaController = get(),
         subscriptionManager = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
