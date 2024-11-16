@@ -11,6 +11,16 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import root.RootComponent
 import root.RootScreen
 import utils.NewsreaderTypography
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import utils.Strings
 
 val LocalLanguage = compositionLocalOf { Language.ENGLISH }
 
@@ -29,6 +39,30 @@ fun App(component: RootComponent) {
     ) {
         CompositionLocalProvider(LocalLanguage provides currentLanguage) {
             RootScreen(component = component)
+            LanguageTest()
         }
+    }
+}
+
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+private fun LanguageTest() {
+    val currentLanguage = LocalLanguage.current
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(Strings.welcomeMessage),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = stringResource(Strings.searchHint),
+            style = MaterialTheme.typography.bodyLarge
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        Text("Current Language: ${currentLanguage.name}")
     }
 }
