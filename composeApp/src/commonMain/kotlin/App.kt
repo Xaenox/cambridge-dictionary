@@ -3,6 +3,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import settings.Language
 import org.koin.compose.koinInject
 import settings.SettingsRepository
@@ -10,6 +11,8 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import root.RootComponent
 import root.RootScreen
 import utils.NewsreaderTypography
+
+val LocalLanguage = compositionLocalOf { Language.ENGLISH }
 
 @Composable
 @Preview
@@ -24,7 +27,7 @@ fun App(component: RootComponent) {
     MaterialTheme(
         typography = NewsreaderTypography()
     ) {
-        CompositionLocalProvider {
+        CompositionLocalProvider(LocalLanguage provides currentLanguage) {
             RootScreen(component = component)
         }
     }
