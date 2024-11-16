@@ -55,6 +55,7 @@ interface RootComponent {
         data class Paywall(val component: PaywallComponent) : Child()
 
         data class Notifications(val component: NotificationsComponent) : Child()
+        data class ManageAccount(val component: ManageAccountComponent) : Child()
     }
 
 
@@ -169,6 +170,13 @@ class DefaultRootComponent(
             )
         )
 
+        Config.ManageAccount -> RootComponent.Child.ManageAccount(
+            componentFactory.createManageAccountComponent(
+                componentContext = componentContext,
+                onOutput = ::onManageAccountOutput
+            )
+        )
+
         Config.Auth -> RootComponent.Child.Auth(
             componentFactory.createAuthComponent(
                 componentContext = componentContext,
@@ -257,6 +265,15 @@ class DefaultRootComponent(
         }
     }
 
+    private fun onManageAccountOutput(output: ManageAccountComponent.Output) {
+        when (output) {
+            ManageAccountComponent.Output.OnBackClicked -> navigation.pop()
+            ManageAccountComponent.Output.OnAccountDeleted -> {
+                navigation.pop()
+            }
+        }
+    }
+
 
     @Serializable
     private sealed class Config {
@@ -283,6 +300,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object Notifications : Config()
+
+        @Serializable
+        data object ManageAccount : Config()
     }
 
 }

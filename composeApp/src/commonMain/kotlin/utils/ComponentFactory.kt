@@ -115,4 +115,13 @@ class ComponentFactory : KoinComponent {
         notificationTopicManager = get(),
         onBack = { onOutput(NotificationsComponent.Output.OnBackClicked) }
     )
+
+    fun createManageAccountComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<ManageAccountComponent.Output>
+    ): ManageAccountComponent = DefaultManageAccountComponent(
+        componentContext = componentContext,
+        authRepository = get(),
+        onOutput = onOutput
+    )
 }
