@@ -33,6 +33,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         subscriptionManager = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -65,6 +66,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         mediaController = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -106,6 +108,7 @@ class ComponentFactory : KoinComponent {
     ): PaywallComponent = DefaultPaywallComponent(
         componentContext = componentContext,
         subscriptionManager = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -116,6 +119,8 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         settingsRepository = get(),
         notificationTopicManager = get(),
+        errorHandler = get(),
+        permissionHandler = get(),
         onBack = { onOutput(NotificationsComponent.Output.OnBackClicked) }
     )
 

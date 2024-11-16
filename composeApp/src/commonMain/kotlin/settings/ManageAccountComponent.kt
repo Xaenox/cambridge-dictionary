@@ -53,7 +53,7 @@ class DefaultManageAccountComponent(
     }
     
     override fun onDeleteAccountClicked() {
-        componentScope.launch {
+        componentScope.launch { // todo: replace by button state
             _state.value = _state.value.copy(isLoading = true)
             try {
                 authRepository.deleteAccount()

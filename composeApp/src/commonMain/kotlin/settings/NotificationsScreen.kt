@@ -10,10 +10,12 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import error.domain.ErrorHandler
 import kotlinx.coroutines.launch
 import notifications.NotificationPermissionHandler
 import notifications.NotificationTopicManager
 import utils.componentScope
+import utils.safeLaunch
 
 interface NotificationsComponent {
     val settings: Value<NotificationsSettings>
@@ -29,6 +31,8 @@ class DefaultNotificationsComponent(
     componentContext: ComponentContext,
     private val settingsRepository: SettingsRepository,
     private val notificationTopicManager: NotificationTopicManager,
+    private val permissionHandler: NotificationPermissionHandler,
+    private val errorHandler: ErrorHandler,
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
     
@@ -36,10 +40,14 @@ class DefaultNotificationsComponent(
     override val settings: Value<NotificationsSettings> = _settings
     
     init {
-        componentScope.launch {
+        componentScope.safeLaunch {
             settingsRepository.notificationsSettingsFlow.collect {
                 _settings.value = it
             }
+        }
+
+        componentScope.safeLaunch(errorHandler = errorHandler) {
+            permissionHandler.requestPermission()
         }
     }
     
@@ -48,10 +56,9 @@ class DefaultNotificationsComponent(
     }
     
     override fun onSettingChanged(settings: NotificationsSettings) {
-        componentScope.launch {
+        componentScope.safeLaunch(errorHandler = errorHandler) {
             settingsRepository.updateNotificationsSettings(settings)
             
-            // Update topic subscriptions
             if (settings.wordOfTheDay) {
                 notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
             } else {
@@ -77,7 +84,6 @@ class DefaultNotificationsComponent(
 @Composable
 fun NotificationsScreen(
     component: NotificationsComponent,
-    permissionHandler: NotificationPermissionHandler,
     modifier: Modifier = Modifier
 ) {
     val settings by component.settings.subscribeAsState()

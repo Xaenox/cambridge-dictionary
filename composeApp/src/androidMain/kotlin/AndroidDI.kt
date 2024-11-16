@@ -23,7 +23,7 @@ val androidModule = module {
     factory { CredentialManager.create(get()) }
     single { FirebaseFirestoreDataSource() }
     single { createDataStore(context = get()) }
-    single { NotificationManagerImpl(get()) }
+    single { NotificationManagerImpl(get(), get()) }
     single { NotificationPermissionHandlerImpl(get()) }
     single<FCMTokenManager> { FCMTokenManagerImpl() }
     single { FirebaseAuthDataSource(get()) }

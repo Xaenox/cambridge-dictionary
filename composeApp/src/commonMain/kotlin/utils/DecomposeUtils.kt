@@ -43,14 +43,40 @@ fun ComponentContext.componentCoroutineScope(): CoroutineScope {
     return scope
 }
 
-fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate, errorHandler: ErrorHandler? = null, finally: suspend  () -> Unit = {}, block: suspend () -> Unit) = launch(dispatcher) {
+suspend fun safeRun(
+    errorHandler: ErrorHandler? = null,
+    showError: Boolean = true,
+    finally: suspend () -> Unit = {},
+    onException: suspend (e: Exception) -> Unit = {},
+    block: suspend () -> Unit
+) = try {
+    block()
+} catch (e: CancellationException) {
+    Logger.w("coroutine was cancelled", tag = "CoroutineScope")
+    throw e
+} catch (e: Exception) {
+    onException(e)
+    errorHandler?.handle(e, "CoroutineScope", showError = showError)
+} finally {
+    finally()
+}
+
+fun CoroutineScope.safeLaunch(
+    dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    errorHandler: ErrorHandler? = null,
+    showError: Boolean = true,
+    finally: suspend () -> Unit = {},
+    onException: suspend (e: Exception) -> Unit = {},
+    block: suspend () -> Unit
+) = launch(dispatcher) {
     try {
         block()
     } catch (e: CancellationException) {
         Logger.w("${this.coroutineContext} was cancelled", tag = "CoroutineScope")
         throw e
     } catch (e: Exception) {
-        errorHandler?.handle(e, "CoroutineScope")
+        onException(e)
+        errorHandler?.handle(e, "CoroutineScope", showError = showError)
     } finally {
         finally()
     }
@@ -59,7 +85,7 @@ fun CoroutineScope.safeLaunch(dispatcher: CoroutineDispatcher = Dispatchers.Main
 fun <T : Any> Flow<T>.asValue(componentContext: ComponentContext, initialValue: T): Value<T> {
     val value = MutableValue(initialValue)
     componentContext.componentScope.launch {
-        collect{ value.value = it }
+        collect { value.value = it }
     }
     return value
 }

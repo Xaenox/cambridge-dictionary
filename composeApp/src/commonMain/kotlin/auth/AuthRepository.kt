@@ -94,9 +94,8 @@ class AuthRepository(
     }
 
     private suspend fun updateUserToken(userId: String) {
-        fcmTokenManager.getToken()?.let { token ->
-            updateUserFcmToken(userId, token)
-        } ?: throw ApplicationError("FCM token is null")
+        val token = fcmTokenManager.getToken()
+        updateUserFcmToken(userId, token)
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

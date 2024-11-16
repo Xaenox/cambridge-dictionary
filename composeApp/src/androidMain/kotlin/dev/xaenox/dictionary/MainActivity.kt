@@ -1,21 +1,15 @@
 package dev.xaenox.dictionary
 
 import App
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import auth.GoogleAuthUiProvider
 import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import firebase.FirebaseAuthDataSource
-import notifications.FCMTokenManager
-import notifications.FCMTokenManagerImpl
 import notifications.NotificationManager
 import notifications.NotificationManagerImpl
 import notifications.NotificationPermissionHandler
@@ -30,10 +24,12 @@ import root.DefaultRootComponent
 import utils.Logger
 
 class MainActivity : ComponentActivity(), KoinComponent {
-    private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        // Handle permission result if needed
+    fun requestPermission(permission: String, callback: (Boolean) -> Unit) {
+        val launcher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+            callback
+        )
+        launcher.launch(permission)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,29 +37,12 @@ class MainActivity : ComponentActivity(), KoinComponent {
         Logger.init(BuildConfig.DEBUG)
         val root = DefaultRootComponent(defaultComponentContext(), get())
         initFirebase()
-        checkNotificationPermission()
+
+        val notificationPermissionHandler: NotificationPermissionHandler = get()
+        notificationPermissionHandler.checkNotificationPermission()
 
         setContent {
             App(root)
-        }
-    }
-
-    private fun checkNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            when {
-                ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED -> {
-                    // Permission is granted, notifications can be shown
-                }
-                shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> {
-                    // Explain why the app needs this permission
-                }
-                else -> {
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
         }
     }
 
@@ -73,9 +52,9 @@ class MainActivity : ComponentActivity(), KoinComponent {
             // Depends on Activity context
             factory { FirebaseAuthDataSource(this@MainActivity) }
             factory { GoogleAuthUiProvider(this@MainActivity, get(), get()) }
-            
+
             // Notification related
-            single<NotificationManager> { NotificationManagerImpl(this@MainActivity) }
+            single<NotificationManager> { NotificationManagerImpl(this@MainActivity, get()) }
             single<NotificationTopicManager> { NotificationTopicManagerImpl() }
             single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(this@MainActivity) }
         })

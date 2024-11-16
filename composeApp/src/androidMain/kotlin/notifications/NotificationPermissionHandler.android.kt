@@ -1,20 +1,61 @@
 package notifications
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.content.ContextCompat
+import com.arkivanov.decompose.value.MutableValue
+import dev.xaenox.dictionary.MainActivity
 
-class NotificationPermissionHandlerImpl(private val context: Context) : NotificationPermissionHandler {
+class NotificationPermissionHandlerImpl(private val activity: MainActivity) :
+    NotificationPermissionHandler {
+    override val permissionState: MutableValue<PermissionState> =
+        MutableValue(PermissionState.NotRequested)
+
     override fun areNotificationsPermissionGranted(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+        return permissionState.value is PermissionState.Granted
+    }
+
+    override fun requestPermission() {
+        if (permissionState.value != PermissionState.Granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.requestPermission(Manifest.permission.POST_NOTIFICATIONS) {
+                if (it) {
+                    permissionState.value = PermissionState.Granted
+                } else {
+                    permissionState.value = PermissionState.DeniedPermanently
+                }
+            }
         } else {
-            true
+            permissionState.value = PermissionState.Granted
         }
+    }
+
+    override fun checkNotificationPermission() {
+        val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            when {
+                ContextCompat.checkSelfPermission(
+                    activity.applicationContext,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED -> {
+                    PermissionState.Granted
+                }
+
+                shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) -> {
+                    PermissionState.ShouldExplain
+                }
+
+                else -> {
+                    PermissionState.NotRequested
+                }
+            }
+        } else {
+            PermissionState.Granted
+        }
+
+        permissionState.value = state
     }
 }

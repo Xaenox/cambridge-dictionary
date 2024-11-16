@@ -10,6 +10,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import utils.Logger
 
 actual class GoogleAuthUiProvider(
     private val activityContext: Context,
@@ -25,7 +26,7 @@ actual class GoogleAuthUiProvider(
             ).credential
             getGoogleUserFromCredential(credential)
         } catch (e: GetCredentialException) {
-            Log.e("GoogleAuthUiProvider", "error: ${e.message}")
+            Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
             null
         } catch (e: NullPointerException) {
             null
@@ -42,9 +43,9 @@ actual class GoogleAuthUiProvider(
                         idToken = googleIdTokenCredential.idToken,
                     )
                 } catch (e: GoogleIdTokenParsingException) {
-                    Log.e(
+                    Logger.e(
+                        "Received an invalid google id token response: ${e.message}",
                         "GoogleAuthUiProvider",
-                        "Received an invalid google id token response: ${e.message}"
                     )
                     null
                 }

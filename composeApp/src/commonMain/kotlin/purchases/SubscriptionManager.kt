@@ -3,6 +3,7 @@ package purchases
 import com.revenuecat.purchases.kmp.datetime.expirationInstant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import utils.safeRun
 
 class SubscriptionManager(
     private val revenueCatRepository: RevenueCatRepository,
@@ -12,51 +13,43 @@ class SubscriptionManager(
     val subscriptionState: StateFlow<SubscriptionState> = _subscriptionState
 
     suspend fun initialize(apiKey: String) {
-        try {
+        safeRun(onException = {
+            _subscriptionState.value = SubscriptionState.Free
+            throw it
+        }) {
             purchasesRepository.initialize(apiKey)
             revenueCatRepository.initialize(apiKey)
             checkSubscriptionStatus()
-        } catch (e: Exception) {
-            // Handle initialization error
-            _subscriptionState.value = SubscriptionState.Free
         }
     }
 
     suspend fun showPaywall(): List<com.revenuecat.purchases.kmp.models.Package> {
-        return try {
-            purchasesRepository.getOffers()
-        } catch (e: Exception) {
-            emptyList()
-        }
+        return purchasesRepository.getOffers()
     }
 
     suspend fun purchasePackage(packageId: String) {
-        try {
-            purchasesRepository.purchasePackage(packageId)
-            checkSubscriptionStatus()
-        } catch (e: Exception) {
-            // Handle purchase error
-            throw e
-        }
+        purchasesRepository.purchasePackage(packageId)
+        checkSubscriptionStatus()
     }
 
     suspend fun restorePurchases() {
-        try {
+        safeRun(onException = {
+            _subscriptionState.value = SubscriptionState.Free
+            throw it
+        }) {
             purchasesRepository.restorePurchases()
             checkSubscriptionStatus()
-        } catch (e: Exception) {
-            // Handle restore error
-            _subscriptionState.value = SubscriptionState.Free
         }
     }
 
-
     private suspend fun checkSubscriptionStatus() {
-        try {
+        safeRun(onException = {
+            _subscriptionState.value = SubscriptionState.Free
+            throw it
+        }) {
             val customerInfo = revenueCatRepository.getCustomerInfo()
-            
             val premiumEntitlement = customerInfo.entitlements.all["premium"]
-            
+
             _subscriptionState.value = if (premiumEntitlement?.isActive == true) {
                 SubscriptionState.Premium(
                     expirationDate = premiumEntitlement.expirationInstant?.toString()
@@ -64,8 +57,6 @@ class SubscriptionManager(
             } else {
                 SubscriptionState.Free
             }
-        } catch (e: Exception) {
-            _subscriptionState.value = SubscriptionState.Free
         }
     }
 
