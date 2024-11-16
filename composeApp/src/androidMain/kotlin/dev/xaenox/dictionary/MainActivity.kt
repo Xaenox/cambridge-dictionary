@@ -10,20 +10,23 @@ import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import firebase.FirebaseAuthDataSource
-import notifications.NotificationManager
-import notifications.NotificationManagerImpl
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import notifications.NotificationPermissionHandler
-import notifications.NotificationPermissionHandlerImpl
-import notifications.NotificationTopicManager
-import notifications.NotificationTopicManagerImpl
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import org.koin.core.component.inject
 import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
 import root.DefaultRootComponent
 import utils.Logger
+import kotlin.coroutines.suspendCoroutine
 
 class MainActivity : ComponentActivity(), KoinComponent {
+    private val activityProvider: ActivityProvider by inject()
+
     fun requestPermission(permission: String, callback: (Boolean) -> Unit) {
         val launcher = registerForActivityResult(
             ActivityResultContracts.RequestPermission(),
@@ -37,6 +40,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
         Logger.init(BuildConfig.DEBUG)
         val root = DefaultRootComponent(defaultComponentContext(), get())
         initFirebase()
+        activityProvider.setMainActivity(this)
 
         val notificationPermissionHandler: NotificationPermissionHandler = get()
         notificationPermissionHandler.checkNotificationPermission()
@@ -46,17 +50,40 @@ class MainActivity : ComponentActivity(), KoinComponent {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        activityProvider.setMainActivity(null)
+    }
+
     private fun initFirebase() {
         Firebase.initialize(this)
-        loadKoinModules(module {
-            // Depends on Activity context
-            factory { FirebaseAuthDataSource(this@MainActivity) }
-            factory { GoogleAuthUiProvider(this@MainActivity, get(), get()) }
+    }
+}
 
-            // Notification related
-            single<NotificationManager> { NotificationManagerImpl(this@MainActivity, get()) }
-            single<NotificationTopicManager> { NotificationTopicManagerImpl() }
-            single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(this@MainActivity) }
-        })
+class ActivityProvider(private val scope: CoroutineScope) {
+    var currentActivity: MainActivity? = null
+        private set
+
+    fun setMainActivity(mainActivity: MainActivity?) {
+        currentActivity = mainActivity
+    }
+
+    suspend fun getMainActivity(): MainActivity {
+        return suspendCoroutine { continuation ->
+            var activity: MainActivity? = currentActivity
+            scope.launch {
+                while (currentActivity == null && isActive) {
+                    delay(100)
+                    activity = currentActivity
+                }
+
+                val result = if (activity == null) {
+                    Result.failure(NullPointerException("Activity is null"))
+                } else {
+                    Result.success(activity!!)
+                }
+                continuation.resumeWith(result)
+            }
+        }
     }
 }

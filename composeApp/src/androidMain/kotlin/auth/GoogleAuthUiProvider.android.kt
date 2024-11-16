@@ -1,7 +1,5 @@
 package auth
 
-import android.content.Context
-import android.util.Log
 import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -10,10 +8,11 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import dev.xaenox.dictionary.ActivityProvider
 import utils.Logger
 
 actual class GoogleAuthUiProvider(
-    private val activityContext: Context,
+    private val activityProvider: ActivityProvider,
     private val credentialManager: CredentialManager,
     private val credentials: GoogleAuthCredentials,
 ) {
@@ -21,7 +20,7 @@ actual class GoogleAuthUiProvider(
     actual suspend fun signIn(): GoogleSignInData? {
         return try {
             val credential = credentialManager.getCredential(
-                context = activityContext,
+                context = activityProvider.getMainActivity(),
                 request = getCredentialRequest()
             ).credential
             getGoogleUserFromCredential(credential)

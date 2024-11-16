@@ -14,9 +14,5 @@ interface NotificationPermissionHandler {
     fun areNotificationsPermissionGranted(): Boolean
     fun requestPermission()
 
-    companion object {
-        const val PERMISSION_REQUEST_CODE = 123
-    }
-
     fun checkNotificationPermission()
 }

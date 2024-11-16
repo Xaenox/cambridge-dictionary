@@ -5,11 +5,12 @@ import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.auth
+import dev.xaenox.dictionary.ActivityProvider
 import dev.xaenox.dictionary.MainActivity
 import kotlinx.coroutines.tasks.await
 
 actual class FirebaseAuthDataSource(
-    private val activity: MainActivity
+    private val activityProvider: ActivityProvider
 ) {
 
     actual suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User> {
@@ -36,7 +37,7 @@ actual class FirebaseAuthDataSource(
         provider.setScopes(listOf("email", "name"))
 
         val authResult =
-            Firebase.auth.startActivityForSignInWithProvider(activity, provider.build()).await()
+            Firebase.auth.startActivityForSignInWithProvider(activityProvider.getMainActivity(), provider.build()).await()
 
         return authResult.getResultOfAuth()
     }

@@ -2,9 +2,11 @@ package dev.xaenox.dictionary
 
 import android.app.Application
 import androidModule
+import auth.GoogleAuthUiProvider
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import error.domain.ErrorHandler
+import firebase.FirebaseAuthDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +40,9 @@ class MainApplication : Application() {
                 SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE))
             }
             single { NotificationPreferences(get()) }
+            single { ActivityProvider(applicationScope) }
+            factory { FirebaseAuthDataSource(get()) }
+            factory { GoogleAuthUiProvider(get(), get(), get()) }
         }
     }
 
