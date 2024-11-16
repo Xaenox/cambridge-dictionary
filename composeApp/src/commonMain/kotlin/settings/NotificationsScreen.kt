@@ -1,9 +1,23 @@
 package settings
 
 import IconBack
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.ComponentContext
@@ -11,9 +25,9 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import error.domain.ErrorHandler
-import kotlinx.coroutines.launch
 import notifications.NotificationPermissionHandler
 import notifications.NotificationTopicManager
+import notifications.NotificationTopicProvider
 import utils.componentScope
 import utils.safeLaunch
 
@@ -35,10 +49,10 @@ class DefaultNotificationsComponent(
     private val errorHandler: ErrorHandler,
     private val onBack: () -> Unit
 ) : ComponentContext by componentContext, NotificationsComponent {
-    
+
     private val _settings = MutableValue(NotificationsSettings())
     override val settings: Value<NotificationsSettings> = _settings
-    
+
     init {
         componentScope.safeLaunch {
             settingsRepository.notificationsSettingsFlow.collect {
@@ -50,32 +64,15 @@ class DefaultNotificationsComponent(
             permissionHandler.requestPermission()
         }
     }
-    
+
     override fun onBackClicked() {
         onBack()
     }
-    
+
     override fun onSettingChanged(settings: NotificationsSettings) {
         componentScope.safeLaunch(errorHandler = errorHandler) {
             settingsRepository.updateNotificationsSettings(settings)
-            
-            if (settings.wordOfTheDay) {
-                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
-            } else {
-                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
-            }
-            
-            if (settings.newFeatures) {
-                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
-            } else {
-                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
-            }
-            
-            if (settings.weeklyDigest) {
-                notificationTopicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
-            } else {
-                notificationTopicManager.unsubscribeFromTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
-            }
+            notificationTopicManager.updateTopicsState()
         }
     }
 }
@@ -87,7 +84,7 @@ fun NotificationsScreen(
     modifier: Modifier = Modifier
 ) {
     val settings by component.settings.subscribeAsState()
-    
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -101,33 +98,29 @@ fun NotificationsScreen(
                 }
             }
         )
-        
+
         Spacer(modifier = Modifier.height(16.dp))
-        
+
+        val firstTopic =
+            NotificationTopicProvider.topics.first { it.id == NotificationTopicProvider.TOPIC_WORD_OF_THE_WEEK }
+        val secondTopic =
+            NotificationTopicProvider.topics.first { it.id == NotificationTopicProvider.TOPIC_NEW_FEATURES }
+
         NotificationSettingItem(
-            title = "Word of the Day",
-            description = "Get notified about the new word of the day",
+            title = firstTopic.title,
+            description = firstTopic.description,
             checked = settings.wordOfTheDay,
             onCheckedChange = {
                 component.onSettingChanged(settings.copy(wordOfTheDay = it))
             }
         )
-        
+
         NotificationSettingItem(
-            title = "New Features",
-            description = "Stay updated about new app features and improvements",
+            title = secondTopic.title,
+            description = secondTopic.description,
             checked = settings.newFeatures,
             onCheckedChange = {
                 component.onSettingChanged(settings.copy(newFeatures = it))
-            }
-        )
-        
-        NotificationSettingItem(
-            title = "Weekly Digest",
-            description = "Receive a weekly summary of your learning progress",
-            checked = settings.weeklyDigest,
-            onCheckedChange = {
-                component.onSettingChanged(settings.copy(weeklyDigest = it))
             }
         )
     }

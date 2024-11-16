@@ -3,7 +3,7 @@ package settings
 import com.russhwolf.settings.Settings
 
 class NotificationPreferences(private val settings: Settings) {
-    var wordOfTheDayEnabled: Boolean
+    var wordOfTheWeekEnabled: Boolean
         get() = settings.getBoolean(PREF_WORD_OF_THE_DAY, true)
         set(value) = settings.putBoolean(PREF_WORD_OF_THE_DAY, value)
 

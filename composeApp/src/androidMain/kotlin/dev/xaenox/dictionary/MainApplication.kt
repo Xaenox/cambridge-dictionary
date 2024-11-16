@@ -34,7 +34,7 @@ class MainApplication : Application() {
     private val notificationModule by lazy {
         module {
             single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(get()) }
-            single<NotificationTopicManager> { NotificationTopicManagerImpl() }
+            single<NotificationTopicManager> { NotificationTopicManagerImpl(get()) }
             single<NotificationManager> { NotificationManagerImpl(get(), get()) }
             single<Settings> {
                 SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE))
@@ -75,17 +75,7 @@ class MainApplication : Application() {
 
     private suspend fun subscribeToTopics() {
         val topicManager: NotificationTopicManager = get()
-        val notificationPrefs: NotificationPreferences = get()
-
-        if (notificationPrefs.wordOfTheDayEnabled) {
-            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WORD_OF_THE_DAY)
-        }
-        if (notificationPrefs.newFeaturesEnabled) {
-            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_NEW_FEATURES)
-        }
-        if (notificationPrefs.weeklyDigestEnabled) {
-            topicManager.subscribeToTopic(NotificationTopicManager.TOPIC_WEEKLY_DIGEST)
-        }
+        topicManager.updateTopicsState()
     }
 
     private suspend fun initializeSubscriptions() {
