@@ -19,7 +19,8 @@ data class Result(
 @Serializable
 data class WordWithMean(
     val word: Word,
-    val mean: Mean
+    val mean: Mean,
+    val pos: String
 )
 
 @Serializable
@@ -44,7 +45,7 @@ fun SearchResponse.convertToSearchResults() = SearchResultList(
         SearchResult(
             word = it.wordWithMean.word.value,
             explanation = it.wordWithMean.mean.text,
-            type = "API DOES NOT PROVIDE TYPE",
+            type = it.wordWithMean.pos,
             pronounceURI = it.pronunciation.first().url,
         )
     }

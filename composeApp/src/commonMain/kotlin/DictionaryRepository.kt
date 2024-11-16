@@ -2,11 +2,13 @@ import favorites.Favorites
 import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
+import kotlinx.coroutines.CancellationException
 import search.Filter
 import search.SearchResult
 import search.SearchResultList
 import search.api.convertToSearchResults
 import utils.ErrorException
+import word.WordDetails
 import word.api.convertToWordDetails
 
 class DictionaryRepository(
@@ -28,6 +30,8 @@ class DictionaryRepository(
             response.convertToSearchResults()
         } catch (e: ErrorException) {
             SearchResultList(listOf(SearchResult(e.code, e.message.orEmpty(), "", null)))
+        } catch (e: CancellationException){
+            throw e
         } catch (e: Exception) {
             SearchResultList(listOf(SearchResult("Smth went wrong", e.message.orEmpty(), "", null)))
         }
@@ -65,6 +69,8 @@ class DictionaryRepository(
             val response = remoteStorage.getWordOfTheDay()
             cacheStorage.cacheWordOfDay(response)
             response.convertToWordOfTheDay()
+        }  catch (e: CancellationException){
+            throw e
         } catch (e: ErrorException) {
             WordOfTheDay(e.code, e.customErrorMessage, "")
         } catch (e: Exception) {
@@ -85,7 +91,7 @@ class DictionaryRepository(
     }
 
     // Combine data from remote and from local storage with caching
-    suspend fun getWordDetails(word: String) {
+    suspend fun getWordDetails(word: String): WordDetails {
         return try {
             // Try to get from cache first
             cacheStorage.getCachedWordDetails(word)?.let {
@@ -96,6 +102,8 @@ class DictionaryRepository(
             val response = remoteStorage.getWordDetails(word)
             cacheStorage.cacheWordDetails(word, response)
             response.convertToWordDetails(localStorage.checkIsInFavorites(word))
+        }  catch (e: CancellationException){
+            throw e
         } catch (e: Exception) {
             throw e
         }

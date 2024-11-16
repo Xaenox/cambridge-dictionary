@@ -1,5 +1,6 @@
 package utils
 
+import CacheStorage
 import DictionaryRepository
 import LocalStorage
 import RemoteStorage

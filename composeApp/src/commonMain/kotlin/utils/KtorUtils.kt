@@ -1,17 +1,16 @@
 package utils
 
-import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
-import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
-import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logger as KtorLogger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
@@ -19,15 +18,14 @@ import kotlinx.serialization.json.Json
 
 fun getHttpClient() = HttpClient {
     install(Logging) {
-        logger = object : Logger {
+        logger = object : KtorLogger {
             override fun log(message: String) {
-                Napier.d(message = message, tag = "KtorClient")
+                Logger.d(message = message, tag = "KtorClient")
             }
         }
         level = LogLevel.ALL
     }
     install(ContentNegotiation) {
-        json(contentType = ContentType.Text.Plain) // Remove when response header will contains application/json
         json(Json {
             encodeDefaults = true
             isLenient = true
@@ -44,16 +42,21 @@ fun getHttpClient() = HttpClient {
     }
     HttpResponseValidator {
         validateResponse { response ->
-            try {
-                val error: ErrorResponse = response.body()
-                Logger.e("HTTP Error Response: ${error.message}", tag = "KtorClient", context = mapOf(
-                    "code" to error.code,
-                    "message" to error.message
-                ))
-                throw ErrorException(error.code, error.message)
-            } catch (ignore: JsonConvertException) {
-                Logger.d("Ignored JSON conversion exception", tag = "KtorClient")
-
+            if (!response.status.isSuccess()) {
+                try {
+                    val error: ErrorResponse = response.body()
+                    Logger.e(
+                        "HTTP Error Response: ${error.message}",
+                        tag = "KtorClient",
+                        context = mapOf(
+                            "code" to error.code,
+                            "message" to error.message
+                        )
+                    )
+                    throw ErrorException(error.code, error.message)
+                } catch (ignore: JsonConvertException) {
+                    Logger.d("Ignored JSON conversion exception", tag = "KtorClient")
+                }
             }
         }
     }

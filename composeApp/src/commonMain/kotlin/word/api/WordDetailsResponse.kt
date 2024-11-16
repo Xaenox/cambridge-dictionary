@@ -26,7 +26,7 @@ data class Definition(
     val pos: String,
     val source: String,
     val meaning: Meaning,
-    val example: List<Example>
+    val example: List<Example>?
 )
 
 @Serializable
@@ -42,18 +42,18 @@ data class Example(
 
 fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails(
     word = word,
-    type = pos.joinToString { "$it " },
+    type = pos.joinToString { "$it, " },
     pronounce = pronunciation.map { it.pron }.first(),
     pronounceURI = pronunciation.map { it.url }.first(),
     explanation = definition.map { it.meaning.text }.joinToString { "$it" },
     examples = definition.flatMap { definition ->
-        definition.example.map {
+        definition.example?.map {
             WordUsageExamples(
                 sentence = it.text,
                 source = definition.source,
                 date = Clock.System.now()
             )
-        }
+        } ?: emptyList()
     },
     relatedWords = listOf("No related words in API"),
     isFavorites = isFavorites
