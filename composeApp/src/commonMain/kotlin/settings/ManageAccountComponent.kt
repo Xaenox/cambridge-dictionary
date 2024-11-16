@@ -6,7 +6,6 @@ import com.arkivanov.decompose.value.Value
 import auth.AuthRepository
 import auth.UserState
 import kotlinx.coroutines.launch
-import utils.ComponentScope
 import utils.OnOutput
 import utils.componentScope
 

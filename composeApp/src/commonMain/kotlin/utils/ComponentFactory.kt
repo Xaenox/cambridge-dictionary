@@ -15,8 +15,10 @@ import purchases.DefaultPaywallComponent
 import purchases.PaywallComponent
 import search.DefaultSearchComponent
 import search.SearchComponent
+import settings.DefaultManageAccountComponent
 import settings.DefaultNotificationsComponent
 import settings.DefaultSettingsComponent
+import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
 import word.DefaultWordDetailsComponent

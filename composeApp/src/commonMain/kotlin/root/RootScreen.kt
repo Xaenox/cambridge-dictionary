@@ -60,6 +60,7 @@ import home.HomeContent
 import message.presentation.MessageComponent
 import purchases.PaywallContent
 import search.SearchContent
+import settings.ManageAccountContent
 import settings.NotificationsScreen
 import settings.SettingsContent
 import word.WordDetailsContent

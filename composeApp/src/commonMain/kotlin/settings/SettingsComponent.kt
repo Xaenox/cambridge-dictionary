@@ -38,7 +38,7 @@ interface SettingsComponent {
     fun onLanguageChanged(language: Language)
 
     sealed interface Output {
-        data object OnManageAccountClicked : Output
+        data object NavigateToManageAccount : Output
         data object OnUpgradeToPremiumClicked : Output
         data object OnNotificationClicked : Output
         data object OnAuthClicked : Output
@@ -100,7 +100,11 @@ class DefaultSettingsComponent(
     }
 
     override fun onManageAccountClicked() {
-        onOutput(SettingsComponent.Output.OnManageAccountClicked)
+        if (authState.value is UserState.LoggedIn) {
+            onOutput(SettingsComponent.Output.NavigateToManageAccount)
+        } else {
+            onOutput(SettingsComponent.Output.OnAuthClicked)
+        }
     }
 
     override fun onUpgradeToPremiumClicked() {
@@ -124,7 +128,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onSignInClicked() {
-        onOutput(SettingsComponent.Output.OnManageAccountClicked)
+        onOutput(SettingsComponent.Output.NavigateToManageAccount)
     }
 
     override fun onLogoutClicked() {

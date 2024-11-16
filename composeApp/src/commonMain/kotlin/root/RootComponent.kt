@@ -18,6 +18,7 @@ import message.di.createMessageComponent
 import message.presentation.MessageComponent
 import purchases.PaywallComponent
 import search.SearchComponent
+import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
 import utils.ComponentFactory
@@ -201,7 +202,7 @@ class DefaultRootComponent(
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(Config.Auth)
+            SettingsComponent.Output.NavigateToManageAccount -> navigation.push(Config.ManageAccount)
             SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
             SettingsComponent.Output.NavigateToNotifications -> navigation.push(Config.Notifications)
             SettingsComponent.Output.OnAuthClicked -> navigation.push(Config.Auth)
