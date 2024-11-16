@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
+import utils.Logger
 
 interface SettingsRepository {
     suspend fun setLanguage(language: Language)
@@ -20,7 +21,7 @@ interface SettingsRepository {
 }
 
 class DefaultSettingsRepository(
-    private val settings: com.russhwolf.settings.Settings
+    private val settings: Settings
 ) : SettingsRepository, CoroutineScope {
     private val job = SupervisorJob()
     override val coroutineContext = Dispatchers.Default + job
@@ -53,6 +54,7 @@ class DefaultSettingsRepository(
                 val languageCode = settings.getString(LANGUAGE_KEY, Language.ENGLISH.code)
                 Language.fromCode(languageCode)
             } catch (e: Exception) {
+                Logger.w("Can't get language from settings, using default")
                 Language.ENGLISH
             }
         }
@@ -69,12 +71,13 @@ class DefaultSettingsRepository(
         return withContext(Dispatchers.IO) {
             try {
                 val settingsJson = settings.getString(NOTIFICATIONS_SETTINGS_KEY, "")
-                if (settingsJson != null) {
+                if (settingsJson.isNotEmpty()) {
                     Json.decodeFromString(settingsJson)
                 } else {
                     NotificationsSettings()
                 }
             } catch (e: Exception) {
+                Logger.w("Can't get notifications settings from settings, using default")
                 NotificationsSettings()
             }
         }
