@@ -11,10 +11,13 @@ import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import firebase.FirebaseAuthDataSource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import notifications.NotificationPermissionHandler
+import org.koin.androidx.scope.activityScope
+import org.koin.androidx.scope.scope
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.component.inject
@@ -22,6 +25,7 @@ import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
 import root.DefaultRootComponent
 import utils.Logger
+import utils.safeLaunch
 import kotlin.coroutines.suspendCoroutine
 
 class MainActivity : ComponentActivity(), KoinComponent {
@@ -42,8 +46,10 @@ class MainActivity : ComponentActivity(), KoinComponent {
         initFirebase()
         activityProvider.setMainActivity(this)
 
-        val notificationPermissionHandler: NotificationPermissionHandler = get()
-        notificationPermissionHandler.checkNotificationPermission()
+        CoroutineScope(Dispatchers.Main.immediate).safeLaunch {
+            val notificationPermissionHandler: NotificationPermissionHandler = get()
+            notificationPermissionHandler.checkNotificationPermission()
+        }
 
         setContent {
             App(root)

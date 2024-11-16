@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.xaenox.dictionary.R
+import utils.Logger
 
 class NotificationManagerImpl(
     private val context: Context,
@@ -95,7 +96,8 @@ class NotificationManagerImpl(
                 notificationManager.notify(notificationId, builder.build())
             }
         } catch (e: SecurityException) {
-            permissionHandler.requestPermission()
+            Logger.e("Could not show notification, permission not granted", throwable = e)
+//            permissionHandler.requestPermission()
         }
     }
 

@@ -12,7 +12,7 @@ sealed interface PermissionState {
 interface NotificationPermissionHandler {
     val permissionState: Value<PermissionState>
     fun areNotificationsPermissionGranted(): Boolean
-    fun requestPermission()
+    suspend fun requestPermission()
 
-    fun checkNotificationPermission()
+    suspend fun checkNotificationPermission()
 }

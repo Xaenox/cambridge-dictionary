@@ -65,7 +65,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
-            implementation(libs.androidx.core.ktx.v1120)
+            implementation(libs.androidx.core.ktx)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
             implementation(libs.firebase.firestore)

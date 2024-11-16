@@ -1,5 +1,4 @@
 [versions]
-coreKtx = "1.15.0"
 firebase-bom = "33.6.0"
 firebase-crashlytics-gradle = "3.0.2"
 firebase-performance-gradle = "1.4.2"
@@ -15,7 +14,7 @@ android-targetSdk = "34"
 androidx-activityCompose = "1.9.3"
 androidx-appcompat = "1.7.0"
 androidx-constraintlayout = "2.2.0"
-androidx-core-ktx = "1.15.0"
+androidx-core-ktx = "1.13.1"
 androidx-espresso-core = "3.6.1"
 androidx-material = "1.12.0"
 androidx-test-junit = "1.2.1"
@@ -35,7 +34,7 @@ coil = "3.0.0-alpha10"
 playServicesAuth = "21.2.0"
 
 [libraries]
-androidx-core-ktx-v1120 = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core-ktx" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastorePreferencesCore" }
 compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version.ref = "composeShimmer" }
 firebase-auth = { module = "com.google.firebase:firebase-auth" }
