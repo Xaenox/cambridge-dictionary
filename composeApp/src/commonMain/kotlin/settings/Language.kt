@@ -1,14 +1,12 @@
 package settings
 
-enum class Language(val code: String, val displayName: String) {
-    ENGLISH("en", "English"),
-    SPANISH("es", "Español"),
-    FRENCH("fr", "Français"),
-    GERMAN("de", "Deutsch");
+enum class Language(val code: String, val region: String, val displayName: String) {
+    ENGLISH("en", "US", "English"),
+    SPANISH("es", "ES", "Español");
 
     companion object {
         fun fromCode(code: String): Language {
-            return values().find { it.code == code } ?: ENGLISH
+            return entries.find { it.code == code } ?: ENGLISH
         }
     }
 }

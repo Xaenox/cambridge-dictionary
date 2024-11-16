@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auth.AuthScreen
+import cambridge_dictionary.composeapp.generated.resources.Res
+import cambridge_dictionary.composeapp.generated.resources.settings
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
@@ -45,6 +47,7 @@ import components.icons.SettingsSelected
 import favorites.FavoritesContent
 import home.HomeContent
 import message.presentation.MessageComponent
+import org.jetbrains.compose.resources.stringResource
 import purchases.PaywallContent
 import search.SearchContent
 import settings.ManageAccountContent
@@ -87,7 +90,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                     },
                                     label = {
                                         Text(
-                                            text = screensBottom.name,
+                                            text = stringResource(Res.string.settings),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Light
                                         )
