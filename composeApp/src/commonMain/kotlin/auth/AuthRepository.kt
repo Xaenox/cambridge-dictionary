@@ -1,5 +1,6 @@
 package auth
 
+import error.domain.ApplicationError
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
@@ -13,7 +14,7 @@ class AuthRepository(
     private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource,
     private val revenueCatRepository: RevenueCatRepository,
     private val fcmTokenManager: FCMTokenManager,
-    ) {
+) {
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
 
     suspend fun signInWithGoogle(idToken: String, accessToken: String?) {
@@ -57,17 +58,15 @@ class AuthRepository(
             "fcmToken" to token,
             "tokenUpdatedAt" to Clock.System.now().toEpochMilliseconds()
         )
-        
+
         try {
             firebaseFirestoreDataSource.update(USERS_COLLECTION, userId, tokenData)
-        } catch (e: Exception) {
+        } catch (e: Exception) { // TODO: replace by actual exception
             firebaseFirestoreDataSource.add(USERS_COLLECTION, userId, tokenData)
         }
     }
 
-    private suspend fun handleSuccessfulAuth(
-        user: User
-    ) {
+    private suspend fun handleSuccessfulAuth(user: User) {
         userState.value = UserState.LoggedIn(user)
         if (!hasUser(user)) {
             addUserToFirestore(user)
@@ -76,7 +75,8 @@ class AuthRepository(
         updateUserToken(user.id)
     }
 
-    private suspend fun hasUser(user: User): Boolean = firebaseFirestoreDataSource.exists(USERS_COLLECTION, user.id)
+    private suspend fun hasUser(user: User): Boolean =
+        firebaseFirestoreDataSource.exists(USERS_COLLECTION, user.id)
 
     private suspend fun addUserToFirestore(user: User) {
         firebaseFirestoreDataSource.add(
@@ -94,13 +94,9 @@ class AuthRepository(
     }
 
     private suspend fun updateUserToken(userId: String) {
-        try {
-            fcmTokenManager.getToken()?.let { token ->
-                updateUserFcmToken(userId, token)
-            }
-        } catch (e: Exception) {
-            // Handle error appropriately
-        }
+        fcmTokenManager.getToken()?.let { token ->
+            updateUserFcmToken(userId, token)
+        } ?: throw ApplicationError("FCM token is null")
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

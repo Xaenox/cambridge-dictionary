@@ -4,6 +4,7 @@ import DictionaryRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import error.domain.ErrorHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import search.FilterList.Companion.toFilterList
@@ -37,6 +38,7 @@ class DefaultSearchComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
     private val mediaController: MediaController,
+    private val errorHandler: ErrorHandler,
     private val onOutput: OnOutput<SearchComponent.Output>
 ) : ComponentContext by componentContext, SearchComponent {
     override val searchQuery: MutableValue<String> = MutableValue("")
@@ -58,7 +60,7 @@ class DefaultSearchComponent(
         searchQuery.value = query
         isLoading.value = true
         searchJob?.cancel()
-        searchJob = componentScope.safeLaunch {
+        searchJob = componentScope.safeLaunch(errorHandler = errorHandler) {
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
                 searchResults.value = it
