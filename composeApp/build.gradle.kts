@@ -65,7 +65,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
-            implementation("androidx.core:core-ktx:1.12.0")
+            implementation(libs.androidx.core.ktx.v1120)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
             implementation(libs.firebase.firestore)
@@ -75,8 +75,8 @@ kotlin {
             implementation(libs.play.services.auth)
             implementation(libs.androidx.credentials)
             implementation(libs.googleid)
-            implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
-            implementation("com.google.firebase:firebase-messaging-ktx")
+            implementation(libs.firebase.bom)
+            implementation(libs.firebase.messaging.ktx)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -105,8 +105,8 @@ kotlin {
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.shimmer)
-            implementation("com.russhwolf:multiplatform-settings:1.0.0")
-            implementation("io.github.aakira:napier:2.6.1")
+            implementation(libs.multiplatform.settings)
+            implementation(libs.napier)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
