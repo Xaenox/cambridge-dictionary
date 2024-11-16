@@ -102,9 +102,22 @@ private fun SearchResult(
     searchResult: State<SearchResultList>,
     component: SearchComponent
 ) {
-    LazyColumn {
-        items(searchResult.value.list) { result ->
-            SearchResultItem(result, component)
+    if (searchResult.value.list.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "No results found",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.Gray
+            )
+        }
+    } else {
+        LazyColumn {
+            items(searchResult.value.list) { result ->
+                SearchResultItem(result, component)
+            }
         }
     }
 }

@@ -20,7 +20,7 @@ data class Result(
 data class WordWithMean(
     val word: Word,
     val mean: Mean,
-    val pos: String
+    val pos: String = ""
 )
 
 @Serializable
