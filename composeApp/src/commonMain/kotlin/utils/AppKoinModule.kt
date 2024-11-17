@@ -1,21 +1,21 @@
 package utils
 
 import DictionaryRepository
-import LocalStorage
-import RemoteStorage
 import auth.AuthRepository
 import il.gov.tlv.tlvbox.error.di.errorModule
 import io.ktor.client.HttpClient
 import message.di.messageModule
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import purchases.PurchasesRepository
 import purchases.PurchasesRepositoryImpl
 import purchases.RevenueCatRepository
-import purchases.RevenueCatRepositoryImpl
 import purchases.SubscriptionManager
 import settings.DefaultSettingsRepository
 import settings.SettingsRepository
 import storage.CacheStorage
+import storage.LocalStorage
+import storage.RemoteStorage
 
 val appKoinModule = module {
     includes(platformModule)
@@ -36,7 +36,9 @@ val appKoinModule = module {
     single { AuthRepository(get(), get(), get(), get()) }
 
     // Subscription related dependencies
-    single<RevenueCatRepository> { RevenueCatRepositoryImpl() }
-    single<PurchasesRepository> { PurchasesRepositoryImpl() }
+    single<PurchasesRepository> { PurchasesRepositoryImpl() } binds arrayOf(
+        RevenueCatRepository::class,
+        PurchasesRepository::class
+    )
     single { SubscriptionManager(get(), get()) }
 }

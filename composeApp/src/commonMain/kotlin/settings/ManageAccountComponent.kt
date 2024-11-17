@@ -1,25 +1,25 @@
 package settings
 
+import auth.AuthRepository
+import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import auth.AuthRepository
-import auth.UserState
-import kotlinx.coroutines.launch
 import utils.OnOutput
 import utils.componentScope
+import utils.safeLaunch
 
 interface ManageAccountComponent {
     val state: Value<State>
-    
+
     fun onDeleteAccountClicked()
     fun onBackClicked()
-    
+
     data class State(
         val account: Account? = null,
         val isLoading: Boolean = false
     )
-    
+
     sealed interface Output {
         data object OnBackClicked : Output
         data object OnAccountDeleted : Output
@@ -31,12 +31,12 @@ class DefaultManageAccountComponent(
     private val authRepository: AuthRepository,
     private val onOutput: OnOutput<ManageAccountComponent.Output>
 ) : ManageAccountComponent, ComponentContext by componentContext {
-    
+
     private val _state = MutableValue(ManageAccountComponent.State())
     override val state: Value<ManageAccountComponent.State> = _state
-    
+
     init {
-        componentScope.launch {
+        componentScope.safeLaunch {
             authRepository.userState.collect { userState ->
                 _state.value = _state.value.copy(
                     account = when (userState) {
@@ -45,15 +45,16 @@ class DefaultManageAccountComponent(
                             email = userState.user.email,
                             avatarURL = userState.user.avatarURL
                         )
+
                         else -> null
                     }
                 )
             }
         }
     }
-    
+
     override fun onDeleteAccountClicked() {
-        componentScope.launch { // todo: replace by button state
+        componentScope.safeLaunch { // todo: replace by button state
             _state.value = _state.value.copy(isLoading = true)
             try {
                 authRepository.deleteAccount()
@@ -63,7 +64,7 @@ class DefaultManageAccountComponent(
             }
         }
     }
-    
+
     override fun onBackClicked() {
         onOutput(ManageAccountComponent.Output.OnBackClicked)
     }

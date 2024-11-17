@@ -4,16 +4,23 @@ import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.ktx.awaitPurchase
 import com.revenuecat.purchases.kmp.ktx.awaitRestore
 import com.revenuecat.purchases.kmp.PurchasesConfiguration
+import com.revenuecat.purchases.kmp.ktx.awaitCustomerInfo
+import com.revenuecat.purchases.kmp.ktx.awaitLogIn
+import com.revenuecat.purchases.kmp.ktx.awaitLogOut
 import com.revenuecat.purchases.kmp.ktx.awaitOfferings
+import com.revenuecat.purchases.kmp.models.CustomerInfo
 import com.revenuecat.purchases.kmp.models.Package
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-class PurchasesRepositoryImpl : PurchasesRepository {
+class PurchasesRepositoryImpl : PurchasesRepository, RevenueCatRepository {
 
     override suspend fun initialize(apiKey: String) {
-        Purchases.configure(PurchasesConfiguration.Builder(apiKey).build())
+        if (Purchases.isConfigured) return
+        val configuration = PurchasesConfiguration.Builder(apiKey)
+            .build()
+        Purchases.configure(configuration)
     }
 
     override suspend fun getOffers(): List<Package> = withContext(Dispatchers.IO) {
@@ -32,5 +39,22 @@ class PurchasesRepositoryImpl : PurchasesRepository {
 
     override suspend fun restorePurchases() {
         Purchases.sharedInstance.awaitRestore()
+    }
+
+    override suspend fun identify(userId: String) {
+        Purchases.sharedInstance.awaitLogIn(userId)
+    }
+
+    override suspend fun logout() {
+        Purchases.sharedInstance.awaitLogOut()
+    }
+
+    override suspend fun reset() {
+        // For account deletion, we should log out
+        logout()
+    }
+
+    override suspend fun getCustomerInfo(): CustomerInfo {
+        return Purchases.sharedInstance.awaitCustomerInfo()
     }
 }

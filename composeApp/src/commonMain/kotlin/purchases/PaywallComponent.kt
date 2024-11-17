@@ -5,7 +5,6 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.revenuecat.purchases.kmp.models.Package
 import error.domain.ErrorHandler
-import kotlinx.coroutines.launch
 import utils.componentScope
 import utils.safeLaunch
 
@@ -42,7 +41,9 @@ class DefaultPaywallComponent(
     }
 
     private fun loadPackages() {
-        componentScope.launch {
+        componentScope.safeLaunch(
+            errorHandler = errorHandler
+        ) {
             state.value = state.value.copy(isLoading = true)
             val packages = subscriptionManager.showPaywall()
             state.value = state.value.copy(
@@ -65,7 +66,9 @@ class DefaultPaywallComponent(
     }
 
     override fun onRestorePurchases() {
-        componentScope.launch {
+        componentScope.safeLaunch(
+            errorHandler = errorHandler
+        ) {
             subscriptionManager.restorePurchases()
         }
     }

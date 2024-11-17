@@ -50,7 +50,7 @@ class DefaultMessageComponent(
             messages.collectLatest {
                 coroutineScope {
                     showMessageJob?.cancel()
-                    showMessageJob = launch { showMessage(it) }
+                    showMessageJob = safeLaunch { showMessage(it) }
                     showMessageJob?.join()
                 }
             }

@@ -1,3 +1,5 @@
+package storage
+
 import home.api.WordOfTheDayResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body

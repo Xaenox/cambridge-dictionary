@@ -5,11 +5,11 @@ import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import kotlinx.coroutines.launch
 import purchases.SubscriptionManager
 import utils.OnOutput
 import utils.PlatformInteractionRepository
 import utils.componentScope
+import utils.safeLaunch
 
 interface SettingsComponent {
 
@@ -60,7 +60,7 @@ class DefaultSettingsComponent(
     override val isLanguageBottomSheetVisible: Value<Boolean> = _isLanguageBottomSheetVisible
 
     init {
-        componentScope.launch {
+        componentScope.safeLaunch {
             settings.value = Settings(
                 account = authState.value.toAccount(),
                 currentPlan = settingsRepository.getCurrentPlan(),
@@ -68,19 +68,19 @@ class DefaultSettingsComponent(
             )
         }
 
-        componentScope.launch {
+        componentScope.safeLaunch {
             settingsRepository.languageFlow.collect { language ->
                 settings.value = settings.value.copy(language = language)
             }
         }
 
-        componentScope.launch {
+        componentScope.safeLaunch {
             authState.collect {
                 settings.value = settings.value.copy(account = it.toAccount())
             }
         }
 
-        componentScope.launch {
+        componentScope.safeLaunch {
             subscriptionManager.subscriptionState.collect { state ->
                 settings.value = settings.value.copy(
                     subscriptionState = state
@@ -123,7 +123,7 @@ class DefaultSettingsComponent(
 
     override fun onLogoutClicked() {
         onOutput(SettingsComponent.Output.OnAuthClicked)
-        componentScope.launch {
+        componentScope.safeLaunch {
             authRepository.logout()
         }
     }
@@ -137,7 +137,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onLanguageChanged(language: Language) {
-        componentScope.launch {
+        componentScope.safeLaunch {
             settingsRepository.setLanguage(language)
         }
     }

@@ -6,6 +6,8 @@ import search.Filter
 import search.SearchResultList
 import search.api.convertToSearchResults
 import storage.CacheStorage
+import storage.LocalStorage
+import storage.RemoteStorage
 import word.WordDetails
 import word.api.convertToWordDetails
 

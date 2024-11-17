@@ -1,6 +1,5 @@
 package storage
 
-import LocalStorage
 import home.api.WordOfTheDayResponse
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
