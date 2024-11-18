@@ -71,6 +71,7 @@ class ActivityProvider(private val scope: CoroutineScope) {
         private set
 
     fun setMainActivity(mainActivity: MainActivity?) {
+        Logger.d("Setting main activity to $mainActivity", "ActivityProvider")
         currentActivity = mainActivity
     }
 
@@ -79,6 +80,7 @@ class ActivityProvider(private val scope: CoroutineScope) {
             var activity: MainActivity? = currentActivity
             scope.launch {
                 while (currentActivity == null && isActive) {
+                    Logger.d("Waiting for main activity", "ActivityProvider")
                     delay(100)
                     activity = currentActivity
                 }

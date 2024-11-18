@@ -90,7 +90,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                     },
                                     label = {
                                         Text(
-                                            text = stringResource(Res.string.settings),
+                                            text = screensBottom.name,
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Light
                                         )

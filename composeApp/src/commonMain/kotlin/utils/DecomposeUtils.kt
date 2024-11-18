@@ -56,7 +56,7 @@ suspend fun safeRun(
     throw e
 } catch (e: Exception) {
     onException(e)
-    errorHandler?.handle(e, "CoroutineScope", showError = showError)
+    errorHandler?.handle(e, showError = showError)
 } finally {
     finally()
 }
@@ -76,7 +76,7 @@ fun CoroutineScope.safeLaunch(
         throw e
     } catch (e: Exception) {
         onException(e)
-        errorHandler?.handle(e, "CoroutineScope", showError = showError)
+        errorHandler?.handle(e, showError = showError)
     } finally {
         finally()
     }

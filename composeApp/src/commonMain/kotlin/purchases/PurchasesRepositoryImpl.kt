@@ -1,5 +1,6 @@
 package purchases
 
+import com.revenuecat.purchases.kmp.LogLevel
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.ktx.awaitPurchase
 import com.revenuecat.purchases.kmp.ktx.awaitRestore
@@ -18,6 +19,7 @@ class PurchasesRepositoryImpl : PurchasesRepository, RevenueCatRepository {
 
     override suspend fun initialize(apiKey: String) {
         if (Purchases.isConfigured) return
+        Purchases.logLevel = LogLevel.DEBUG
         val configuration = PurchasesConfiguration.Builder(apiKey)
             .build()
         Purchases.configure(configuration)

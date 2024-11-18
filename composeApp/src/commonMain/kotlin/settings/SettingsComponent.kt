@@ -118,7 +118,11 @@ class DefaultSettingsComponent(
     }
 
     override fun onSignInClicked() {
-        onOutput(SettingsComponent.Output.NavigateToManageAccount)
+        if (authState.value is UserState.LoggedIn) {
+            onOutput(SettingsComponent.Output.NavigateToManageAccount)
+        } else {
+            onOutput(SettingsComponent.Output.OnAuthClicked)
+        }
     }
 
     override fun onLogoutClicked() {

@@ -23,11 +23,13 @@ actual class GoogleAuthUiProvider(
                 context = activityProvider.getMainActivity(),
                 request = getCredentialRequest()
             ).credential
+            Logger.d("Received credential: $credential", "GoogleAuthUiProvider")
             getGoogleUserFromCredential(credential)
         } catch (e: GetCredentialException) {
             Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
             null
         } catch (e: NullPointerException) {
+            Logger.w("error: ${e.message}", "GoogleAuthUiProvider")
             null
         }
     }
@@ -50,7 +52,10 @@ actual class GoogleAuthUiProvider(
                 }
             }
 
-            else -> null
+            else -> {
+                Logger.w("Received an invalid credential type: ${credential.type}", "GoogleAuthUiProvider")
+                null
+            }
         }
     }
 
