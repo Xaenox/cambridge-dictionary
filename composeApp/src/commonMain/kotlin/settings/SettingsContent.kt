@@ -1,6 +1,15 @@
 package settings
 
 import IconArrowRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
@@ -28,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
+import purchases.SubscriptionState
 
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
@@ -55,13 +65,32 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         }
 
         Title("Subscription")
-        ItemWithInfo("Current plan", settingsState.currentPlan.name)
-        ItemWithAction("Upgrade to premium") {
-            component.onUpgradeToPremiumClicked()
+        when (val subState = settingsState.subscriptionState) {
+            is SubscriptionState.Premium -> {
+                ItemWithInfo("Current plan", "Premium")
+                subState.expirationDate?.let { date ->
+                    ItemWithInfo("Expires", date)
+                }
+            }
+            is SubscriptionState.Free -> {
+                ItemWithInfo("Current plan", "Free")
+                ItemWithAction("Upgrade to premium") {
+                    component.onUpgradeToPremiumClicked()
+                }
+            }
+            SubscriptionState.Loading -> {
+                ItemWithInfo("Current plan", "Loading...")
+            }
         }
 
         Title("Settings")
-        ItemWithInfo("Language", settingsState.language)
+        LanguageSelector(
+            currentLanguage = settingsState.language,
+            onLanguageSelected = { component.onLanguageChanged(it) },
+            isBottomSheetVisible = component.isLanguageBottomSheetVisible.subscribeAsState().value,
+            onSelectorClicked = { component.onLanguageSelectorClicked() },
+            onDismissRequest = { component.onLanguageBottomSheetDismissed() }
+        )
         ItemWithAction("Notifications") {
             component.onNotificationClicked()
         }
@@ -83,6 +112,68 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             DictionaryButton("Sign in") { component.onSignInClicked() }
         }
         Spacer(Modifier.height(32.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LanguageSelector(
+    currentLanguage: Language,
+    onLanguageSelected: (Language) -> Unit,
+    isBottomSheetVisible: Boolean,
+    onSelectorClicked: () -> Unit,
+    onDismissRequest: () -> Unit
+) {
+    ItemWithAction(
+        text = "Language (${currentLanguage.displayName})",
+        onClick = onSelectorClicked
+    )
+
+    if (isBottomSheetVisible) {
+        val sheetState = rememberModalBottomSheetState()
+        
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "Select Language",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(16.dp)
+                )
+                
+                Language.values().forEach { language ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onLanguageSelected(language)
+                                onDismissRequest()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            language.displayName,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        if (language == currentLanguage) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Selected",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+                // Add some padding at the bottom to account for system navigation
+                Spacer(modifier = Modifier.height(32.dp))
+            }
+        }
     }
 }
 

@@ -2,6 +2,7 @@ package root
 
 import auth.AuthComponent
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
@@ -13,7 +14,12 @@ import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
+import message.di.createMessageComponent
+import message.presentation.MessageComponent
+import purchases.PaywallComponent
 import search.SearchComponent
+import settings.ManageAccountComponent
+import settings.NotificationsComponent
 import settings.SettingsComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent
@@ -24,6 +30,7 @@ interface RootComponent {
      */
     val childStack: Value<ChildStack<*, Child>>
     val rootState: Value<RootState>
+    val messageComponent: MessageComponent
 
     fun openHome()
 
@@ -45,11 +52,16 @@ interface RootComponent {
         data class WordDetails(val component: WordDetailsComponent) : Child()
 
         data class Auth(val component: AuthComponent) : Child()
+
+        data class Paywall(val component: PaywallComponent) : Child()
+
+        data class Notifications(val component: NotificationsComponent) : Child()
+        data class ManageAccount(val component: ManageAccountComponent) : Child()
     }
 
 
     data class RootState(
-        val bottomElements: List<BottomSheetElement>,
+        val bottomElements: List<BottomBarElement>,
         val isBottomBarEnabled: Boolean
     )
 }
@@ -58,13 +70,15 @@ class DefaultRootComponent(
     componentContext: ComponentContext,
     private val componentFactory: ComponentFactory
 ) : RootComponent, ComponentContext by componentContext {
+    override val messageComponent: MessageComponent =
+        componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
     private val navigation = StackNavigation<Config>()
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
             listOf(
-                BottomSheetElement("Home", ::openHome, true),
-                BottomSheetElement("Favorites", ::openFavorites, false),
-                BottomSheetElement("Settings", ::openSettings, false),
+                BottomBarElement("Home", ::openHome, true),
+                BottomBarElement("Favorites", ::openFavorites, false),
+                BottomBarElement("Settings", ::openSettings, false),
             ),
             true
         )
@@ -94,7 +108,7 @@ class DefaultRootComponent(
     }
 
     private fun onBottomBarElementSelected(name: String) {
-        val updatedBottomElements = mutableListOf<BottomSheetElement>()
+        val updatedBottomElements = mutableListOf<BottomBarElement>()
         rootState.value.bottomElements.forEach {
             updatedBottomElements.add(it.copy(isSelected = it.name == name))
         }
@@ -106,7 +120,8 @@ class DefaultRootComponent(
     }
 
     override fun onChildComponentChanged(child: RootComponent.Child) {
-        rootState.value = rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
+        rootState.value =
+            rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
     }
 
     private fun createChild(
@@ -149,10 +164,31 @@ class DefaultRootComponent(
             )
         )
 
+        Config.Notifications -> RootComponent.Child.Notifications(
+            componentFactory.createNotificationsComponent(
+                componentContext = componentContext,
+                onOutput = ::onNotificationsOutput
+            )
+        )
+
+        Config.ManageAccount -> RootComponent.Child.ManageAccount(
+            componentFactory.createManageAccountComponent(
+                componentContext = componentContext,
+                onOutput = ::onManageAccountOutput
+            )
+        )
+
         Config.Auth -> RootComponent.Child.Auth(
             componentFactory.createAuthComponent(
                 componentContext = componentContext,
                 onOutput = ::onAuthOutput
+            )
+        )
+
+        Config.Paywall -> RootComponent.Child.Paywall(
+            componentFactory.createPaywallComponent(
+                componentContext = componentContext,
+                onOutput = ::onPaywallOutput
             )
         )
     }
@@ -166,15 +202,11 @@ class DefaultRootComponent(
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.OnManageAccountClicked -> navigation.push(
-                Config.Auth
-            )
-
-            SettingsComponent.Output.OnNotificationClicked -> TODO()
-            SettingsComponent.Output.OnUpgradeToPremiumClicked -> TODO()
-            SettingsComponent.Output.OnAuthClicked -> navigation.push(
-                Config.Auth
-            )
+            SettingsComponent.Output.NavigateToManageAccount -> navigation.push(Config.ManageAccount)
+            SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
+            SettingsComponent.Output.NavigateToNotifications -> navigation.push(Config.Notifications)
+            SettingsComponent.Output.OnAuthClicked -> navigation.push(Config.Auth)
+            SettingsComponent.Output.OnNotificationClicked -> navigation.push(Config.Notifications)
         }
     }
 
@@ -182,6 +214,7 @@ class DefaultRootComponent(
         when (output) {
             HomeComponent.Output.Search -> navigation.push(Config.Search)
             is HomeComponent.Output.WordDetails -> navigation.push(Config.WordDetails(output.word))
+            HomeComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
         }
     }
 
@@ -212,6 +245,33 @@ class DefaultRootComponent(
                     output.word
                 )
             )
+
+            WordDetailsComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
+        }
+    }
+
+    private fun onPaywallOutput(output: PaywallComponent.Output) {
+        when (output) {
+            PaywallComponent.Output.Dismissed -> navigation.pop()
+            is PaywallComponent.Output.PurchaseCompleted -> {
+                navigation.pop()
+                // Could trigger a subscription status refresh here if needed
+            }
+        }
+    }
+
+    private fun onNotificationsOutput(output: NotificationsComponent.Output) {
+        when (output) {
+            NotificationsComponent.Output.OnBackClicked -> navigation.pop()
+        }
+    }
+
+    private fun onManageAccountOutput(output: ManageAccountComponent.Output) {
+        when (output) {
+            ManageAccountComponent.Output.OnBackClicked -> navigation.pop()
+            ManageAccountComponent.Output.OnAccountDeleted -> {
+                navigation.pop()
+            }
         }
     }
 
@@ -235,6 +295,15 @@ class DefaultRootComponent(
 
         @Serializable
         data object Auth : Config()
+
+        @Serializable
+        data object Paywall : Config()
+
+        @Serializable
+        data object Notifications : Config()
+
+        @Serializable
+        data object ManageAccount : Config()
     }
 
 }

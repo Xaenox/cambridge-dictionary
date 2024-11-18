@@ -1,0 +1,3 @@
+# Copy this file to local.properties and fill in your values
+REVENUECAT_API_KEY=your_api_key_here
+GOOGLE_AUTH_SERVER_ID=your_google_auth_server_id_here

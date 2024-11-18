@@ -6,7 +6,7 @@ import root.DefaultRootComponent
 fun MainViewController(
     lifecycle: LifecycleRegistry
 ) = ComposeUIViewController {
-
+    Logger.init(true)
     initKoin()
 
     App(

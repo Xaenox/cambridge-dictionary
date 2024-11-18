@@ -1,7 +1,5 @@
 package auth
 
-import android.content.Context
-import android.util.Log
 import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -10,9 +8,11 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import dev.xaenox.dictionary.ActivityProvider
+import utils.Logger
 
 actual class GoogleAuthUiProvider(
-    private val activityContext: Context,
+    private val activityProvider: ActivityProvider,
     private val credentialManager: CredentialManager,
     private val credentials: GoogleAuthCredentials,
 ) {
@@ -20,14 +20,16 @@ actual class GoogleAuthUiProvider(
     actual suspend fun signIn(): GoogleSignInData? {
         return try {
             val credential = credentialManager.getCredential(
-                context = activityContext,
+                context = activityProvider.getMainActivity(),
                 request = getCredentialRequest()
             ).credential
+            Logger.d("Received credential: $credential", "GoogleAuthUiProvider")
             getGoogleUserFromCredential(credential)
         } catch (e: GetCredentialException) {
-            Log.e("GoogleAuthUiProvider", "error: ${e.message}")
+            Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
             null
         } catch (e: NullPointerException) {
+            Logger.w("error: ${e.message}", "GoogleAuthUiProvider")
             null
         }
     }
@@ -42,15 +44,18 @@ actual class GoogleAuthUiProvider(
                         idToken = googleIdTokenCredential.idToken,
                     )
                 } catch (e: GoogleIdTokenParsingException) {
-                    Log.e(
+                    Logger.e(
+                        "Received an invalid google id token response: ${e.message}",
                         "GoogleAuthUiProvider",
-                        "Received an invalid google id token response: ${e.message}"
                     )
                     null
                 }
             }
 
-            else -> null
+            else -> {
+                Logger.w("Received an invalid credential type: ${credential.type}", "GoogleAuthUiProvider")
+                null
+            }
         }
     }
 

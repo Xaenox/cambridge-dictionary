@@ -1,6 +1,14 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+import java.util.Properties
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        load(localPropertiesFile.inputStream())
+    }
+}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -8,6 +16,7 @@ plugins {
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlinxSerialization)
 }
 
@@ -21,6 +30,13 @@ kotlin {
 
     val xcframeworkName = "dictionary"
     val xcf = XCFramework(xcframeworkName)
+
+//    cocoapods {
+//        pod("PurchasesHybridCommon") {
+//            version = libs.versions.purchases.common.get()
+//            extraOpts += listOf("-compiler-option", "-fmodules")
+//        }
+//    }
 
     listOf(
         iosX64(),
@@ -36,6 +52,12 @@ kotlin {
     }
 
     sourceSets {
+        // Add ExperimentalForeignApi opt-in for iOS
+        named { it.lowercase().startsWith("ios") }.configureEach {
+            languageSettings {
+                optIn("kotlinx.cinterop.ExperimentalForeignApi")
+            }
+        }
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -43,13 +65,18 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
-            implementation(project.dependencies.platform("com.google.firebase:firebase-bom:33.2.0")) // Move to libs.versions
+            implementation(libs.androidx.core.ktx)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
             implementation(libs.firebase.firestore)
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.analytics)
+            implementation(libs.firebase.crashlytics)
             implementation(libs.play.services.auth)
             implementation(libs.androidx.credentials)
             implementation(libs.googleid)
+            implementation(libs.firebase.bom)
+            implementation(libs.firebase.messaging.ktx)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -70,12 +97,16 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.androidx.compose.font)
+            implementation(libs.purchases.core)
+            implementation(libs.purchases.datetime)
             implementation(libs.coil.core)
             implementation(libs.coil.compose)
             implementation(libs.coil.network)
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.shimmer)
+            implementation(libs.multiplatform.settings)
+            implementation(libs.napier)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -84,7 +115,7 @@ kotlin {
 }
 
 android {
-    namespace = "dev.hut.dictionary"
+    namespace = "dev.xaenox.dictionary"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
@@ -95,7 +126,7 @@ android {
         applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
     }
     packaging {
@@ -106,6 +137,12 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
+        }
+        getByName("debug") {
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
         }
     }
     compileOptions {
@@ -113,6 +150,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     dependencies {

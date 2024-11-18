@@ -1,8 +1,6 @@
 package firebase
 
 actual class FirebaseFirestoreDataSource {
-
-
     actual suspend fun get(collection: String): Any? {
         TODO("Not yet implemented")
     }
@@ -19,4 +17,9 @@ actual class FirebaseFirestoreDataSource {
         data: Map<String, Any>
     ) {
     }
+
+    actual suspend fun exists(collection: String, document: String): Boolean {
+        TODO("Not yet implemented")
+    }
+
 }

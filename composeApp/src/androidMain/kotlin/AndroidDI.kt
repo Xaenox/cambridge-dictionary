@@ -1,20 +1,34 @@
 import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
+import dev.xaenox.dictionary.BuildConfig
 import firebase.FirebaseFirestoreDataSource
+import firebase.FirebaseAuthDataSource
+import notifications.FCMTokenManager
+import notifications.FCMTokenManagerImpl
+import notifications.NotificationManagerImpl
+import notifications.NotificationPermissionHandlerImpl
 import org.koin.dsl.module
+import utils.CachesDataStoreQualifier
 import utils.MediaController
 import utils.PlatformInteractionRepository
-import utils.createDataStore
+import utils.PreferencesDataStoreQualifier
+import utils.createCachesDataStore
+import utils.createPreferencesDataStore
 
 val androidModule = module {
     single<MediaController> { MediaController(get()) }
     single { PlatformInteractionRepository(get()) }
     single {
         GoogleAuthCredentials(
-            serverId = "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
+            serverId = BuildConfig.GOOGLE_AUTH_SERVER_ID,
         )
     }
     factory { CredentialManager.create(get()) }
     single { FirebaseFirestoreDataSource() }
-    single { createDataStore(context = get()) }
+    single(qualifier = PreferencesDataStoreQualifier) { createPreferencesDataStore(context = get()) }
+    single(qualifier = CachesDataStoreQualifier) { createCachesDataStore(context = get()) }
+    single { NotificationManagerImpl(get(), get()) }
+    single { NotificationPermissionHandlerImpl(get()) }
+    single<FCMTokenManager> { FCMTokenManagerImpl() }
+    single { FirebaseAuthDataSource(get()) }
 }

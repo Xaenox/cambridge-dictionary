@@ -1,6 +1,6 @@
 package root
 
-data class BottomSheetElement(
+data class BottomBarElement(
     val name: String,
     val openScreen: () -> Unit,
     val isSelected: Boolean,

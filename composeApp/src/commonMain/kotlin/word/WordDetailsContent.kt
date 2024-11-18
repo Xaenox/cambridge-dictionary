@@ -55,7 +55,6 @@ fun WordDetailsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .conditional(isLoading.value, { shimmer() })
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -109,57 +108,62 @@ fun WordDetailsContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .conditional(isLoading.value, { shimmer() })
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = wordDetails.value.type,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodySmall,
-            fontStyle = FontStyle.Italic,
-            color = Color.Gray
-        )
+            Text(
+                text = wordDetails.value.type,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = Color.Gray
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = wordDetails.value.pronounce,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
-        )
+            Text(
+                text = wordDetails.value.pronounce,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Gray
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = wordDetails.value.explanation,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 18.sp
-        )
+            Text(
+                text = wordDetails.value.explanation,
+                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 18.sp
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-        if (wordDetails.value.examples.isNotEmpty())
-            ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
+            if (wordDetails.value.examples.isNotEmpty())
+                ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
 //        RelatedWords(wordDetails.value.relatedWords) {
 //            component.onRelatedWordClicked(it)
 //        }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        if (wordDetails.value.isFavorites) {
-            DictionaryButton("Remove from favorites") {
-                component.onRemoveFromFavoriteClicked()
+            if (wordDetails.value.isFavorites) {
+                DictionaryButton("Remove from favorites") {
+                    component.onRemoveFromFavoriteClicked()
+                }
+            } else {
+                DictionaryButton("Add to favorites") {
+                    component.onAddToFavoriteClicked()
+                }
             }
-        } else {
-            DictionaryButton("Add to favorites") {
-                component.onAddToFavoriteClicked()
-            }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

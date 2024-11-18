@@ -6,7 +6,9 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnResume
+import error.domain.ErrorHandler
 import kotlinx.coroutines.Job
+import purchases.SubscriptionManager
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -25,6 +27,7 @@ interface HomeComponent {
     sealed class Output {
         data object Search : Output()
         data class WordDetails(val word: String) : Output()
+        data object ShowPaywall : Output()
     }
 
 }
@@ -32,8 +35,17 @@ interface HomeComponent {
 class DefaultHomeComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
+    private val subscriptionManager: SubscriptionManager,
+    private val errorHandler: ErrorHandler,
     private val onOutput: OnOutput<HomeComponent.Output>
 ) : HomeComponent, ComponentContext by componentContext {
+    
+    fun onPremiumFeatureClicked() {
+        if (!subscriptionManager.isPremiumUser()) {
+            onOutput(HomeComponent.Output.ShowPaywall)
+        }
+        // else handle premium feature
+    }
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
     override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
@@ -50,7 +62,7 @@ class DefaultHomeComponent(
 
     init {
         lifecycle.doOnCreate {
-            componentScope.safeLaunch {
+            componentScope.safeLaunch(errorHandler = errorHandler) {
                 wordOfTheDay.value = dictionaryRepository.getWordOfTheDay()
                 dailyQuiz.value = dictionaryRepository.getDailyQuiz()
             }

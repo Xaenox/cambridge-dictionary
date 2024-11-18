@@ -93,10 +93,9 @@ fun HomeContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (recentSearches.value.isNotEmpty())
-            RecentSearches(recentSearches.value) {
-                component.openWordDetails(it)
-            }
+        RecentSearches(recentSearches.value) {
+            component.openWordDetails(it)
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -197,16 +196,26 @@ private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Un
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    with(recentSearches) {
+    if (recentSearches.isEmpty()) {
+        Text(
+            text = "Your recent searches will appear here",
+            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray,
+            modifier = Modifier.padding(vertical = 12.dp)
+        )
+    } else {
         LazyColumn {
-            items(this@with) { searchQuery ->
+            items(recentSearches) { searchQuery ->
                 Text(
                     text = searchQuery,
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(vertical = 12.dp).clickable {
-                        onClick(searchQuery)
-                    }
+                    modifier = Modifier
+                        .padding(vertical = 12.dp)
+                        .clickable {
+                            onClick(searchQuery)
+                        }
                 )
             }
         }

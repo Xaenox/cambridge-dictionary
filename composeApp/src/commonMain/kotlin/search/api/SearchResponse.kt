@@ -7,7 +7,7 @@ import search.SearchResultList
 
 @Serializable
 data class SearchResponse(
-    val results: List<Result>
+    val results: List<Result>?
 )
 
 @Serializable
@@ -19,7 +19,8 @@ data class Result(
 @Serializable
 data class WordWithMean(
     val word: Word,
-    val mean: Mean
+    val mean: Mean,
+    val pos: String = ""
 )
 
 @Serializable
@@ -40,12 +41,12 @@ data class Pronunciation(
 )
 
 fun SearchResponse.convertToSearchResults() = SearchResultList(
-    results.map {
+    results?.map {
         SearchResult(
             word = it.wordWithMean.word.value,
             explanation = it.wordWithMean.mean.text,
-            type = "API DOES NOT PROVIDE TYPE",
+            type = it.wordWithMean.pos,
             pronounceURI = it.pronunciation.first().url,
         )
-    }
+    } ?: emptyList()
 )

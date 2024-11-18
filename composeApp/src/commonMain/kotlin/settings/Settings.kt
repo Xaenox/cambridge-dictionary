@@ -1,12 +1,15 @@
 package settings
 
+import purchases.SubscriptionState
+
 data class Settings(
     val account: Account?,
     val currentPlan: Plan,
-    val language: String,
+    val language: Language = Language.ENGLISH,
+    val subscriptionState: SubscriptionState = SubscriptionState.Free
 ) {
     companion object {
-        fun mock() = Settings(Account.mock(), Plan.Free, "English")
+        fun mock() = Settings(Account.mock(), Plan.Free, Language.ENGLISH)
     }
 }
 

@@ -11,9 +11,15 @@ import home.DefaultHomeComponent
 import home.HomeComponent
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import purchases.DefaultPaywallComponent
+import purchases.PaywallComponent
 import search.DefaultSearchComponent
 import search.SearchComponent
+import settings.DefaultManageAccountComponent
+import settings.DefaultNotificationsComponent
 import settings.DefaultSettingsComponent
+import settings.ManageAccountComponent
+import settings.NotificationsComponent
 import settings.SettingsComponent
 import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
@@ -26,6 +32,8 @@ class ComponentFactory : KoinComponent {
     ): HomeComponent = DefaultHomeComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
+        subscriptionManager = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -37,6 +45,7 @@ class ComponentFactory : KoinComponent {
         platformInteractionRepository = get(),
         settingsRepository = get(),
         authRepository = get(),
+        subscriptionManager = get(),
         onOutput = onOutput
     )
 
@@ -57,6 +66,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         mediaController = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -69,6 +79,8 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         word = word,
         mediaController = get(),
+        subscriptionManager = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -86,7 +98,38 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         authRepository = get(),
         googleAuthUiProvider = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 
+    fun createPaywallComponent(
+        componentContext: ComponentContext,
+        onOutput: (PaywallComponent.Output) -> Unit
+    ): PaywallComponent = DefaultPaywallComponent(
+        componentContext = componentContext,
+        subscriptionManager = get(),
+        errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createNotificationsComponent(
+        componentContext: ComponentContext,
+        onOutput: (NotificationsComponent.Output) -> Unit
+    ): NotificationsComponent = DefaultNotificationsComponent(
+        componentContext = componentContext,
+        settingsRepository = get(),
+        notificationTopicManager = get(),
+        errorHandler = get(),
+        permissionHandler = get(),
+        onBack = { onOutput(NotificationsComponent.Output.OnBackClicked) }
+    )
+
+    fun createManageAccountComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<ManageAccountComponent.Output>
+    ): ManageAccountComponent = DefaultManageAccountComponent(
+        componentContext = componentContext,
+        authRepository = get(),
+        onOutput = onOutput
+    )
 }
