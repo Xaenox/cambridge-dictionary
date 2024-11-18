@@ -56,6 +56,7 @@ interface RootComponent {
         data class Paywall(val component: PaywallComponent) : Child()
 
         data class Notifications(val component: NotificationsComponent) : Child()
+
         data class ManageAccount(val component: ManageAccountComponent) : Child()
     }
 
@@ -121,7 +122,7 @@ class DefaultRootComponent(
 
     override fun onChildComponentChanged(child: RootComponent.Child) {
         rootState.value =
-            rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings)
+            rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings || child is RootComponent.Child.Search)
     }
 
     private fun createChild(

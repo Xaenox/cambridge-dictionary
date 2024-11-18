@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,9 +48,8 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         modifier = modifier
             .padding(horizontal = 16.dp)
             .padding(top = 16.dp)
-            .scrollable(
+            .verticalScroll(
                 rememberScrollState(),
-                orientation = Orientation.Vertical
             )
     ) {
 
@@ -60,7 +60,7 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         }
 
         Title("Account")
-        ItemWithAction("Manage Account") {
+        ItemWithAction(settingsState.account?.let { "Manage Account" } ?: "Sign in" ) {
             component.onManageAccountClicked()
         }
 

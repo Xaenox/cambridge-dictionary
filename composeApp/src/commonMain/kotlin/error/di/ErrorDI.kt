@@ -1,4 +1,4 @@
-package il.gov.tlv.tlvbox.error.di
+package error.di
 
 import error.domain.ErrorConvertor
 import error.domain.ErrorHandler
