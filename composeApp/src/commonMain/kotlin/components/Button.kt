@@ -16,11 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DictionaryButton(text: String, onClick: () -> Unit) {
+fun DictionaryButton( text: String, modifier: Modifier = Modifier, onClick: () -> Unit, ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
+            .background(Color(240, 242, 245), shape = RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(16.dp),
         contentAlignment = Alignment.Center

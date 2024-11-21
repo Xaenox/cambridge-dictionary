@@ -54,7 +54,7 @@ fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails
                 date = Clock.System.now()
             )
         } ?: emptyList()
-    },
+    }.take(5),
     relatedWords = listOf("No related words in API"),
     isFavorites = isFavorites
 )
