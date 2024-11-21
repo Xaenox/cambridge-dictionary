@@ -22,11 +22,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -129,17 +133,9 @@ fun WordDetailsContent(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = wordDetails.value.explanation,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                if (wordDetails.value.examples.isNotEmpty())
-                    ExamplesOfWord(wordDetails.value.examples)
+                wordDetails.value.explanation.forEach {
+                    ExplanationWithExample(it)
+                }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -169,42 +165,13 @@ fun WordDetailsContent(
     }
 }
 
-
 @Composable
-private fun ExamplesOfWord(examples: List<WordUsageExamples>) {
-    Column {
-        Text(
-            text = "Examples",
-            fontSize = 20.sp,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        examples.forEach { wordUsage ->
-            ExampleSentence(
-                sentence = wordUsage.sentence,
-                date = wordUsage.formattedDate(),
-                source = wordUsage.source
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExampleSentence(sentence: String, date: String, source: String) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+private fun ExampleSentence(sentence: String, source: String) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
             text = sentence, fontSize = 16.sp, style = MaterialTheme.typography.bodySmall,
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = date,
-            fontSize = 12.sp,
-            color = Color.Gray,
-            style = MaterialTheme.typography.bodySmall,
-        )
         Text(
             text = source,
             fontSize = 12.sp,
@@ -248,5 +215,62 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
             .padding(8.dp)
     ) {
         Text(text = word, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun ExplanationWithExample(explanation: WordExplanation) {
+    var isUnwrapped = remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.clickable {
+            isUnwrapped.value = isUnwrapped.value.not()
+        }
+    ) {
+        Text(
+            text = explanation.explanation,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(4.dp))
+
+        if(explanation.examples.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Examples",
+                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                if (explanation.examples.size > 1)
+                    Text(
+                        text = if (isUnwrapped.value) "less" else "more",
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+            }
+            ExampleSentence(
+                explanation.examples.first().sentence,
+                explanation.examples.first().source
+            )
+
+
+            if (isUnwrapped.value) {
+                explanation.examples.drop(1).take(4).forEach { example ->
+                    ExampleSentence(example.sentence, example.source)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Divider()
+        Spacer(Modifier.height(24.dp))
+
     }
 }
