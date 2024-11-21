@@ -212,10 +212,11 @@ private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Un
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
-                        .padding(vertical = 12.dp)
                         .clickable {
                             onClick(searchQuery)
                         }
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp)
                 )
             }
         }

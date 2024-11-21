@@ -156,7 +156,6 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
 
                                 is RootComponent.Child.Notifications -> NotificationsScreen(
                                     component = child.component,
-                                    modifier = Modifier
                                 )
 
                                 is RootComponent.Child.Paywall -> PaywallContent(child.component)

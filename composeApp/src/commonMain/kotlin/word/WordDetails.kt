@@ -13,8 +13,7 @@ data class WordDetails(
     val type: String,
     val pronounce: String,
     val pronounceURI: String,
-    val explanation: String,
-    val examples: List<WordUsageExamples>,
+    val explanation: List<WordExplanation>,
     val relatedWords: List<String>,
     val isFavorites: Boolean
 ) {
@@ -24,15 +23,13 @@ data class WordDetails(
             "part of speech",
             "pronounce",
             "",
-            "explanation",
-            listOf(WordUsageExamples.example()),
+            listOf(WordExplanation("explanation", listOf(WordUsageExamples.example()))),
             listOf("word", "word", "word"),
             false
         )
 
         fun base(word: String) = WordDetails(
             word,
-            "",
             "",
             "",
             "",
@@ -44,25 +41,30 @@ data class WordDetails(
 }
 
 @Serializable
+data class WordExplanation(
+    val explanation: String,
+    val examples: List<WordUsageExamples>,
+)
+
+@Serializable
 data class WordUsageExamples(
     val sentence: String,
-    val date: Instant,
     val source: String
 ) {
 
-    fun formattedDate(): String {
-        val customFormatter = DateTimeComponents.Format {
-            monthName(MonthNames.ENGLISH_ABBREVIATED)
-            chars(" ")
-            dayOfMonth()
-            chars(", ")
-            year()
-        }
-        return date.format(customFormatter)
-    }
+//    fun formattedDate(): String {
+//        val customFormatter = DateTimeComponents.Format {
+//            monthName(MonthNames.ENGLISH_ABBREVIATED)
+//            chars(" ")
+//            dayOfMonth()
+//            chars(", ")
+//            year()
+//        }
+//        return date.format(customFormatter)
+//    }
 
     companion object {
-        fun example() = WordUsageExamples("sentence", Instant.fromEpochSeconds(0), "source")
-        fun empty() = WordUsageExamples("", Instant.fromEpochSeconds(0), "")
+        fun example() = WordUsageExamples("sentence", "source")
+        fun empty() = WordUsageExamples("",  "")
     }
 }

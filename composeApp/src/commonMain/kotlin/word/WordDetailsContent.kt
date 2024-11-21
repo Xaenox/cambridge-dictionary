@@ -22,11 +22,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,157 +56,122 @@ fun WordDetailsContent(
 
     val isLoading = component.isLoading.subscribeAsState()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState())
-    ) {
-        Box(Modifier.padding(top = 16.dp)) {
-            Icon(
-                imageVector = IconBack,
-                contentDescription = "Back",
-                modifier = Modifier
-                    .clickable { component.onBackPressed() }
-                    .padding(16.dp)
-            )
-        }
-
-        with(sharedTransitionScope) {
-            SearchTextField(
-                searchQuery = "",
-                onValueChange = {},
-                onSearchCleared = {},
-                isEnabled = false,
-                placeholder = wordDetails.value.word,
-                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
-                    rememberSharedContentState(key = "search"),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                )
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = wordDetails.value.word,
-                fontSize = 32.sp,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            IconButton(
-                onClick = { component.onPronounceClicked() },
-            ) {
-                Icon(
-                    IconSound,
-                    contentDescription = "Pronunciation",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+    Box {
 
         Column(
-            modifier = Modifier
-                .conditional(isLoading.value, { shimmer() })
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = wordDetails.value.type,
-                fontSize = 16.sp,
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
-                color = Color.Gray
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = wordDetails.value.pronounce,
-                fontSize = 16.sp,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
-            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = wordDetails.value.explanation,
-                style = MaterialTheme.typography.bodyMedium,
-                fontSize = 18.sp
-            )
+            with(sharedTransitionScope) {
+                SearchTextField(
+                    onBackButton = component::onBackPressed,
+                    searchQuery = "",
+                    onValueChange = {},
+                    onSearchCleared = {},
+                    isEnabled = false,
+                    placeholder = wordDetails.value.word,
+                    modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                        rememberSharedContentState(key = "search"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                    )
+                )
+            }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            if (wordDetails.value.examples.isNotEmpty())
-                ExamplesOfWord(wordDetails.value.word, wordDetails.value.examples)
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = wordDetails.value.word,
+                    fontSize = 32.sp,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                IconButton(
+                    onClick = { component.onPronounceClicked() },
+                ) {
+                    Icon(
+                        IconSound,
+                        contentDescription = "Pronunciation",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .conditional(isLoading.value, { shimmer() })
+            ) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = wordDetails.value.type,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = Color.Gray
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = wordDetails.value.pronounce,
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                wordDetails.value.explanation.forEach {
+                    ExplanationWithExample(it)
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
 
 //        RelatedWords(wordDetails.value.relatedWords) {
 //            component.onRelatedWordClicked(it)
 //        }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            if (wordDetails.value.isFavorites) {
-                DictionaryButton("Remove from favorites") {
-                    component.onRemoveFromFavoriteClicked()
-                }
-            } else {
-                DictionaryButton("Add to favorites") {
-                    component.onAddToFavoriteClicked()
-                }
+                Spacer(modifier = Modifier.height(64.dp))
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
-    }
-}
 
-
-@Composable
-private fun ExamplesOfWord(word: String, examples: List<WordUsageExamples>) {
-    Column {
-        Text(
-            text = "Examples of $word",
-            fontSize = 24.sp,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        examples.forEach { wordUsage ->
-            ExampleSentence(
-                sentence = wordUsage.sentence,
-                date = wordUsage.formattedDate(),
-                source = wordUsage.source
-            )
+        if (wordDetails.value.isFavorites) {
+            DictionaryButton(
+                "Remove from favorites",
+                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)
+            ) {
+                component.onRemoveFromFavoriteClicked()
+            }
+        } else {
+            DictionaryButton(
+                "Add to favorites",
+                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)
+            ) {
+                component.onAddToFavoriteClicked()
+            }
         }
     }
 }
 
 @Composable
-private fun ExampleSentence(sentence: String, date: String, source: String) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+private fun ExampleSentence(sentence: String, source: String) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
             text = sentence, fontSize = 16.sp, style = MaterialTheme.typography.bodySmall,
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = date,
-            fontSize = 12.sp,
-            color = Color.Gray,
-            style = MaterialTheme.typography.bodySmall,
-        )
         Text(
             text = source,
             fontSize = 12.sp,
@@ -246,5 +215,62 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
             .padding(8.dp)
     ) {
         Text(text = word, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun ExplanationWithExample(explanation: WordExplanation) {
+    var isUnwrapped = remember { mutableStateOf(false) }
+    Column(
+        modifier = Modifier.clickable {
+            isUnwrapped.value = isUnwrapped.value.not()
+        }
+    ) {
+        Text(
+            text = explanation.explanation,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(4.dp))
+
+        if(explanation.examples.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Examples",
+                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                if (explanation.examples.size > 1)
+                    Text(
+                        text = if (isUnwrapped.value) "less" else "more",
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+            }
+            ExampleSentence(
+                explanation.examples.first().sentence,
+                explanation.examples.first().source
+            )
+
+
+            if (isUnwrapped.value) {
+                explanation.examples.drop(1).take(4).forEach { example ->
+                    ExampleSentence(example.sentence, example.source)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Divider()
+        Spacer(Modifier.height(24.dp))
+
     }
 }

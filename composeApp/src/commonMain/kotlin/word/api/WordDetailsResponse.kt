@@ -3,6 +3,7 @@ package word.api
 import kotlinx.datetime.Clock
 import kotlinx.serialization.Serializable
 import word.WordDetails
+import word.WordExplanation
 import word.WordUsageExamples
 
 @Serializable
@@ -45,15 +46,13 @@ fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails
     type = pos.joinToString { "$it, " },
     pronounce = pronunciation.map { it.pron }.first(),
     pronounceURI = pronunciation.map { it.url }.first(),
-    explanation = definition.map { it.meaning.text }.joinToString { "$it" },
-    examples = definition.flatMap { definition ->
-        definition.example?.map {
+    explanation = definition.map { definition ->
+        WordExplanation(definition.meaning.text, definition.example?.map {
             WordUsageExamples(
                 sentence = it.text,
                 source = definition.source,
-                date = Clock.System.now()
             )
-        } ?: emptyList()
+        } ?: emptyList())
     },
     relatedWords = listOf("No related words in API"),
     isFavorites = isFavorites

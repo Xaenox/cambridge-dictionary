@@ -2,7 +2,7 @@ package utils
 
 import DictionaryRepository
 import auth.AuthRepository
-import il.gov.tlv.tlvbox.error.di.errorModule
+import error.di.errorModule
 import io.ktor.client.HttpClient
 import message.di.messageModule
 import org.koin.dsl.binds
