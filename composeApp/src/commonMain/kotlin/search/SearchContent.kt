@@ -62,6 +62,7 @@ fun SearchContent(
         // Search TextField with SharedTransition
         with(sharedTransitionScope) {
             SearchTextField(
+                onBackButton = component::onBackButtonClicked,
                 searchQuery = searchQuery.value,
                 onValueChange = component::onSearchQueryChanged,
                 onSearchCleared = component::onSearchCleared,

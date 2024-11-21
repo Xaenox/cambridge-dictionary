@@ -9,6 +9,7 @@ import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.push
+import com.arkivanov.decompose.router.stack.pushToFront
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import favorites.FavoritesComponent
@@ -213,35 +214,37 @@ class DefaultRootComponent(
 
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
-            HomeComponent.Output.Search -> navigation.push(Config.Search)
-            is HomeComponent.Output.WordDetails -> navigation.push(Config.WordDetails(output.word))
+            HomeComponent.Output.Search -> navigation.pushToFront(Config.Search)
+            is HomeComponent.Output.WordDetails -> navigation.pushToFront(Config.WordDetails(output.word))
             HomeComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
         }
     }
 
     private fun onSearchOutput(output: SearchComponent.Output) {
         when (output) {
-            is SearchComponent.Output.OnClickOnSearchResult -> navigation.push(
+            is SearchComponent.Output.OnClickOnSearchResult -> navigation.pushToFront(
                 Config.WordDetails(
                     output.word
                 )
             )
+
+            SearchComponent.Output.OnBackButtonClicked -> navigation.pop()
         }
     }
 
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {
         when (output) {
-            FavoritesComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
-            is FavoritesComponent.Output.OnWordClicked -> navigation.push(Config.WordDetails(output.word))
+            FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
+            is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(Config.WordDetails(output.word))
             FavoritesComponent.Output.OnBackPressed -> navigation.pop()
         }
     }
 
     private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
         when (output) {
-            WordDetailsComponent.Output.OnSearchClicked -> navigation.push(Config.Search)
+            WordDetailsComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
             WordDetailsComponent.Output.OnBackPressed -> navigation.pop()
-            is WordDetailsComponent.Output.OnWordClicked -> navigation.push(
+            is WordDetailsComponent.Output.OnWordClicked -> navigation.pushToFront(
                 Config.WordDetails(
                     output.word
                 )

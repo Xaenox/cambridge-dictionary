@@ -29,8 +29,12 @@ interface SearchComponent {
 
     fun onPronounceClicked(pronounceURI: String)
 
+    fun onBackButtonClicked()
+
     sealed interface Output {
         data class OnClickOnSearchResult(val word: String) : Output
+
+        data object OnBackButtonClicked : Output
     }
 }
 
@@ -67,6 +71,10 @@ class DefaultSearchComponent(
                 isLoading.value = false
             }
         }
+    }
+
+    override fun onBackButtonClicked() {
+        onOutput(SearchComponent.Output.OnBackButtonClicked)
     }
 
     override fun onFilterClicked(filter: Filter) {

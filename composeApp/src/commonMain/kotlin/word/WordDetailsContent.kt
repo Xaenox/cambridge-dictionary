@@ -58,18 +58,9 @@ fun WordDetailsContent(
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Box(Modifier.padding(top = 16.dp)) {
-            Icon(
-                imageVector = IconBack,
-                contentDescription = "Back",
-                modifier = Modifier
-                    .clickable { component.onBackPressed() }
-                    .padding(16.dp)
-            )
-        }
-
         with(sharedTransitionScope) {
             SearchTextField(
+                onBackButton = component::onBackPressed,
                 searchQuery = "",
                 onValueChange = {},
                 onSearchCleared = {},
