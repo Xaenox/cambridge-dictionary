@@ -1,4 +1,6 @@
 [versions]
+amplitude-android = "1.20.5"
+amplitude-ios = "8.18.2"
 firebase-bom = "33.6.0"
 firebase-crashlytics-gradle = "3.0.2"
 firebase-performance-gradle = "1.4.2"
@@ -91,6 +93,8 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-ktor2", version.ref = "coil" }
 purchases-core = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "purchases-kmp" }
 purchases-datetime = { module = "com.revenuecat.purchases:purchases-kmp-datetime", version.ref = "purchases-kmp" }
+amplitude-android = { module = "com.amplitude:analytics-android", version.ref = "amplitude-android" }
+amplitude-android-kotlin = { module = "com.amplitude:analytics-android-kotlin", version.ref = "amplitude-android" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

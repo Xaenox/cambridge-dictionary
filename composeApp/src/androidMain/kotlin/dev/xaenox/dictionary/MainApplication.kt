@@ -1,6 +1,8 @@
 package dev.xaenox.dictionary
 
 import android.app.Application
+import analytics.AmplitudeAnalyticsFactory
+import analytics.AmplitudeAnalyticsHelper
 import androidModule
 import auth.GoogleAuthUiProvider
 import com.russhwolf.settings.Settings
@@ -56,6 +58,10 @@ class MainApplication : Application() {
             androidLogger()
             modules(appKoinModule, androidModule, notificationModule)
         }
+
+        // Initialize Amplitude
+        AmplitudeAnalyticsFactory.init(this)
+        AmplitudeAnalyticsHelper.initialize("YOUR_AMPLITUDE_API_KEY") // Replace with your actual API key
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             initializeSubscriptions()
