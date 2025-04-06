@@ -141,12 +141,15 @@ android {
             isMinifyEnabled = false
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
         }
         getByName("debug") {
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

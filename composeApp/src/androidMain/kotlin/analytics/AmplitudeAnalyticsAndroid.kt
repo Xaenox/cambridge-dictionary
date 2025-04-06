@@ -1,49 +1,85 @@
 package analytics
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import com.amplitude.android.Amplitude
+import com.amplitude.android.Configuration
+import io.github.aakira.napier.Napier
 
 /**
- * Android implementation of AmplitudeAnalytics.
- * 
- * Note: This is a placeholder implementation that logs events to the Android log.
- * In a real implementation, this would use the Amplitude Android SDK.
+ * Android implementation of AmplitudeAnalytics using the Amplitude Android SDK.
  */
 class AmplitudeAnalyticsAndroid(private val context: Context) : AmplitudeAnalytics {
-    private var apiKey: String? = null
-    private var userId: String? = null
     private val TAG = "AmplitudeAnalytics"
+    private var amplitude: Amplitude? = null
 
     override fun initialize(apiKey: String) {
-        this.apiKey = apiKey
-        Log.d(TAG, "Initialized Amplitude with API key: $apiKey")
+        try {
+            val configuration = Configuration(
+                apiKey = apiKey,
+                context = context
+            )
+
+            amplitude = Amplitude(configuration)
+            Log.d(TAG, "Initialized Amplitude with API key: $apiKey")
+            Napier.d("Amplitude SDK initialized successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to initialize Amplitude: ${e.message}", e)
+            Napier.e("Failed to initialize Amplitude: ${e.message}", e)
+        }
     }
 
     override fun logEvent(eventName: String) {
-        Log.d(TAG, "Event: $eventName")
+        try {
+            amplitude?.track(eventName)
+            Log.d(TAG, "Event logged: $eventName")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to log event: $eventName, error: ${e.message}", e)
+        }
     }
 
     override fun logEvent(eventName: String, properties: Map<String, Any>) {
-        Log.d(TAG, "Event: $eventName, Properties: $properties")
+        try {
+            amplitude?.track(eventName, properties)
+            Log.d(TAG, "Event logged: $eventName, Properties: $properties")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to log event: $eventName with properties, error: ${e.message}", e)
+        }
     }
 
     override fun setUserId(userId: String?) {
-        this.userId = userId
-        Log.d(TAG, "Set user ID: $userId")
+        try {
+            amplitude?.setUserId(userId)
+            Log.d(TAG, "User ID set: $userId")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to set user ID: $userId, error: ${e.message}", e)
+        }
     }
 
     override fun setUserProperties(properties: Map<String, Any>) {
-        Log.d(TAG, "Set user properties: $properties")
+        try {
+            amplitude?.identify(properties)
+            Log.d(TAG, "User properties set: $properties")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to set user properties, error: ${e.message}", e)
+        }
     }
 
     override fun flush() {
-        Log.d(TAG, "Flush events")
+        try {
+            amplitude?.flush()
+            Log.d(TAG, "Events flushed")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to flush events, error: ${e.message}", e)
+        }
     }
 }
 
 /**
  * Android implementation of AmplitudeAnalyticsFactory.
  */
+@SuppressLint("StaticFieldLeak")
 actual object AmplitudeAnalyticsFactory {
     private lateinit var context: Context
 

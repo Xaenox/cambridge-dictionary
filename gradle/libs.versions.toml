@@ -1,6 +1,6 @@
 [versions]
 amplitude-android = "1.20.5"
-amplitude-ios = "8.18.2"
+amplitude-ios = "1.11.9"
 firebase-bom = "33.6.0"
 firebase-crashlytics-gradle = "3.0.2"
 firebase-performance-gradle = "1.4.2"
