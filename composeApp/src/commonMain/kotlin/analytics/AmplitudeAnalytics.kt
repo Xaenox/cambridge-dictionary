@@ -42,14 +42,3 @@ interface AmplitudeAnalytics : AnalyticsTracker {
      */
     override fun flush()
 }
-
-/**
- * Factory for creating AmplitudeAnalytics instances.
- */
-expect object AmplitudeAnalyticsFactory {
-    /**
-     * Create an instance of AmplitudeAnalytics.
-     * @return An instance of AmplitudeAnalytics
-     */
-    fun create(): AmplitudeAnalytics
-}

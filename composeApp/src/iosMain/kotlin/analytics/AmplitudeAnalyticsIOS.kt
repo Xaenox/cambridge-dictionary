@@ -38,15 +38,3 @@ class AmplitudeAnalyticsIOS : AmplitudeAnalytics {
         NSLog("Flush events")
     }
 }
-
-/**
- * iOS implementation of AmplitudeAnalyticsFactory.
- */
-actual object AmplitudeAnalyticsFactory {
-    /**
-     * Create an instance of AmplitudeAnalytics for iOS.
-     */
-    actual fun create(): AmplitudeAnalytics {
-        return AmplitudeAnalyticsIOS()
-    }
-}
