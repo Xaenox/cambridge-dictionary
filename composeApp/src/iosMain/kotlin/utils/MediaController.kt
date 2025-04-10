@@ -13,7 +13,7 @@ actual class MediaController {
 
     // TODO: Wrap in coroutine
     actual suspend fun playSound(uri: String) {
-        audioPlayer = AVAudioPlayer(NSURL(uri), null).apply {
+        audioPlayer = AVAudioPlayer(NSURL(string = uri), null).apply {
             this.delegate = this@MediaController.delegate
             prepareToPlay()
             play()
