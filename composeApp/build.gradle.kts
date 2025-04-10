@@ -64,7 +64,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
-            implementation(libs.koin.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
@@ -78,7 +77,6 @@ kotlin {
             implementation(libs.firebase.bom)
             implementation(libs.firebase.messaging.ktx)
             implementation(libs.amplitude.android)
-            implementation(libs.amplitude.android.kotlin)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -98,6 +96,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
+            implementation(libs.koin.compose)
             implementation(libs.androidx.compose.font)
             implementation(libs.purchases.core)
             implementation(libs.purchases.datetime)

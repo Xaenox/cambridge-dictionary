@@ -1,6 +1,5 @@
 package analytics
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.amplitude.android.Amplitude
@@ -73,31 +72,5 @@ class AmplitudeAnalyticsAndroid(private val context: Context) : AmplitudeAnalyti
         } catch (e: Exception) {
             Log.e(TAG, "Failed to flush events, error: ${e.message}", e)
         }
-    }
-}
-
-/**
- * Android implementation of AmplitudeAnalyticsFactory.
- */
-@SuppressLint("StaticFieldLeak")
-actual object AmplitudeAnalyticsFactory {
-    private lateinit var context: Context
-
-    /**
-     * Initialize the factory with the Android context.
-     * This must be called before create().
-     */
-    fun init(context: Context) {
-        this.context = context
-    }
-
-    /**
-     * Create an instance of AmplitudeAnalytics for Android.
-     */
-    actual fun create(): AmplitudeAnalytics {
-        if (!::context.isInitialized) {
-            throw IllegalStateException("AmplitudeAnalyticsFactory must be initialized with a Context before use")
-        }
-        return AmplitudeAnalyticsAndroid(context)
     }
 }

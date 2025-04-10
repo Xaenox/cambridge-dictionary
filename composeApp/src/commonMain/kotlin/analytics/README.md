@@ -1,79 +1,132 @@
-# Amplitude Analytics Adapter
+# Analytics Facade
 
-This module provides a cross-platform adapter for Amplitude analytics. It allows you to track events and user properties in both Android and iOS applications using a common API.
+This package provides a unified facade for tracking analytics events to different systems. It allows you to easily track events to multiple analytics platforms with a single API call.
 
-## Setup
+## Architecture
 
-### Android
+The analytics facade consists of the following components:
 
-In your `MainApplication.kt` file, initialize the Amplitude analytics adapter:
-
-```kotlin
-// Initialize Amplitude
-AmplitudeAnalyticsFactory.init(this)
-AmplitudeAnalyticsHelper.initialize("YOUR_AMPLITUDE_API_KEY")
-```
-
-### iOS
-
-In your `iOSApp.swift` file, initialize the Amplitude analytics adapter:
-
-```swift
-// Initialize Amplitude
-analytics.AmplitudeAnalyticsHelper().initialize(apiKey: "YOUR_AMPLITUDE_API_KEY")
-```
+1. **AnalyticsTracker Interface**: The core interface that defines the common operations for analytics tracking.
+2. **AmplitudeAnalytics Interface**: Extends AnalyticsTracker and defines the operations specific to Amplitude.
+3. **AnalyticsFacade**: A facade class that implements the AnalyticsTracker interface and delegates to registered analytics trackers.
+4. **Platform-specific Implementations**:
+   - **AmplitudeAnalyticsAndroid**: Android implementation of AmplitudeAnalytics.
+   - **AmplitudeAnalyticsIOS**: iOS implementation of AmplitudeAnalytics.
+   - **FirebaseAnalyticsImpl**: Android implementation of AmplitudeAnalytics for Firebase Analytics.
 
 ## Usage
 
-### Tracking Events
+### Initialization
 
-To track an event:
+Initialize the analytics facade in your application's initialization code using Koin:
 
 ```kotlin
+// In your Koin module
+val analyticsModule = module {
+    // Register AnalyticsFacade as a singleton
+    single<AnalyticsTracker> { AnalyticsFacade() }
+}
+
+val analyticsModuleAndroid = module {
+    // Register platform-specific trackers
+    factory(named("amplitude")) { AmplitudeAnalyticsAndroid(androidContext()) }
+    factory(named("firebase")) { FirebaseAnalyticsImpl(androidContext()) }
+
+    // Register trackers with the AnalyticsFacade
+    factory {
+        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
+        val amplitudeTracker = get<AmplitudeAnalytics>(named("amplitude"))
+        val firebaseTracker = get<AmplitudeAnalytics>(named("firebase"))
+
+        analyticsFacade.registerTracker(amplitudeTracker)
+        analyticsFacade.registerTracker(firebaseTracker)
+
+        analyticsFacade
+    }
+}
+
+// In your Application class
+startKoin {
+    androidContext(this@MainApplication)
+    modules(analyticsModule, analyticsModuleAndroid)
+}
+
+// Initialize the Analytics Facade with your API key
+val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
+analyticsFacade.initialize("YOUR_API_KEY")
+```
+
+### Tracking Events
+
+Track events using the AnalyticsTracker interface:
+
+```kotlin
+// Get the AnalyticsTracker from Koin
+val analytics: AnalyticsTracker = get()
+
 // Track a simple event
-AmplitudeAnalyticsHelper.logEvent("Button Clicked")
+analytics.logEvent("button_clicked")
 
 // Track an event with properties
-AmplitudeAnalyticsHelper.logEvent("Purchase Completed", mapOf(
+analytics.logEvent("purchase_completed", mapOf(
     "product_id" to "123",
     "price" to 9.99,
     "currency" to "USD"
 ))
 ```
 
-### Setting User ID
+### User Identification
 
-To set the user ID:
-
-```kotlin
-AmplitudeAnalyticsHelper.setUserId("user123")
-```
-
-### Setting User Properties
-
-To set user properties:
+Set user ID and properties:
 
 ```kotlin
-AmplitudeAnalyticsHelper.setUserProperties(mapOf(
+// Get the AnalyticsTracker from Koin
+val analytics: AnalyticsTracker = get()
+
+// Set user ID
+analytics.setUserId("user123")
+
+// Set user properties
+analytics.setUserProperties(mapOf(
     "name" to "John Doe",
-    "email" to "john.doe@example.com",
-    "plan" to "premium"
+    "email" to "john@example.com",
+    "premium" to true
 ))
 ```
 
-### Flushing Events
+### Adding a New Analytics System
 
-To flush events to the server immediately:
+To add a new analytics system:
+
+1. Create a new class that implements the AnalyticsTracker interface.
+2. Register your implementation in your Koin module:
 
 ```kotlin
-AmplitudeAnalyticsHelper.flush()
+// In your Koin module
+val yourAnalyticsModule = module {
+    // Register your analytics implementation
+    factory(named("your_analytics")) { YourAnalyticsImpl(androidContext()) }
+
+    // Register your tracker with the AnalyticsFacade
+    factory {
+        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
+        val yourTracker = get<AnalyticsTracker>(named("your_analytics"))
+
+        analyticsFacade.registerTracker(yourTracker)
+
+        analyticsFacade
+    }
+}
+
+// Add your module to Koin
+startKoin {
+    modules(analyticsModule, analyticsModuleAndroid, yourAnalyticsModule)
+}
 ```
 
-## Implementation Details
+## Benefits
 
-The adapter uses a common interface `AmplitudeAnalytics` that is implemented for each platform:
-
-- `AmplitudeAnalyticsAndroid` for Android
-- `AmplitudeAnalyticsIOS` for iOS
-
-The `AmplitudeAnalyticsHelper` provides a convenient way to access the adapter from shared code.
+- **Single API**: Use a single API to track events to multiple analytics systems.
+- **Scalable**: Easily add or remove analytics systems without changing your tracking code.
+- **Error Handling**: Built-in error handling ensures that failures in one analytics system don't affect others.
+- **Cross-Platform**: Works on both Android and iOS platforms.

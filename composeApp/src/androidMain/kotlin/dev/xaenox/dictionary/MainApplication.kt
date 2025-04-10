@@ -1,8 +1,11 @@
 package dev.xaenox.dictionary
 
 import android.app.Application
-import analytics.AmplitudeAnalyticsFactory
-import analytics.AmplitudeAnalyticsHelper
+import analytics.AnalyticsFacade
+import analytics.AnalyticsTracker
+import analytics.analyticsModule
+import analytics.analyticsModuleAndroid
+import dev.xaenox.dictionary.BuildConfig
 import androidModule
 import auth.GoogleAuthUiProvider
 import com.russhwolf.settings.Settings
@@ -56,12 +59,14 @@ class MainApplication : Application() {
         startKoin {
             androidContext(this@MainApplication)
             androidLogger()
-            modules(appKoinModule, androidModule, notificationModule)
+            modules(appKoinModule, androidModule, notificationModule, analyticsModule, analyticsModuleAndroid)
         }
 
-        // Initialize Amplitude
-        AmplitudeAnalyticsFactory.init(this)
-        AmplitudeAnalyticsHelper.initialize("YOUR_AMPLITUDE_API_KEY") // Replace with your actual API key
+        val apiKey = BuildConfig.AMPLITUDE_API_KEY
+        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
+        analyticsFacade.initialize(apiKey)
+
+        get<AnalyticsTracker>()
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             initializeSubscriptions()

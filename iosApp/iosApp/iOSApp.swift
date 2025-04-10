@@ -8,8 +8,6 @@ struct iOSApp: App {
     init() {
         FirebaseApp.configure()
 
-        // Initialize Amplitude
-        analytics.AmplitudeAnalyticsHelper().initialize(apiKey: "YOUR_AMPLITUDE_API_KEY") // Replace with your actual API key
     }
 
 	var body: some Scene {
