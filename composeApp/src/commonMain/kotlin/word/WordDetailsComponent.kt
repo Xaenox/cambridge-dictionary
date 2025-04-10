@@ -1,6 +1,8 @@
 package word
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -49,6 +51,7 @@ class DefaultWordDetailsComponent(
     private val mediaController: MediaController,
     private val subscriptionManager: SubscriptionManager,
     private val errorHandler: ErrorHandler,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
 
@@ -77,6 +80,8 @@ class DefaultWordDetailsComponent(
         componentScope.safeLaunch(Dispatchers.IO) {
             mediaController.stopSound()
             mediaController.playSound(wordDetails.value.pronounceURI)
+            // Track pronunciation played event
+            AnalyticsEvents.trackPronunciationPlayed(analytics, word)
         }
     }
 
@@ -87,6 +92,10 @@ class DefaultWordDetailsComponent(
                 wordDetails.value.type,
                 wordDetails.value.pronounceURI
             )
+            // Track favorite added event
+            AnalyticsEvents.trackFavoriteAdded(analytics, word)
+            // Update has_favorites user property
+            AnalyticsEvents.setHasFavorites(analytics, true)
             updateWord()
         }
     }
@@ -94,6 +103,11 @@ class DefaultWordDetailsComponent(
     override fun onRemoveFromFavoriteClicked() {
         componentScope.safeLaunch {
             dictionaryRepository.removeFromFavorite(word)
+            // Track favorite removed event
+            AnalyticsEvents.trackFavoriteRemoved(analytics, word)
+            // Check if there are any favorites left and update user property
+            val hasFavorites = dictionaryRepository.getFavorites().isNotEmpty()
+            AnalyticsEvents.setHasFavorites(analytics, hasFavorites)
             updateWord()
         }
     }

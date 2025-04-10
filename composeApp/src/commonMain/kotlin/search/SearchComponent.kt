@@ -1,6 +1,8 @@
 package search
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -43,6 +45,8 @@ class DefaultSearchComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val mediaController: MediaController,
     private val errorHandler: ErrorHandler,
+    private val analytics: AnalyticsTracker,
+    private val searchPreferences: SearchPreferences,
     private val onOutput: OnOutput<SearchComponent.Output>
 ) : ComponentContext by componentContext, SearchComponent {
     override val searchQuery: MutableValue<String> = MutableValue("")
@@ -69,6 +73,14 @@ class DefaultSearchComponent(
             search(searchQuery.value).let {
                 searchResults.value = it
                 isLoading.value = false
+
+                // Track search event
+                val resultFound = it.list.isNotEmpty()
+                AnalyticsEvents.trackWordSearched(analytics, query, resultFound)
+
+                // Update search count and user property
+                val newCount = searchPreferences.incrementSearchCount()
+                AnalyticsEvents.setWordsSearchedCount(analytics, newCount)
             }
         }
     }

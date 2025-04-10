@@ -34,6 +34,7 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         subscriptionManager = get(),
         errorHandler = get(),
+        analytics = get(),
         onOutput = onOutput
     )
 
@@ -56,6 +57,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         mediaController = get(),
+        analytics = get(),
         onOutput = onOutput
     )
 
@@ -67,6 +69,8 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         mediaController = get(),
         errorHandler = get(),
+        analytics = get(),
+        searchPreferences = get(),
         onOutput = onOutput
     )
 
@@ -81,6 +85,7 @@ class ComponentFactory : KoinComponent {
         mediaController = get(),
         subscriptionManager = get(),
         errorHandler = get(),
+        analytics = get(),
         onOutput = onOutput
     )
 

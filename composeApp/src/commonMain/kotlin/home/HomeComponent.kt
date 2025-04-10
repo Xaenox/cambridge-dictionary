@@ -1,6 +1,8 @@
 package home
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -37,9 +39,10 @@ class DefaultHomeComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val subscriptionManager: SubscriptionManager,
     private val errorHandler: ErrorHandler,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<HomeComponent.Output>
 ) : HomeComponent, ComponentContext by componentContext {
-    
+
     fun onPremiumFeatureClicked() {
         if (!subscriptionManager.isPremiumUser()) {
             onOutput(HomeComponent.Output.ShowPaywall)
@@ -57,6 +60,8 @@ class DefaultHomeComponent(
     }
 
     override fun openWordDetails(word: String) {
+        // Track word opened from history list
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
         onOutput(HomeComponent.Output.WordDetails(word))
     }
 
@@ -64,6 +69,8 @@ class DefaultHomeComponent(
         lifecycle.doOnCreate {
             componentScope.safeLaunch(errorHandler = errorHandler) {
                 wordOfTheDay.value = dictionaryRepository.getWordOfTheDay()
+                // Track random word viewed event
+                AnalyticsEvents.trackRandomWordViewed(analytics, wordOfTheDay.value.word)
                 dailyQuiz.value = dictionaryRepository.getDailyQuiz()
             }
         }

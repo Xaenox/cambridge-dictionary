@@ -1,6 +1,8 @@
 package favorites
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -39,6 +41,7 @@ class DefaultFavoritesComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
     private val mediaController: MediaController,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<FavoritesComponent.Output>
 ) : FavoritesComponent, ComponentContext by componentContext {
     override val favoritesWord: MutableValue<FavoritesList> = MutableValue(FavoritesList.empty())
@@ -46,6 +49,11 @@ class DefaultFavoritesComponent(
     override fun onSwipeLeft(word: String) {
         componentScope.safeLaunch {
             dictionaryRepository.removeFromFavorite(word)
+            // Track favorite removed event
+            AnalyticsEvents.trackFavoriteRemoved(analytics, word)
+            // Check if there are any favorites left and update user property
+            val hasFavorites = dictionaryRepository.getFavorites().isNotEmpty()
+            AnalyticsEvents.setHasFavorites(analytics, hasFavorites)
             updateWordList()
         }
     }
@@ -62,6 +70,8 @@ class DefaultFavoritesComponent(
     }
 
     override fun onWordClicked(word: String) {
+        // Track word opened from favorites list
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "favorites")
         onOutput(FavoritesComponent.Output.OnWordClicked(word))
     }
 

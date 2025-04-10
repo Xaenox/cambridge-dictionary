@@ -29,6 +29,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import purchases.SubscriptionManager
+import search.SearchPreferences
 import settings.NotificationPreferences
 import utils.appKoinModule
 import utils.safeLaunch
@@ -45,6 +46,7 @@ class MainApplication : Application() {
                 SharedPreferencesSettings(getSharedPreferences("app_prefs", MODE_PRIVATE))
             }
             single { NotificationPreferences(get()) }
+            single { SearchPreferences(get()) }
             single { ActivityProvider(applicationScope) }
             factory { FirebaseAuthDataSource(get()) }
             factory { GoogleAuthUiProvider(get(), get(), get()) }
