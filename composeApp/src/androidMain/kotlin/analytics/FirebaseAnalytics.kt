@@ -2,9 +2,9 @@ package analytics
 
 import android.content.Context
 import android.util.Log
+import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
-import com.google.firebase.analytics.ktx.logEvent
 import com.google.firebase.ktx.Firebase
 import io.github.aakira.napier.Napier
 
@@ -29,7 +29,7 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
 
     override fun logEvent(eventName: String) {
         try {
-            firebaseAnalytics?.logEvent(eventName) {}
+            firebaseAnalytics?.logEvent(eventName, null)
             Log.d(TAG, "Event logged: $eventName")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to log event: $eventName, error: ${e.message}", e)
@@ -38,27 +38,32 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
 
     override fun logEvent(eventName: String, properties: Map<String, Any>) {
         try {
-            firebaseAnalytics?.logEvent(eventName) {
-                properties.forEach { (key, value) ->
-                    when (value) {
-                        is String -> param(key, value)
-                        is Int -> param(key, value.toLong())
-                        is Long -> param(key, value)
-                        is Double -> param(key, value)
-                        is Float -> param(key, value.toDouble())
-                        is Boolean -> {
-                            // Firebase Analytics doesn't support Boolean parameters directly
-                            // Convert to String
-                            param(key, value.toString())
-                        }
-                        else -> param(key, value.toString())
-                    }
-                }
-            }
+            val bundle = createBundle(properties)
+            firebaseAnalytics?.logEvent(eventName, bundle)
             Log.d(TAG, "Event logged: $eventName, Properties: $properties")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to log event: $eventName with properties, error: ${e.message}", e)
         }
+    }
+
+    private fun createBundle(properties: Map<String, Any>): Bundle {
+        val bundle = Bundle()
+        properties.forEach { (key, value) ->
+            when (value) {
+                is String -> bundle.putString(key, value)
+                is Int -> bundle.putLong(key, value.toLong())
+                is Long -> bundle.putLong(key, value)
+                is Double -> bundle.putDouble(key, value)
+                is Float -> bundle.putDouble(key, value.toDouble())
+                is Boolean -> {
+                    // Firebase Analytics doesn't support Boolean parameters directly
+                    // Convert to String
+                    bundle.putString(key, value.toString())
+                }
+                else -> bundle.putString(key, value.toString())
+            }
+        }
+        return bundle
     }
 
     override fun setUserId(userId: String?) {
