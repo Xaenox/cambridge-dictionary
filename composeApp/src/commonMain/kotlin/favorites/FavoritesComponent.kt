@@ -60,6 +60,7 @@ class DefaultFavoritesComponent(
 
     override fun onPronounceClicked(word: Favorites) {
         componentScope.safeLaunch {
+            AnalyticsEvents.trackPronunciationPlayed(analytics, word.word)
             mediaController.stopSound()
             mediaController.playSound(word.pronounceURI)
         }
