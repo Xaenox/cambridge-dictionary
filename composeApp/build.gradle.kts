@@ -76,6 +76,7 @@ kotlin {
             implementation(libs.googleid)
             implementation(libs.firebase.bom)
             implementation(libs.firebase.messaging)
+            implementation(libs.firebase.config)
             implementation(libs.amplitude.android)
         }
         commonMain.dependencies {

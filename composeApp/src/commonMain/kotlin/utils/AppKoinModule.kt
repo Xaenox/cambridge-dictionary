@@ -11,6 +11,7 @@ import purchases.PurchasesRepository
 import purchases.PurchasesRepositoryImpl
 import purchases.RevenueCatRepository
 import purchases.SubscriptionManager
+import remoteconfig.remoteConfigModule
 import settings.DefaultSettingsRepository
 import settings.SettingsRepository
 import storage.CacheStorage
@@ -21,6 +22,7 @@ val appKoinModule = module {
     includes(platformModule)
     includes(errorModule())
     includes(messageModule())
+    includes(remoteConfigModule)
     single {
         LocalStorage(
             get(qualifier = PreferencesDataStoreQualifier),
