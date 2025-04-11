@@ -223,11 +223,11 @@ class DefaultRootComponent(
 
     private fun onSettingsOutput(output: SettingsComponent.Output) {
         when (output) {
-            SettingsComponent.Output.NavigateToManageAccount -> navigation.push(Config.ManageAccount)
-            SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.push(Config.Paywall)
-            SettingsComponent.Output.NavigateToNotifications -> navigation.push(Config.Notifications)
-            SettingsComponent.Output.OnAuthClicked -> navigation.push(Config.Auth)
-            SettingsComponent.Output.OnNotificationClicked -> navigation.push(Config.Notifications)
+            SettingsComponent.Output.NavigateToManageAccount -> navigation.pushToFront(Config.ManageAccount)
+            SettingsComponent.Output.OnUpgradeToPremiumClicked -> navigation.pushToFront(Config.Paywall)
+            SettingsComponent.Output.NavigateToNotifications -> navigation.pushToFront(Config.Notifications)
+            SettingsComponent.Output.OnAuthClicked -> navigation.pushToFront(Config.Auth)
+            SettingsComponent.Output.OnNotificationClicked -> navigation.pushToFront(Config.Notifications)
         }
     }
 
@@ -235,7 +235,7 @@ class DefaultRootComponent(
         when (output) {
             HomeComponent.Output.Search -> navigation.pushToFront(Config.Search)
             is HomeComponent.Output.WordDetails -> navigation.pushToFront(Config.WordDetails(output.word))
-            HomeComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
+            HomeComponent.Output.ShowPaywall -> navigation.pushToFront(Config.Paywall)
         }
     }
 
@@ -275,7 +275,7 @@ class DefaultRootComponent(
                 )
             )
 
-            WordDetailsComponent.Output.ShowPaywall -> navigation.push(Config.Paywall)
+            WordDetailsComponent.Output.ShowPaywall -> navigation.pushToFront(Config.Paywall)
         }
     }
 

@@ -17,6 +17,7 @@ import root.DefaultRootComponent
 import utils.Logger
 import utils.safeLaunch
 import kotlin.coroutines.suspendCoroutine
+import kotlin.math.max
 
 class MainActivity : ComponentActivity(), KoinComponent {
     private val activityProvider: ActivityProvider by inject()
@@ -60,6 +61,9 @@ class ActivityProvider(private val scope: CoroutineScope) {
     var currentActivity: MainActivity? = null
         private set
 
+    var attempts = 0
+    private val maxAttempts = 100
+
     fun setMainActivity(mainActivity: MainActivity?) {
         Logger.d("Setting main activity to $mainActivity", "ActivityProvider")
         currentActivity = mainActivity
@@ -69,9 +73,9 @@ class ActivityProvider(private val scope: CoroutineScope) {
         return suspendCoroutine { continuation ->
             var activity: MainActivity? = currentActivity
             scope.launch {
-                while (currentActivity == null && isActive) {
-                    Logger.d("Waiting for main activity", "ActivityProvider")
+                while (isActive && attempts < maxAttempts && activity == null) {                    Logger.d("Waiting for main activity", "ActivityProvider")
                     delay(100)
+                    attempts++
                     activity = currentActivity
                 }
 

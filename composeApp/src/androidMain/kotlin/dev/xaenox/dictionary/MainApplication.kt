@@ -36,7 +36,7 @@ import utils.safeLaunch
 import utils.toStateFlow
 
 class MainApplication : Application() {
-    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val notificationModule by lazy {
         module {
             single<NotificationPermissionHandler> { NotificationPermissionHandlerImpl(get()) }

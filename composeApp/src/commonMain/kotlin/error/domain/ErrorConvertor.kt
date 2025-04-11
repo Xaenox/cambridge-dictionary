@@ -8,7 +8,7 @@ open class ErrorConvertor {
         return when (t) {
             is ApplicationError -> t
             is ErrorException -> ApiError(t.customErrorMessage, t.cause)
-            else -> ApplicationError("Default error", t.cause)
+            else -> ApplicationError(t.message ?: "Default Error", t.cause)
         }
     }
 }
