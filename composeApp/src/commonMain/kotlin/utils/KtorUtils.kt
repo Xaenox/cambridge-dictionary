@@ -64,11 +64,11 @@ fun getHttpClient() = HttpClient {
 
 @Serializable
 data class ErrorResponse(
-    val code: String,
+    val code: String = "999",
     val message: String
 )
 
 class ErrorException(
     val code: String,
     val customErrorMessage: String
-) : Throwable(message = customErrorMessage)
+) : Exception(customErrorMessage)

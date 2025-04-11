@@ -1,7 +1,9 @@
 import favorites.Favorites
+import favorites.Favorites.Companion.toWordDetails
 import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
+import io.github.aakira.napier.Napier
 import search.Filter
 import search.SearchResultList
 import search.api.convertToSearchResults
@@ -75,6 +77,12 @@ class DictionaryRepository(
 
     suspend fun removeFromFavorite(word: String) {
         localStorage.removeFromFavorites(word)
+    }
+
+    suspend fun getFavoriteWordDetails(word: String): WordDetails? {
+        val favorite = localStorage.getFavoriteByWord(word)
+            ?: throw IllegalStateException("Word $word not found in favorites")
+        return toWordDetails(favorite)
     }
 
     // Combine data from remote and from local storage with caching

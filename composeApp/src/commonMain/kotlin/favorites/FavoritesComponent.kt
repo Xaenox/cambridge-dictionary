@@ -31,7 +31,7 @@ interface FavoritesComponent {
     sealed interface Output {
         data object OnSearchClicked : Output
 
-        data class OnWordClicked(val word: String) : Output
+        data class OnWordClicked(val word: String, val fromLocal: Boolean = false) : Output
 
         data object OnBackPressed : Output
     }
@@ -73,7 +73,7 @@ class DefaultFavoritesComponent(
     override fun onWordClicked(word: String) {
         // Track word opened from favorites list
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "favorites")
-        onOutput(FavoritesComponent.Output.OnWordClicked(word))
+        onOutput(FavoritesComponent.Output.OnWordClicked(word ,true))
     }
 
     override fun onBackPressed() {
@@ -91,5 +91,4 @@ class DefaultFavoritesComponent(
     private suspend fun updateWordList() {
         favoritesWord.value = dictionaryRepository.getFavorites().toFavoritesList()
     }
-
 }

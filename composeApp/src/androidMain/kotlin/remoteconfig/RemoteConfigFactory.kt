@@ -9,6 +9,7 @@ import org.koin.core.component.inject
  */
 actual object RemoteConfigFactory : KoinComponent {
     private val context: Context by inject()
+    @get:JvmName("getMRemoteConfig")
     private val remoteConfig: RemoteConfig by lazy { FirebaseRemoteConfigImpl(context) }
 
     /**

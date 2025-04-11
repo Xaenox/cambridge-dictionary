@@ -162,6 +162,7 @@ class DefaultRootComponent(
             componentFactory.createWordDetailsComponent(
                 componentContext = componentContext,
                 word = config.word,
+                fromLocal = config.fromLocal,
                 onOutput = ::onWordDetailsOutput
             )
         )
@@ -235,7 +236,7 @@ class DefaultRootComponent(
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {
         when (output) {
             FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
-            is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(Config.WordDetails(output.word))
+            is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(Config.WordDetails(output.word, output.fromLocal))
             FavoritesComponent.Output.OnBackPressed -> navigation.pop()
         }
     }
@@ -295,7 +296,7 @@ class DefaultRootComponent(
         data object Search : Config()
 
         @Serializable
-        data class WordDetails(val word: String) : Config()
+        data class WordDetails(val word: String, val fromLocal: Boolean = false) : Config()
 
         @Serializable
         data object Auth : Config()

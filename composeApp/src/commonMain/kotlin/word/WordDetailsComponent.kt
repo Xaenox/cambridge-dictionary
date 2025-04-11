@@ -7,6 +7,8 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import error.domain.ErrorHandler
+import io.github.aakira.napier.Napier
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import purchases.SubscriptionManager
@@ -48,6 +50,7 @@ class DefaultWordDetailsComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
     private val word: String,
+    private val fromLocal: Boolean,
     private val mediaController: MediaController,
     private val subscriptionManager: SubscriptionManager,
     private val errorHandler: ErrorHandler,
@@ -59,7 +62,6 @@ class DefaultWordDetailsComponent(
         if (!subscriptionManager.isPremiumUser()) {
             onOutput(WordDetailsComponent.Output.ShowPaywall)
         }
-        // else handle premium feature
     }
 
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.base(word))
@@ -113,14 +115,40 @@ class DefaultWordDetailsComponent(
     }
 
     init {
-        componentScope.safeLaunch(errorHandler = errorHandler) {
+        componentScope.safeLaunch(errorHandler = errorHandler, finally = { isLoading.value = false }) {
             updateWord()
         }
     }
 
     private suspend fun updateWord() {
         isLoading.value = true
-        wordDetails.value = dictionaryRepository.getWordDetails(word)
+        tryLoadWordDetails()
         isLoading.value = false
+    }
+
+    private suspend fun DefaultWordDetailsComponent.tryLoadWordDetails() {
+        try {
+            wordDetails.value = dictionaryRepository.getWordDetails(word)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Napier.e { "Error getting word details: ${e.message}" }
+            AnalyticsEvents.trackWordSearched(analytics, word, false)
+//            tryToLoadFromFavorites()
+        }
+    }
+
+    private suspend fun DefaultWordDetailsComponent.tryToLoadFromFavorites() {
+        if (subscriptionManager.isPremiumUser() && fromLocal) {
+            Napier.d { "Trying to load word details from favorites" }
+            val favoriteWordDetails = dictionaryRepository.getFavoriteWordDetails(word)
+            if (favoriteWordDetails != null) {
+                wordDetails.value = favoriteWordDetails
+            } else {
+                Napier.w { "Favorite word details not found" }
+            }
+        } else {
+            onPremiumFeatureClicked()
+        }
     }
 }

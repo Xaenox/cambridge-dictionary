@@ -77,11 +77,13 @@ class ComponentFactory : KoinComponent {
     fun createWordDetailsComponent(
         componentContext: ComponentContext,
         word: String,
+        fromLocal: Boolean = false,
         onOutput: OnOutput<WordDetailsComponent.Output>
     ): WordDetailsComponent = DefaultWordDetailsComponent(
         componentContext = componentContext,
         dictionaryRepository = get(),
         word = word,
+        fromLocal = fromLocal,
         mediaController = get(),
         subscriptionManager = get(),
         errorHandler = get(),
