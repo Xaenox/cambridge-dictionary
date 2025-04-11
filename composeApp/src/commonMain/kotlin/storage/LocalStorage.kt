@@ -75,6 +75,15 @@ class LocalStorage(
         } ?: emptyList()
     }
 
+    suspend fun getFavoriteByWord(word: String): Favorites? {
+        val wordKey = stringPreferencesKey(word)
+        return preferencesDataStore.data.first().let { preferences ->
+            preferences[wordKey]?.takeIf { it.isNotEmpty() }?.let { encodedString ->
+                Json.decodeFromString<Favorites>(encodedString)
+            }
+        }
+    }
+
     suspend fun storeCacheData(key: String, data: String) {
         cachesDataStore.edit { preferences ->
             preferences[stringPreferencesKey(key)] = data

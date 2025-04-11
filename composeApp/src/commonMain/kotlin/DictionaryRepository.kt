@@ -67,7 +67,10 @@ class DictionaryRepository(
     }
 
     suspend fun addToFavorite(word: String, type: String, pronounceURI: String) {
-        localStorage.addToFavorites(Favorites(word, type, pronounceURI))
+        // Get full word details first
+        val wordDetails = getWordDetails(word)
+        // Convert to Favorites and store
+        localStorage.addToFavorites(Favorites.fromWordDetails(wordDetails))
     }
 
     suspend fun removeFromFavorite(word: String) {
@@ -76,7 +79,7 @@ class DictionaryRepository(
 
     // Combine data from remote and from local storage with caching
     suspend fun getWordDetails(word: String): WordDetails {
-        // Try to get from cache first
+        // Try to get from cache
         cacheStorage.getCachedWordDetails(word)?.let {
             return it.convertToWordDetails(localStorage.checkIsInFavorites(word))
         }
