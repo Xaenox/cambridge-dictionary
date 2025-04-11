@@ -3,7 +3,9 @@ package analytics
 import android.content.Context
 import android.util.Log
 import com.amplitude.android.Amplitude
+import com.amplitude.android.AutocaptureOption
 import com.amplitude.android.Configuration
+import com.amplitude.android.DefaultTrackingOptions
 import io.github.aakira.napier.Napier
 
 /**
@@ -17,7 +19,12 @@ class AmplitudeAnalyticsAndroid(private val context: Context) : AmplitudeAnalyti
         try {
             val configuration = Configuration(
                 apiKey = apiKey,
-                context = context
+                context = context,
+                autocapture = setOf(
+                    AutocaptureOption.SCREEN_VIEWS,
+                    AutocaptureOption.APP_LIFECYCLES,
+                    AutocaptureOption.SESSIONS,
+                    )
             )
 
             amplitude = Amplitude(configuration)
