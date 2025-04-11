@@ -3,15 +3,10 @@ package root
 import auth.AuthComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.bringToFront
-import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.push
-import com.arkivanov.decompose.router.stack.pushToFront
+import com.arkivanov.decompose.router.stack.*
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.decompose.value.update
 import favorites.FavoritesComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
@@ -41,12 +36,24 @@ interface RootComponent {
 
     fun onChildComponentChanged(child: Child)
 
-    sealed class Child {
-        data class Home(val component: HomeComponent) : Child()
+    sealed class Child(val bottomBarName: String? = null) {
+        data class Home(val component: HomeComponent) : Child(TAG) {
+            companion object {
+                const val TAG = "Home"
+            }
+        }
 
-        data class Favorites(val component: FavoritesComponent) : Child()
+        data class Favorites(val component: FavoritesComponent) : Child(TAG) {
+            companion object {
+                const val TAG = "Favorites"
+            }
+        }
 
-        data class Settings(val component: SettingsComponent) : Child()
+        data class Settings(val component: SettingsComponent) : Child(TAG) {
+            companion object {
+                const val TAG = "Settings"
+            }
+        }
 
         data class Search(val component: SearchComponent) : Child()
 
@@ -78,9 +85,9 @@ class DefaultRootComponent(
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
             listOf(
-                BottomBarElement("Home", ::openHome, true),
-                BottomBarElement("Favorites", ::openFavorites, false),
-                BottomBarElement("Settings", ::openSettings, false),
+                BottomBarElement(RootComponent.Child.Home.TAG, ::openHome, true),
+                BottomBarElement(RootComponent.Child.Favorites.TAG, ::openFavorites, false),
+                BottomBarElement(RootComponent.Child.Settings.TAG, ::openSettings, false),
             ),
             true
         )
@@ -96,24 +103,21 @@ class DefaultRootComponent(
 
     override fun openHome() {
         navigation.bringToFront(Config.Home)
-        onBottomBarElementSelected("Home")
+        onBottomBarElementSelected(RootComponent.Child.Home.TAG)
     }
 
     override fun openFavorites() {
         navigation.bringToFront(Config.Favorites)
-        onBottomBarElementSelected("Favorites")
+        onBottomBarElementSelected(RootComponent.Child.Favorites.TAG)
     }
 
     override fun openSettings() {
         navigation.bringToFront(Config.Settings)
-        onBottomBarElementSelected("Settings")
+        onBottomBarElementSelected(RootComponent.Child.Settings.TAG)
     }
 
     private fun onBottomBarElementSelected(name: String) {
-        val updatedBottomElements = mutableListOf<BottomBarElement>()
-        rootState.value.bottomElements.forEach {
-            updatedBottomElements.add(it.copy(isSelected = it.name == name))
-        }
+        val updatedBottomElements = updateBottomBarSelectedElement(name)
 
         rootState.value = RootComponent.RootState(
             bottomElements = updatedBottomElements,
@@ -121,10 +125,24 @@ class DefaultRootComponent(
         )
     }
 
-    override fun onChildComponentChanged(child: RootComponent.Child) {
-        rootState.value =
-            rootState.value.copy(isBottomBarEnabled = child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings || child is RootComponent.Child.Search)
+    private fun updateBottomBarSelectedElement(name: String): MutableList<BottomBarElement> {
+        val updatedBottomElements = mutableListOf<BottomBarElement>()
+        rootState.value.bottomElements.forEach {
+            updatedBottomElements.add(it.copy(isSelected = it.name == name))
+        }
+        return updatedBottomElements
     }
+
+    override fun onChildComponentChanged(child: RootComponent.Child) {
+        val bottomBarName = child.bottomBarName ?: return
+        val elements = updateBottomBarSelectedElement(bottomBarName)
+        rootState.update {
+            it.copy(isBottomBarEnabled = shouldShowBottomBarForChild(child), bottomElements = elements)
+        }
+    }
+
+    private fun shouldShowBottomBarForChild(child: RootComponent.Child): Boolean =
+        child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings || child is RootComponent.Child.Search
 
     private fun createChild(
         config: Config,
@@ -236,7 +254,13 @@ class DefaultRootComponent(
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {
         when (output) {
             FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
-            is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(Config.WordDetails(output.word, output.fromLocal))
+            is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(
+                Config.WordDetails(
+                    output.word,
+                    output.fromLocal
+                )
+            )
+
             FavoritesComponent.Output.OnBackPressed -> navigation.pop()
         }
     }
