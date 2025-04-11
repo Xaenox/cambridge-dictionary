@@ -1,7 +1,9 @@
 package utils
 
+import analytics.DeviceIdProvider
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 actual val platformModule = module {
@@ -13,4 +15,7 @@ actual val platformModule = module {
             )
         )
     }
+
+    // Register DeviceIdProvider for Android
+    single { DeviceIdProvider(androidContext()) }
 }

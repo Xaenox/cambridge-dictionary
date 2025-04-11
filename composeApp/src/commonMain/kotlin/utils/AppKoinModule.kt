@@ -1,6 +1,7 @@
 package utils
 
 import DictionaryRepository
+import analytics.AnonymousIdManager
 import auth.AuthRepository
 import error.di.errorModule
 import io.ktor.client.HttpClient
@@ -35,7 +36,8 @@ val appKoinModule = module {
     single { DictionaryRepository(get(), get(), get()) }
     single { ComponentFactory() }
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
-    single { AuthRepository(get(), get(), get(), get()) }
+    single { AnonymousIdManager(get(), get()) }
+    single { AuthRepository(get(), get(), get(), get(), get(), get()) }
 
     // Subscription related dependencies
     single<PurchasesRepository> { PurchasesRepositoryImpl() } binds arrayOf(
