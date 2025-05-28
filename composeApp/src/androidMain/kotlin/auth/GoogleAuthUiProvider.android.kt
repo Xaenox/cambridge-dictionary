@@ -68,7 +68,7 @@ actual class GoogleAuthUiProvider(
     private fun getGoogleIdOption(serverClientId: String): GetGoogleIdOption {
         return GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
-            .setAutoSelectEnabled(true)
+            .setAutoSelectEnabled(false)
             .setServerClientId(serverClientId)
             .build()
     }

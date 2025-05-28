@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "1044255754393",
     "project_id": "cambridge-dictionary-ba0a2",
-    "storage_bucket": "cambridge-dictionary-ba0a2.appspot.com"
+    "storage_bucket": "cambridge-dictionary-ba0a2.firebasestorage.app"
   },
   "client": [
     {
@@ -13,6 +13,38 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "1044255754393-ac2t91fj06tcs0t9fbh2gso04d35p3g4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.xaenox.dictionary",
+            "certificate_hash": "98171bc60d62df9465c1ff20e9c1f725e867c1a7"
+          }
+        },
+        {
+          "client_id": "1044255754393-d5uqtd4h1pmtqjfd3v4pihnr7nk0l6fn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.xaenox.dictionary",
+            "certificate_hash": "f31b67628adae81da4ad12522d5d8470b4d7ab23"
+          }
+        },
+        {
+          "client_id": "1044255754393-fs1lu05qdceipkommh7qodu71o2u23j9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.xaenox.dictionary",
+            "certificate_hash": "7c79d2bb5240ede1a31bf4a85a0177c742642aaf"
+          }
+        },
+        {
+          "client_id": "1044255754393-gbkp9jo60c2dfp95b4s72shm2m3rn394.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.xaenox.dictionary",
+            "certificate_hash": "db1650617dac76e729df8e336efd24e77a21e6a6"
+          }
+        },
         {
           "client_id": "1044255754393-qgv7bllu5tlucdoo758l4e7btekfer2o.apps.googleusercontent.com",
           "client_type": 3

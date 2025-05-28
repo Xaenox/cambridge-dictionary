@@ -2,7 +2,6 @@ package auth
 
 import analytics.AnalyticsTracker
 import analytics.AnonymousIdManager
-import error.domain.ApplicationError
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
@@ -23,13 +22,21 @@ class AuthRepository(
     private val analyticsTracker: AnalyticsTracker,
     private val anonymousIdManager: AnonymousIdManager,
 ) {
+    private val coroutineScope = CoroutineScope(Dispatchers.Main)
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
 
     init {
-        // Set anonymous ID for analytics if user is not logged in
-        if (userState.value is UserState.LoggedOut) {
-            // We can't call suspend functions from init, so we'll set the anonymous ID
-            // when the user state is observed or when explicitly needed
+        coroutineScope.launch {
+            val state = userState.value
+            when (state) {
+                is UserState.LoggedIn -> {
+                    analyticsTracker.setUserId(state.user.id)
+                }
+
+                is UserState.LoggedOut -> {
+                    analyticsTracker.setUserId(anonymousIdManager.getAnonymousId())
+                }
+            }
         }
     }
 
@@ -61,11 +68,8 @@ class AuthRepository(
         firebaseAuthDataSource.logout()
         revenueCatRepository.logout()
 
-        // When logging out, we want to track the user as anonymous
-        // First clear the authenticated user ID
         analyticsTracker.setUserId(null)
 
-        // Then update the user state, which will set an anonymous ID if needed
         updateUserState()
     }
 
@@ -102,10 +106,8 @@ class AuthRepository(
         revenueCatRepository.identify(user.id)
         updateUserToken(user.id)
 
-        // Clear anonymous ID when user logs in
         anonymousIdManager.clearAnonymousId()
 
-        // Set authenticated user ID in analytics
         analyticsTracker.setUserId(user.id)
     }
 
@@ -126,7 +128,6 @@ class AuthRepository(
     private fun updateUserState() {
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
 
-        // If user is logged out, set anonymous ID for analytics
         if (userState.value is UserState.LoggedOut) {
             setAnonymousUserId()
         }
@@ -138,7 +139,7 @@ class AuthRepository(
      */
     private fun setAnonymousUserId() {
         // We need to use a coroutine scope to call the suspend function
-        CoroutineScope(Dispatchers.Main).launch {
+        coroutineScope.launch {
             try {
                 val anonymousId = anonymousIdManager.getAnonymousId()
                 analyticsTracker.setUserId(anonymousId)
