@@ -93,9 +93,9 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         ItemWithAction("Privacy policy") {
             component.onPrivacyPolicyClicked()
         }
-        ItemWithAction("Terms of service") {
-            component.onTermsOfServiceClicked()
-        }
+//        ItemWithAction("Terms of service") {
+//            component.onTermsOfServiceClicked()
+//        }
         ItemWithAction("Help center") {
             component.onHelpCenterClicked()
         }
@@ -191,13 +191,13 @@ fun AccountContent(account: Account) {
     Column(
         Modifier.padding(vertical = 8.dp)
     ) {
-        account.avatarURL?.let {
-            SubcomposeAsyncImage(
-                modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
-                model = it,
-                contentDescription = null,
-            )
-        } // TODO: Add default avatar
+//        account.avatarURL?.let {
+//            SubcomposeAsyncImage(
+//                modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
+//                model = it,
+//                contentDescription = null,
+//            )
+//        } // TODO: Add default avatar
 
         Text(
             account.name, style = MaterialTheme.typography.bodyMedium,

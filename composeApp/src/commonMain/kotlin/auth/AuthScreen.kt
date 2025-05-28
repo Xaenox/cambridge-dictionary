@@ -132,25 +132,25 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 }
             }
 
-            AuthButton(
-                button = state.value.appleButton.copy(
-                    action = { component.onAppleAuthClicked() }
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(IconApple, contentDescription = "Apple Icon")
-                    Text(
-                        state.value.appleButton.text,
-                        color = Color.Black,
-                        fontSize = 16.sp
-                    )
-                }
-            }
+//            AuthButton(
+//                button = state.value.appleButton.copy(
+//                    action = { component.onAppleAuthClicked() }
+//                ),
+//                modifier = Modifier.fillMaxWidth(),
+//                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray)
+//            ) {
+//                Row(
+//                    horizontalArrangement = Arrangement.Center,
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    Image(IconApple, contentDescription = "Apple Icon")
+//                    Text(
+//                        state.value.appleButton.text,
+//                        color = Color.Black,
+//                        fontSize = 16.sp
+//                    )
+//                }
+//            }
 
 
             TextButton(
