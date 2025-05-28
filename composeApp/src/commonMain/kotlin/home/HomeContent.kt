@@ -55,7 +55,7 @@ fun HomeContent(
             .padding(16.dp)
     ) {
         Text(
-            text = "Cambridge Dictionary",
+            text = "English Dictionary",
             fontSize = 18.sp,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold

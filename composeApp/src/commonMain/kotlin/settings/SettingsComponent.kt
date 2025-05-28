@@ -106,7 +106,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onPrivacyPolicyClicked() {
-        platformInteractionRepository.openLink("https://dictionary.xaenox.dev/privacy-policy")
+        platformInteractionRepository.openLink("https://drive.google.com/file/d/1S8pEHdVr6gFLNUZy6fUqZCgMkCjw44qg/view?usp=sharing")
     }
 
     override fun onTermsOfServiceClicked() {
@@ -114,7 +114,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onHelpCenterClicked() {
-        platformInteractionRepository.openLink("mailto:dictionary-support@xaenox.dev?subject=Cambridge Dictionary Help")
+        platformInteractionRepository.openLink("mailto:dictionary-support@xaenox.dev?subject=Dictionary Help")
     }
 
     override fun onSignInClicked() {
