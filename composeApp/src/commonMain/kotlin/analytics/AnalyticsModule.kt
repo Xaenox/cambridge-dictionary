@@ -1,5 +1,6 @@
 package analytics
 
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 /**
@@ -7,5 +8,5 @@ import org.koin.dsl.module
  */
 val analyticsModule = module {
     // AnalyticsFacade as a singleton
-    single<AnalyticsTracker> { AnalyticsFacade() }
+    single { AnalyticsFacade() }.binds(arrayOf(AnalyticsFacade::class, AnalyticsTracker::class))
 }

@@ -5,7 +5,6 @@ import analytics.AnalyticsFacade
 import analytics.AnalyticsTracker
 import analytics.analyticsModule
 import analytics.analyticsModuleAndroid
-import dev.xaenox.dictionary.BuildConfig
 import androidModule
 import auth.GoogleAuthUiProvider
 import com.russhwolf.settings.Settings
@@ -27,6 +26,7 @@ import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import purchases.SubscriptionManager
 import search.SearchPreferences
@@ -65,10 +65,14 @@ class MainApplication : Application() {
         }
 
         val apiKey = BuildConfig.AMPLITUDE_API_KEY
-        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
-        analyticsFacade.initialize(apiKey)
+        val analyticsFacade = get<AnalyticsFacade>()
+        val firebase = get<AnalyticsTracker>(named("firebase"))
+        val amplitude = get<AnalyticsTracker>(named("amplitude"))
+        firebase.initialize("")
+        amplitude.initialize(apiKey)
+        analyticsFacade.registerTracker(firebase)
+        analyticsFacade.registerTracker(amplitude)
 
-        get<AnalyticsTracker>()
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             initializeSubscriptions()

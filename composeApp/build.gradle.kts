@@ -72,6 +72,7 @@ kotlin {
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             implementation(libs.play.services.auth)
+            implementation(libs.play.services.ads)
             implementation(libs.androidx.credentials)
             implementation(libs.googleid)
             implementation(libs.firebase.bom)

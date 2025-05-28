@@ -1,17 +1,17 @@
 package analytics
 
 import android.content.Context
-import android.util.Log
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 import io.github.aakira.napier.Napier
+import utils.Logger
 
 /**
  * Android implementation of AmplitudeAnalytics for Firebase Analytics.
  */
-class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
+class FirebaseAnalyticsImpl(private val context: Context) : AnalyticsTracker {
     private val TAG = "FirebaseAnalytics"
     private var firebaseAnalytics: FirebaseAnalytics? = null
 
@@ -22,17 +22,16 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
             firebaseAnalytics = Firebase.analytics
             Napier.d("Firebase Analytics initialized")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize Firebase Analytics: ${e.message}", e)
-            Napier.e("Failed to initialize Firebase Analytics: ${e.message}", e)
+            Logger.e(TAG, "Failed to initialize Firebase Analytics: ${e.message}", e)
         }
     }
 
     override fun logEvent(eventName: String) {
         try {
             firebaseAnalytics?.logEvent(eventName, null)
-            Log.d(TAG, "Event logged: $eventName")
+            Logger.d(TAG, "Event logged: $eventName")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to log event: $eventName, error: ${e.message}", e)
+            Logger.e(TAG, "Failed to log event: $eventName, error: ${e.message}", e)
         }
     }
 
@@ -40,9 +39,9 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
         try {
             val bundle = createBundle(properties)
             firebaseAnalytics?.logEvent(eventName, bundle)
-            Log.d(TAG, "Event logged: $eventName, Properties: $properties")
+            Logger.d(TAG, "Event logged: $eventName, Properties: $properties")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to log event: $eventName with properties, error: ${e.message}", e)
+            Logger.e(TAG, "Failed to log event: $eventName with properties, error: ${e.message}", e)
         }
     }
 
@@ -69,9 +68,9 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
     override fun setUserId(userId: String?) {
         try {
             firebaseAnalytics?.setUserId(userId)
-            Log.d(TAG, "User ID set: $userId")
+            Logger.d(TAG, "User ID set: $userId")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to set user ID: $userId, error: ${e.message}", e)
+            Logger.e(TAG, "Failed to set user ID: $userId, error: ${e.message}", e)
         }
     }
 
@@ -80,15 +79,15 @@ class FirebaseAnalyticsImpl(private val context: Context) : AmplitudeAnalytics {
             properties.forEach { (key, value) ->
                 firebaseAnalytics?.setUserProperty(key, value.toString())
             }
-            Log.d(TAG, "User properties set: $properties")
+            Logger.d(TAG, "User properties set: $properties")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to set user properties, error: ${e.message}", e)
+            Logger.e(TAG, "Failed to set user properties, error: ${e.message}", e)
         }
     }
 
     override fun flush() {
         // Firebase Analytics doesn't have an explicit flush method
         // Events are automatically dispatched based on Firebase's internal policy
-        Log.d(TAG, "Firebase Analytics doesn't support explicit flush")
+        Logger.d(TAG, "Firebase Analytics doesn't support explicit flush")
     }
 }

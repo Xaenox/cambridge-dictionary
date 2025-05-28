@@ -1,5 +1,5 @@
 [versions]
-amplitude-android = "1.20.5"
+amplitude-android = "1.21.0"
 amplitude-ios = "1.11.9"
 firebase-bom = "33.6.0"
 firebase-crashlytics-gradle = "3.0.2"
@@ -34,6 +34,7 @@ coroutines = "1.9.0"
 koin = "4.0.3"
 coil = "3.0.0-alpha10"
 playServicesAuth = "21.2.0"
+playServicesAdsId = "18.2.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core-ktx" }
@@ -54,6 +55,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 napier = { module = "io.github.aakira:napier", version.ref = "napier" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
+play-services-ads = { module = "com.google.android.gms: play-services-ads-identifier", version.ref = "playServicesAdsId" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

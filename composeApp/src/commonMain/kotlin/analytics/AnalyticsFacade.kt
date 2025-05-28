@@ -28,13 +28,13 @@ class AnalyticsFacade : AnalyticsTracker {
     }
 
     override fun initialize(apiKey: String) {
-        analyticsTrackers.forEach { tracker ->
-            try {
-                tracker.initialize(apiKey)
-            } catch (e: Exception) {
-                Napier.e("Failed to initialize tracker: ${tracker::class.simpleName}, error: ${e.message}", e)
-            }
-        }
+//        analyticsTrackers.forEach { tracker ->
+//            try {
+//                tracker.initialize(apiKey)
+//            } catch (e: Exception) {
+//                Napier.e("Failed to initialize tracker: ${tracker::class.simpleName}, error: ${e.message}", e)
+//            }
+//        }
     }
 
     override fun logEvent(eventName: String) {
