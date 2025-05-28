@@ -38,7 +38,7 @@ val appKoinModule = module {
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single { AnonymousIdManager(get(), get()) }
     // create at start to init user auth state (maybe should move to other component)
-    single(createdAtStart = true) { AuthRepository(get(), get(), get(), get(), get(), get()) }
+    single(createdAtStart = true) { AuthRepository(get(), get(), get(), get(), get()) }
 
     // Subscription related dependencies
     single<PurchasesRepository> { PurchasesRepositoryImpl() } binds arrayOf(

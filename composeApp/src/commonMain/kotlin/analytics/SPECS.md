@@ -2,22 +2,22 @@
 
 ## Purpose
 
-Implement basic product analytics in the Cambridge Dictionary mobile application (Android) using **AnalyticsFacade**. The goal is to collect data that will help understand user behavior and prioritize further product development.
+Comprehensive analytics implementation for the Cambridge Dictionary mobile application (Android & iOS) using **AnalyticsFacade** with multiple analytics providers. The system collects user behavior data while maintaining privacy compliance and supporting cross-platform functionality.
 
 ## Requirements
 
 ### 1. Events to Track
 
-| Event Name              | Parameters                                      | When to Trigger                                                 |
-|-------------------------|--------------------------------------------------|------------------------------------------------------------------|
-| `word_searched`         | `word: String`, `result_found: Boolean`          | When a user performs a word search                              |
-| `word_opened_from_list` | `word: String`, `source: String` (`favorites` or `history`) | When a user opens a word from a saved list                      |
-| `favorite_added`        | `word: String`                                   | When a user adds a word to favorites                            |
-| `favorite_removed`      | `word: String`                                   | When a user removes a word from favorites                       |
-| `pronunciation_played`  | `word: String`                                   | When a user taps the pronunciation button                       |
-| `random_word_viewed`    | `word: String`                                   | When the "word of the day" is viewed                            |
-| `app_open`              | —                                                | Automatically tracked when the app launches                     |
-| `screen_view`           | `screen_name: String`                            | When a user opens any major screen                              |
+| Event Name              | Parameters                                                  | When to Trigger                             |
+|-------------------------|-------------------------------------------------------------|---------------------------------------------|
+| `word_searched`         | `word: String`, `result_found: Boolean`                     | When a user performs a word search          |
+| `word_opened_from_list` | `word: String`, `source: String` (`favorites` or `history`) | When a user opens a word from a saved list  |
+| `favorite_added`        | `word: String`                                              | When a user adds a word to favorites        |
+| `favorite_removed`      | `word: String`                                              | When a user removes a word from favorites   |
+| `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button   |
+| `random_word_viewed`    | `word: String`                                              | When the "word of the day" is viewed        |
+| `app_open`              | —                                                           | Automatically tracked when the app launches |
+| `screen_view`           | `screen_name: String`                                       | When a user opens any major screen          |
 
 ---
 
@@ -31,20 +31,51 @@ Implement basic product analytics in the Cambridge Dictionary mobile application
 
 ---
 
-### 3. Implementation Guidelines
+### 3. Analytics Providers
 
-- Follow `snake_case` naming conventions for all event names and parameters.
-- Avoid duplicating analytics logic across the codebase.
----
-
-### 4. Deliverables
-
-- Provide a short README or doc file explaining:
-    - Where each event is triggered in the app
-    - Any assumptions or edge cases handled
+| Platform | Provider           | Implementation Status | Features                                        |
+|----------|--------------------|-----------------------|-------------------------------------------------|
+| Android  | Amplitude          | ✅ Complete            | Privacy-compliant device ID, automatic sessions |
+| Android  | Firebase Analytics | ✅ Complete            | Google ecosystem integration                    |
+| iOS      | Amplitude          | ⚠️ Placeholder        | Logs events to console (requires SDK)           |
 
 ---
 
-### Optional
+### 4. User Identification Strategy
 
-- If time permits, track session duration or implement retention tracking via cohort analysis.
+| User State    | Identifier Type  | Format             | Management                        |
+|---------------|------------------|--------------------|-----------------------------------|
+| Authenticated | Firebase User ID | `{firebaseUserId}` | Auto-set on login                 |
+| Anonymous     | Device ID        | `{deviceId}`       | Use device id by DeviceIdProvider |
+
+**Device ID Priority (Android):**
+1. Advertising ID (user-resettable, respects opt-out)
+2. App Set ID (privacy-friendly, 13-month cycle)
+3. Firebase Installation ID (app-scoped)
+4. Random UUID (fallback)
+
+---
+
+### 5. Implementation Guidelines
+
+- ✅ `snake_case` naming conventions implemented
+- ✅ Centralized analytics logic via `AnalyticsEvents`
+- ✅ Multi-provider facade pattern
+- ✅ Privacy-compliant device identification
+- ✅ Automatic user state management
+- ✅ Error handling and graceful degradation
+
+---
+
+### 6. Configuration Requirements
+
+**Required Setup:**
+- `local.properties` with AMPLITUDE_API_KEY
+- Firebase configuration (`google-services.json`)
+- Koin modules registered in platform applications
+
+**Dependencies:**
+- `firebase-installations` for Installation ID
+- `play-services-ads-identifier` for Advertising ID  
+- `play-services-appset` for App Set ID
+- `amplitude-android` for Amplitude SDK

@@ -1,132 +1,117 @@
-# Analytics Facade
+# Analytics System
 
-This package provides a unified facade for tracking analytics events to different systems. It allows you to easily track events to multiple analytics platforms with a single API call.
+This package provides a comprehensive analytics system for the Cambridge Dictionary mobile app, supporting multiple analytics platforms through a unified facade pattern.
 
 ## Architecture
 
-The analytics facade consists of the following components:
+### Core Components
 
-1. **AnalyticsTracker Interface**: The core interface that defines the common operations for analytics tracking.
-2. **AmplitudeAnalytics Interface**: Extends AnalyticsTracker and defines the operations specific to Amplitude.
-3. **AnalyticsFacade**: A facade class that implements the AnalyticsTracker interface and delegates to registered analytics trackers.
-4. **Platform-specific Implementations**:
-   - **AmplitudeAnalyticsAndroid**: Android implementation of AmplitudeAnalytics.
-   - **AmplitudeAnalyticsIOS**: iOS implementation of AmplitudeAnalytics.
-   - **FirebaseAnalyticsImpl**: Android implementation of AmplitudeAnalytics for Firebase Analytics.
+1. **AnalyticsTracker Interface**: Core interface defining common analytics operations
+2. **AnalyticsFacade**: Central facade routing events to multiple analytics providers
+3. **AnalyticsEvents**: Event tracking methods with predefined events for the app
+4. **DeviceIdProvider**: Platform-specific device identification with privacy compliance
+
+### Platform Implementations
+
+**Android:**
+- **AmplitudeAnalyticsAndroid**: Amplitude SDK with privacy-compliant device ID strategy
+- **FirebaseAnalyticsImpl**: Firebase Analytics integration
+
+**iOS:**
+- **AmplitudeAnalyticsIOS**: Placeholder implementation (logs to console)
+
+### User Identification Strategy
+
+The system uses a sophisticated user identification approach:
+
+**Authenticated Users:**
+- Uses Firebase User ID via `setUserId(user.id)`
+
+**Anonymous Users:**
+- Uses device ID with format: `"{deviceId}"`
+- Managed by `DeviceIdProvider`
+
+**Device ID Priority (Android):**
+1. App Set ID (privacy-friendly, resets after 13 months)
+2. Advertising ID (user-resettable, respects opt-out)
+3. Firebase Installation ID (app-scoped)
+4. Random UUID (fallback with 'R' prefix)
 
 ## Usage
 
-### Initialization
+### Basic Event Tracking
 
-Initialize the analytics facade in your application's initialization code using Koin:
+Use the predefined events in `AnalyticsEvents`:
 
 ```kotlin
-// In your Koin module
+// Get analytics tracker from Koin
+val analytics: AnalyticsTracker = get()
+
+// Track word search
+AnalyticsEvents.trackWordSearched(analytics, "example", true)
+
+// Track favorite addition
+AnalyticsEvents.trackFavoriteAdded(analytics, "example")
+
+// Track screen view
+AnalyticsEvents.trackScreenView(analytics, "search")
+```
+
+### User Properties
+
+```kotlin
+// Set user properties
+AnalyticsEvents.setHasFavorites(analytics, true)
+AnalyticsEvents.setWordsSearchedCount(analytics, 10)
+```
+
+### Predefined Events
+
+All events follow `snake_case` naming:
+
+- `word_searched` - When user searches for a word
+- `word_opened_from_list` - When user opens word from favorites/history
+- `favorite_added` / `favorite_removed` - Favorite management
+- `pronunciation_played` - Audio pronunciation played
+- `random_word_viewed` - Word of the day viewed
+- `app_open` - App launch
+- `screen_view` - Screen navigation
+
+## Configuration
+
+### Koin Module Setup
+
+```kotlin
+// Common module
 val analyticsModule = module {
-    // Register AnalyticsFacade as a singleton
-    single<AnalyticsTracker> { AnalyticsFacade() }
+    single { AnalyticsFacade() }.binds(arrayOf(AnalyticsFacade::class, AnalyticsTracker::class))
 }
 
+// Android module  
 val analyticsModuleAndroid = module {
-    // Register platform-specific trackers
     factory(named("amplitude")) { AmplitudeAnalyticsAndroid(androidContext()) }
     factory(named("firebase")) { FirebaseAnalyticsImpl(androidContext()) }
-
-    // Register trackers with the AnalyticsFacade
-    factory {
-        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
-        val amplitudeTracker = get<AmplitudeAnalytics>(named("amplitude"))
-        val firebaseTracker = get<AmplitudeAnalytics>(named("firebase"))
-
-        analyticsFacade.registerTracker(amplitudeTracker)
-        analyticsFacade.registerTracker(firebaseTracker)
-
-        analyticsFacade
-    }
-}
-
-// In your Application class
-startKoin {
-    androidContext(this@MainApplication)
-    modules(analyticsModule, analyticsModuleAndroid)
-}
-
-// Initialize the Analytics Facade with your API key
-val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
-analyticsFacade.initialize("YOUR_API_KEY")
-```
-
-### Tracking Events
-
-Track events using the AnalyticsTracker interface:
-
-```kotlin
-// Get the AnalyticsTracker from Koin
-val analytics: AnalyticsTracker = get()
-
-// Track a simple event
-analytics.logEvent("button_clicked")
-
-// Track an event with properties
-analytics.logEvent("purchase_completed", mapOf(
-    "product_id" to "123",
-    "price" to 9.99,
-    "currency" to "USD"
-))
-```
-
-### User Identification
-
-Set user ID and properties:
-
-```kotlin
-// Get the AnalyticsTracker from Koin
-val analytics: AnalyticsTracker = get()
-
-// Set user ID
-analytics.setUserId("user123")
-
-// Set user properties
-analytics.setUserProperties(mapOf(
-    "name" to "John Doe",
-    "email" to "john@example.com",
-    "premium" to true
-))
-```
-
-### Adding a New Analytics System
-
-To add a new analytics system:
-
-1. Create a new class that implements the AnalyticsTracker interface.
-2. Register your implementation in your Koin module:
-
-```kotlin
-// In your Koin module
-val yourAnalyticsModule = module {
-    // Register your analytics implementation
-    factory(named("your_analytics")) { YourAnalyticsImpl(androidContext()) }
-
-    // Register your tracker with the AnalyticsFacade
-    factory {
-        val analyticsFacade = get<AnalyticsTracker>() as AnalyticsFacade
-        val yourTracker = get<AnalyticsTracker>(named("your_analytics"))
-
-        analyticsFacade.registerTracker(yourTracker)
-
-        analyticsFacade
-    }
-}
-
-// Add your module to Koin
-startKoin {
-    modules(analyticsModule, analyticsModuleAndroid, yourAnalyticsModule)
 }
 ```
 
-## Benefits
+### Initialization
 
-- **Single API**: Use a single API to track events to multiple analytics systems.
-- **Scalable**: Easily add or remove analytics systems without changing your tracking code.
-- **Error Handling**: Built-in error handling ensures that failures in one analytics system don't affect others.
-- **Cross-Platform**: Works on both Android and iOS platforms.
+Analytics are automatically initialized through `AuthRepository` which:
+- Sets user ID for authenticated users
+- Sets device ID for logged-out users
+- Manages user state transitions
+
+### Privacy Compliance
+
+The system follows Android privacy guidelines:
+- Uses user-resettable identifiers
+- Respects advertising opt-out preferences
+- Falls back to Firebase Installation ID for non-ads use cases
+- Implements proper device ID hierarchy per Google recommendations
+
+## Error Handling
+
+- All tracking methods include try-catch blocks
+- Failures in one analytics provider don't affect others
+- Debug logging via Napier for troubleshooting
+- Graceful degradation when services are unavailable

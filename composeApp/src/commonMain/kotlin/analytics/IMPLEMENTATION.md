@@ -1,91 +1,136 @@
 # Analytics Implementation for Cambridge Dictionary Mobile App
 
-This document describes the implementation of analytics events for the Cambridge Dictionary mobile application as specified in the [SPECS.md](SPECS.md) file.
+This document describes the current implementation of analytics events for the Cambridge Dictionary mobile application as specified in the [SPECS.md](SPECS.md) file.
 
-## Events Implementation
+## Architecture Overview
 
-All analytics events are implemented in the `AnalyticsEvents` class, which provides methods for tracking each event and setting user properties. The events are tracked using the `AnalyticsTracker` interface, which is implemented by the `AnalyticsFacade` class.
+The analytics system uses a facade pattern with multiple providers:
+
+- **AnalyticsFacade**: Central coordinator routing events to multiple analytics providers
+- **AnalyticsEvents**: Predefined event tracking methods with standardized parameters
+- **Platform Providers**: Amplitude (Android/iOS) and Firebase Analytics (Android)
+- **User Management**: Automatic user ID management through `AuthRepository`
 
 ### Events
 
-| Event Name | Method | Parameters | When to Trigger |
-|------------|--------|------------|-----------------|
-| `word_searched` | `trackWordSearched` | `word: String`, `result_found: Boolean` | When a user performs a word search |
-| `word_opened_from_list` | `trackWordOpenedFromList` | `word: String`, `source: String` | When a user opens a word from a saved list |
-| `favorite_added` | `trackFavoriteAdded` | `word: String` | When a user adds a word to favorites |
-| `favorite_removed` | `trackFavoriteRemoved` | `word: String` | When a user removes a word from favorites |
-| `pronunciation_played` | `trackPronunciationPlayed` | `word: String` | When a user taps the pronunciation button |
-| `random_word_viewed` | `trackRandomWordViewed` | `word: String` | When the "word of the day" is viewed |
-| `app_open` | `trackAppOpen` | — | Automatically tracked when the app launches |
-| `screen_view` | `trackScreenView` | `screen_name: String` | When a user opens any major screen |
+| Event Name              | Method                     | Parameters                              | When to Trigger                             |
+|-------------------------|----------------------------|-----------------------------------------|---------------------------------------------|
+| `word_searched`         | `trackWordSearched`        | `word: String`, `result_found: Boolean` | When a user performs a word search          |
+| `word_opened_from_list` | `trackWordOpenedFromList`  | `word: String`, `source: String`        | When a user opens a word from a saved list  |
+| `favorite_added`        | `trackFavoriteAdded`       | `word: String`                          | When a user adds a word to favorites        |
+| `favorite_removed`      | `trackFavoriteRemoved`     | `word: String`                          | When a user removes a word from favorites   |
+| `pronunciation_played`  | `trackPronunciationPlayed` | `word: String`                          | When a user taps the pronunciation button   |
+| `random_word_viewed`    | `trackRandomWordViewed`    | `word: String`                          | When the "word of the day" is viewed        |
+| `app_open`              | `trackAppOpen`             | —                                       | Automatically tracked when the app launches |
+| `screen_view`           | `trackScreenView`          | `screen_name: String`                   | When a user opens any major screen          |
 
 ### User Properties
 
-| Property Name | Method | Type | Description |
-|---------------|--------|------|-------------|
-| `has_favorites` | `setHasFavorites` | Boolean | Whether the user has any words in favorites |
-| `words_searched_count` | `setWordsSearchedCount` | Integer | Total number of words searched by the user |
-| `app_version` | — | String | Set automatically by Firebase |
+| Property Name          | Method                  | Type    | Description                                 |
+|------------------------|-------------------------|---------|---------------------------------------------|
+| `has_favorites`        | `setHasFavorites`       | Boolean | Whether the user has any words in favorites |
+| `words_searched_count` | `setWordsSearchedCount` | Integer | Total number of words searched by the user  |
+| `app_version`          | —                       | String  | Set automatically by Firebase               |
 
-## Where to Trigger Events
+## User Identification
 
-To track these events in the application, you should call the appropriate methods in the `AnalyticsEvents` class at the following points:
+The analytics system automatically manages user identification:
 
-1. **word_searched**: Call `AnalyticsEvents.trackWordSearched()` in the search functionality when a user submits a search query.
+### Authenticated Users
+- **User ID**: Firebase User ID automatically set via `AuthRepository.handleSuccessfulAuth()`
+- **Trigger**: When user signs in with Google, Apple, or email/password
+- **Implementation**: `analyticsTracker.setUserId(user.id)` in `AuthRepository`
 
-2. **word_opened_from_list**: Call `AnalyticsEvents.trackWordOpenedFromList()` when a user taps on a word in the favorites or history list.
+### Anonymous Users  
+- **Device ID**: Device-based ID with format `"{deviceId}"` 
+- **Trigger**: When user is logged out or first app launch
+- **Implementation**: `analyticsTracker.setUserId(null)` in `AuthRepository`
 
-3. **favorite_added**: Call `AnalyticsEvents.trackFavoriteAdded()` when a user adds a word to favorites.
+### User State Transitions
+- **Logout**: User ID cleared
+- **Account Deletion**: User ID cleared
 
-4. **favorite_removed**: Call `AnalyticsEvents.trackFavoriteRemoved()` when a user removes a word from favorites.
+## Device ID Strategy (Android)
 
-5. **pronunciation_played**: Call `AnalyticsEvents.trackPronunciationPlayed()` when a user taps the pronunciation button.
+Privacy-compliant device identification with fallback chain:
 
-6. **random_word_viewed**: Call `AnalyticsEvents.trackRandomWordViewed()` when the "word of the day" is displayed.
+1. **App Set ID**: Google's recommended identifier for analytics (13-month reset cycle)
+2. **Advertising ID**: User-resettable, respects opt-out preferences  
+3. **Firebase Installation ID**: App-scoped, easily resettable
+4. **Random UUID**: Fallback with 'R' prefix per Amplitude convention
 
-7. **app_open**: Call `AnalyticsEvents.trackAppOpen()` in the application's onCreate or similar initialization method.
+## Event Tracking Locations
 
-8. **screen_view**: Call `AnalyticsEvents.trackScreenView()` when a user navigates to a new screen.
+Events should be triggered at these application points:
 
-## User Properties
+1. **word_searched**: Search submission in search functionality
+2. **word_opened_from_list**: Word tap in favorites/history lists
+3. **favorite_added/removed**: Favorite toggle actions
+4. **pronunciation_played**: Audio playback button tap
+5. **random_word_viewed**: Word of the day display
+6. **app_open**: Application launch/foreground
+7. **screen_view**: Navigation between major screens
 
-To set user properties, call the appropriate methods in the `AnalyticsEvents` class:
+## User Properties Management
 
-1. **has_favorites**: Call `AnalyticsEvents.setHasFavorites()` whenever the favorites list changes (items added or removed).
+Properties are updated automatically:
 
-2. **words_searched_count**: Call `AnalyticsEvents.setWordsSearchedCount()` after each search or periodically to update the count.
+1. **has_favorites**: Updated when favorites list changes
+2. **words_searched_count**: Incremented after each search
+3. **app_version**: Set automatically by analytics providers
 
-3. **app_version**: This is set automatically by Firebase Analytics.
+## Current Implementation Status
 
-## Example Usage
+### ✅ Completed Components
+
+1. **AnalyticsEvents**: All event tracking methods implemented with proper error handling
+2. **AnalyticsFacade**: Multi-provider routing with graceful failure handling  
+3. **User Identification**: Automatic management through `AuthRepository`
+4. **Device ID Strategy**: Privacy-compliant Android implementation
+5. **Anonymous ID Management**: Persistent device-based anonymous IDs
+6. **Koin Integration**: Modular dependency injection setup
+
+### 🔄 Platform Status
+
+**Android:**
+- ✅ Amplitude SDK with automatic device ID management
+- ✅ Firebase Analytics integration
+- ✅ Privacy-compliant device identification
+
+**iOS:**
+- ⚠️ Amplitude placeholder implementation (logs only)
+- ✅ Device ID provider with Vendor ID
+- ✅ Koin module setup
+
+### 📋 Integration Requirements
+
+To complete the analytics implementation, add event calls at these locations:
 
 ```kotlin
-// Get the AnalyticsTracker from Koin
-val analytics: AnalyticsTracker = get()
+// In search functionality
+AnalyticsEvents.trackWordSearched(analytics, searchTerm, resultFound)
 
-// Track a word search
-AnalyticsEvents.trackWordSearched(analytics, "example", true)
+// In favorites management  
+AnalyticsEvents.trackFavoriteAdded(analytics, word)
+AnalyticsEvents.trackFavoriteRemoved(analytics, word)
 
-// Track a word opened from favorites
-AnalyticsEvents.trackWordOpenedFromList(analytics, "example", "favorites")
+// In audio playback
+AnalyticsEvents.trackPronunciationPlayed(analytics, word)
 
-// Set user properties
-AnalyticsEvents.setHasFavorites(analytics, true)
-AnalyticsEvents.setWordsSearchedCount(analytics, 10)
+// In navigation
+AnalyticsEvents.trackScreenView(analytics, screenName)
 ```
 
-## Assumptions and Edge Cases
+### 🔧 Configuration Notes
 
-1. **Error Handling**: All tracking methods include try-catch blocks to prevent analytics errors from affecting the app's functionality.
+1. **API Keys**: Set in `local.properties` for AMPLITUDE_API_KEY
+2. **Provider Registration**: Analytics providers auto-registered through Koin modules
+3. **Error Handling**: All methods include try-catch blocks with Napier logging
+4. **User Privacy**: Respects advertising opt-out and uses resettable identifiers
 
-2. **Logging**: Debug and error logs are included to help with troubleshooting.
+### 🎯 Next Steps
 
-3. **Parameter Validation**: The methods assume that the parameters passed are valid. Additional validation could be added if needed.
-
-4. **Source Parameter**: For `word_opened_from_list`, the `source` parameter should be either "favorites" or "history".
-
-5. **Screen Names**: For `screen_view`, consistent screen names should be used throughout the app.
-
-## Implementation Status
-
-All events and user properties specified in the [SPECS.md](SPECS.md) file have been implemented in the `AnalyticsEvents` class. The actual tracking calls need to be added to the appropriate places in the application code.
+1. **iOS Implementation**: Replace placeholder with actual Amplitude iOS SDK
+2. **Event Integration**: Add tracking calls throughout the application
+3. **Testing**: Verify events are properly sent to analytics providers
+4. **User Property Updates**: Implement automatic property updates based on user actions

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * This class ensures that each unauthorized user has a unique, persistent ID for analytics tracking.
  * Uses platform-specific device identifiers instead of random generation.
  */
+@Deprecated("No need")
 class AnonymousIdManager(
     private val localStorage: LocalStorage,
     private val deviceIdProvider: DeviceIdProvider

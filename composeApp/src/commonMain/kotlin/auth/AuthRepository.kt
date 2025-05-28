@@ -1,11 +1,9 @@
 package auth
 
 import analytics.AnalyticsTracker
-import analytics.AnonymousIdManager
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
-import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +18,6 @@ class AuthRepository(
     private val revenueCatRepository: RevenueCatRepository,
     private val fcmTokenManager: FCMTokenManager,
     private val analyticsTracker: AnalyticsTracker,
-    private val anonymousIdManager: AnonymousIdManager,
 ) {
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
@@ -34,7 +31,7 @@ class AuthRepository(
                 }
 
                 is UserState.LoggedOut -> {
-                    analyticsTracker.setUserId(anonymousIdManager.getAnonymousId())
+                    analyticsTracker.setUserId(null)
                 }
             }
         }
@@ -106,8 +103,6 @@ class AuthRepository(
         revenueCatRepository.identify(user.id)
         updateUserToken(user.id)
 
-        anonymousIdManager.clearAnonymousId()
-
         analyticsTracker.setUserId(user.id)
     }
 
@@ -129,23 +124,7 @@ class AuthRepository(
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
 
         if (userState.value is UserState.LoggedOut) {
-            setAnonymousUserId()
-        }
-    }
-
-    /**
-     * Set an anonymous ID for analytics tracking of unauthorized users.
-     * This ensures that even unauthorized users can be tracked in analytics.
-     */
-    private fun setAnonymousUserId() {
-        // We need to use a coroutine scope to call the suspend function
-        coroutineScope.launch {
-            try {
-                val anonymousId = anonymousIdManager.getAnonymousId()
-                analyticsTracker.setUserId(anonymousId)
-            } catch (e: Exception) {
-                Napier.e("Failed to set anonymous user ID: ${e.message}", e)
-            }
+            analyticsTracker.setUserId(null)
         }
     }
 
