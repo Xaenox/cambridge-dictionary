@@ -49,6 +49,8 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 firebase-performance = { group = "com.google.firebase", name = "firebase-performance" }
 firebase-config = { group = "com.google.firebase", name = "firebase-config" }
+firebase-installations = { module = "com.google.firebase:firebase-installations" }
+play-services-appset = { module = "com.google.android.gms:play-services-appset", version = "16.1.0" }
 
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }

@@ -8,13 +8,17 @@ import platform.Foundation.NSLog
  * Note: This is a placeholder implementation that logs events to the iOS console.
  * In a real implementation, this would use the Amplitude iOS SDK.
  */
-class AmplitudeAnalyticsIOS : AmplitudeAnalytics {
+class AmplitudeAnalyticsIOS(
+    private val deviceIdProvider: DeviceIdProvider
+) : AmplitudeAnalytics {
     private var apiKey: String? = null
     private var userId: String? = null
+    private var deviceId: String? = null
 
     override fun initialize(apiKey: String) {
         this.apiKey = apiKey
-        NSLog("Initialized Amplitude with API key: $apiKey")
+        this.deviceId = deviceIdProvider.getDeviceId()
+        NSLog("Initialized Amplitude with API key: $apiKey and device ID: $deviceId")
     }
 
     override fun logEvent(eventName: String) {

@@ -1,5 +1,10 @@
+import analytics.AmplitudeAnalyticsIOS
+import analytics.AnalyticsTracker
+import analytics.AmplitudeAnalytics
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import org.koin.core.qualifier.named
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import utils.ComponentFactory
 import utils.MediaController
@@ -17,8 +22,13 @@ fun getFactory(): ComponentFactory? = koinInstance?.get()
 fun initKoin() {
     startKoin {
         koinInstance = koin
-        modules(appKoinModule, iosModule)
+        modules(appKoinModule, iosModule, analyticsModuleIOS)
     }
+}
+
+val analyticsModuleIOS = module {
+    // AmplitudeAnalytics for iOS
+    factory(named("amplitude")) { AmplitudeAnalyticsIOS(get()) }.binds(arrayOf(AmplitudeAnalytics::class, AnalyticsTracker::class))
 }
 
 val iosModule = module {

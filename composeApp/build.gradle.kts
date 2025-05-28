@@ -78,6 +78,8 @@ kotlin {
             implementation(libs.firebase.bom)
             implementation(libs.firebase.messaging)
             implementation(libs.firebase.config)
+            implementation(libs.firebase.installations)
+            implementation(libs.play.services.appset)
             implementation(libs.amplitude.android)
         }
         commonMain.dependencies {

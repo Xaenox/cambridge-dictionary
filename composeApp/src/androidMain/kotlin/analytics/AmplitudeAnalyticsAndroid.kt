@@ -24,11 +24,15 @@ class AmplitudeAnalyticsAndroid(private val context: Context) : AmplitudeAnalyti
                     AutocaptureOption.APP_LIFECYCLES,
                     AutocaptureOption.SESSIONS,
                     ),
-                serverZone = ServerZone.EU
+                serverZone = ServerZone.EU,
+                // Enable privacy-compliant device ID strategies
+                useAdvertisingIdForDeviceId = true,
+                useAppSetIdForDeviceId = true
             )
 
             amplitude = Amplitude(configuration)
-            Logger.d(TAG, "Initialized Amplitude with API key: $apiKey")
+            
+            Logger.d(TAG, "Initialized Amplitude with API key: $apiKey, device ID will be managed automatically")
         } catch (e: Exception) {
             Logger.e(TAG, "Failed to initialize Amplitude: ${e.message}", e)
         }
