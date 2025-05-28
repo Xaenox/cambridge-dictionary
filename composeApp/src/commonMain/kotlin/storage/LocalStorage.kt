@@ -39,11 +39,11 @@ class LocalStorage(
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
-        return preferencesDataStore.data.first()[favoriteKey]?.contains(word) ?: false
+        return preferencesDataStore.data.first()[favoriteKey]?.contains(word.lowercase()) ?: false
     }
 
     suspend fun addToFavorites(word: Favorites) {
-        val wordKey = stringPreferencesKey(word.word)
+        val wordKey = stringPreferencesKey(word.word.lowercase())
         preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
@@ -54,7 +54,7 @@ class LocalStorage(
     }
 
     suspend fun removeFromFavorites(word: String) {
-        val wordKey = stringPreferencesKey(word)
+        val wordKey = stringPreferencesKey(word.lowercase())
         preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
