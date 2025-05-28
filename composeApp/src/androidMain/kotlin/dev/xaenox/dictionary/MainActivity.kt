@@ -16,8 +16,9 @@ import org.koin.core.component.inject
 import root.DefaultRootComponent
 import utils.Logger
 import utils.safeLaunch
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
-import kotlin.math.max
 
 class MainActivity : ComponentActivity(), KoinComponent {
     private val activityProvider: ActivityProvider by inject()
@@ -61,7 +62,6 @@ class ActivityProvider(private val scope: CoroutineScope) {
     var currentActivity: MainActivity? = null
         private set
 
-    var attempts = 0
     private val maxAttempts = 100
 
     fun setMainActivity(mainActivity: MainActivity?) {
@@ -72,19 +72,21 @@ class ActivityProvider(private val scope: CoroutineScope) {
     suspend fun getMainActivity(): MainActivity {
         return suspendCoroutine { continuation ->
             var activity: MainActivity? = currentActivity
+            var attempts = 0
             scope.launch {
-                while (isActive && attempts < maxAttempts && activity == null) {                    Logger.d("Waiting for main activity", "ActivityProvider")
+                while (isActive && attempts < maxAttempts && activity == null) {
+                    Logger.d("Waiting for main activity", "ActivityProvider")
                     delay(100)
                     attempts++
                     activity = currentActivity
                 }
 
-                val result = if (activity == null) {
-                    Result.failure(NullPointerException("Activity is null"))
+                val finalActivity = activity
+                if (finalActivity != null) {
+                    continuation.resume(finalActivity)
                 } else {
-                    Result.success(activity!!)
+                    continuation.resumeWithException(NullPointerException("Activity is null after $maxAttempts attempts"))
                 }
-                continuation.resumeWith(result)
             }
         }
     }
