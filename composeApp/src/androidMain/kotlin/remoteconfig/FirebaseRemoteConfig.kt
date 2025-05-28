@@ -1,12 +1,12 @@
 package remoteconfig
 
 import android.content.Context
-import android.util.Log
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import io.github.aakira.napier.Napier
+import utils.Logger
 
 /**
  * Android implementation of RemoteConfig using Firebase Remote Config.
@@ -35,7 +35,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
 
             Napier.d("Firebase Remote Config initialized")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize Firebase Remote Config: ${e.message}", e)
+            Logger.e(TAG, "Failed to initialize Firebase Remote Config: ${e.message}", e)
             Napier.e("Failed to initialize Firebase Remote Config: ${e.message}", e)
         }
     }
@@ -46,17 +46,17 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
                 .addOnCompleteListener { task ->
                     if (task.isSuccessful) {
                         val updated = task.result
-                        Log.d(TAG, "Config params updated: $updated")
+                        Logger.d(TAG, "Config params updated: $updated")
                         Napier.d("Remote config fetch and activate succeeded")
                         callback(true)
                     } else {
-                        Log.e(TAG, "Failed to fetch remote config", task.exception)
+                        Logger.e(TAG, "Failed to fetch remote config", task.exception)
                         Napier.e("Remote config fetch and activate failed", task.exception)
                         callback(false)
                     }
                 }
         } catch (e: Exception) {
-            Log.e(TAG, "Error fetching remote config: ${e.message}", e)
+            Logger.e(TAG, "Error fetching remote config: ${e.message}", e)
             Napier.e("Error fetching remote config: ${e.message}", e)
             callback(false)
         }
@@ -66,8 +66,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
         return try {
             firebaseRemoteConfig.getBoolean(key)
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting boolean value for key $key: ${e.message}", e)
-            Napier.e("Error getting boolean value for key $key: ${e.message}", e)
+            Logger.e(TAG, "Error getting boolean value for key $key: ${e.message}", e)
             defaultValue
         }
     }
@@ -76,8 +75,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
         return try {
             firebaseRemoteConfig.getString(key)
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting string value for key $key: ${e.message}", e)
-            Napier.e("Error getting string value for key $key: ${e.message}", e)
+            Logger.e(TAG, "Error getting string value for key $key: ${e.message}", e)
             defaultValue
         }
     }
@@ -86,7 +84,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
         return try {
             firebaseRemoteConfig.getLong(key)
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting long value for key $key: ${e.message}", e)
+            Logger.e(TAG, "Error getting long value for key $key: ${e.message}", e)
             Napier.e("Error getting long value for key $key: ${e.message}", e)
             defaultValue
         }
@@ -96,8 +94,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
         return try {
             firebaseRemoteConfig.getDouble(key)
         } catch (e: Exception) {
-            Log.e(TAG, "Error getting double value for key $key: ${e.message}", e)
-            Napier.e("Error getting double value for key $key: ${e.message}", e)
+            Logger.e(TAG, "Error getting double value for key $key: ${e.message}", e)
             defaultValue
         }
     }
@@ -111,7 +108,7 @@ class FirebaseRemoteConfigImpl(private val context: Context) : RemoteConfig {
             val applicationInfo = context.applicationInfo
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking debug build: ${e.message}", e)
+            Logger.e(TAG, "Error checking debug build: ${e.message}", e)
             false
         }
     }

@@ -3,7 +3,6 @@ import favorites.Favorites.Companion.toWordDetails
 import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
-import io.github.aakira.napier.Napier
 import search.Filter
 import search.SearchResultList
 import search.api.convertToSearchResults
