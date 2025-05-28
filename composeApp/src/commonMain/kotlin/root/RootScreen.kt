@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,8 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import auth.AuthScreen
-import cambridge_dictionary.composeapp.generated.resources.Res
-import cambridge_dictionary.composeapp.generated.resources.settings
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
@@ -47,7 +46,6 @@ import components.icons.SettingsSelected
 import favorites.FavoritesContent
 import home.HomeContent
 import message.presentation.MessageComponent
-import org.jetbrains.compose.resources.stringResource
 import purchases.PaywallContent
 import search.SearchContent
 import settings.ManageAccountContent
@@ -60,6 +58,12 @@ import word.WordDetailsContent
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
     val messageState by component.messageComponent.state.collectAsState()
+    val childStack by component.childStack.subscribeAsState()
+    
+    // Track child changes properly
+    LaunchedEffect(childStack.active.instance) {
+        component.onChildComponentChanged(childStack.active.instance)
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -112,7 +116,6 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                             modifier = modifier.background(Color.White),
                             animation = stackAnimation()
                         ) { childElement ->
-                            component.onChildComponentChanged(childElement.instance)
                             when (val child = childElement.instance) {
                                 is RootComponent.Child.Home -> {
                                     HomeContent(

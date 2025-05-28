@@ -82,6 +82,8 @@ class DefaultRootComponent(
     override val messageComponent: MessageComponent =
         componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
     private val navigation = StackNavigation<Config>()
+    private var currentChildTag: String? = RootComponent.Child.Home.TAG
+    
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
             listOf(
@@ -103,27 +105,16 @@ class DefaultRootComponent(
 
     override fun openHome() {
         navigation.bringToFront(Config.Home)
-        onBottomBarElementSelected(RootComponent.Child.Home.TAG)
     }
 
     override fun openFavorites() {
         navigation.bringToFront(Config.Favorites)
-        onBottomBarElementSelected(RootComponent.Child.Favorites.TAG)
     }
 
     override fun openSettings() {
         navigation.bringToFront(Config.Settings)
-        onBottomBarElementSelected(RootComponent.Child.Settings.TAG)
     }
 
-    private fun onBottomBarElementSelected(name: String) {
-        val updatedBottomElements = updateBottomBarSelectedElement(name)
-
-        rootState.value = RootComponent.RootState(
-            bottomElements = updatedBottomElements,
-            isBottomBarEnabled = true
-        )
-    }
 
     private fun updateBottomBarSelectedElement(name: String): MutableList<BottomBarElement> {
         val updatedBottomElements = mutableListOf<BottomBarElement>()
@@ -135,6 +126,11 @@ class DefaultRootComponent(
 
     override fun onChildComponentChanged(child: RootComponent.Child) {
         val bottomBarName = child.bottomBarName ?: return
+        
+        // Check if this is the same child to prevent unnecessary updates
+        if (currentChildTag == bottomBarName) return
+        
+        currentChildTag = bottomBarName
         val elements = updateBottomBarSelectedElement(bottomBarName)
         rootState.update {
             it.copy(isBottomBarEnabled = shouldShowBottomBarForChild(child), bottomElements = elements)
