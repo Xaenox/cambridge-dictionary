@@ -17,6 +17,7 @@ import search.SearchComponent
 import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
+import update.UpdateComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent
 
@@ -27,6 +28,7 @@ interface RootComponent {
     val childStack: Value<ChildStack<*, Child>>
     val rootState: Value<RootState>
     val messageComponent: MessageComponent
+    val updateComponent: UpdateComponent
 
     fun openHome()
 
@@ -81,6 +83,8 @@ class DefaultRootComponent(
 ) : RootComponent, ComponentContext by componentContext {
     override val messageComponent: MessageComponent =
         componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
+    override val updateComponent: UpdateComponent =
+        componentFactory.createUpdateComponent(componentContext.childContext("UpdateComponent"))
     private val navigation = StackNavigation<Config>()
     private var currentChildTag: String? = RootComponent.Child.Home.TAG
     

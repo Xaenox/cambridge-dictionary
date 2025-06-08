@@ -21,6 +21,8 @@ import settings.DefaultSettingsComponent
 import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
+import update.DefaultUpdateComponent
+import update.UpdateComponent
 import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
 
@@ -138,5 +140,13 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         authRepository = get(),
         onOutput = onOutput
+    )
+    
+    fun createUpdateComponent(
+        componentContext: ComponentContext
+    ): UpdateComponent = DefaultUpdateComponent(
+        componentContext = componentContext,
+        updateManager = get(),
+        remoteConfigManager = get()
     )
 }

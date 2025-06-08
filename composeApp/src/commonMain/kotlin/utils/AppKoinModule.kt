@@ -18,12 +18,14 @@ import settings.SettingsRepository
 import storage.CacheStorage
 import storage.LocalStorage
 import storage.RemoteStorage
+import update.updateModule
 
 val appKoinModule = module {
     includes(platformModule)
     includes(errorModule())
     includes(messageModule())
     includes(remoteConfigModule)
+    includes(updateModule)
     single {
         LocalStorage(
             get(qualifier = PreferencesDataStoreQualifier),

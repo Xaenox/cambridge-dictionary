@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import components.UpdateRequiredBanner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +38,7 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.arkivanov.decompose.value.getValue
 import components.icons.Favorites
 import components.icons.FavoritesSelected
 import components.icons.Home
@@ -58,6 +60,7 @@ import word.WordDetailsContent
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
     val messageState by component.messageComponent.state.collectAsState()
+    val updateState by component.updateComponent.state.subscribeAsState()
     val childStack by component.childStack.subscribeAsState()
     
     // Track child changes properly
@@ -200,5 +203,14 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 is MessageComponent.State.NotShowing -> {}
             }
         }
+        
+        // Update Banner
+        UpdateRequiredBanner(
+            isVisible = updateState.updateInfo?.isUpdateRequired ?: false,
+            title = updateState.updateInfo?.title ?: "Update Required",
+            message = updateState.updateInfo?.message ?: "A new version of the app is available. Please update to continue using the app.",
+            buttonText = updateState.updateInfo?.buttonText ?: "Update Now",
+            onUpdateClicked = { component.updateComponent.onUpdateClicked() }
+        )
     }
 }

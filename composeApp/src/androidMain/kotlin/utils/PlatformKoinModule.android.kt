@@ -18,4 +18,7 @@ actual val platformModule = module {
 
     // Register DeviceIdProvider for Android
     single { DeviceIdProvider(androidContext()) }
+    
+    // Provide Android Context
+    single<android.content.Context> { androidContext() }
 }
