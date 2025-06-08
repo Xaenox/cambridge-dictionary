@@ -80,6 +80,7 @@ kotlin {
             implementation(libs.firebase.config)
             implementation(libs.firebase.installations)
             implementation(libs.play.services.appset)
+            implementation(libs.play.services.review)
             implementation(libs.amplitude.android)
         }
         commonMain.dependencies {

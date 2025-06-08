@@ -18,6 +18,7 @@ import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
 import update.UpdateComponent
+import review.ReviewComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent
 
@@ -29,6 +30,7 @@ interface RootComponent {
     val rootState: Value<RootState>
     val messageComponent: MessageComponent
     val updateComponent: UpdateComponent
+    val reviewComponent: ReviewComponent
 
     fun openHome()
 
@@ -85,8 +87,15 @@ class DefaultRootComponent(
         componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
     override val updateComponent: UpdateComponent =
         componentFactory.createUpdateComponent(componentContext.childContext("UpdateComponent"))
+    override val reviewComponent: ReviewComponent =
+        componentFactory.createReviewComponent(componentContext.childContext("ReviewComponent"))
     private val navigation = StackNavigation<Config>()
     private var currentChildTag: String? = RootComponent.Child.Home.TAG
+    
+    init {
+        // Track app launch
+        reviewComponent.onAppLaunched()
+    }
     
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
@@ -138,6 +147,11 @@ class DefaultRootComponent(
         val elements = updateBottomBarSelectedElement(bottomBarName)
         rootState.update {
             it.copy(isBottomBarEnabled = shouldShowBottomBarForChild(child), bottomElements = elements)
+        }
+        
+        // Trigger review prompt for Favorites or Settings navigation
+        if (child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings) {
+            reviewComponent.onNavigationToTarget()
         }
     }
 

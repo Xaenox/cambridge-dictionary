@@ -19,6 +19,7 @@ import storage.CacheStorage
 import storage.LocalStorage
 import storage.RemoteStorage
 import update.updateModule
+import review.reviewModule
 
 val appKoinModule = module {
     includes(platformModule)
@@ -26,6 +27,7 @@ val appKoinModule = module {
     includes(messageModule())
     includes(remoteConfigModule)
     includes(updateModule)
+    includes(reviewModule)
     single {
         LocalStorage(
             get(qualifier = PreferencesDataStoreQualifier),

@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import components.UpdateRequiredBanner
+import components.ReviewPrompt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val state = component.rootState.subscribeAsState()
     val messageState by component.messageComponent.state.collectAsState()
     val updateState by component.updateComponent.state.subscribeAsState()
+    val reviewState by component.reviewComponent.state.subscribeAsState()
     val childStack by component.childStack.subscribeAsState()
     
     // Track child changes properly
@@ -211,6 +213,13 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
             message = updateState.updateInfo?.message ?: "A new version of the app is available. Please update to continue using the app.",
             buttonText = updateState.updateInfo?.buttonText ?: "Update Now",
             onUpdateClicked = { component.updateComponent.onUpdateClicked() }
+        )
+        
+        // Review Prompt
+        ReviewPrompt(
+            isVisible = reviewState.showReviewPrompt,
+            onPositiveClicked = { component.reviewComponent.onReviewClicked() },
+            onNegativeClicked = { component.reviewComponent.onNotNowClicked() }
         )
     }
 }

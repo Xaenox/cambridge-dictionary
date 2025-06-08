@@ -23,6 +23,8 @@ import settings.NotificationsComponent
 import settings.SettingsComponent
 import update.DefaultUpdateComponent
 import update.UpdateComponent
+import review.DefaultReviewComponent
+import review.ReviewComponent
 import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
 
@@ -148,5 +150,12 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         updateManager = get(),
         remoteConfigManager = get()
+    )
+    
+    fun createReviewComponent(
+        componentContext: ComponentContext
+    ): ReviewComponent = DefaultReviewComponent(
+        componentContext = componentContext,
+        appReviewManager = get()
     )
 }
