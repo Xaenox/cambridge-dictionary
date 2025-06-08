@@ -1,5 +1,7 @@
 package review
 
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -11,19 +13,21 @@ interface ReviewComponent {
     val state: Value<State>
     
     fun onAppLaunched()
-    fun onNavigationToTarget()
+    fun onNavigationToTarget(source: String)
     fun onReviewClicked()
     fun onNotNowClicked()
     fun dismissReview()
     
     data class State(
-        val showReviewPrompt: Boolean = false
+        val showReviewPrompt: Boolean = false,
+        val triggerSource: String? = null
     )
 }
 
 class DefaultReviewComponent(
     componentContext: ComponentContext,
-    private val appReviewManager: AppReviewManager
+    private val appReviewManager: AppReviewManager,
+    private val analytics: AnalyticsTracker
 ) : ReviewComponent, ComponentContext by componentContext {
     
     private val _state = MutableValue(ReviewComponent.State())
@@ -38,24 +42,35 @@ class DefaultReviewComponent(
         }
     }
     
-    override fun onNavigationToTarget() {
+    override fun onNavigationToTarget(source: String) {
         if (hasNavigatedToTarget) return // Prevent multiple prompts in same session
         
         scope.launch {
             if (appReviewManager.shouldShowReviewPrompt()) {
                 hasNavigatedToTarget = true
-                _state.value = _state.value.copy(showReviewPrompt = true)
+                val launchCount = appReviewManager.getLaunchCount()
+                
+                _state.value = _state.value.copy(
+                    showReviewPrompt = true,
+                    triggerSource = source
+                )
+                
                 appReviewManager.onReviewPromptShown()
+                AnalyticsEvents.trackReviewPromptShown(analytics, launchCount, source)
             }
         }
     }
     
     override fun onReviewClicked() {
+        val triggerSource = _state.value.triggerSource ?: "unknown"
+        AnalyticsEvents.trackReviewPromptRateClicked(analytics, triggerSource)
         appReviewManager.requestReview()
         dismissReview()
     }
     
     override fun onNotNowClicked() {
+        val triggerSource = _state.value.triggerSource ?: "unknown"
+        AnalyticsEvents.trackReviewPromptNotNowClicked(analytics, triggerSource)
         scope.launch {
             appReviewManager.onReviewDeclined()
         }
@@ -63,6 +78,13 @@ class DefaultReviewComponent(
     }
     
     override fun dismissReview() {
-        _state.value = _state.value.copy(showReviewPrompt = false)
+        val triggerSource = _state.value.triggerSource ?: "unknown"
+        if (_state.value.showReviewPrompt) {
+            AnalyticsEvents.trackReviewPromptDismissed(analytics, triggerSource)
+        }
+        _state.value = _state.value.copy(
+            showReviewPrompt = false,
+            triggerSource = null
+        )
     }
 }

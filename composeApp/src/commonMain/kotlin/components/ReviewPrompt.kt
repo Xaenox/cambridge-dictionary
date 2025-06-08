@@ -21,11 +21,12 @@ fun ReviewPrompt(
     positiveButtonText: String = "Rate App",
     negativeButtonText: String = "Not Now",
     onPositiveClicked: () -> Unit,
-    onNegativeClicked: () -> Unit
+    onNegativeClicked: () -> Unit,
+    onDismissed: () -> Unit = onNegativeClicked
 ) {
     if (isVisible) {
         Dialog(
-            onDismissRequest = onNegativeClicked,
+            onDismissRequest = onDismissed,
             properties = DialogProperties(
                 dismissOnBackPress = true,
                 dismissOnClickOutside = true

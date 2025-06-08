@@ -16,12 +16,28 @@ object AnalyticsEvents {
     private const val EVENT_RANDOM_WORD_VIEWED = "random_word_viewed"
     private const val EVENT_APP_OPEN = "app_open"
     private const val EVENT_SCREEN_VIEW = "screen_view"
+    
+    // Review Banner Events
+    private const val EVENT_REVIEW_PROMPT_SHOWN = "review_prompt_shown"
+    private const val EVENT_REVIEW_PROMPT_RATE_CLICKED = "review_prompt_rate_clicked"
+    private const val EVENT_REVIEW_PROMPT_NOT_NOW_CLICKED = "review_prompt_not_now_clicked"
+    private const val EVENT_REVIEW_PROMPT_DISMISSED = "review_prompt_dismissed"
+    
+    // Update Banner Events
+    private const val EVENT_UPDATE_BANNER_SHOWN = "update_banner_shown"
+    private const val EVENT_UPDATE_BANNER_CLICKED = "update_banner_clicked"
+    private const val EVENT_UPDATE_CHECK_PERFORMED = "update_check_performed"
 
     // Parameter Names
     private const val PARAM_WORD = "word"
     private const val PARAM_RESULT_FOUND = "result_found"
     private const val PARAM_SOURCE = "source"
     private const val PARAM_SCREEN_NAME = "screen_name"
+    private const val PARAM_LAUNCH_COUNT = "launch_count"
+    private const val PARAM_TRIGGER_SOURCE = "trigger_source"
+    private const val PARAM_CURRENT_VERSION = "current_version"
+    private const val PARAM_REQUIRED_VERSION = "required_version"
+    private const val PARAM_UPDATE_REQUIRED = "update_required"
 
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
@@ -185,6 +201,130 @@ object AnalyticsEvents {
             Napier.d("Set user property words_searched_count: $count")
         } catch (e: Exception) {
             Napier.e("Failed to set user property words_searched_count: ${e.message}", e)
+        }
+    }
+
+    // ========== Review Banner Analytics ==========
+
+    /**
+     * Track when the review prompt is shown to the user.
+     * @param analytics The analytics tracker
+     * @param launchCount The number of times the app has been launched
+     * @param triggerSource The source that triggered the review prompt (e.g., "favorites", "settings")
+     */
+    fun trackReviewPromptShown(analytics: AnalyticsTracker, launchCount: Int, triggerSource: String) {
+        try {
+            analytics.logEvent(EVENT_REVIEW_PROMPT_SHOWN, mapOf(
+                PARAM_LAUNCH_COUNT to launchCount,
+                PARAM_TRIGGER_SOURCE to triggerSource
+            ))
+            Napier.d("Tracked review_prompt_shown event: launch_count=$launchCount, trigger_source=$triggerSource")
+        } catch (e: Exception) {
+            Napier.e("Failed to track review_prompt_shown event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks "Rate App" in the review prompt.
+     * @param analytics The analytics tracker
+     * @param triggerSource The source that triggered the review prompt
+     */
+    fun trackReviewPromptRateClicked(analytics: AnalyticsTracker, triggerSource: String) {
+        try {
+            analytics.logEvent(EVENT_REVIEW_PROMPT_RATE_CLICKED, mapOf(
+                PARAM_TRIGGER_SOURCE to triggerSource
+            ))
+            Napier.d("Tracked review_prompt_rate_clicked event: trigger_source=$triggerSource")
+        } catch (e: Exception) {
+            Napier.e("Failed to track review_prompt_rate_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks "Not Now" in the review prompt.
+     * @param analytics The analytics tracker
+     * @param triggerSource The source that triggered the review prompt
+     */
+    fun trackReviewPromptNotNowClicked(analytics: AnalyticsTracker, triggerSource: String) {
+        try {
+            analytics.logEvent(EVENT_REVIEW_PROMPT_NOT_NOW_CLICKED, mapOf(
+                PARAM_TRIGGER_SOURCE to triggerSource
+            ))
+            Napier.d("Tracked review_prompt_not_now_clicked event: trigger_source=$triggerSource")
+        } catch (e: Exception) {
+            Napier.e("Failed to track review_prompt_not_now_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when the review prompt is dismissed (by tapping outside or back button).
+     * @param analytics The analytics tracker
+     * @param triggerSource The source that triggered the review prompt
+     */
+    fun trackReviewPromptDismissed(analytics: AnalyticsTracker, triggerSource: String) {
+        try {
+            analytics.logEvent(EVENT_REVIEW_PROMPT_DISMISSED, mapOf(
+                PARAM_TRIGGER_SOURCE to triggerSource
+            ))
+            Napier.d("Tracked review_prompt_dismissed event: trigger_source=$triggerSource")
+        } catch (e: Exception) {
+            Napier.e("Failed to track review_prompt_dismissed event: ${e.message}", e)
+        }
+    }
+
+    // ========== Update Banner Analytics ==========
+
+    /**
+     * Track when the update banner is shown to the user.
+     * @param analytics The analytics tracker
+     * @param currentVersion The current app version
+     * @param requiredVersion The minimum required version
+     */
+    fun trackUpdateBannerShown(analytics: AnalyticsTracker, currentVersion: String, requiredVersion: String) {
+        try {
+            analytics.logEvent(EVENT_UPDATE_BANNER_SHOWN, mapOf(
+                PARAM_CURRENT_VERSION to currentVersion,
+                PARAM_REQUIRED_VERSION to requiredVersion
+            ))
+            Napier.d("Tracked update_banner_shown event: current=$currentVersion, required=$requiredVersion")
+        } catch (e: Exception) {
+            Napier.e("Failed to track update_banner_shown event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks the update button in the update banner.
+     * @param analytics The analytics tracker
+     * @param currentVersion The current app version
+     * @param requiredVersion The minimum required version
+     */
+    fun trackUpdateBannerClicked(analytics: AnalyticsTracker, currentVersion: String, requiredVersion: String) {
+        try {
+            analytics.logEvent(EVENT_UPDATE_BANNER_CLICKED, mapOf(
+                PARAM_CURRENT_VERSION to currentVersion,
+                PARAM_REQUIRED_VERSION to requiredVersion
+            ))
+            Napier.d("Tracked update_banner_clicked event: current=$currentVersion, required=$requiredVersion")
+        } catch (e: Exception) {
+            Napier.e("Failed to track update_banner_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when an update check is performed.
+     * @param analytics The analytics tracker
+     * @param currentVersion The current app version
+     * @param updateRequired Whether an update is required
+     */
+    fun trackUpdateCheckPerformed(analytics: AnalyticsTracker, currentVersion: String, updateRequired: Boolean) {
+        try {
+            analytics.logEvent(EVENT_UPDATE_CHECK_PERFORMED, mapOf(
+                PARAM_CURRENT_VERSION to currentVersion,
+                PARAM_UPDATE_REQUIRED to updateRequired
+            ))
+            Napier.d("Tracked update_check_performed event: current=$currentVersion, required=$updateRequired")
+        } catch (e: Exception) {
+            Napier.e("Failed to track update_check_performed event: ${e.message}", e)
         }
     }
 }

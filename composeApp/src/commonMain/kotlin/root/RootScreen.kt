@@ -219,7 +219,8 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
         ReviewPrompt(
             isVisible = reviewState.showReviewPrompt,
             onPositiveClicked = { component.reviewComponent.onReviewClicked() },
-            onNegativeClicked = { component.reviewComponent.onNotNowClicked() }
+            onNegativeClicked = { component.reviewComponent.onNotNowClicked() },
+            onDismissed = { component.reviewComponent.dismissReview() }
         )
     }
 }

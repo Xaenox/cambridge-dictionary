@@ -55,6 +55,14 @@ AnalyticsEvents.trackFavoriteAdded(analytics, "example")
 
 // Track screen view
 AnalyticsEvents.trackScreenView(analytics, "search")
+
+// Track review prompt interactions
+AnalyticsEvents.trackReviewPromptShown(analytics, launchCount = 3, triggerSource = "favorites")
+AnalyticsEvents.trackReviewPromptRateClicked(analytics, triggerSource = "favorites")
+
+// Track update banner interactions
+AnalyticsEvents.trackUpdateBannerShown(analytics, currentVersion = "1.0", requiredVersion = "1.1")
+AnalyticsEvents.trackUpdateBannerClicked(analytics, currentVersion = "1.0", requiredVersion = "1.1")
 ```
 
 ### User Properties
@@ -69,6 +77,7 @@ AnalyticsEvents.setWordsSearchedCount(analytics, 10)
 
 All events follow `snake_case` naming:
 
+**Core App Events:**
 - `word_searched` - When user searches for a word
 - `word_opened_from_list` - When user opens word from favorites/history
 - `favorite_added` / `favorite_removed` - Favorite management
@@ -76,6 +85,17 @@ All events follow `snake_case` naming:
 - `random_word_viewed` - Word of the day viewed
 - `app_open` - App launch
 - `screen_view` - Screen navigation
+
+**Review Banner Events:**
+- `review_prompt_shown` - When review prompt is displayed to user
+- `review_prompt_rate_clicked` - User clicked "Rate App" button
+- `review_prompt_not_now_clicked` - User clicked "Not Now" button
+- `review_prompt_dismissed` - User dismissed prompt (back/outside tap)
+
+**Update Banner Events:**
+- `update_banner_shown` - When forced update banner is displayed
+- `update_banner_clicked` - User clicked update button
+- `update_check_performed` - Version check executed on app start
 
 ## Configuration
 

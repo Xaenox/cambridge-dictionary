@@ -1,5 +1,7 @@
 package update
 
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -22,7 +24,8 @@ interface UpdateComponent {
 class DefaultUpdateComponent(
     componentContext: ComponentContext,
     private val updateManager: UpdateManager,
-    private val remoteConfigManager: RemoteConfigManager
+    private val remoteConfigManager: RemoteConfigManager,
+    private val analytics: AnalyticsTracker
 ) : UpdateComponent, ComponentContext by componentContext {
     
     private val _state = MutableValue(UpdateComponent.State())
@@ -41,11 +44,36 @@ class DefaultUpdateComponent(
     }
     
     override fun onUpdateClicked() {
+        val updateInfo = _state.value.updateInfo
+        if (updateInfo != null) {
+            AnalyticsEvents.trackUpdateBannerClicked(
+                analytics,
+                updateInfo.currentVersion,
+                updateInfo.requiredVersion
+            )
+        }
         updateManager.openAppStore()
     }
     
     override fun checkForUpdate() {
         val updateInfo = updateManager.checkForUpdate()
+        
+        // Track the update check
+        AnalyticsEvents.trackUpdateCheckPerformed(
+            analytics,
+            updateInfo.currentVersion,
+            updateInfo.isUpdateRequired
+        )
+        
+        // Track banner shown if update is required
+        if (updateInfo.isUpdateRequired) {
+            AnalyticsEvents.trackUpdateBannerShown(
+                analytics,
+                updateInfo.currentVersion,
+                updateInfo.requiredVersion
+            )
+        }
+        
         _state.value = _state.value.copy(updateInfo = updateInfo)
     }
 }

@@ -8,6 +8,8 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 
 ### 1. Events to Track
 
+#### Core App Events
+
 | Event Name              | Parameters                                                  | When to Trigger                             |
 |-------------------------|-------------------------------------------------------------|---------------------------------------------|
 | `word_searched`         | `word: String`, `result_found: Boolean`                     | When a user performs a word search          |
@@ -18,6 +20,32 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `random_word_viewed`    | `word: String`                                              | When the "word of the day" is viewed        |
 | `app_open`              | —                                                           | Automatically tracked when the app launches |
 | `screen_view`           | `screen_name: String`                                       | When a user opens any major screen          |
+
+#### Review Banner Events
+
+| Event Name                      | Parameters                                    | When to Trigger                               |
+|---------------------------------|-----------------------------------------------|-----------------------------------------------|
+| `review_prompt_shown`           | `launch_count: Int`, `trigger_source: String` | When review prompt is displayed to user       |
+| `review_prompt_rate_clicked`    | `trigger_source: String`                      | When user clicks "Rate App" button            |
+| `review_prompt_not_now_clicked` | `trigger_source: String`                      | When user clicks "Not Now" button             |
+| `review_prompt_dismissed`       | `trigger_source: String`                      | When user dismisses prompt (back/outside tap) |
+
+**Review Banner Parameters:**
+- `trigger_source`: Either `"favorites"` or `"settings"` (which tab triggered the prompt)
+- `launch_count`: Number of app launches when prompt was shown
+
+#### Update Banner Events
+
+| Event Name               | Parameters                                            | When to Trigger                             |
+|--------------------------|-------------------------------------------------------|---------------------------------------------|
+| `update_banner_shown`    | `current_version: String`, `required_version: String` | When forced update banner is displayed      |
+| `update_banner_clicked`  | `current_version: String`, `required_version: String` | When user clicks update button              |
+| `update_check_performed` | `current_version: String`, `update_required: Boolean` | When version check is executed on app start |
+
+**Update Banner Parameters:**
+- `current_version`: Current app version (e.g., "1.0")
+- `required_version`: Minimum required version from remote config (e.g., "1.1")
+- `update_required`: Boolean indicating if update is mandatory
 
 ---
 
@@ -79,3 +107,9 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `play-services-ads-identifier` for Advertising ID  
 - `play-services-appset` for App Set ID
 - `amplitude-android` for Amplitude SDK
+- `play-services-review` for Google Play In-App Review (update/review banners)
+
+**New Remote Config Keys:**
+- `force_update_enabled` (Boolean) - Controls forced update banner
+- `min_required_version` (String) - Minimum app version required
+- `update_title`, `update_message`, `update_button_text` (String) - Update banner customization

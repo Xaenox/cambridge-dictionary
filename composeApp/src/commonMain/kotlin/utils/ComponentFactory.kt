@@ -149,13 +149,15 @@ class ComponentFactory : KoinComponent {
     ): UpdateComponent = DefaultUpdateComponent(
         componentContext = componentContext,
         updateManager = get(),
-        remoteConfigManager = get()
+        remoteConfigManager = get(),
+        analytics = get()
     )
     
     fun createReviewComponent(
         componentContext: ComponentContext
     ): ReviewComponent = DefaultReviewComponent(
         componentContext = componentContext,
-        appReviewManager = get()
+        appReviewManager = get(),
+        analytics = get()
     )
 }

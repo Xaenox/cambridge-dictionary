@@ -38,7 +38,7 @@ class AppReviewManager(
         platformReviewHandler.requestReview()
     }
     
-    private suspend fun getLaunchCount(): Int {
+    suspend fun getLaunchCount(): Int {
         return localStorage.getInt(KEY_LAUNCH_COUNT, 0)
     }
     

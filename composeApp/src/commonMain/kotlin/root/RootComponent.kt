@@ -150,8 +150,14 @@ class DefaultRootComponent(
         }
         
         // Trigger review prompt for Favorites or Settings navigation
-        if (child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings) {
-            reviewComponent.onNavigationToTarget()
+        when (child) {
+            is RootComponent.Child.Favorites -> {
+                reviewComponent.onNavigationToTarget("favorites")
+            }
+            is RootComponent.Child.Settings -> {
+                reviewComponent.onNavigationToTarget("settings")
+            }
+            else -> { /* No review prompt for other screens */ }
         }
     }
 
