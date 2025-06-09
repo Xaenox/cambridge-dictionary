@@ -20,6 +20,7 @@ interface SearchComponent {
     val searchResults: Value<SearchResultList>
     val filters: Value<FilterList>
     val isLoading: Value<Boolean>
+    val hasError: Value<Boolean>
 
     fun onSearchQueryChanged(query: String)
 
@@ -54,6 +55,7 @@ class DefaultSearchComponent(
         MutableValue(SearchResultList.empty())
     override val filters: MutableValue<FilterList> = MutableValue(FilterList.empty())
     override val isLoading: MutableValue<Boolean> = MutableValue(false)
+    override val hasError: MutableValue<Boolean> = MutableValue(false)
 
     private var searchJob: Job? = null
 
@@ -67,12 +69,24 @@ class DefaultSearchComponent(
     override fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
         isLoading.value = true
+        hasError.value = false
         searchJob?.cancel()
-        searchJob = componentScope.safeLaunch(errorHandler = errorHandler) {
+        searchJob = componentScope.safeLaunch(
+            errorHandler = errorHandler,
+            showError = false, // Don't show toast for search errors
+            onException = { 
+                // Handle search errors by showing placeholder
+                hasError.value = true
+            },
+            finally = {
+                // Always stop loading regardless of success or error
+                isLoading.value = false
+            }
+        ) {
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
                 searchResults.value = it
-                isLoading.value = false
+                hasError.value = false
 
                 // Track search event
                 val resultFound = it.list.isNotEmpty()
@@ -109,6 +123,7 @@ class DefaultSearchComponent(
     override fun onSearchCleared() {
         searchQuery.value = ""
         searchResults.value = SearchResultList.empty()
+        hasError.value = false
     }
 
     private suspend fun search(query: String) =

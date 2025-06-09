@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -50,9 +51,9 @@ fun SearchContent(
     animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val searchQuery = component.searchQuery.subscribeAsState()
-    val filterList = component.filters.subscribeAsState()
     val isLoading = component.isLoading.subscribeAsState()
     val searchResult = component.searchResults.subscribeAsState()
+    val hasError = component.hasError.subscribeAsState()
 
     val focusRequester = remember { FocusRequester() }
 
@@ -83,7 +84,7 @@ fun SearchContent(
         Box(modifier = Modifier.fillMaxSize()) {
             // Show results only when not loading
             if (!isLoading.value) {
-                SearchResult(searchResult, component)
+                SearchResult(searchResult, hasError, component)
             }
             
             // Show loader in center when loading
@@ -101,23 +102,40 @@ fun SearchContent(
 @Composable
 private fun SearchResult(
     searchResult: State<SearchResultList>,
+    hasError: State<Boolean>,
     component: SearchComponent
 ) {
-    if (searchResult.value.list.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "No results found",
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.Gray
-            )
+    when {
+        hasError.value -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Unable to search at the moment.\nPlease check your connection and try again.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
-    } else {
-        LazyColumn {
-            items(searchResult.value.list) { result ->
-                SearchResultItem(result, component)
+        searchResult.value.list.isEmpty() -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No results found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray
+                )
+            }
+        }
+        else -> {
+            LazyColumn {
+                items(searchResult.value.list) { result ->
+                    SearchResultItem(result, component)
+                }
             }
         }
     }
