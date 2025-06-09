@@ -62,3 +62,6 @@ Multi-platform analytics facade supporting multiple providers:
 - `local.properties` - Contains API keys and sensitive configuration (use `local.properties.template`)
 - `google-services.json` - Firebase configuration for Android
 - `gradle/libs.versions.toml` - Centralized dependency version management
+
+## Development Workflows
+- When adding or changing analytics events, properties, and other things, also update analytics/README.md and analytics/SPECS.md
