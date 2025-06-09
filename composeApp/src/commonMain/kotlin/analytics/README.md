@@ -63,6 +63,15 @@ AnalyticsEvents.trackReviewPromptRateClicked(analytics, triggerSource = "favorit
 // Track update banner interactions
 AnalyticsEvents.trackUpdateBannerShown(analytics, currentVersion = "1.0", requiredVersion = "1.1")
 AnalyticsEvents.trackUpdateBannerClicked(analytics, currentVersion = "1.0", requiredVersion = "1.1")
+
+// Track settings interactions  
+AnalyticsEvents.trackSettingsLanguageChanged(analytics, languageFrom = "English", languageTo = "Spanish")
+AnalyticsEvents.trackSettingsManageAccountClicked(analytics, userAuthenticated = true)
+
+// Track authentication flow
+AnalyticsEvents.trackAuthScreenShown(analytics, authMode = "sign_in")
+AnalyticsEvents.trackAuthEmailLoginAttempted(analytics, authMode = "sign_in")
+AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
 ```
 
 ### User Properties
@@ -96,6 +105,27 @@ All events follow `snake_case` naming:
 - `update_banner_shown` - When forced update banner is displayed
 - `update_banner_clicked` - User clicked update button
 - `update_check_performed` - Version check executed on app start
+
+**Settings/Profile Events:**
+- `settings_language_changed` - User changed app language
+- `settings_notifications_clicked` - User accessed notifications settings
+- `settings_manage_account_clicked` - User clicked manage account
+- `settings_privacy_policy_clicked` - User opened privacy policy
+- `settings_help_center_clicked` - User accessed help center
+- `settings_sign_in_clicked` - User clicked sign in from settings
+- `settings_sign_out_clicked` - User clicked sign out
+
+**Authentication Flow Events:**
+- `auth_screen_shown` - Authentication screen displayed
+- `auth_mode_switched` - User switched between sign in/up modes
+- `auth_email_login_attempted` - Email/password login attempt
+- `auth_email_login_success` - Email/password login succeeded
+- `auth_email_login_failed` - Email/password login failed
+- `auth_google_login_attempted` - Google login attempt
+- `auth_google_login_success` - Google login succeeded
+- `auth_google_login_failed` - Google login failed
+- `auth_form_validation_error` - Form validation error occurred
+- `auth_screen_closed` - User closed authentication screen
 
 ## Configuration
 

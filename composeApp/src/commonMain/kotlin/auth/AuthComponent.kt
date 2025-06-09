@@ -1,5 +1,7 @@
 package auth
 
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -48,6 +50,7 @@ class DefaultAuthComponent(
     private val authRepository: AuthRepository,
     private val googleAuthUiProvider: GoogleAuthUiProvider,
     private val errorHandler: ErrorHandler,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<AuthComponent.Output>
 ) : AuthComponent, ComponentContext by componentContext {
 
@@ -59,6 +62,9 @@ class DefaultAuthComponent(
     private val appleButtonState = MutableStateFlow(_state.value.appleButton)
 
     init {
+        // Track that auth screen was shown
+        AnalyticsEvents.trackAuthScreenShown(analytics, if (_state.value.isSignIn) "sign_in" else "sign_up")
+        
         componentScope.safeLaunch {
             mainButtonState.collect { button ->
                 _state.value = _state.value.copy(mainButton = button)
@@ -78,6 +84,8 @@ class DefaultAuthComponent(
 
     override fun onLoginClicked() {
         val currentState = state.value
+        val authMode = if (currentState.isSignIn) "sign_in" else "sign_up"
+        
         Logger.d(
             message = "Login button clicked",
             tag = "AuthComponent",
@@ -89,7 +97,10 @@ class DefaultAuthComponent(
             )
         )
         
+        AnalyticsEvents.trackAuthEmailLoginAttempted(analytics, authMode)
+        
         componentScope.safeLaunchWithLoading(mainButtonState, errorHandler) {
+            try {
                 if (currentState.isSignIn) {
                     Logger.d(
                         message = "Attempting sign in with email",
@@ -111,9 +122,15 @@ class DefaultAuthComponent(
                     authRepository.signUpWithLoginPassword(currentState.login.text, currentState.password.text)
                     Logger.i("Sign up successful")
                 }
+                
+                AnalyticsEvents.trackAuthEmailLoginSuccess(analytics, authMode)
                 withContext(Dispatchers.Main) {
                     onOutput(AuthComponent.Output.OnLoginFinished)
                 }
+            } catch (e: Exception) {
+                AnalyticsEvents.trackAuthEmailLoginFailed(analytics, authMode, e::class.simpleName ?: "UnknownError")
+                throw e
+            }
         }
     }
 
@@ -126,6 +143,9 @@ class DefaultAuthComponent(
                 "login" to _state.value.login.text
             )
         )
+        
+        AnalyticsEvents.trackAuthModeSwitched(analytics, "sign_in")
+        
         _state.value = _state.value.copy(
             isSignIn = true
         )
@@ -148,6 +168,9 @@ class DefaultAuthComponent(
                 "login" to _state.value.login.text
             )
         )
+        
+        AnalyticsEvents.trackAuthModeSwitched(analytics, "sign_up")
+        
         _state.value = _state.value.copy(
             isSignIn = false
         )
@@ -172,16 +195,27 @@ class DefaultAuthComponent(
 
     override fun onGoogleAuthClicked() {
         Logger.d("Google auth clicked")
+        AnalyticsEvents.trackAuthGoogleLoginAttempted(analytics)
+        
         componentScope.safeLaunchWithLoading(googleButtonState, errorHandler) {
-            val googleSignInData = googleAuthUiProvider.signIn()
-            googleSignInData?.let {
-                Logger.d("Google sign in successful, proceeding with Firebase auth")
-                authRepository.signInWithGoogle(it.idToken, null)
-                withContext(Dispatchers.Main) {
-                    onOutput(AuthComponent.Output.OnLoginFinished)
+            try {
+                val googleSignInData = googleAuthUiProvider.signIn()
+                googleSignInData?.let {
+                    Logger.d("Google sign in successful, proceeding with Firebase auth")
+                    authRepository.signInWithGoogle(it.idToken, null)
+                    AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
+                    withContext(Dispatchers.Main) {
+                        onOutput(AuthComponent.Output.OnLoginFinished)
+                    }
+                    Logger.i("Google authentication completed")
+                } ?: run {
+                    Logger.w("Google sign in returned null data")
+                    AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data")
                 }
-                Logger.i("Google authentication completed")
-            } ?: Logger.w("Google sign in returned null data")
+            } catch (e: Exception) {
+                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e::class.simpleName ?: "UnknownError")
+                throw e
+            }
         }
     }
 
@@ -198,6 +232,11 @@ class DefaultAuthComponent(
             value.isEmpty() -> "Email cannot be empty"
             !value.contains("@") -> "Invalid email format"
             else -> null
+        }
+        
+        // Track validation errors
+        if (error != null && value.isNotEmpty()) {
+            AnalyticsEvents.trackAuthFormValidationError(analytics, "email_$error")
         }
         
         _state.value = _state.value.copy(
@@ -218,6 +257,11 @@ class DefaultAuthComponent(
             else -> null
         }
         
+        // Track validation errors
+        if (error != null && value.isNotEmpty()) {
+            AnalyticsEvents.trackAuthFormValidationError(analytics, "password_$error")
+        }
+        
         _state.value = _state.value.copy(
             password = _state.value.password.copy(
                 text = value,
@@ -230,6 +274,8 @@ class DefaultAuthComponent(
     }
 
     override fun onCloseClicked() {
+        val authMode = if (_state.value.isSignIn) "sign_in" else "sign_up"
+        AnalyticsEvents.trackAuthScreenClosed(analytics, authMode)
         onOutput(AuthComponent.Output.OnBackPressed)
     }
 

@@ -51,6 +51,7 @@ class ComponentFactory : KoinComponent {
         settingsRepository = get(),
         authRepository = get(),
         subscriptionManager = get(),
+        analytics = get(),
         onOutput = onOutput
     )
 
@@ -110,6 +111,7 @@ class ComponentFactory : KoinComponent {
         authRepository = get(),
         googleAuthUiProvider = get(),
         errorHandler = get(),
+        analytics = get(),
         onOutput = onOutput
     )
 

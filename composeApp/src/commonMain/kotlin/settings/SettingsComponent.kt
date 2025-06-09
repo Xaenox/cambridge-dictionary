@@ -1,5 +1,7 @@
 package settings
 
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import auth.AuthRepository
 import auth.UserState
 import com.arkivanov.decompose.ComponentContext
@@ -51,6 +53,7 @@ class DefaultSettingsComponent(
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
     private val subscriptionManager: SubscriptionManager,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
@@ -90,7 +93,10 @@ class DefaultSettingsComponent(
     }
 
     override fun onManageAccountClicked() {
-        if (authState.value is UserState.LoggedIn) {
+        val isAuthenticated = authState.value is UserState.LoggedIn
+        AnalyticsEvents.trackSettingsManageAccountClicked(analytics, isAuthenticated)
+        
+        if (isAuthenticated) {
             onOutput(SettingsComponent.Output.NavigateToManageAccount)
         } else {
             onOutput(SettingsComponent.Output.OnAuthClicked)
@@ -102,10 +108,13 @@ class DefaultSettingsComponent(
     }
 
     override fun onNotificationClicked() {
+        val isAuthenticated = authState.value is UserState.LoggedIn
+        AnalyticsEvents.trackSettingsNotificationsClicked(analytics, isAuthenticated)
         onOutput(SettingsComponent.Output.NavigateToNotifications)
     }
 
     override fun onPrivacyPolicyClicked() {
+        AnalyticsEvents.trackSettingsPrivacyPolicyClicked(analytics)
         platformInteractionRepository.openLink("https://drive.google.com/file/d/1S8pEHdVr6gFLNUZy6fUqZCgMkCjw44qg/view?usp=sharing")
     }
 
@@ -114,10 +123,12 @@ class DefaultSettingsComponent(
     }
 
     override fun onHelpCenterClicked() {
+        AnalyticsEvents.trackSettingsHelpCenterClicked(analytics)
         platformInteractionRepository.openLink("mailto:dictionary-support@xaenox.dev?subject=Dictionary Help")
     }
 
     override fun onSignInClicked() {
+        AnalyticsEvents.trackSettingsSignInClicked(analytics)
         if (authState.value is UserState.LoggedIn) {
             onOutput(SettingsComponent.Output.NavigateToManageAccount)
         } else {
@@ -126,6 +137,7 @@ class DefaultSettingsComponent(
     }
 
     override fun onLogoutClicked() {
+        AnalyticsEvents.trackSettingsSignOutClicked(analytics)
         onOutput(SettingsComponent.Output.OnAuthClicked)
         componentScope.safeLaunch {
             authRepository.logout()
@@ -141,6 +153,8 @@ class DefaultSettingsComponent(
     }
 
     override fun onLanguageChanged(language: Language) {
+        val previousLanguage = settings.value.language.name
+        AnalyticsEvents.trackSettingsLanguageChanged(analytics, previousLanguage, language.name)
         componentScope.safeLaunch {
             settingsRepository.setLanguage(language)
         }

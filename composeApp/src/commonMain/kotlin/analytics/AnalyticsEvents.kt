@@ -27,6 +27,27 @@ object AnalyticsEvents {
     private const val EVENT_UPDATE_BANNER_SHOWN = "update_banner_shown"
     private const val EVENT_UPDATE_BANNER_CLICKED = "update_banner_clicked"
     private const val EVENT_UPDATE_CHECK_PERFORMED = "update_check_performed"
+    
+    // Settings/Profile Events
+    private const val EVENT_SETTINGS_LANGUAGE_CHANGED = "settings_language_changed"
+    private const val EVENT_SETTINGS_NOTIFICATIONS_CLICKED = "settings_notifications_clicked"
+    private const val EVENT_SETTINGS_MANAGE_ACCOUNT_CLICKED = "settings_manage_account_clicked"
+    private const val EVENT_SETTINGS_PRIVACY_POLICY_CLICKED = "settings_privacy_policy_clicked"
+    private const val EVENT_SETTINGS_HELP_CENTER_CLICKED = "settings_help_center_clicked"
+    private const val EVENT_SETTINGS_SIGN_IN_CLICKED = "settings_sign_in_clicked"
+    private const val EVENT_SETTINGS_SIGN_OUT_CLICKED = "settings_sign_out_clicked"
+    
+    // Auth Flow Events
+    private const val EVENT_AUTH_SCREEN_SHOWN = "auth_screen_shown"
+    private const val EVENT_AUTH_MODE_SWITCHED = "auth_mode_switched"
+    private const val EVENT_AUTH_EMAIL_LOGIN_ATTEMPTED = "auth_email_login_attempted"
+    private const val EVENT_AUTH_EMAIL_LOGIN_SUCCESS = "auth_email_login_success"
+    private const val EVENT_AUTH_EMAIL_LOGIN_FAILED = "auth_email_login_failed"
+    private const val EVENT_AUTH_GOOGLE_LOGIN_ATTEMPTED = "auth_google_login_attempted"
+    private const val EVENT_AUTH_GOOGLE_LOGIN_SUCCESS = "auth_google_login_success"
+    private const val EVENT_AUTH_GOOGLE_LOGIN_FAILED = "auth_google_login_failed"
+    private const val EVENT_AUTH_FORM_VALIDATION_ERROR = "auth_form_validation_error"
+    private const val EVENT_AUTH_SCREEN_CLOSED = "auth_screen_closed"
 
     // Parameter Names
     private const val PARAM_WORD = "word"
@@ -38,6 +59,13 @@ object AnalyticsEvents {
     private const val PARAM_CURRENT_VERSION = "current_version"
     private const val PARAM_REQUIRED_VERSION = "required_version"
     private const val PARAM_UPDATE_REQUIRED = "update_required"
+    private const val PARAM_LANGUAGE_FROM = "language_from"
+    private const val PARAM_LANGUAGE_TO = "language_to"
+    private const val PARAM_USER_AUTHENTICATED = "user_authenticated"
+    private const val PARAM_AUTH_MODE = "auth_mode"
+    private const val PARAM_ERROR_TYPE = "error_type"
+    private const val PARAM_ERROR_MESSAGE = "error_message"
+    private const val PARAM_AUTH_METHOD = "auth_method"
 
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
@@ -325,6 +353,276 @@ object AnalyticsEvents {
             Napier.d("Tracked update_check_performed event: current=$currentVersion, required=$updateRequired")
         } catch (e: Exception) {
             Napier.e("Failed to track update_check_performed event: ${e.message}", e)
+        }
+    }
+
+    // ========== Settings/Profile Analytics ==========
+
+    /**
+     * Track when user changes language in settings.
+     * @param analytics The analytics tracker
+     * @param languageFrom The previous language
+     * @param languageTo The new language selected
+     */
+    fun trackSettingsLanguageChanged(analytics: AnalyticsTracker, languageFrom: String, languageTo: String) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_LANGUAGE_CHANGED, mapOf(
+                PARAM_LANGUAGE_FROM to languageFrom,
+                PARAM_LANGUAGE_TO to languageTo
+            ))
+            Napier.d("Tracked settings_language_changed event: from=$languageFrom, to=$languageTo")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_language_changed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks notifications settings.
+     * @param analytics The analytics tracker
+     * @param userAuthenticated Whether user is logged in
+     */
+    fun trackSettingsNotificationsClicked(analytics: AnalyticsTracker, userAuthenticated: Boolean) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_NOTIFICATIONS_CLICKED, mapOf(
+                PARAM_USER_AUTHENTICATED to userAuthenticated
+            ))
+            Napier.d("Tracked settings_notifications_clicked event: authenticated=$userAuthenticated")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_notifications_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks manage account.
+     * @param analytics The analytics tracker
+     * @param userAuthenticated Whether user is logged in
+     */
+    fun trackSettingsManageAccountClicked(analytics: AnalyticsTracker, userAuthenticated: Boolean) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_MANAGE_ACCOUNT_CLICKED, mapOf(
+                PARAM_USER_AUTHENTICATED to userAuthenticated
+            ))
+            Napier.d("Tracked settings_manage_account_clicked event: authenticated=$userAuthenticated")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_manage_account_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks privacy policy.
+     * @param analytics The analytics tracker
+     */
+    fun trackSettingsPrivacyPolicyClicked(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_PRIVACY_POLICY_CLICKED)
+            Napier.d("Tracked settings_privacy_policy_clicked event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_privacy_policy_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks help center.
+     * @param analytics The analytics tracker
+     */
+    fun trackSettingsHelpCenterClicked(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_HELP_CENTER_CLICKED)
+            Napier.d("Tracked settings_help_center_clicked event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_help_center_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks sign in from settings.
+     * @param analytics The analytics tracker
+     */
+    fun trackSettingsSignInClicked(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_SIGN_IN_CLICKED)
+            Napier.d("Tracked settings_sign_in_clicked event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_sign_in_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks sign out from settings.
+     * @param analytics The analytics tracker
+     */
+    fun trackSettingsSignOutClicked(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_SETTINGS_SIGN_OUT_CLICKED)
+            Napier.d("Tracked settings_sign_out_clicked event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track settings_sign_out_clicked event: ${e.message}", e)
+        }
+    }
+
+    // ========== Auth Flow Analytics ==========
+
+    /**
+     * Track when auth screen is shown to user.
+     * @param analytics The analytics tracker
+     * @param authMode Whether shown in sign in or sign up mode
+     */
+    fun trackAuthScreenShown(analytics: AnalyticsTracker, authMode: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_SCREEN_SHOWN, mapOf(
+                PARAM_AUTH_MODE to authMode
+            ))
+            Napier.d("Tracked auth_screen_shown event: mode=$authMode")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_screen_shown event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user switches between sign in and sign up modes.
+     * @param analytics The analytics tracker
+     * @param authMode The new mode ("sign_in" or "sign_up")
+     */
+    fun trackAuthModeSwitched(analytics: AnalyticsTracker, authMode: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_MODE_SWITCHED, mapOf(
+                PARAM_AUTH_MODE to authMode
+            ))
+            Napier.d("Tracked auth_mode_switched event: mode=$authMode")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_mode_switched event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user attempts email/password login.
+     * @param analytics The analytics tracker
+     * @param authMode Whether attempting sign in or sign up
+     */
+    fun trackAuthEmailLoginAttempted(analytics: AnalyticsTracker, authMode: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_EMAIL_LOGIN_ATTEMPTED, mapOf(
+                PARAM_AUTH_METHOD to "email",
+                PARAM_AUTH_MODE to authMode
+            ))
+            Napier.d("Tracked auth_email_login_attempted event: mode=$authMode")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_email_login_attempted event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when email/password login succeeds.
+     * @param analytics The analytics tracker
+     * @param authMode Whether sign in or sign up succeeded
+     */
+    fun trackAuthEmailLoginSuccess(analytics: AnalyticsTracker, authMode: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_EMAIL_LOGIN_SUCCESS, mapOf(
+                PARAM_AUTH_METHOD to "email",
+                PARAM_AUTH_MODE to authMode
+            ))
+            Napier.d("Tracked auth_email_login_success event: mode=$authMode")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_email_login_success event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when email/password login fails.
+     * @param analytics The analytics tracker
+     * @param authMode Whether sign in or sign up failed
+     * @param errorType The type of error that occurred
+     */
+    fun trackAuthEmailLoginFailed(analytics: AnalyticsTracker, authMode: String, errorType: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_EMAIL_LOGIN_FAILED, mapOf(
+                PARAM_AUTH_METHOD to "email",
+                PARAM_AUTH_MODE to authMode,
+                PARAM_ERROR_TYPE to errorType
+            ))
+            Napier.d("Tracked auth_email_login_failed event: mode=$authMode, error=$errorType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_email_login_failed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user attempts Google login.
+     * @param analytics The analytics tracker
+     */
+    fun trackAuthGoogleLoginAttempted(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_AUTH_GOOGLE_LOGIN_ATTEMPTED, mapOf(
+                PARAM_AUTH_METHOD to "google"
+            ))
+            Napier.d("Tracked auth_google_login_attempted event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_google_login_attempted event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when Google login succeeds.
+     * @param analytics The analytics tracker
+     */
+    fun trackAuthGoogleLoginSuccess(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_AUTH_GOOGLE_LOGIN_SUCCESS, mapOf(
+                PARAM_AUTH_METHOD to "google"
+            ))
+            Napier.d("Tracked auth_google_login_success event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_google_login_success event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when Google login fails.
+     * @param analytics The analytics tracker
+     * @param errorType The type of error that occurred
+     */
+    fun trackAuthGoogleLoginFailed(analytics: AnalyticsTracker, errorType: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_GOOGLE_LOGIN_FAILED, mapOf(
+                PARAM_AUTH_METHOD to "google",
+                PARAM_ERROR_TYPE to errorType
+            ))
+            Napier.d("Tracked auth_google_login_failed event: error=$errorType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_google_login_failed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when form validation errors occur.
+     * @param analytics The analytics tracker
+     * @param errorType The type of validation error
+     */
+    fun trackAuthFormValidationError(analytics: AnalyticsTracker, errorType: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_FORM_VALIDATION_ERROR, mapOf(
+                PARAM_ERROR_TYPE to errorType
+            ))
+            Napier.d("Tracked auth_form_validation_error event: error=$errorType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_form_validation_error event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user closes auth screen.
+     * @param analytics The analytics tracker
+     * @param authMode The mode when screen was closed
+     */
+    fun trackAuthScreenClosed(analytics: AnalyticsTracker, authMode: String) {
+        try {
+            analytics.logEvent(EVENT_AUTH_SCREEN_CLOSED, mapOf(
+                PARAM_AUTH_MODE to authMode
+            ))
+            Napier.d("Tracked auth_screen_closed event: mode=$authMode")
+        } catch (e: Exception) {
+            Napier.e("Failed to track auth_screen_closed event: ${e.message}", e)
         }
     }
 }

@@ -47,6 +47,42 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `required_version`: Minimum required version from remote config (e.g., "1.1")
 - `update_required`: Boolean indicating if update is mandatory
 
+#### Settings/Profile Events
+
+| Event Name                          | Parameters                           | When to Trigger                                       |
+|-------------------------------------|--------------------------------------|-------------------------------------------------------|
+| `settings_language_changed`         | `language_from: String`, `language_to: String` | When user changes app language                        |
+| `settings_notifications_clicked`    | `user_authenticated: Boolean`        | When user clicks notifications settings               |
+| `settings_manage_account_clicked`   | `user_authenticated: Boolean`        | When user clicks manage account                       |
+| `settings_privacy_policy_clicked`   | —                                    | When user opens privacy policy                        |
+| `settings_help_center_clicked`      | —                                    | When user clicks help center                         |
+| `settings_sign_in_clicked`          | —                                    | When user clicks sign in from settings               |
+| `settings_sign_out_clicked`         | —                                    | When user clicks sign out                            |
+
+**Settings Parameters:**
+- `language_from`/`language_to`: Language codes (e.g., "English", "Spanish")
+- `user_authenticated`: Whether user is logged in when accessing the setting
+
+#### Authentication Flow Events
+
+| Event Name                     | Parameters                                              | When to Trigger                                    |
+|--------------------------------|---------------------------------------------------------|----------------------------------------------------|
+| `auth_screen_shown`            | `auth_mode: String`                                     | When authentication screen is displayed            |
+| `auth_mode_switched`           | `auth_mode: String`                                     | When user switches between sign in/up modes       |
+| `auth_email_login_attempted`   | `auth_method: String`, `auth_mode: String`              | When user attempts email/password login           |
+| `auth_email_login_success`     | `auth_method: String`, `auth_mode: String`              | When email/password login succeeds                |
+| `auth_email_login_failed`      | `auth_method: String`, `auth_mode: String`, `error_type: String` | When email/password login fails                   |
+| `auth_google_login_attempted`  | `auth_method: String`                                   | When user attempts Google login                   |
+| `auth_google_login_success`    | `auth_method: String`                                   | When Google login succeeds                        |
+| `auth_google_login_failed`     | `auth_method: String`, `error_type: String`            | When Google login fails                           |
+| `auth_form_validation_error`   | `error_type: String`                                    | When form validation errors occur                 |
+| `auth_screen_closed`           | `auth_mode: String`                                     | When user closes authentication screen            |
+
+**Authentication Parameters:**
+- `auth_mode`: Either `"sign_in"` or `"sign_up"`
+- `auth_method`: Either `"email"` or `"google"`
+- `error_type`: Type of error that occurred (e.g., "invalid_email", "network_error")
+
 ---
 
 ### 2. User Properties
