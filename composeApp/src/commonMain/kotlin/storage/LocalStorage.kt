@@ -2,7 +2,9 @@ package storage
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import favorites.Favorites
@@ -105,6 +107,32 @@ class LocalStorage(
     suspend fun clearCache() {
         preferencesDataStore.edit { preferences ->
             preferences.clear()
+        }
+    }
+
+    // Int preferences methods
+    suspend fun getInt(key: String, defaultValue: Int = 0): Int {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[intPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putInt(key: String, value: Int) {
+        preferencesDataStore.edit { preferences ->
+            preferences[intPreferencesKey(key)] = value
+        }
+    }
+
+    // Boolean preferences methods
+    suspend fun getBoolean(key: String, defaultValue: Boolean = false): Boolean {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[booleanPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putBoolean(key: String, value: Boolean) {
+        preferencesDataStore.edit { preferences ->
+            preferences[booleanPreferencesKey(key)] = value
         }
     }
 

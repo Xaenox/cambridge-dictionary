@@ -1,59 +1,59 @@
 package review
 
-import android.app.Activity
 import android.content.Context
+import androidx.core.net.toUri
 import com.google.android.play.core.review.ReviewManagerFactory
+import dev.xaenox.dictionary.ActivityProvider
+import io.github.aakira.napier.Napier
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 actual class PlatformReviewHandler : KoinComponent {
-    
-    private val context: Context by inject()
-    
+
+    private val activityProvider: ActivityProvider by inject()
+
     actual fun requestReview() {
         try {
-            val reviewManager = ReviewManagerFactory.create(context)
+            val reviewManager = ReviewManagerFactory.create(activity as Context)
             val request = reviewManager.requestReviewFlow()
-            
+
             request.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     val reviewInfo = task.result
-                    
-                    // Try to get the current activity
-                    if (context is Activity) {
-                        reviewManager.launchReviewFlow(context, reviewInfo)
-                    } else {
-                        // Fallback: open Play Store directly
-                        openPlayStore()
-                    }
+
+                    reviewManager.launchReviewFlow(activity, reviewInfo)
                 } else {
-                    // Fallback: open Play Store directly
                     openPlayStore()
                 }
             }
         } catch (e: Exception) {
-            // Fallback: open Play Store directly
+            Napier.e("Failed to request in-app review: ${e.message}", e)
             openPlayStore()
         }
     }
-    
+
     private fun openPlayStore() {
         try {
             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                data = android.net.Uri.parse("market://details?id=${context.packageName}")
+                data = "market://details?id=${activity.packageName}".toUri()
                 addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(intent)
+            activity.startActivity(intent)
         } catch (e: Exception) {
+            Napier.e("Failed to open Play Store, try fallback: ${e.message}", e)
             try {
                 val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                    data = android.net.Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                    data = "https://play.google.com/store/apps/details?id=${activity.packageName}".toUri()
                     addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                context.startActivity(intent)
+                activity.startActivity(intent)
             } catch (e: Exception) {
-                // Could not open store
+                Napier.e("Failed to open Play Store: ${e.message}", e)
             }
         }
     }
+
+    private val activity
+        get() = activityProvider.currentActivity ?: throw IllegalStateException("Activity is null")
+
 }
