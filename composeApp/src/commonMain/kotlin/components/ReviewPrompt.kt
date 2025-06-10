@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ReviewPrompt(
@@ -38,7 +39,9 @@ fun ReviewPrompt(
                     .padding(16.dp),
                 shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                )
             ) {
                 Column(
                     modifier = Modifier
@@ -53,9 +56,9 @@ fun ReviewPrompt(
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     Text(
                         text = message,
                         fontSize = 16.sp,
@@ -63,19 +66,27 @@ fun ReviewPrompt(
                         textAlign = TextAlign.Center,
                         lineHeight = 24.sp
                     )
-                    
+
                     Spacer(modifier = Modifier.height(24.dp))
-                    
-                    Row(
+
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        DictionaryButton(
+                            text = positiveButtonText,
+                            onClick = onPositiveClicked,
+                            backgroundColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary,
+                            modifier = Modifier,
+                        )
+
                         OutlinedButton(
                             onClick = onNegativeClicked,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             )
@@ -86,27 +97,52 @@ fun ReviewPrompt(
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        
-                        Button(
-                            onClick = onPositiveClicked,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary
-                            )
-                        ) {
-                            Text(
-                                text = positiveButtonText,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Preview()
+@Composable
+fun ReviewPromptPreview() {
+    MaterialTheme {
+        ReviewPrompt(
+            isVisible = true,
+            onPositiveClicked = { },
+            onNegativeClicked = { },
+            onDismissed = { }
+        )
+    }
+}
+
+@Preview()
+@Composable
+fun ReviewPromptCustomTextPreview() {
+    MaterialTheme {
+        ReviewPrompt(
+            isVisible = true,
+            title = "Оцените наше приложение",
+            message = "Если вам нравится приложение, пожалуйста, оставьте отзыв в магазине приложений. Это поможет нам стать лучше!",
+            positiveButtonText = "Оценить",
+            negativeButtonText = "Позже",
+            onPositiveClicked = { },
+            onNegativeClicked = { },
+            onDismissed = { }
+        )
+    }
+}
+
+@Preview()
+@Composable
+fun ReviewPromptDarkPreview() {
+    MaterialTheme {
+        ReviewPrompt(
+            isVisible = true,
+            onPositiveClicked = { },
+            onNegativeClicked = { },
+            onDismissed = { }
+        )
     }
 }
