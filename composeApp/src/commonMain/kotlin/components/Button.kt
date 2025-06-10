@@ -1,36 +1,105 @@
 package components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Text
+import androidx.compose.material.contentColorFor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+val colorDirtyWhite = Color(240, 242, 245)
 
 @Composable
-fun DictionaryButton( text: String, modifier: Modifier = Modifier, onClick: () -> Unit, ) {
-    Box(
+fun DictionaryButton(
+    text: String,
+    backgroundColor: Color = colorDirtyWhite,
+    contentColor: Color = Color.Unspecified,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Button(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(240, 242, 245), shape = RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+            .heightIn(min = 48.dp),
+        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+            backgroundColor = backgroundColor,
+            contentColor = contentColor.takeIf { it != Color.Unspecified } ?: contentColorFor(backgroundColor)
+        ),
+        onClick = onClick,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonPreview() {
+    MaterialTheme {
+        DictionaryButton(
+            text = "Search Word",
+            onClick = { }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonLongTextPreview() {
+    MaterialTheme {
+        DictionaryButton(
+            text = "This is a very long button text to test wrapping of the button text",
+            onClick = { }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonMultiplePreview() {
+    MaterialTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DictionaryButton(
+                text = "Translate",
+                onClick = { }
+            )
+            DictionaryButton(
+                text = "Favorites",
+                onClick = { }
+            )
+            DictionaryButton(
+                text = "History",
+                onClick = { }
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonDarkPreview() {
+    MaterialTheme {
+        DictionaryButton(
+            text = "Dictionary Button",
+            onClick = { }
         )
     }
 }
