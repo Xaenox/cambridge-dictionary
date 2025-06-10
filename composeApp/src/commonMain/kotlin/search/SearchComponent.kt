@@ -68,8 +68,6 @@ class DefaultSearchComponent(
 
     override fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
-        isLoading.value = true
-        hasError.value = false
         searchJob?.cancel()
         searchJob = componentScope.safeLaunch(
             errorHandler = errorHandler,
@@ -83,6 +81,8 @@ class DefaultSearchComponent(
                 isLoading.value = false
             }
         ) {
+            isLoading.value = true
+            hasError.value = false
             delay(SEARCH_DEBOUNCE)
             search(searchQuery.value).let {
                 searchResults.value = it
