@@ -29,6 +29,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import purchases.SubscriptionManager
+import remoteconfig.RemoteConfigManager
 import search.SearchPreferences
 import settings.NotificationPreferences
 import utils.appKoinModule
@@ -63,6 +64,9 @@ class MainApplication : Application() {
             androidLogger()
             modules(appKoinModule, androidModule, notificationModule, analyticsModule, analyticsModuleAndroid)
         }
+
+        val remoteConfig = get<RemoteConfigManager>()
+        remoteConfig.initialize()
 
         val apiKey = BuildConfig.AMPLITUDE_API_KEY
         val analyticsFacade = get<AnalyticsFacade>()

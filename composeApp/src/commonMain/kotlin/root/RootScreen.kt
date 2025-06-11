@@ -225,10 +225,12 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
         // Update Banner
         UpdateRequiredBanner(
             isVisible = updateState.updateInfo?.isUpdateRequired ?: false,
+            isRequired = updateState.updateInfo?.isUpdateRequired ?: false,
             title = updateState.updateInfo?.title ?: "Update Required",
             message = updateState.updateInfo?.message ?: "A new version of the app is available. Please update to continue using the app.",
             buttonText = updateState.updateInfo?.buttonText ?: "Update Now",
-            onUpdateClicked = { component.updateComponent.onUpdateClicked() }
+            onUpdateClicked = { component.updateComponent.onUpdateClicked() },
+            onNegativeClicked = { }
         )
         
         // Review Prompt

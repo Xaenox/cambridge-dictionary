@@ -12,12 +12,14 @@ import remoteconfig.RemoteConfigManager
 
 interface UpdateComponent {
     val state: Value<State>
-    
+
     fun onUpdateClicked()
     fun checkForUpdate()
-    
+    fun onDismiss()
+
     data class State(
-        val updateInfo: UpdateInfo? = null
+        val updateInfo: UpdateInfo? = null,
+        val isVisible: Boolean = false,
     )
 }
 
@@ -27,12 +29,12 @@ class DefaultUpdateComponent(
     private val remoteConfigManager: RemoteConfigManager,
     private val analytics: AnalyticsTracker
 ) : UpdateComponent, ComponentContext by componentContext {
-    
+
     private val _state = MutableValue(UpdateComponent.State())
     override val state: Value<UpdateComponent.State> = _state
-    
+
     private val scope = CoroutineScope(Dispatchers.Main)
-    
+
     init {
         scope.launch {
             remoteConfigManager.fetchAndActivate { success ->
@@ -42,7 +44,7 @@ class DefaultUpdateComponent(
             }
         }
     }
-    
+
     override fun onUpdateClicked() {
         val updateInfo = _state.value.updateInfo
         if (updateInfo != null) {
@@ -54,17 +56,17 @@ class DefaultUpdateComponent(
         }
         updateManager.openAppStore()
     }
-    
+
     override fun checkForUpdate() {
         val updateInfo = updateManager.checkForUpdate()
-        
+
         // Track the update check
         AnalyticsEvents.trackUpdateCheckPerformed(
             analytics,
             updateInfo.currentVersion,
             updateInfo.isUpdateRequired
         )
-        
+
         // Track banner shown if update is required
         if (updateInfo.isUpdateRequired) {
             AnalyticsEvents.trackUpdateBannerShown(
@@ -73,7 +75,16 @@ class DefaultUpdateComponent(
                 updateInfo.requiredVersion
             )
         }
-        
-        _state.value = _state.value.copy(updateInfo = updateInfo)
+
+        _state.value = _state.value.copy(
+            updateInfo = updateInfo,
+            isVisible = updateInfo.isUpdateRequired || updateInfo.isUpdateAvailable
+        )
+    }
+
+    override fun onDismiss() {
+        val updateInfo = _state.value.updateInfo
+        _state.value = _state.value.copy(updateInfo = updateInfo, isVisible = false)
+
     }
 }
