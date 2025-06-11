@@ -13,6 +13,12 @@ class IOSRemoteConfigImpl : RemoteConfig {
     init {
         // Set default values
         configValues[RemoteConfig.KEY_AD_MOB_ENABLED] = false
+        configValues["force_update_enabled"] = false
+        configValues["last_version"] = "1.0"
+        configValues["min_required_version"] = "1.0"
+        configValues["update_title"] = "Update Required"
+        configValues["update_message"] = "A new version of the app is available. Please update to continue using the app."
+        configValues["update_button_text"] = "Update Now"
     }
 
     override fun initialize() {
