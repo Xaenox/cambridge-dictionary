@@ -5,10 +5,12 @@ import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import components.SplashScreenComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import remoteconfig.RemoteConfigManager
+import utils.Logger
 
 interface UpdateComponent {
     val state: Value<State>
@@ -58,33 +60,40 @@ class DefaultUpdateComponent(
     }
 
     override fun checkForUpdate() {
-        val updateInfo = updateManager.checkForUpdate()
+        try {
+            val updateInfo = updateManager.checkForUpdate()
 
-        // Track the update check
-        AnalyticsEvents.trackUpdateCheckPerformed(
-            analytics,
-            updateInfo.currentVersion,
-            updateInfo.isUpdateRequired
-        )
-
-        // Track banner shown if update is required
-        if (updateInfo.isUpdateRequired) {
-            AnalyticsEvents.trackUpdateBannerShown(
+            AnalyticsEvents.trackUpdateCheckPerformed(
                 analytics,
                 updateInfo.currentVersion,
-                updateInfo.requiredVersion
+                updateInfo.isUpdateRequired
             )
+
+            // Track banner shown if update is required
+            if (updateInfo.isUpdateRequired) {
+                AnalyticsEvents.trackUpdateBannerShown(
+                    analytics,
+                    updateInfo.currentVersion,
+                    updateInfo.requiredVersion
+                )
+            }
+
+            _state.value = _state.value.copy(
+                updateInfo = updateInfo,
+                isVisible = updateInfo.isUpdateRequired || updateInfo.isUpdateAvailable
+            )
+        } catch (e: Exception) {
+            Logger.e("Failed to check for update", TAG, e)
         }
 
-        _state.value = _state.value.copy(
-            updateInfo = updateInfo,
-            isVisible = updateInfo.isUpdateRequired || updateInfo.isUpdateAvailable
-        )
     }
 
     override fun onDismiss() {
         val updateInfo = _state.value.updateInfo
         _state.value = _state.value.copy(updateInfo = updateInfo, isVisible = false)
+    }
 
+    companion object {
+        const val TAG = "UpdateComponent"
     }
 }

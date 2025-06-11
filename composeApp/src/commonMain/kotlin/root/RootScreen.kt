@@ -43,31 +43,41 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val updateState by component.updateComponent.state.subscribeAsState()
     val reviewState by component.reviewComponent.state.subscribeAsState()
     val childStack by component.childStack.subscribeAsState()
-    val isTopBarVisible = updateState.updateInfo?.isUpdateAvailable ?: false
 
     // Track child changes properly
     LaunchedEffect(childStack.active.instance) {
         component.onChildComponentChanged(childStack.active.instance)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .background(Color.White)
+    ) {
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
+            containerColor = Color.White,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 UpdateBanner(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding(),
-                    isVisible = isTopBarVisible,
+                        .background(Color.White),
+                    isVisible = updateState.isVisible,
                     title = updateState.updateInfo?.title ?: "New Version Available!",
                     message = updateState.updateInfo?.message
                         ?: "A new version of the app is available.\nYou can update now.",
                     onUpdateClicked = { component.updateComponent.onUpdateClicked() },
+                    onDismiss = { component.updateComponent.onDismiss() },
                 )
             },
             bottomBar = {
-                if (state.value.isBottomBarEnabled)
+                AnimatedVisibility(
+                    visible = state.value.isBottomBarEnabled,
+                    enter = slideInVertically(initialOffsetY = { it }),
+                    exit = slideOutVertically(targetOffsetY = { it })
+                ) {
                     BottomAppBar(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -109,17 +119,17 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                             }
                         }
                     )
+                }
             },
             content = { innerpadding ->
                 SharedTransitionLayout {
                     Column(
                         modifier = Modifier
                             .padding(innerpadding)
-                            .then(if (isTopBarVisible) Modifier else Modifier.statusBarsPadding())
                     ) {
                         ChildStack(
                             stack = component.childStack,
-                            modifier = modifier.background(Color.White),
+                            modifier = Modifier.background(Color.White),
                             animation = stackAnimation()
                         ) { childElement ->
                             when (val child = childElement.instance) {

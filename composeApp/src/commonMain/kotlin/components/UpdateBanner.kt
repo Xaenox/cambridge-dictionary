@@ -3,21 +3,26 @@ package components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import utils.Logger
 
 @Composable
 fun UpdateBanner(
@@ -26,14 +31,39 @@ fun UpdateBanner(
     message: String = "A new version of the app is available.\nYou can update now.",
     modifier: Modifier = Modifier,
     onUpdateClicked: () -> Unit,
+    onDismiss: (() -> Unit)? = null,
 ) {
+    var offsetY by remember { mutableStateOf(0f) }
+
     AnimatedVisibility(
+        modifier = modifier
+            .graphicsLayer {
+                translationY = offsetY
+            }
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragEnd = {
+                        Logger.e("onDragEnd: offsetY = $offsetY")
+                        if (offsetY < -20 && onDismiss != null) {
+                            Logger.e("onDragEnd dissmised: offsetY = $offsetY")
+                            onDismiss()
+                        }
+                        offsetY = 0f
+                    }
+                ) { _, dragAmount ->
+                    val newOffset = offsetY + dragAmount.y
+                    offsetY = if (newOffset < 0) newOffset else 0f
+                }
+            },
         visible = isVisible,
-        enter = slideInVertically(),
-        exit = slideOutVertically()
+        enter = slideInVertically(initialOffsetY = { -it }),
+        exit = slideOutVertically(targetOffsetY = { -it })
     ) {
+
         Box(
-            modifier = modifier,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background),
         ) {
             Card(
                 modifier = Modifier
