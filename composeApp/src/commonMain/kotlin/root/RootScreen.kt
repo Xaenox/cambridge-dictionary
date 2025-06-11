@@ -2,37 +2,15 @@
 
 package root
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import components.UpdateRequiredBanner
-import components.ReviewPrompt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,13 +21,10 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import com.arkivanov.decompose.value.getValue
-import components.icons.Favorites
-import components.icons.FavoritesSelected
-import components.icons.Home
-import components.icons.HomeSelected
-import components.icons.Settings
-import components.icons.SettingsSelected
+import components.ReviewPrompt
+import components.SplashScreenContent
+import components.UpdateBanner
+import components.icons.*
 import favorites.FavoritesContent
 import home.HomeContent
 import message.presentation.MessageComponent
@@ -59,7 +34,6 @@ import settings.ManageAccountContent
 import settings.NotificationsScreen
 import settings.SettingsContent
 import word.WordDetailsContent
-import components.SplashScreenContent
 
 @ExperimentalDecomposeApi
 @Composable
@@ -69,7 +43,8 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
     val updateState by component.updateComponent.state.subscribeAsState()
     val reviewState by component.reviewComponent.state.subscribeAsState()
     val childStack by component.childStack.subscribeAsState()
-    
+    val isTopBarVisible = updateState.updateInfo?.isUpdateAvailable ?: false
+
     // Track child changes properly
     LaunchedEffect(childStack.active.instance) {
         component.onChildComponentChanged(childStack.active.instance)
@@ -79,6 +54,18 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                UpdateBanner(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding(),
+                    isVisible = isTopBarVisible,
+                    title = updateState.updateInfo?.title ?: "New Version Available!",
+                    message = updateState.updateInfo?.message
+                        ?: "A new version of the app is available.\nYou can update now.",
+                    onUpdateClicked = { component.updateComponent.onUpdateClicked() },
+                )
+            },
             bottomBar = {
                 if (state.value.isBottomBarEnabled)
                     BottomAppBar(
@@ -128,7 +115,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .padding(innerpadding)
-                            .statusBarsPadding()
+                            .then(if (isTopBarVisible) Modifier else Modifier.statusBarsPadding())
                     ) {
                         ChildStack(
                             stack = component.childStack,
@@ -185,7 +172,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                 is RootComponent.Child.ManageAccount -> {
                                     ManageAccountContent(child.component)
                                 }
-                                
+
                                 is RootComponent.Child.SplashScreen -> {
                                     SplashScreenContent(child.component)
                                 }
@@ -226,18 +213,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 is MessageComponent.State.NotShowing -> {}
             }
         }
-        
-        // Update Banner
-        UpdateRequiredBanner(
-            isVisible = updateState.updateInfo?.isUpdateRequired ?: false,
-            isRequired = updateState.updateInfo?.isUpdateRequired ?: false,
-            title = updateState.updateInfo?.title ?: "Update Required",
-            message = updateState.updateInfo?.message ?: "A new version of the app is available. Please update to continue using the app.",
-            buttonText = updateState.updateInfo?.buttonText ?: "Update Now",
-            onUpdateClicked = { component.updateComponent.onUpdateClicked() },
-            onNegativeClicked = { }
-        )
-        
+
         // Review Prompt
         ReviewPrompt(
             isVisible = reviewState.showReviewPrompt,

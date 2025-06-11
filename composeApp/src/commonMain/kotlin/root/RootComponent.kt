@@ -7,21 +7,25 @@ import com.arkivanov.decompose.router.stack.*
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.update
+import components.SplashScreenComponent
 import favorites.FavoritesComponent
 import home.HomeComponent
+import io.ktor.util.reflect.instanceOf
 import kotlinx.serialization.Serializable
 import message.di.createMessageComponent
 import message.presentation.MessageComponent
 import purchases.PaywallComponent
+import review.ReviewComponent
 import search.SearchComponent
 import settings.ManageAccountComponent
 import settings.NotificationsComponent
 import settings.SettingsComponent
 import update.UpdateComponent
-import review.ReviewComponent
 import utils.ComponentFactory
+import utils.Logger
 import word.WordDetailsComponent
-import components.SplashScreenComponent
+import kotlin.reflect.KClass
+import kotlin.reflect.cast
 
 interface RootComponent {
     /**
@@ -71,7 +75,7 @@ interface RootComponent {
         data class Notifications(val component: NotificationsComponent) : Child()
 
         data class ManageAccount(val component: ManageAccountComponent) : Child()
-        
+
         data class SplashScreen(val component: SplashScreenComponent) : Child()
     }
 
@@ -92,14 +96,13 @@ class DefaultRootComponent(
         componentFactory.createUpdateComponent(componentContext.childContext("UpdateComponent"))
     override val reviewComponent: ReviewComponent =
         componentFactory.createReviewComponent(componentContext.childContext("ReviewComponent"))
+
     private val navigation = StackNavigation<Config>()
-    private var currentChildTag: String? = RootComponent.Child.Home.TAG
-    
+
     init {
-        // Track app launch
         reviewComponent.onAppLaunched()
     }
-    
+
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
         RootComponent.RootState(
             listOf(
@@ -107,7 +110,7 @@ class DefaultRootComponent(
                 BottomBarElement(RootComponent.Child.Favorites.TAG, ::openFavorites, false),
                 BottomBarElement(RootComponent.Child.Settings.TAG, ::openSettings, false),
             ),
-            true
+            false
         )
     )
 
@@ -141,31 +144,44 @@ class DefaultRootComponent(
     }
 
     override fun onChildComponentChanged(child: RootComponent.Child) {
-        val bottomBarName = child.bottomBarName ?: return
-        
-        // Check if this is the same child to prevent unnecessary updates
-        if (currentChildTag == bottomBarName) return
-        
-        currentChildTag = bottomBarName
-        val elements = updateBottomBarSelectedElement(bottomBarName)
-        rootState.update {
-            it.copy(isBottomBarEnabled = shouldShowBottomBarForChild(child), bottomElements = elements)
+        val bottomBarName = child.bottomBarName
+
+        val elements = if (bottomBarName == null) {
+            rootState.value.bottomElements
+        } else {
+            updateBottomBarSelectedElement(bottomBarName)
         }
-        
+
+        rootState.update {
+            val isVisible = shouldShowBottomBarForChild(child)
+            Logger.d("bottom bar visibility: $isVisible")
+            it.copy(isBottomBarEnabled = isVisible, bottomElements = elements)
+        }
+
         // Trigger review prompt for Favorites or Settings navigation
         when (child) {
             is RootComponent.Child.Favorites -> {
                 reviewComponent.onNavigationToTarget("favorites")
             }
+
             is RootComponent.Child.Settings -> {
                 reviewComponent.onNavigationToTarget("settings")
             }
-            else -> { /* No review prompt for other screens */ }
+
+            else -> { /* No review prompt for other screens */
+            }
         }
     }
 
+    private val componentsWithBottomBar = listOf<KClass<out RootComponent.Child>>(
+        RootComponent.Child.Home::class,
+        RootComponent.Child.Settings::class,
+        RootComponent.Child.Favorites::class,
+        RootComponent.Child.Search::class,
+    )
+
     private fun shouldShowBottomBarForChild(child: RootComponent.Child): Boolean =
-        child is RootComponent.Child.Home || child is RootComponent.Child.Favorites || child is RootComponent.Child.Settings || child is RootComponent.Child.Search
+        componentsWithBottomBar.contains(child::class)
 
     private fun createChild(
         config: Config,
@@ -235,7 +251,7 @@ class DefaultRootComponent(
                 onOutput = ::onPaywallOutput
             )
         )
-        
+
         Config.SplashScreen -> RootComponent.Child.SplashScreen(
             componentFactory.createSplashScreenComponent(
                 componentContext = componentContext,
@@ -272,9 +288,7 @@ class DefaultRootComponent(
     private fun onSearchOutput(output: SearchComponent.Output) {
         when (output) {
             is SearchComponent.Output.OnClickOnSearchResult -> navigation.pushToFront(
-                Config.WordDetails(
-                    output.word
-                )
+                Config.WordDetails(output.word)
             )
 
             SearchComponent.Output.OnBackButtonClicked -> navigation.pop()
@@ -333,12 +347,13 @@ class DefaultRootComponent(
             }
         }
     }
-    
+
     private fun onSplashScreenOutput(output: SplashScreenComponent.Output) {
         when (output) {
             SplashScreenComponent.Output.NavigateToHome -> {
                 navigation.replaceAll(Config.Home)
             }
+
             SplashScreenComponent.Output.OpenAppStore -> {
                 // App store opening is handled within the component
             }
@@ -374,7 +389,7 @@ class DefaultRootComponent(
 
         @Serializable
         data object ManageAccount : Config()
-        
+
         @Serializable
         data object SplashScreen : Config()
     }

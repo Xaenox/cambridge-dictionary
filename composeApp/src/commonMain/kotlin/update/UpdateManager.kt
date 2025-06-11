@@ -16,8 +16,6 @@ class UpdateManager(
         val updateMessage = remoteConfigManager.getString("update_message", "A new version of the app is available. Please update to continue using the app.")
         val updateButtonText = remoteConfigManager.getString("update_button_text", "Update Now")
 
-        Logger.w("lastVersion: $lastVersion, minRequiredVersion: $minRequiredVersion, updateTitle: $updateTitle, updateMessage: $updateMessage, updateButtonText: $updateButtonText, updateMessage: $updateMessage", tag = "OLOLOOL")
-
         val currentVersion = platformUpdateHandler.getCurrentAppVersion()
         val isUpdateRequired = isForceUpdateEnabled && isVersionLower(currentVersion, minRequiredVersion)
         val isUpdateAvailable = isVersionLower(currentVersion, lastVersion)
