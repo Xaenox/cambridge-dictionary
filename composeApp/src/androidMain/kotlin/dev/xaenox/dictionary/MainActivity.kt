@@ -21,13 +21,20 @@ import utils.safeLaunch
 
 class MainActivity : ComponentActivity(), KoinComponent {
     private val activityProvider: ActivityProvider by inject()
+    
+    // Pre-register the permission launcher
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        pendingPermissionCallback?.invoke(isGranted)
+        pendingPermissionCallback = null
+    }
+    
+    private var pendingPermissionCallback: ((Boolean) -> Unit)? = null
 
     fun requestPermission(permission: String, callback: (Boolean) -> Unit) {
-        val launcher = registerForActivityResult(
-            ActivityResultContracts.RequestPermission(),
-            callback
-        )
-        launcher.launch(permission)
+        pendingPermissionCallback = callback
+        permissionLauncher.launch(permission)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
