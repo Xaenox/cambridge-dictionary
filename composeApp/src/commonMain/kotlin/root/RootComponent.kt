@@ -21,6 +21,7 @@ import update.UpdateComponent
 import review.ReviewComponent
 import utils.ComponentFactory
 import word.WordDetailsComponent
+import components.SplashScreenComponent
 
 interface RootComponent {
     /**
@@ -70,6 +71,8 @@ interface RootComponent {
         data class Notifications(val component: NotificationsComponent) : Child()
 
         data class ManageAccount(val component: ManageAccountComponent) : Child()
+        
+        data class SplashScreen(val component: SplashScreenComponent) : Child()
     }
 
 
@@ -111,7 +114,7 @@ class DefaultRootComponent(
     override val childStack: Value<ChildStack<*, RootComponent.Child>> = childStack(
         source = navigation,
         serializer = Config.serializer(),
-        initialConfiguration = Config.Home,
+        initialConfiguration = Config.SplashScreen,
         handleBackButton = true,
         childFactory = ::createChild
     )
@@ -232,6 +235,13 @@ class DefaultRootComponent(
                 onOutput = ::onPaywallOutput
             )
         )
+        
+        Config.SplashScreen -> RootComponent.Child.SplashScreen(
+            componentFactory.createSplashScreenComponent(
+                componentContext = componentContext,
+                onOutput = ::onSplashScreenOutput
+            )
+        )
     }
 
     private fun onAuthOutput(output: AuthComponent.Output) {
@@ -323,6 +333,17 @@ class DefaultRootComponent(
             }
         }
     }
+    
+    private fun onSplashScreenOutput(output: SplashScreenComponent.Output) {
+        when (output) {
+            SplashScreenComponent.Output.NavigateToHome -> {
+                navigation.replaceAll(Config.Home)
+            }
+            SplashScreenComponent.Output.OpenAppStore -> {
+                // App store opening is handled within the component
+            }
+        }
+    }
 
 
     @Serializable
@@ -353,6 +374,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object ManageAccount : Config()
+        
+        @Serializable
+        data object SplashScreen : Config()
     }
 
 }

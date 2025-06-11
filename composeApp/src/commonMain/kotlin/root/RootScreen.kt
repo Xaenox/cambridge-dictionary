@@ -59,6 +59,7 @@ import settings.ManageAccountContent
 import settings.NotificationsScreen
 import settings.SettingsContent
 import word.WordDetailsContent
+import components.SplashScreenContent
 
 @ExperimentalDecomposeApi
 @Composable
@@ -183,6 +184,10 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
 
                                 is RootComponent.Child.ManageAccount -> {
                                     ManageAccountContent(child.component)
+                                }
+                                
+                                is RootComponent.Child.SplashScreen -> {
+                                    SplashScreenContent(child.component)
                                 }
                             }
                         }

@@ -27,6 +27,8 @@ import review.DefaultReviewComponent
 import review.ReviewComponent
 import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
+import components.DefaultSplashScreenComponent
+import components.SplashScreenComponent
 
 class ComponentFactory : KoinComponent {
 
@@ -161,5 +163,14 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         appReviewManager = get(),
         analytics = get()
+    )
+    
+    fun createSplashScreenComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<SplashScreenComponent.Output>
+    ): SplashScreenComponent = DefaultSplashScreenComponent(
+        componentContext = componentContext,
+        updateManager = get(),
+        onOutput = onOutput
     )
 }
