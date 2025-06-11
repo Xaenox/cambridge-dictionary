@@ -3,6 +3,7 @@
 package root
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +57,9 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
             .background(Color.White)
     ) {
         Scaffold(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier
+                .fillMaxSize()
+                .animateContentSize(animationSpec = tween(durationMillis = 300)),
             containerColor = Color.White,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
@@ -122,14 +125,18 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                 }
             },
             content = { innerpadding ->
-                SharedTransitionLayout {
+                SharedTransitionLayout(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                ) {
                     Column(
                         modifier = Modifier
                             .padding(innerpadding)
                     ) {
                         ChildStack(
                             stack = component.childStack,
-                            modifier = Modifier.background(Color.White),
+                            modifier = Modifier
+                                .background(Color.White),
                             animation = stackAnimation()
                         ) { childElement ->
                             when (val child = childElement.instance) {
