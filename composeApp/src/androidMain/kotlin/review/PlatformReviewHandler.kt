@@ -54,6 +54,6 @@ actual class PlatformReviewHandler : KoinComponent {
     }
 
     private val activity
-        get() = activityProvider.currentActivity ?: throw IllegalStateException("Activity is null")
+        get() = activityProvider.getCurrentActivityOrNull() ?: throw IllegalStateException("Activity is null")
 
 }

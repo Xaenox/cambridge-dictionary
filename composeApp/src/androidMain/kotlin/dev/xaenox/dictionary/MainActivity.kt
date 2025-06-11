@@ -10,6 +10,7 @@ import com.arkivanov.decompose.defaultComponentContext
 import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import notifications.NotificationPermissionHandler
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -17,9 +18,6 @@ import org.koin.core.component.inject
 import root.DefaultRootComponent
 import utils.Logger
 import utils.safeLaunch
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 
 class MainActivity : ComponentActivity(), KoinComponent {
     private val activityProvider: ActivityProvider by inject()
@@ -53,8 +51,8 @@ class MainActivity : ComponentActivity(), KoinComponent {
         }
     }
 
-    override fun onStop() {
-        super.onStop()
+    override fun onDestroy() {
+        super.onDestroy()
         activityProvider.setMainActivity(null)
     }
 
@@ -64,35 +62,40 @@ class MainActivity : ComponentActivity(), KoinComponent {
 }
 
 class ActivityProvider(private val scope: CoroutineScope) {
-    var currentActivity: MainActivity? = null
-        private set
-
-    private val maxAttempts = 100
+    @Volatile
+    private var currentActivity: MainActivity? = null
+    private val activityAvailabilityFlow = MutableSharedFlow<MainActivity?>(replay = 1)
+    
+    companion object {
+        private const val MAX_WAIT_TIME_MS = 10_000L // 10 seconds max wait
+    }
 
     fun setMainActivity(mainActivity: MainActivity?) {
         Logger.d("Setting main activity to $mainActivity", "ActivityProvider")
-        currentActivity = mainActivity
+        synchronized(this) {
+            currentActivity = mainActivity
+        }
+        // Emit the new activity state
+        scope.launch {
+            activityAvailabilityFlow.emit(mainActivity)
+        }
     }
 
     suspend fun getMainActivity(): MainActivity {
-        return suspendCoroutine { continuation ->
-            var activity: MainActivity? = currentActivity
-            var attempts = 0
-            scope.launch {
-                while (isActive && attempts < maxAttempts && activity == null) {
-                    Logger.d("Waiting for main activity", "ActivityProvider")
-                    delay(100)
-                    attempts++
-                    activity = currentActivity
-                }
-
-                val finalActivity = activity
-                if (finalActivity != null) {
-                    continuation.resume(finalActivity)
-                } else {
-                    continuation.resumeWithException(NullPointerException("Activity is null after $maxAttempts attempts"))
-                }
-            }
+        // Fast path: if activity is available, return immediately
+        synchronized(this) {
+            currentActivity?.let { return it }
         }
+        
+        // Wait for activity to become available
+        return withTimeoutOrNull(MAX_WAIT_TIME_MS) {
+            activityAvailabilityFlow
+                .filterNotNull()
+                .first()
+        } ?: error("MainActivity not available after ${MAX_WAIT_TIME_MS}ms")
+    }
+    
+    fun getCurrentActivityOrNull(): MainActivity? {
+        return synchronized(this) { currentActivity }
     }
 }

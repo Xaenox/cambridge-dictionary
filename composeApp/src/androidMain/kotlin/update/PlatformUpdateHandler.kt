@@ -14,7 +14,7 @@ actual class PlatformUpdateHandler : KoinComponent {
     private val activityProvider: ActivityProvider by inject()
 
     private val activity
-        get() = activityProvider.currentActivity ?: throw IllegalStateException("Activity is null")
+        get() = activityProvider.getCurrentActivityOrNull() ?: throw IllegalStateException("Activity is null")
 
     actual fun getCurrentAppVersion(): String {
         return try {
