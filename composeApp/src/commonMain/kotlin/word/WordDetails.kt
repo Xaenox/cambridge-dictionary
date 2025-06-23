@@ -10,7 +10,8 @@ data class WordDetails(
     val pronounceURI: String,
     val explanation: List<WordExplanation>,
     val relatedWords: List<String>,
-    val isFavorites: Boolean
+    val isFavorites: Boolean,
+    val verbs: List<VerbForm> = emptyList()
 ) {
     companion object {
         fun mockWord() = WordDetails(
@@ -39,6 +40,14 @@ data class WordDetails(
 data class WordExplanation(
     val explanation: String,
     val examples: List<WordUsageExamples>,
+)
+
+@Serializable
+data class VerbForm(
+    val id: Int,
+    val type: String,
+    val type_name: String,
+    val text: String
 )
 
 @Serializable

@@ -3,6 +3,7 @@ package favorites
 import kotlinx.serialization.Serializable
 import word.WordDetails
 import word.WordExplanation
+import word.VerbForm
 
 @Serializable
 data class Favorites(
@@ -11,7 +12,8 @@ data class Favorites(
     val pronounce: String,
     val pronounceURI: String,
     val explanation: List<WordExplanation>,
-    val relatedWords: List<String>
+    val relatedWords: List<String>,
+    val verbs: List<VerbForm> = emptyList()
 ) {
     companion object {
         fun empty() = Favorites("", "", "", "", emptyList(), emptyList())
@@ -25,7 +27,8 @@ data class Favorites(
                 pronounce = details.pronounce,
                 pronounceURI = details.pronounceURI,
                 explanation = details.explanation,
-                relatedWords = details.relatedWords
+                relatedWords = details.relatedWords,
+                verbs = details.verbs
             )
         }
 
@@ -37,7 +40,8 @@ data class Favorites(
                 pronounceURI = favorites.pronounceURI,
                 explanation = favorites.explanation,
                 relatedWords = favorites.relatedWords,
-                isFavorites = true
+                isFavorites = true,
+                verbs = favorites.verbs
             )
         }
     }
