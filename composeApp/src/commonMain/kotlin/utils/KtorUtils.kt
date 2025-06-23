@@ -16,6 +16,22 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+object ApiConfig {
+    const val PROD_BASE_URL = "https://cambridge-dictionary-go-api.vercel.app/api/"
+    const val DEV_BASE_URL = "https://cambridge-dictionary-go-ap-git-368727-andreys-projects-a972c346.vercel.app/api/"
+    
+    // Change this to switch between environments
+    var isDevEnvironment = false
+}
+
+fun getApiBaseUrl(): String {
+    return if (ApiConfig.isDevEnvironment) {
+        ApiConfig.DEV_BASE_URL
+    } else {
+        ApiConfig.PROD_BASE_URL
+    }
+}
+
 fun getHttpClient() = HttpClient {
     install(Logging) {
         logger = object : KtorLogger {
@@ -37,7 +53,7 @@ fun getHttpClient() = HttpClient {
         })
     }
     defaultRequest {
-        url("https://cambridge-dictionary-go-api.vercel.app/api/")
+        url(getApiBaseUrl())
         contentType(ContentType.Application.Json)
     }
     HttpResponseValidator {
