@@ -234,37 +234,47 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
         )
         Spacer(Modifier.height(4.dp))
 
-        if(explanation.examples.isNotEmpty()) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Examples",
-                    fontSize = 18.sp,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Examples",
+                fontSize = 18.sp,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
 
-                if (explanation.examples.size > 1)
-                    Text(
-                        text = if (isUnwrapped.value) "less" else "more",
-                        fontSize = 14.sp,
-                        color = Color.Gray,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-            }
+            if (explanation.examples.size > 1)
+                Text(
+                    text = if (isUnwrapped.value) "less" else "more",
+                    fontSize = 14.sp,
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+        }
+        
+        if(explanation.examples.isNotEmpty()) {
             ExampleSentence(
                 explanation.examples.first().sentence,
                 explanation.examples.first().source
             )
 
-
             if (isUnwrapped.value) {
                 explanation.examples.drop(1).take(4).forEach { example ->
                     ExampleSentence(example.sentence, example.source)
                 }
+            }
+        } else {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = "No examples found for this meaning.",
+                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    fontStyle = FontStyle.Italic
+                )
             }
         }
 
