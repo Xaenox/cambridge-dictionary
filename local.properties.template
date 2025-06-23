@@ -2,3 +2,4 @@
 REVENUECAT_API_KEY=your_api_key_here
 GOOGLE_AUTH_SERVER_ID=your_google_auth_server_id_here
 AMPLITUDE_API_KEY=api_key
+APPSFLYER_API_KEY=your_appsflyer_dev_key_here

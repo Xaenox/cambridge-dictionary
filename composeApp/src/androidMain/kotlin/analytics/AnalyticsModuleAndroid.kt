@@ -14,4 +14,7 @@ val analyticsModuleAndroid = module {
 
     // FirebaseAnalytics for Android
     factory(named("firebase")) { FirebaseAnalyticsImpl(androidContext()) }.binds(arrayOf(FirebaseAnalyticsImpl::class, AnalyticsTracker::class))
+    
+    // AppsFlyerAnalytics for Android
+    factory(named("appsflyer")) { AppsFlyerAnalyticsAndroid(androidContext()) }.binds(arrayOf(AppsFlyerAnalyticsAndroid::class, AnalyticsTracker::class))
 }

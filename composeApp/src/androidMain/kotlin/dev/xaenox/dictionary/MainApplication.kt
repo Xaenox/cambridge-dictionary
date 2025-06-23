@@ -68,14 +68,20 @@ class MainApplication : Application() {
         val remoteConfig = get<RemoteConfigManager>()
         remoteConfig.initialize()
 
-        val apiKey = BuildConfig.AMPLITUDE_API_KEY
+        val amplitudeApiKey = BuildConfig.AMPLITUDE_API_KEY
+        val appsflyerApiKey = BuildConfig.APPSFLYER_API_KEY
         val analyticsFacade = get<AnalyticsFacade>()
         val firebase = get<AnalyticsTracker>(named("firebase"))
         val amplitude = get<AnalyticsTracker>(named("amplitude"))
+        val appsflyer = get<AnalyticsTracker>(named("appsflyer"))
+        
         firebase.initialize("")
-        amplitude.initialize(apiKey)
+        amplitude.initialize(amplitudeApiKey)
+        appsflyer.initialize(appsflyerApiKey)
+        
         analyticsFacade.registerTracker(firebase)
         analyticsFacade.registerTracker(amplitude)
+        analyticsFacade.registerTracker(appsflyer)
 
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {

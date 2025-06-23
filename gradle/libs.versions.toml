@@ -1,6 +1,7 @@
 [versions]
 amplitude-android = "1.21.0"
 amplitude-ios = "1.11.9"
+appsflyer-android = "6.17.0"
 firebase-bom = "33.6.0"
 firebase-crashlytics-gradle = "3.0.2"
 firebase-performance-gradle = "1.4.2"
@@ -101,6 +102,7 @@ coil-network = { group = "io.coil-kt.coil3", name = "coil-network-ktor2", versio
 purchases-core = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "purchases-kmp" }
 purchases-datetime = { module = "com.revenuecat.purchases:purchases-kmp-datetime", version.ref = "purchases-kmp" }
 amplitude-android = { module = "com.amplitude:analytics-android", version.ref = "amplitude-android" }
+appsflyer-android = { module = "com.appsflyer:af-android-sdk", version.ref = "appsflyer-android" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

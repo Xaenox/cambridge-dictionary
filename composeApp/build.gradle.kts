@@ -82,6 +82,7 @@ kotlin {
             implementation(libs.play.services.appset)
             implementation(libs.play.services.review)
             implementation(libs.amplitude.android)
+            implementation(libs.appsflyer.android)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -132,8 +133,8 @@ android {
         applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 4
-        versionName = "1.0"
+        versionCode = 5
+        versionName = "1.1"
     }
     packaging {
         resources {
@@ -146,11 +147,13 @@ android {
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
             buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
         }
         getByName("debug") {
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
             buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
         }
     }
 
