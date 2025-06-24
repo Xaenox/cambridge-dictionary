@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import favorites.Favorites
@@ -133,6 +134,18 @@ class LocalStorage(
     suspend fun putBoolean(key: String, value: Boolean) {
         preferencesDataStore.edit { preferences ->
             preferences[booleanPreferencesKey(key)] = value
+        }
+    }
+
+    suspend fun getLong(key: String, defaultValue: Long): Long {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[longPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putLong(key: String, value: Long) {
+        preferencesDataStore.edit { preferences ->
+            preferences[longPreferencesKey(key)] = value
         }
     }
 

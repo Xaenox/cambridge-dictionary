@@ -14,6 +14,7 @@ interface ReviewComponent {
     
     fun onAppLaunched()
     fun onNavigationToTarget(source: String)
+    fun checkForReviewOpportunity(source: String)
     fun onReviewClicked()
     fun onNotNowClicked()
     fun dismissReview()
@@ -43,6 +44,10 @@ class DefaultReviewComponent(
     }
     
     override fun onNavigationToTarget(source: String) {
+        checkForReviewOpportunity(source)
+    }
+    
+    override fun checkForReviewOpportunity(source: String) {
         if (hasNavigatedToTarget) return // Prevent multiple prompts in same session
         
         scope.launch {

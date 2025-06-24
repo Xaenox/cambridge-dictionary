@@ -16,6 +16,8 @@ import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
+import review.AppReviewManager
+import review.ReviewComponent
 
 interface WordDetailsComponent {
 
@@ -55,6 +57,8 @@ class DefaultWordDetailsComponent(
     private val subscriptionManager: SubscriptionManager,
     private val errorHandler: ErrorHandler,
     private val analytics: AnalyticsTracker,
+    private val reviewManager: AppReviewManager,
+    private val reviewComponent: ReviewComponent,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
 
@@ -98,6 +102,10 @@ class DefaultWordDetailsComponent(
             AnalyticsEvents.trackFavoriteAdded(analytics, word)
             // Update has_favorites user property
             AnalyticsEvents.setHasFavorites(analytics, true)
+            // Track for review prompting
+            reviewManager.onWordAddedToFavorites()
+            // Check if we should show review prompt after adding to favorites
+            reviewComponent.checkForReviewOpportunity("word_favorited")
             updateWord()
         }
     }

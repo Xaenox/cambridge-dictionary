@@ -14,6 +14,8 @@ import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
+import review.AppReviewManager
+import review.ReviewComponent
 
 interface SearchComponent {
     val searchQuery: Value<String>
@@ -48,6 +50,8 @@ class DefaultSearchComponent(
     private val errorHandler: ErrorHandler,
     private val analytics: AnalyticsTracker,
     private val searchPreferences: SearchPreferences,
+    private val reviewManager: AppReviewManager,
+    private val reviewComponent: ReviewComponent,
     private val onOutput: OnOutput<SearchComponent.Output>
 ) : ComponentContext by componentContext, SearchComponent {
     override val searchQuery: MutableValue<String> = MutableValue("")
@@ -95,6 +99,11 @@ class DefaultSearchComponent(
                 // Update search count and user property
                 val newCount = searchPreferences.incrementSearchCount()
                 AnalyticsEvents.setWordsSearchedCount(analytics, newCount)
+                
+                // Track for review prompting
+                reviewManager.onWordSearched()
+                // Check if we should show review after multiple searches
+                reviewComponent.checkForReviewOpportunity("after_search")
             }
         }
     }
