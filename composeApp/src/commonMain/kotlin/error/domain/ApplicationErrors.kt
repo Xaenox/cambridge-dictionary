@@ -11,4 +11,4 @@ class ApiError(message: String, cause: Throwable? = null) : ApplicationError(mes
 
 class ThirdPartyError(message: String, cause: Throwable? = null) : ApplicationError(message, cause)
 
-fun Exception.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"
+fun Throwable.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"

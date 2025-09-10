@@ -19,27 +19,24 @@ actual class GoogleAuthUiProvider(
     private val credentials: GoogleAuthCredentials,
 ) {
 
-    actual suspend fun signIn(): GoogleSignInData? {
+    actual suspend fun signIn(): Result<GoogleSignInData> {
         return try {
             val credential = credentialManager.getCredential(
                 context = activityProvider.getMainActivity(),
                 request = getCredentialRequest()
             ).credential
             Logger.d("Received credential: $credential", "GoogleAuthUiProvider")
-            getGoogleUserFromCredential(credential)
+            Result.success(getGoogleUserFromCredential(credential))
         } catch (e: GetCredentialCancellationException) {
             Logger.w("cancelled: ${e.message}", "GoogleAuthUiProvider")
-            return null
+            Result.failure(e)
         } catch (e: GetCredentialException) {
             Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
-            throw ThirdPartyError(e.errorMessage.toString(), cause = e)
-        } catch (e: NullPointerException) {
-            Logger.w("error: ${e.message}", "GoogleAuthUiProvider")
-            throw ThirdPartyError(e.message ?: "Unknown error", cause = e)
+            Result.failure(ThirdPartyError(e.errorMessage.toString(), cause = e))
         }
     }
 
-    private fun getGoogleUserFromCredential(credential: Credential): GoogleSignInData? {
+    private fun getGoogleUserFromCredential(credential: Credential): GoogleSignInData {
         return when {
             credential is CustomCredential &&
                     credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {

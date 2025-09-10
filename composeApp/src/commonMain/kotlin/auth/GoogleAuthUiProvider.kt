@@ -7,5 +7,5 @@ data class GoogleSignInData(
 data class GoogleAuthCredentials(val serverId: String)
 
 expect class GoogleAuthUiProvider {
-    suspend fun signIn(): GoogleSignInData?
+    suspend fun signIn(): Result<GoogleSignInData>
 }

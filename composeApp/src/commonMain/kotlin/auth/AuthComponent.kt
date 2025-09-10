@@ -196,22 +196,25 @@ class DefaultAuthComponent(
 
     override fun onGoogleAuthClicked() {
         Logger.d("Google auth clicked")
-        AnalyticsEvents.trackAuthGoogleLoginAttempted(analytics)
+        AnalyticsEvents.trackAuthGoogleLoginAttempted(analytics, isFormValid())
         
         componentScope.safeLaunchWithLoading(googleButtonState, errorHandler) {
             try {
-                val googleSignInData = googleAuthUiProvider.signIn()
-                googleSignInData?.let {
+                val signInResult = googleAuthUiProvider.signIn()
+                if (signInResult.isSuccess) {
+                    val googleSignInData = signInResult.getOrNull() ?: error("Google sign in data is null")
                     Logger.d("Google sign in successful, proceeding with Firebase auth")
-                    authRepository.signInWithGoogle(it.idToken, null)
+                    authRepository.signInWithGoogle(googleSignInData.idToken, null)
                     AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
                     withContext(Dispatchers.Main) {
                         onOutput(AuthComponent.Output.OnLoginFinished)
                     }
                     Logger.i("Google authentication completed")
-                } ?: run {
+                } else {
+                    val error = signInResult.exceptionOrNull() ?: error("Google sign in failed with null error")
+                    errorHandler.handle(error)
                     Logger.w("Google sign in returned null data")
-                    AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data")
+                    AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data", error)
                 }
             } catch (e: Exception) {
                 AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e.toAnalyticsInfo())
@@ -237,7 +240,7 @@ class DefaultAuthComponent(
         
         // Track validation errors
         if (error != null && value.isNotEmpty()) {
-            AnalyticsEvents.trackAuthFormValidationError(analytics, "email_$error")
+            AnalyticsEvents.trackAuthFormValidationError(analytics, "email_$error", value)
         }
         
         _state.value = _state.value.copy(
@@ -260,7 +263,7 @@ class DefaultAuthComponent(
         
         // Track validation errors
         if (error != null && value.isNotEmpty()) {
-            AnalyticsEvents.trackAuthFormValidationError(analytics, "password_$error")
+            AnalyticsEvents.trackAuthFormValidationError(analytics, "password_$error", "size is ${value.length}")
         }
         
         _state.value = _state.value.copy(

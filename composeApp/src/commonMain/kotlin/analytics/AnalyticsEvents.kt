@@ -1,5 +1,6 @@
 package analytics
 
+import error.domain.toAnalyticsInfo
 import io.github.aakira.napier.Napier
 
 /**
@@ -64,8 +65,11 @@ object AnalyticsEvents {
     private const val PARAM_USER_AUTHENTICATED = "user_authenticated"
     private const val PARAM_AUTH_MODE = "auth_mode"
     private const val PARAM_ERROR_TYPE = "error_type"
+    private const val PARAM_ERROR_CAUSE = "error_cause"
+    private const val PARAM_ERROR_FIELD_VALUE = "error_field_value"
     private const val PARAM_ERROR_MESSAGE = "error_message"
     private const val PARAM_AUTH_METHOD = "auth_method"
+    private const val PARAM_AUTH_IS_FORM_VALID = "auth_is_form_valid"
 
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
@@ -551,10 +555,11 @@ object AnalyticsEvents {
      * Track when user attempts Google login.
      * @param analytics The analytics tracker
      */
-    fun trackAuthGoogleLoginAttempted(analytics: AnalyticsTracker) {
+    fun trackAuthGoogleLoginAttempted(analytics: AnalyticsTracker, isFormValid: Boolean) {
         try {
             analytics.logEvent(EVENT_AUTH_GOOGLE_LOGIN_ATTEMPTED, mapOf(
-                PARAM_AUTH_METHOD to "google"
+                PARAM_AUTH_METHOD to "google",
+                PARAM_AUTH_IS_FORM_VALID to isFormValid
             ))
             Napier.d("Tracked auth_google_login_attempted event")
         } catch (e: Exception) {
@@ -582,11 +587,12 @@ object AnalyticsEvents {
      * @param analytics The analytics tracker
      * @param errorType The type of error that occurred
      */
-    fun trackAuthGoogleLoginFailed(analytics: AnalyticsTracker, errorType: String) {
+    fun trackAuthGoogleLoginFailed(analytics: AnalyticsTracker, errorType: String, cause: Throwable? = null) {
         try {
             analytics.logEvent(EVENT_AUTH_GOOGLE_LOGIN_FAILED, mapOf(
                 PARAM_AUTH_METHOD to "google",
-                PARAM_ERROR_TYPE to errorType
+                PARAM_ERROR_TYPE to errorType,
+                PARAM_ERROR_CAUSE to (cause?.toAnalyticsInfo() ?: "no cause")
             ))
             Napier.d("Tracked auth_google_login_failed event: error=$errorType")
         } catch (e: Exception) {
@@ -599,10 +605,11 @@ object AnalyticsEvents {
      * @param analytics The analytics tracker
      * @param errorType The type of validation error
      */
-    fun trackAuthFormValidationError(analytics: AnalyticsTracker, errorType: String) {
+    fun trackAuthFormValidationError(analytics: AnalyticsTracker, errorType: String, value: String) {
         try {
             analytics.logEvent(EVENT_AUTH_FORM_VALIDATION_ERROR, mapOf(
-                PARAM_ERROR_TYPE to errorType
+                PARAM_ERROR_TYPE to errorType,
+                PARAM_ERROR_FIELD_VALUE to value
             ))
             Napier.d("Tracked auth_form_validation_error event: error=$errorType")
         } catch (e: Exception) {
