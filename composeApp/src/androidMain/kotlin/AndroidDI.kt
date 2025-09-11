@@ -1,8 +1,8 @@
 import androidx.credentials.CredentialManager
 import auth.GoogleAuthCredentials
 import dev.xaenox.dictionary.BuildConfig
-import firebase.FirebaseFirestoreDataSource
 import firebase.FirebaseAuthDataSource
+import firebase.FirebaseFirestoreDataSource
 import notifications.FCMTokenManager
 import notifications.FCMTokenManagerImpl
 import notifications.NotificationManagerImpl
