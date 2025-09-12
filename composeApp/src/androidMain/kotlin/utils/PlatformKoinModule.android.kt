@@ -1,21 +1,21 @@
 package utils
 
 import analytics.DeviceIdProvider
+import android.content.Context
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
-import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 actual val platformModule = module {
     single<Settings> { 
         SharedPreferencesSettings(
-            get<android.content.Context>().getSharedPreferences(
+            get<Context>().getSharedPreferences(
                 "app_settings",
-                android.content.Context.MODE_PRIVATE
+                Context.MODE_PRIVATE
             )
         )
     }
 
     // Register DeviceIdProvider for Android
-    single { DeviceIdProvider(androidContext()) }
+    single { DeviceIdProvider(get<Context>()) }
 }

@@ -211,6 +211,7 @@ class DefaultRootComponent(
         Config.Search -> RootComponent.Child.Search(
             componentFactory.createSearchComponent(
                 componentContext = componentContext,
+                reviewComponent = reviewComponent,
                 onOutput = ::onSearchOutput
             )
         )
@@ -220,6 +221,7 @@ class DefaultRootComponent(
                 componentContext = componentContext,
                 word = config.word,
                 fromLocal = config.fromLocal,
+                reviewComponent = reviewComponent,
                 onOutput = ::onWordDetailsOutput
             )
         )

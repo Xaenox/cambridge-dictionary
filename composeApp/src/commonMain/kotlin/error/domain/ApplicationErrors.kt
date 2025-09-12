@@ -8,3 +8,7 @@ class UnAuthorizedError(message: String, throwable: Throwable? = null) :
     ApplicationError(message, throwable)
 
 class ApiError(message: String, cause: Throwable? = null) : ApplicationError(message, cause)
+
+class ThirdPartyError(message: String, cause: Throwable? = null) : ApplicationError(message, cause)
+
+fun Exception.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"

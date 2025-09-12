@@ -27,14 +27,8 @@ class AnalyticsFacade : AnalyticsTracker {
         Napier.d("Unregistered analytics tracker: ${tracker::class.simpleName}")
     }
 
-    override fun initialize(apiKey: String) {
-//        analyticsTrackers.forEach { tracker ->
-//            try {
-//                tracker.initialize(apiKey)
-//            } catch (e: Exception) {
-//                Napier.e("Failed to initialize tracker: ${tracker::class.simpleName}, error: ${e.message}", e)
-//            }
-//        }
+    override suspend fun initialize(apiKey: String) {
+        /* no-op */
     }
 
     override fun logEvent(eventName: String) {

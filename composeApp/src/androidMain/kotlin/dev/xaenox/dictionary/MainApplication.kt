@@ -2,6 +2,7 @@ package dev.xaenox.dictionary
 
 import android.app.Application
 import analytics.AnalyticsFacade
+import analytics.AnalyticsPlatform
 import analytics.AnalyticsTracker
 import analytics.analyticsModule
 import analytics.analyticsModuleAndroid
@@ -26,7 +27,6 @@ import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
-import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import purchases.SubscriptionManager
 import remoteconfig.RemoteConfigManager
@@ -71,18 +71,19 @@ class MainApplication : Application() {
         val amplitudeApiKey = BuildConfig.AMPLITUDE_API_KEY
         val appsflyerApiKey = BuildConfig.APPSFLYER_API_KEY
         val analyticsFacade = get<AnalyticsFacade>()
-        val firebase = get<AnalyticsTracker>(named("firebase"))
-        val amplitude = get<AnalyticsTracker>(named("amplitude"))
-        val appsflyer = get<AnalyticsTracker>(named("appsflyer"))
-        
-        firebase.initialize("")
-        amplitude.initialize(amplitudeApiKey)
-        appsflyer.initialize(appsflyerApiKey)
-        
-        analyticsFacade.registerTracker(firebase)
-        analyticsFacade.registerTracker(amplitude)
-        analyticsFacade.registerTracker(appsflyer)
+        val firebase = get<AnalyticsTracker>(AnalyticsPlatform.Firebase)
+        val amplitude = get<AnalyticsTracker>(AnalyticsPlatform.Amplitude)
+        val appsflyer = get<AnalyticsTracker>(AnalyticsPlatform.AppsFlyer)
 
+        applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
+            firebase.initialize("")
+            amplitude.initialize(amplitudeApiKey)
+            appsflyer.initialize(appsflyerApiKey)
+
+            analyticsFacade.registerTracker(firebase)
+            analyticsFacade.registerTracker(amplitude)
+            analyticsFacade.registerTracker(appsflyer)
+        }
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             initializeSubscriptions()

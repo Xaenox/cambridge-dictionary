@@ -15,7 +15,7 @@ class FirebaseAnalyticsImpl(private val context: Context) : AnalyticsTracker {
     private val TAG = "FirebaseAnalytics"
     private var firebaseAnalytics: FirebaseAnalytics? = null
 
-    override fun initialize(apiKey: String) {
+    override suspend fun initialize(apiKey: String) {
         try {
             // Firebase Analytics doesn't require an API key for initialization
             // It's initialized using the google-services.json file

@@ -13,5 +13,5 @@ expect class DeviceIdProvider {
      * 
      * @return A device-specific identifier string
      */
-    fun getDeviceId(): String
+    suspend fun getDeviceId(): String
 }

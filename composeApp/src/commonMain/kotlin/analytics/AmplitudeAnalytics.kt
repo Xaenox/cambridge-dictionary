@@ -10,7 +10,7 @@ interface AmplitudeAnalytics : AnalyticsTracker {
      * Initialize the Amplitude SDK with the provided API key.
      * @param apiKey The Amplitude API key
      */
-    override fun initialize(apiKey: String)
+    override suspend fun initialize(apiKey: String)
 
     /**
      * Log an event with the provided name.

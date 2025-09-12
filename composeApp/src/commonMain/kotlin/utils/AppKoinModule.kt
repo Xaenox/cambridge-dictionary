@@ -4,7 +4,7 @@ import DictionaryRepository
 import analytics.AnonymousIdManager
 import auth.AuthRepository
 import error.di.errorModule
-import io.ktor.client.HttpClient
+import io.ktor.client.*
 import message.di.messageModule
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -13,13 +13,13 @@ import purchases.PurchasesRepositoryImpl
 import purchases.RevenueCatRepository
 import purchases.SubscriptionManager
 import remoteconfig.remoteConfigModule
+import review.reviewModule
 import settings.DefaultSettingsRepository
 import settings.SettingsRepository
 import storage.CacheStorage
 import storage.LocalStorage
 import storage.RemoteStorage
 import update.updateModule
-import review.reviewModule
 
 val appKoinModule = module {
     includes(platformModule)
@@ -42,7 +42,10 @@ val appKoinModule = module {
     single<SettingsRepository> { DefaultSettingsRepository(get()) }
     single { AnonymousIdManager(get(), get()) }
     // create at start to init user auth state (maybe should move to other component)
-    single(createdAtStart = true) { AuthRepository(get(), get(), get(), get(), get()) }
+    single(createdAtStart = true) {
+        AuthRepository(get(), get(), get(), get(),
+            get())
+    }
 
     // Subscription related dependencies
     single<PurchasesRepository> { PurchasesRepositoryImpl() } binds arrayOf(

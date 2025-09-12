@@ -9,6 +9,7 @@ import components.Button
 import components.TextField
 import components.safeLaunchWithLoading
 import error.domain.ErrorHandler
+import error.domain.toAnalyticsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -32,9 +33,9 @@ interface AuthComponent {
     data class State(
         val login: TextField = TextField(text = "", label = "Email", minLength = 1),
         val password: TextField = TextField(text = "", label = "Password", minLength = 6),
-        val isSignIn: Boolean = true,
+        val isSignIn: Boolean = false,
         val isFormValid: Boolean = false,
-        val mainButton: Button = Button(text = "Sign In"),
+        val mainButton: Button = Button(text = "Sign Up"),
         val googleButton: Button = Button(text = "Continue with Google"),
         val appleButton: Button = Button(text = "Continue with Apple")
     )
@@ -213,7 +214,7 @@ class DefaultAuthComponent(
                     AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data")
                 }
             } catch (e: Exception) {
-                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e::class.simpleName ?: "UnknownError")
+                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e.toAnalyticsInfo())
                 throw e
             }
         }

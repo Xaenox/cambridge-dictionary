@@ -1,6 +1,6 @@
 package auth
 
-import analytics.AnalyticsTracker
+import analytics.UserIdManager
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
@@ -17,7 +17,7 @@ class AuthRepository(
     private val firebaseFirestoreDataSource: FirebaseFirestoreDataSource,
     private val revenueCatRepository: RevenueCatRepository,
     private val fcmTokenManager: FCMTokenManager,
-    private val analyticsTracker: AnalyticsTracker,
+    private val userIdManager: UserIdManager,
 ) {
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
@@ -27,11 +27,11 @@ class AuthRepository(
             val state = userState.value
             when (state) {
                 is UserState.LoggedIn -> {
-                    analyticsTracker.setUserId(state.user.id)
+                    userIdManager.setUserId(state.user.id)
                 }
 
                 is UserState.LoggedOut -> {
-                    analyticsTracker.setUserId(null)
+                    userIdManager.setUserId(null)
                 }
             }
         }
@@ -65,7 +65,7 @@ class AuthRepository(
         firebaseAuthDataSource.logout()
         revenueCatRepository.logout()
 
-        analyticsTracker.setUserId(null)
+        userIdManager.setUserId(null)
 
         updateUserState()
     }
@@ -76,7 +76,7 @@ class AuthRepository(
 
         // When deleting an account, we want to track the user as anonymous
         // First clear the authenticated user ID
-        analyticsTracker.setUserId(null)
+        userIdManager.setUserId(null)
 
         // Then update the user state, which will set an anonymous ID if needed
         updateUserState()
@@ -103,7 +103,7 @@ class AuthRepository(
         revenueCatRepository.identify(user.id)
         updateUserToken(user.id)
 
-        analyticsTracker.setUserId(user.id)
+        userIdManager.setUserId(user.id)
     }
 
     private suspend fun hasUser(user: User): Boolean =
@@ -124,7 +124,7 @@ class AuthRepository(
         userState.value = firebaseAuthDataSource.getUser().convertToUserState()
 
         if (userState.value is UserState.LoggedOut) {
-            analyticsTracker.setUserId(null)
+            userIdManager.setUserId(null)
         }
     }
 

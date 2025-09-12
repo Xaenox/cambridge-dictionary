@@ -1,9 +1,9 @@
 import analytics.AmplitudeAnalyticsIOS
 import analytics.AnalyticsTracker
 import analytics.AmplitudeAnalytics
+import analytics.AnalyticsPlatform
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
-import org.koin.core.qualifier.named
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import utils.ComponentFactory
@@ -28,7 +28,8 @@ fun initKoin() {
 
 val analyticsModuleIOS = module {
     // AmplitudeAnalytics for iOS
-    factory(named("amplitude")) { AmplitudeAnalyticsIOS(get()) }.binds(arrayOf(AmplitudeAnalytics::class, AnalyticsTracker::class))
+    factory(AnalyticsPlatform.Amplitude) { AmplitudeAnalyticsIOS(get()) }
+        .binds(arrayOf(AmplitudeAnalytics::class, AnalyticsTracker::class))
 }
 
 val iosModule = module {

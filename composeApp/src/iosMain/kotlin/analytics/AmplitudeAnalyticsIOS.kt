@@ -15,7 +15,7 @@ class AmplitudeAnalyticsIOS(
     private var userId: String? = null
     private var deviceId: String? = null
 
-    override fun initialize(apiKey: String) {
+    override suspend fun initialize(apiKey: String) {
         this.apiKey = apiKey
         this.deviceId = deviceIdProvider.getDeviceId()
         NSLog("Initialized Amplitude with API key: $apiKey and device ID: $deviceId")

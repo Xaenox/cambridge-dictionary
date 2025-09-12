@@ -70,6 +70,7 @@ class ComponentFactory : KoinComponent {
 
     fun createSearchComponent(
         componentContext: ComponentContext,
+        reviewComponent: ReviewComponent,
         onOutput: OnOutput<SearchComponent.Output>
     ): SearchComponent = DefaultSearchComponent(
         componentContext = componentContext,
@@ -78,6 +79,8 @@ class ComponentFactory : KoinComponent {
         errorHandler = get(),
         analytics = get(),
         searchPreferences = get(),
+        reviewManager = get(),
+        reviewComponent = reviewComponent,
         onOutput = onOutput
     )
 
@@ -85,6 +88,7 @@ class ComponentFactory : KoinComponent {
         componentContext: ComponentContext,
         word: String,
         fromLocal: Boolean = false,
+        reviewComponent: ReviewComponent,
         onOutput: OnOutput<WordDetailsComponent.Output>
     ): WordDetailsComponent = DefaultWordDetailsComponent(
         componentContext = componentContext,
@@ -95,6 +99,8 @@ class ComponentFactory : KoinComponent {
         subscriptionManager = get(),
         errorHandler = get(),
         analytics = get(),
+        reviewManager = get(),
+        reviewComponent = reviewComponent,
         onOutput = onOutput
     )
 

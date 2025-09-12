@@ -19,7 +19,7 @@ actual class DeviceIdProvider {
      * 
      * @return A device-specific identifier string
      */
-    actual fun getDeviceId(): String {
+    actual suspend fun getDeviceId(): String {
         // Try to get the stored device ID first
         val storedId = userDefaults.stringForKey(deviceIdKey)
         if (storedId != null) {

@@ -14,7 +14,7 @@ class AmplitudeAnalyticsAndroid(private val context: Context) : AmplitudeAnalyti
     private val TAG = "AmplitudeAnalytics"
     private var amplitude: Amplitude? = null
 
-    override fun initialize(apiKey: String) {
+    override suspend fun initialize(apiKey: String) {
         try {
             val configuration = Configuration(
                 apiKey = apiKey,

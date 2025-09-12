@@ -54,7 +54,7 @@ class AppsFlyerAnalyticsAndroid(
         }
     }
 
-    override fun initialize(apiKey: String) {
+    override suspend fun initialize(apiKey: String) {
         try {
             appsFlyerLib.init(apiKey, conversionListener, context)
             appsFlyerLib.start(context)

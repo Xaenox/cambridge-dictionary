@@ -5,9 +5,10 @@ import com.google.android.gms.ads.identifier.AdvertisingIdClient
  import com.google.android.gms.appset.AppSet
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.installations.FirebaseInstallations
+import dev.xaenox.dictionary.ActivityProvider
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import utils.Logger
 import java.util.*
 
 /**
@@ -18,7 +19,11 @@ import java.util.*
  * 3. Firebase Installation ID - app-scoped, easily resettable
  * 4. Randomly generated UUID as fallback - follows Amplitude's 'R' prefix convention
  */
-actual class DeviceIdProvider(private val context: Context) {
+actual class DeviceIdProvider(
+    private val context: Context,
+) {
+
+    private var randomUUID: String? = null
 
     /**
      * Get a privacy-compliant device identifier following Android and Amplitude recommendations.
@@ -30,10 +35,8 @@ actual class DeviceIdProvider(private val context: Context) {
      *
      * @return A device identifier string
      */
-    actual fun getDeviceId(): String {
-        return runBlocking {
-            getAdvertisingId() ?: getAppSetId() ?: getFirebaseInstallationId() ?: getRandomUUID()
-        }
+    actual suspend fun getDeviceId(): String {
+        return getAdvertisingId() ?: getAppSetId() ?: getFirebaseInstallationId() ?: getRandomUUID()
     }
 
     /**
@@ -43,13 +46,14 @@ actual class DeviceIdProvider(private val context: Context) {
      * 
      */
     private suspend fun getAppSetId(): String? {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.Default) {
             try {
                  val client = AppSet.getClient(context)
                  val task = client.appSetIdInfo
                  val appSetIdInfo = Tasks.await(task)
                 "S${appSetIdInfo.id}"
             } catch (e: Exception) {
+                Logger.e(throwable = e, message = "App Set ID not found", tag = TAG)
                 null
             }
         }
@@ -60,7 +64,7 @@ actual class DeviceIdProvider(private val context: Context) {
      * Returns null if user has limited ad tracking or if unavailable.
      */
     private suspend fun getAdvertisingId(): String? {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.Default) {
             try {
                 val adInfo = AdvertisingIdClient.getAdvertisingIdInfo(context)
                 if (!adInfo.isLimitAdTrackingEnabled) {
@@ -69,6 +73,7 @@ actual class DeviceIdProvider(private val context: Context) {
                     null // User has opted out of ad tracking
                 }
             } catch (e: Exception) {
+                Logger.e(throwable = e, message = "Advertising ID not found", tag = TAG)
                 null // Service unavailable or other error
             }
         }
@@ -79,11 +84,12 @@ actual class DeviceIdProvider(private val context: Context) {
      * Recommended by Android for non-ads use cases.
      */
     private suspend fun getFirebaseInstallationId(): String? {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.Default) {
             try {
                 val task = FirebaseInstallations.getInstance().id
                 Tasks.await(task)
             } catch (e: Exception) {
+                Logger.e(throwable = e, message = "Firebase ID not found", tag = TAG)
                 null
             }
         }
@@ -92,8 +98,19 @@ actual class DeviceIdProvider(private val context: Context) {
     /**
      * Generate a random UUID as fallback.
      * Uses 'R' prefix following Amplitude's convention for random IDs.
+     *
+     * @throws IllegalStateException if random UUID is null
      */
+    @Throws(IllegalStateException::class)
     private fun getRandomUUID(): String {
-        return "R" + UUID.randomUUID().toString()
+        if (randomUUID == null) {
+            randomUUID = "R" + UUID.randomUUID().toString()
+        }
+
+        return randomUUID ?: throw IllegalStateException("Random UUID is null")
+    }
+
+    companion object {
+        private const val TAG = "DeviceIdProvider"
     }
 }

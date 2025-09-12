@@ -4,11 +4,13 @@ import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dev.xaenox.dictionary.ActivityProvider
+import error.domain.ThirdPartyError
 import utils.Logger
 
 actual class GoogleAuthUiProvider(
@@ -25,18 +27,22 @@ actual class GoogleAuthUiProvider(
             ).credential
             Logger.d("Received credential: $credential", "GoogleAuthUiProvider")
             getGoogleUserFromCredential(credential)
+        } catch (e: GetCredentialCancellationException) {
+            Logger.w("cancelled: ${e.message}", "GoogleAuthUiProvider")
+            return null
         } catch (e: GetCredentialException) {
             Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
-            null
+            throw ThirdPartyError(e.errorMessage.toString(), cause = e)
         } catch (e: NullPointerException) {
             Logger.w("error: ${e.message}", "GoogleAuthUiProvider")
-            null
+            throw ThirdPartyError(e.message ?: "Unknown error", cause = e)
         }
     }
 
     private fun getGoogleUserFromCredential(credential: Credential): GoogleSignInData? {
         return when {
-            credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {
+            credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL -> {
                 try {
                     val googleIdTokenCredential =
                         GoogleIdTokenCredential.createFrom(credential.data)
@@ -48,13 +54,13 @@ actual class GoogleAuthUiProvider(
                         "Received an invalid google id token response: ${e.message}",
                         "GoogleAuthUiProvider",
                     )
-                    null
+                    throw ThirdPartyError(e.message ?: "Unknown error", cause = e)
                 }
             }
 
             else -> {
                 Logger.w("Received an invalid credential type: ${credential.type}", "GoogleAuthUiProvider")
-                null
+                throw ThirdPartyError("Invalid credential type: ${credential.type}", cause = null)
             }
         }
     }
