@@ -135,8 +135,7 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                     ) {
                         ChildStack(
                             stack = component.childStack,
-                            modifier = Modifier
-                                .background(Color.White),
+                            modifier = Modifier.background(Color(0xFFF9F9F9)),
                             animation = stackAnimation()
                         ) { childElement ->
                             when (val child = childElement.instance) {
@@ -191,7 +190,12 @@ fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
                                 }
 
                                 is RootComponent.Child.SplashScreen -> {
-                                    SplashScreenContent(child.component)
+                                    SplashScreenContent(
+                                        component = child.component,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color(0xFFF9F9F9))
+                                    )
                                 }
                             }
                         }

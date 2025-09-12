@@ -26,9 +26,7 @@ fun SplashScreenContent(
     val state by component.state.subscribeAsState()
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xF9F9F9)),
+        modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
         when (val currentState = state) {
@@ -60,7 +58,7 @@ private fun LoadingContent() {
         Image(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = "App Logo",
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(200.dp)
         )
 
         Spacer(modifier = Modifier.height(32.dp))
