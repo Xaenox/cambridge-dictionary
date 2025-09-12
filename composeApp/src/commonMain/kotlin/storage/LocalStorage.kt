@@ -26,7 +26,7 @@ class LocalStorage(
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
                 Json.decodeFromString<MutableList<String>>(encodedQueue)
             } ?: mutableListOf()
-            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeLast()
+            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeAt(queueSearch.lastIndex)
             queueSearch.add(0, word)
             it[searchHistoryKey] = Json.encodeToString(queueSearch)
         }
