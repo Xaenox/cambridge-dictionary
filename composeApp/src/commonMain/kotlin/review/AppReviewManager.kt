@@ -17,7 +17,7 @@ class AppReviewManager(
         private const val KEY_LAST_REVIEW_PROMPT_TIME = "last_review_prompt_time"
         private const val REQUIRED_LAUNCHES = 2
         private const val REQUIRED_FAVORITES_FOR_REVIEW = 3
-        private const val REQUIRED_SEARCHES_FOR_REVIEW = 10
+        private const val REQUIRED_SEARCHES_FOR_REVIEW = 15
         private const val REQUIRED_SESSION_TIME_MINUTES = 15
         private const val MIN_TIME_BETWEEN_PROMPTS_DAYS = 15
     }
