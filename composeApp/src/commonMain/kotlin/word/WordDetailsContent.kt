@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -113,42 +114,43 @@ fun WordDetailsContent(
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .conditional(isLoading.value, { shimmer() })
-            ) {
-                Spacer(modifier = Modifier.height(8.dp))
+            if (isLoading.value) {
+                WordDetailsSkeleton()
+            } else {
+                Column {
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = wordDetails.value.type,
-                    fontSize = 16.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = Color.Gray
-                )
+                    Text(
+                        text = wordDetails.value.type,
+                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontStyle = FontStyle.Italic,
+                        color = Color.Gray
+                    )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = wordDetails.value.pronounce,
-                    fontSize = 16.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
-                )
+                    Text(
+                        text = wordDetails.value.pronounce,
+                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                wordDetails.value.explanation.forEach {
-                    ExplanationWithExample(it)
-                }
+                    wordDetails.value.explanation.forEach {
+                        ExplanationWithExample(it)
+                    }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
 //        RelatedWords(wordDetails.value.relatedWords) {
 //            component.onRelatedWordClicked(it)
 //        }
 
-                Spacer(modifier = Modifier.height(64.dp))
+                    Spacer(modifier = Modifier.height(64.dp))
+                }
             }
         }
 
@@ -346,4 +348,113 @@ private fun PronunciationButton(
             }
         }
     }
+}
+
+@Composable
+private fun WordDetailsSkeleton() {
+    Column(
+        modifier = Modifier.shimmer()
+    ) {
+        Spacer(modifier = Modifier.height(8.dp))
+
+        SkeletonBox(
+            width = 120.dp,
+            height = 16.dp
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        SkeletonBox(
+            width = 200.dp,
+            height = 16.dp
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        repeat(3) {
+            ExplanationSkeleton()
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        Spacer(modifier = Modifier.height(64.dp))
+    }
+}
+
+@Composable
+private fun ExplanationSkeleton() {
+    Column {
+        SkeletonBox(
+            width = 280.dp,
+            height = 18.dp
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SkeletonBox(
+                width = 80.dp,
+                height = 18.dp
+            )
+
+            SkeletonBox(
+                width = 40.dp,
+                height = 14.dp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        repeat(2) {
+            ExampleSentenceSkeleton()
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        SkeletonBox(
+            width = null,
+            height = 1.dp
+        )
+    }
+}
+
+@Composable
+private fun ExampleSentenceSkeleton() {
+    Column {
+        SkeletonBox(
+            width = 320.dp,
+            height = 16.dp
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        SkeletonBox(
+            width = 240.dp,
+            height = 16.dp
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        SkeletonBox(
+            width = 100.dp,
+            height = 12.dp
+        )
+    }
+}
+
+@Composable
+private fun SkeletonBox(
+    width: androidx.compose.ui.unit.Dp?,
+    height: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .let { if (width != null) it.width(width) else it.fillMaxWidth() }
+            .height(height)
+            .background(
+                color = Color.Gray.copy(alpha = 0.3f),
+                shape = RoundedCornerShape(4.dp)
+            )
+    )
 }
