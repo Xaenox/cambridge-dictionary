@@ -3,6 +3,7 @@ package utils
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpResponseValidator
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
@@ -33,6 +34,11 @@ fun getApiBaseUrl(): String {
 }
 
 fun getHttpClient() = HttpClient {
+    install(HttpTimeout) {
+        requestTimeoutMillis = 60000
+        connectTimeoutMillis = 60000
+        socketTimeoutMillis = 60000
+    }
     install(Logging) {
         logger = object : KtorLogger {
             override fun log(message: String) {
@@ -62,14 +68,14 @@ fun getHttpClient() = HttpClient {
                 try {
                     val error: ErrorResponse = response.body()
                     Logger.e(
-                        "HTTP Error Response: ${error.message}",
+                        "HTTP Error Response: ${error.error.message}",
                         tag = "KtorClient",
                         context = mapOf(
-                            "code" to error.code,
-                            "message" to error.message
+                            "code" to error.error.code,
+                            "message" to error.error.message
                         )
                     )
-                    throw ErrorException(error.code, error.message)
+                    throw ErrorException(error.error.code, error.error.message)
                 } catch (ignore: JsonConvertException) {
                     Logger.d("Ignored JSON conversion exception", tag = "KtorClient")
                 }
@@ -80,6 +86,11 @@ fun getHttpClient() = HttpClient {
 
 @Serializable
 data class ErrorResponse(
+    val error: ErrorDetails
+)
+
+@Serializable
+data class ErrorDetails(
     val code: String = "999",
     val message: String
 )
