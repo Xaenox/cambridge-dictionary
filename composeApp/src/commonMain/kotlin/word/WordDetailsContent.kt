@@ -5,6 +5,11 @@ import IconSound
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
@@ -33,6 +39,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +64,7 @@ fun WordDetailsContent(
     val wordDetails = component.wordDetails.subscribeAsState()
 
     val isLoading = component.isLoading.subscribeAsState()
+    val isPronunciationLoading = component.isPronunciationLoading.subscribeAsState()
 
     Box {
 
@@ -97,15 +107,10 @@ fun WordDetailsContent(
                     fontWeight = FontWeight.Bold
                 )
 
-                IconButton(
-                    onClick = { component.onPronounceClicked() },
-                ) {
-                    Icon(
-                        IconSound,
-                        contentDescription = "Pronunciation",
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+                PronunciationButton(
+                    isLoading = isPronunciationLoading.value,
+                    onClick = { component.onPronounceClicked() }
+                )
             }
 
             Column(
@@ -282,5 +287,63 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
         Divider()
         Spacer(Modifier.height(24.dp))
 
+    }
+}
+
+@Composable
+private fun PronunciationButton(
+    isLoading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "pronunciation_loading")
+
+    val rotationAngle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = LinearEasing)
+        ),
+        label = "rotation"
+    )
+
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 800),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "pulse"
+    )
+
+    IconButton(
+        onClick = { if (!isLoading) onClick() },
+        modifier = modifier
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(24.dp)
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .rotate(rotationAngle),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Icon(
+                    IconSound,
+                    contentDescription = "Pronunciation",
+                    modifier = Modifier
+                        .size(24.dp)
+                        .scale(if (isLoading) pulseScale else 1f)
+                        .alpha(if (isLoading) 0.7f else 1f),
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
     }
 }

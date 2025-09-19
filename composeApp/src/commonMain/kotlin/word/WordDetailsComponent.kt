@@ -23,6 +23,7 @@ interface WordDetailsComponent {
 
     val wordDetails: Value<WordDetails>
     val isLoading: Value<Boolean>
+    val isPronunciationLoading: Value<Boolean>
 
     fun openSearch()
 
@@ -70,6 +71,7 @@ class DefaultWordDetailsComponent(
 
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.base(word))
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
+    override val isPronunciationLoading: MutableValue<Boolean> = MutableValue(false)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
     }
@@ -83,11 +85,20 @@ class DefaultWordDetailsComponent(
     }
 
     override fun onPronounceClicked() {
+        if (isPronunciationLoading.value) return
+
         componentScope.safeLaunch(Dispatchers.IO) {
-            mediaController.stopSound()
-            mediaController.playSound(wordDetails.value.pronounceURI)
-            // Track pronunciation played event
-            AnalyticsEvents.trackPronunciationPlayed(analytics, word)
+            try {
+                isPronunciationLoading.value = true
+                mediaController.stopSound()
+                mediaController.playSound(wordDetails.value.pronounceURI)
+                // Track pronunciation played event
+                AnalyticsEvents.trackPronunciationPlayed(analytics, word)
+            } catch (e: Exception) {
+                Napier.e { "Error playing pronunciation: ${e.message}" }
+            } finally {
+                isPronunciationLoading.value = false
+            }
         }
     }
 
