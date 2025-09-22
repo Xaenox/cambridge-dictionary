@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import components.cardClickable
+import components.listItemClickable
+import components.iconButtonClickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,7 +88,7 @@ fun FavoritesContent(
                 onSearchCleared = {},
                 isEnabled = false,
                 placeholder = "Search",
-                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
                     rememberSharedContentState(key = "search"),
                     animatedVisibilityScope = animatedVisibilityScope,
                     resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
@@ -221,7 +224,7 @@ private fun FavoriteWord(
                     }
                 )
                 .background(Color.White)
-                .clickable(onClick = onWordClicked),
+                .listItemClickable(onClick = onWordClicked),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
@@ -265,7 +268,7 @@ private fun Toolbar(onBackPressed: () -> Unit) {
             imageVector = IconBack,
             contentDescription = "Back",
             modifier = Modifier
-                .clickable(onClick = onBackPressed)
+                .iconButtonClickable(onClick = onBackPressed)
                 .padding(16.dp)
                 .align(Alignment.CenterStart)
         )

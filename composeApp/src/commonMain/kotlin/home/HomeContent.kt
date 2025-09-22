@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import components.cardClickable
+import components.listItemClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -70,7 +72,7 @@ fun HomeContent(
                 onSearchCleared = {},
                 isEnabled = false,
                 placeholder = "Look up a word",
-                modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
                     rememberSharedContentState(key = "search"),
                     animatedVisibilityScope = animatedVisibilityScope,
                     resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
@@ -116,7 +118,7 @@ private fun WordOfTheDayComposable(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp)
-            .clickable {
+            .cardClickable {
                 onClick(word)
             }
     ) {
@@ -212,10 +214,10 @@ private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Un
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
-                        .clickable {
+                        .fillMaxWidth()
+                        .listItemClickable {
                             onClick(searchQuery)
                         }
-                        .fillMaxWidth()
                         .padding(vertical = 12.dp)
                 )
             }

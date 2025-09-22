@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import components.cardClickable
+import components.iconButtonClickable
+import components.listItemClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -87,7 +90,7 @@ fun WordDetailsContent(
                     onSearchCleared = {},
                     isEnabled = false,
                     placeholder = wordDetails.value.word,
-                    modifier = Modifier.clickable { component.openSearch() }.sharedBounds(
+                    modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
                         rememberSharedContentState(key = "search"),
                         animatedVisibilityScope = animatedVisibilityScope,
                         resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
@@ -221,7 +224,7 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
             .padding(end = 8.dp)
             .padding(vertical = 8.dp)
             .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .cardClickable(onClick = onClick)
             .padding(8.dp)
     ) {
         Text(text = word, fontSize = 14.sp)
@@ -232,7 +235,7 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
 private fun ExplanationWithExample(explanation: WordExplanation) {
     var isUnwrapped = remember { mutableStateOf(false) }
     Column(
-        modifier = Modifier.clickable {
+        modifier = Modifier.listItemClickable {
             isUnwrapped.value = isUnwrapped.value.not()
         }
     ) {

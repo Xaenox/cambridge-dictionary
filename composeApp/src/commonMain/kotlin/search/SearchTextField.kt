@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import components.iconButtonClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,12 +36,13 @@ fun SearchTextField(
         verticalAlignment = Alignment.CenterVertically
     ) {
         onBackButton?.let {
-            IconButton(it, modifier = Modifier.padding(8.dp)) {
-                Icon(
-                    IconBack,
-                    contentDescription = "back",
-                )
-            }
+            Icon(
+                IconBack,
+                contentDescription = "back",
+                modifier = Modifier
+                    .padding(8.dp)
+                    .iconButtonClickable(onClick = it)
+            )
         }
 
         TextField(
@@ -73,12 +75,11 @@ fun SearchTextField(
             ),
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = onSearchCleared) {
-                        Icon(
-                            imageVector = IconCross,
-                            contentDescription = "Clear Icon"
-                        )
-                    }
+                    Icon(
+                        imageVector = IconCross,
+                        contentDescription = "Clear Icon",
+                        modifier = Modifier.iconButtonClickable(onClick = onSearchCleared)
+                    )
                 }
             },
             modifier = modifier.fillMaxWidth()

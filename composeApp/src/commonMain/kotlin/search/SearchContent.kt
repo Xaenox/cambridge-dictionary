@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import components.listItemClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -173,7 +174,7 @@ private fun FilterButtons(
 @Composable
 private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { component.onSearchResultClicked(result) },
+        modifier = Modifier.fillMaxWidth().listItemClickable { component.onSearchResultClicked(result) },
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(

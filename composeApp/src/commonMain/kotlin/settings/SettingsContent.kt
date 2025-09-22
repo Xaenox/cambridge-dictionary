@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import components.listItemClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -143,7 +144,7 @@ fun LanguageSelector(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .listItemClickable {
                                 onLanguageSelected(language)
                                 onDismissRequest()
                             }
@@ -247,7 +248,7 @@ fun ItemWithAction(text: String, onClick: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp)
+        modifier = Modifier.fillMaxWidth().listItemClickable(onClick = onClick).padding(vertical = 12.dp)
     ) {
         Text(
             text, style = MaterialTheme.typography.bodyMedium,
