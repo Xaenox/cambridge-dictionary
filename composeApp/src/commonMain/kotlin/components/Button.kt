@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
 import androidx.compose.material.contentColorFor
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ fun DictionaryButton(
     backgroundColor: Color = colorDirtyWhite,
     contentColor: Color = Color.Unspecified,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
     onClick: () -> Unit
 ) {
     Button(
@@ -35,15 +37,24 @@ fun DictionaryButton(
             backgroundColor = backgroundColor,
             contentColor = contentColor.takeIf { it != Color.Unspecified } ?: contentColorFor(backgroundColor)
         ),
-        onClick = onClick,
+        onClick = { if (!isLoading) onClick() },
+        enabled = !isLoading
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = contentColor.takeIf { it != Color.Unspecified } ?: contentColorFor(backgroundColor)
+            )
+        } else {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
