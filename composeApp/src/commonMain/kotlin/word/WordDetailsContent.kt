@@ -66,6 +66,7 @@ fun WordDetailsContent(
 
     val isLoading = component.isLoading.subscribeAsState()
     val isPronunciationLoading = component.isPronunciationLoading.subscribeAsState()
+    val isFavoriteLoading = component.isFavoriteLoading.subscribeAsState()
 
     Box {
 
@@ -157,14 +158,16 @@ fun WordDetailsContent(
         if (wordDetails.value.isFavorites) {
             DictionaryButton(
                 "Remove from favorites",
-                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
+                isLoading = isFavoriteLoading.value
             ) {
                 component.onRemoveFromFavoriteClicked()
             }
         } else {
             DictionaryButton(
                 "Add to favorites",
-                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
+                isLoading = isFavoriteLoading.value
             ) {
                 component.onAddToFavoriteClicked()
             }
