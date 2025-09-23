@@ -1,0 +1,38 @@
+package onboarding
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+sealed class OnboardingStep {
+    @Serializable
+    data object Welcome : OnboardingStep()
+
+    @Serializable
+    data object Features : OnboardingStep()
+
+    @Serializable
+    data object Permissions : OnboardingStep()
+
+    @Serializable
+    data object Final : OnboardingStep()
+}
+
+data class OnboardingFeature(
+    val title: String,
+    val description: String,
+    val iconResName: String? = null
+)
+
+data class OnboardingProgress(
+    val currentStep: Int,
+    val totalSteps: Int
+) {
+    val progressPercentage: Float = if (totalSteps > 0) currentStep.toFloat() / totalSteps else 0f
+}
+
+data class PermissionItem(
+    val title: String,
+    val description: String,
+    val isRequired: Boolean = false,
+    val isGranted: Boolean = false
+)

@@ -65,3 +65,4 @@ Multi-platform analytics facade supporting multiple providers:
 
 ## Development Workflows
 - When adding or changing analytics events, properties, and other things, also update analytics/README.md and analytics/SPECS.md
+- Необходимо всегда обрабатывать ошибки для блоков catch в том или инном виде. Также для обработки ошибок необходимо стараться использовать ErrorHandler, кроме случаев, когда это затруднительно.

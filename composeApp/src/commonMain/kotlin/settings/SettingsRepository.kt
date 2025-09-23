@@ -23,6 +23,9 @@ interface SettingsRepository {
     suspend fun getNotificationsSettings(): NotificationsSettings
     suspend fun updateNotificationsSettings(settings: NotificationsSettings)
     val notificationsSettingsFlow: Flow<NotificationsSettings>
+
+    suspend fun isOnboardingCompleted(): Boolean
+    suspend fun setOnboardingCompleted(completed: Boolean)
 }
 
 class DefaultSettingsRepository(
@@ -40,6 +43,7 @@ class DefaultSettingsRepository(
     companion object {
         private const val LANGUAGE_KEY = "app_language"
         private const val NOTIFICATIONS_SETTINGS_KEY = "notifications_settings"
+        private const val ONBOARDING_COMPLETED_KEY = "onboarding_completed"
     }
 
     override suspend fun setLanguage(language: Language) {
@@ -92,6 +96,18 @@ class DefaultSettingsRepository(
                 settingsJson
             )
             _notificationsSettingsFlow.value = settings
+        }
+    }
+
+    override suspend fun isOnboardingCompleted(): Boolean {
+        return withContext(Dispatchers.IO) {
+            settings.getBoolean(ONBOARDING_COMPLETED_KEY, false)
+        }
+    }
+
+    override suspend fun setOnboardingCompleted(completed: Boolean) {
+        withContext(Dispatchers.IO) {
+            settings.putBoolean(ONBOARDING_COMPLETED_KEY, completed)
         }
     }
 }

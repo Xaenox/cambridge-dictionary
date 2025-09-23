@@ -24,6 +24,7 @@ import components.SplashScreenContent
 import favorites.FavoritesContent
 import home.HomeContent
 import message.presentation.MessageComponent
+import onboarding.OnboardingContent
 import purchases.PaywallContent
 import review.ReviewComponent
 import search.SearchContent
@@ -206,6 +207,17 @@ private fun ContentByChild(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color(0xFFF9F9F9))
+            )
+        }
+
+        is RootComponent.Child.Onboarding -> {
+            OnboardingContent(
+                component = child.component,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFFF9F9F9)),
+                sharedTransitionScope = scope,
+                animatedVisibilityScope = scope0
             )
         }
     }

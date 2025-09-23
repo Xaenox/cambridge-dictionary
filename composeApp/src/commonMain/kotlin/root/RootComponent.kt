@@ -14,6 +14,7 @@ import io.ktor.util.reflect.instanceOf
 import kotlinx.serialization.Serializable
 import message.di.createMessageComponent
 import message.presentation.MessageComponent
+import onboarding.OnboardingComponent
 import purchases.PaywallComponent
 import review.ReviewComponent
 import search.SearchComponent
@@ -77,6 +78,8 @@ interface RootComponent {
         data class ManageAccount(val component: ManageAccountComponent) : Child()
 
         data class SplashScreen(val component: SplashScreenComponent) : Child()
+
+        data class Onboarding(val component: OnboardingComponent) : Child()
     }
 
 
@@ -260,6 +263,13 @@ class DefaultRootComponent(
                 onOutput = ::onSplashScreenOutput
             )
         )
+
+        Config.Onboarding -> RootComponent.Child.Onboarding(
+            componentFactory.createOnboardingComponent(
+                componentContext = componentContext,
+                onOutput = ::onOnboardingOutput
+            )
+        )
     }
 
     private fun onAuthOutput(output: AuthComponent.Output) {
@@ -356,8 +366,21 @@ class DefaultRootComponent(
                 navigation.replaceAll(Config.Home)
             }
 
+            SplashScreenComponent.Output.NavigateToOnboarding -> {
+                navigation.replaceAll(Config.Onboarding)
+            }
+
             SplashScreenComponent.Output.OpenAppStore -> {
                 // App store opening is handled within the component
+            }
+        }
+    }
+
+    private fun onOnboardingOutput(output: OnboardingComponent.Output) {
+        when (output) {
+            OnboardingComponent.Output.OnboardingCompleted,
+            OnboardingComponent.Output.OnboardingSkipped -> {
+                navigation.replaceAll(Config.Home)
             }
         }
     }
@@ -394,6 +417,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object SplashScreen : Config()
+
+        @Serializable
+        data object Onboarding : Config()
     }
 
 }

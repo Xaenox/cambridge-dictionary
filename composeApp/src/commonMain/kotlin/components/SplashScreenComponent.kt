@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import error.domain.ErrorHandler
+import settings.SettingsRepository
 import update.UpdateManager
 import update.UpdateInfo
 
@@ -22,6 +24,7 @@ interface SplashScreenComponent {
     
     sealed class Output {
         data object NavigateToHome : Output()
+        data object NavigateToOnboarding : Output()
         data object OpenAppStore : Output()
     }
     
@@ -31,6 +34,8 @@ interface SplashScreenComponent {
 class DefaultSplashScreenComponent(
     componentContext: ComponentContext,
     private val updateManager: UpdateManager,
+    private val settingsRepository: SettingsRepository,
+    private val errorHandler: ErrorHandler,
     private val onOutput: (SplashScreenComponent.Output) -> Unit
 ) : SplashScreenComponent, ComponentContext by componentContext {
     
@@ -53,20 +58,29 @@ class DefaultSplashScreenComponent(
                 if (updateInfo.isUpdateRequired) {
                     state.value = SplashScreenComponent.State.UpdateRequired(updateInfo)
                 } else {
-                    proceedToHome()
+                    checkOnboardingStatus()
                 }
             } catch (e: Exception) {
-                // If update check fails, proceed to home
-                proceedToHome()
+                componentScope.launch {
+                    errorHandler.handle(e, "SplashScreenComponent", showError = false)
+                }
+                // If update check fails, check onboarding status
+                checkOnboardingStatus()
             }
         }
     }
     
-    private fun proceedToHome() {
+    private suspend fun checkOnboardingStatus() {
+        val isOnboardingCompleted = settingsRepository.isOnboardingCompleted()
         state.value = SplashScreenComponent.State.Completed
-        onOutput(SplashScreenComponent.Output.NavigateToHome)
+
+        if (isOnboardingCompleted) {
+            onOutput(SplashScreenComponent.Output.NavigateToHome)
+        } else {
+            onOutput(SplashScreenComponent.Output.NavigateToOnboarding)
+        }
     }
-    
+
     override fun onUpdateClicked() {
         onOutput(SplashScreenComponent.Output.OpenAppStore)
         updateManager.openAppStore()

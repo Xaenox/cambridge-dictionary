@@ -29,6 +29,9 @@ import word.DefaultWordDetailsComponent
 import word.WordDetailsComponent
 import components.DefaultSplashScreenComponent
 import components.SplashScreenComponent
+import onboarding.DefaultOnboardingComponent
+import onboarding.OnboardingComponent
+import onboarding.steps.*
 
 class ComponentFactory : KoinComponent {
 
@@ -177,6 +180,61 @@ class ComponentFactory : KoinComponent {
     ): SplashScreenComponent = DefaultSplashScreenComponent(
         componentContext = componentContext,
         updateManager = get(),
+        settingsRepository = get(),
+        errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createOnboardingComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<OnboardingComponent.Output>
+    ): OnboardingComponent = DefaultOnboardingComponent(
+        componentContext = componentContext,
+        componentFactory = this,
+        analytics = get(),
+        settingsRepository = get(),
+        errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createWelcomeStepComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<WelcomeStepComponent.Output>
+    ): WelcomeStepComponent = DefaultWelcomeStepComponent(
+        componentContext = componentContext,
+        analytics = get(),
+        errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createFeaturesStepComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<FeaturesStepComponent.Output>
+    ): FeaturesStepComponent = DefaultFeaturesStepComponent(
+        componentContext = componentContext,
+        analytics = get(),
+        errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createPermissionsStepComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<PermissionsStepComponent.Output>
+    ): PermissionsStepComponent = DefaultPermissionsStepComponent(
+        componentContext = componentContext,
+        analytics = get(),
+        errorHandler = get(),
+        permissionHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createFinalStepComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<FinalStepComponent.Output>
+    ): FinalStepComponent = DefaultFinalStepComponent(
+        componentContext = componentContext,
+        analytics = get(),
+        errorHandler = get(),
         onOutput = onOutput
     )
 }
