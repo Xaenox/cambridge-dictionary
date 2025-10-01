@@ -66,23 +66,6 @@ fun PermissionsStepContent(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(
-                onClick = component::onBackClicked
-            ) {
-                Text("Назад")
-            }
-
-            Button(
-                onClick = component::onNextClicked
-            ) {
-                Text("Далее")
-            }
-        }
     }
 }
 

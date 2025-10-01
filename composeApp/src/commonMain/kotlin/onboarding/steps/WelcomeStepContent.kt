@@ -58,24 +58,5 @@ fun WelcomeStepContent(
         )
 
         Spacer(modifier = Modifier.weight(1f))
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(
-                onClick = component::onNextClicked,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Начать")
-            }
-
-            TextButton(
-                onClick = component::onSkipClicked
-            ) {
-                Text("Пропустить")
-            }
-        }
     }
 }

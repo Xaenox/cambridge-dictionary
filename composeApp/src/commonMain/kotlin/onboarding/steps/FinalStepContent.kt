@@ -86,23 +86,5 @@ fun FinalStepContent(
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(
-                onClick = component::onBackClicked
-            ) {
-                Text("Назад")
-            }
-
-            Button(
-                onClick = component::onCompleteClicked,
-                modifier = Modifier.fillMaxWidth(0.6f)
-            ) {
-                Text("Начать изучение")
-            }
-        }
     }
 }

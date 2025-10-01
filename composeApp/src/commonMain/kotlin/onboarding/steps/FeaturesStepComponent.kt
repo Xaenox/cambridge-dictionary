@@ -35,7 +35,7 @@ class DefaultFeaturesStepComponent(
         listOf(
             OnboardingFeature(
                 title = "Поиск слов",
-                description = "Быстро находите значения и переводы английских слов"
+                description = "Быстро находите значения и примеры использования английских слов"
             ),
             OnboardingFeature(
                 title = "Избранное",
