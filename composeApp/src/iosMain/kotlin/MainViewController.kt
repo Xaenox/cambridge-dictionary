@@ -13,7 +13,8 @@ fun MainViewController(
     App(
         DefaultRootComponent(
             DefaultComponentContext(lifecycle = lifecycle),
-            getFactory()!!
+            getFactory()!!,
+            getAnalytics()!!
         )
     )
 }

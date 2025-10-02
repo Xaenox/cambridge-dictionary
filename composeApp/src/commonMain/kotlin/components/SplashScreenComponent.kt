@@ -12,8 +12,9 @@ import error.domain.ErrorHandler
 import settings.SettingsRepository
 import update.UpdateManager
 import update.UpdateInfo
+import utils.AnalyticsScreenProvider
 
-interface SplashScreenComponent {
+interface SplashScreenComponent : AnalyticsScreenProvider {
     val state: Value<State>
     
     sealed class State {
@@ -85,4 +86,6 @@ class DefaultSplashScreenComponent(
         onOutput(SplashScreenComponent.Output.OpenAppStore)
         updateManager.openAppStore()
     }
+
+    override fun getScreenName(): String = "splash_screen"
 }

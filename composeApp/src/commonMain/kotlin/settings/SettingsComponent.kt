@@ -8,12 +8,13 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import purchases.SubscriptionManager
+import utils.AnalyticsScreenProvider
 import utils.OnOutput
 import utils.PlatformInteractionRepository
 import utils.componentScope
 import utils.safeLaunch
 
-interface SettingsComponent {
+interface SettingsComponent : AnalyticsScreenProvider {
 
     val settings: Value<Settings>
 
@@ -159,6 +160,8 @@ class DefaultSettingsComponent(
             settingsRepository.setLanguage(language)
         }
     }
+
+    override fun getScreenName(): String = "settings"
 
     private fun UserState.toAccount() = if (this is UserState.LoggedIn) {
         Account(

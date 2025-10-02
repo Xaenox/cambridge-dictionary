@@ -10,6 +10,7 @@ import error.domain.ErrorHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import search.FilterList.Companion.toFilterList
+import utils.AnalyticsScreenProvider
 import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
@@ -17,7 +18,7 @@ import utils.safeLaunch
 import review.AppReviewManager
 import review.ReviewComponent
 
-interface SearchComponent {
+interface SearchComponent : AnalyticsScreenProvider {
     val searchQuery: Value<String>
     val searchResults: Value<SearchResultList>
     val filters: Value<FilterList>
@@ -143,6 +144,8 @@ class DefaultSearchComponent(
             filters.value = dictionaryRepository.getListOfFilters().toFilterList()
         }
     }
+
+    override fun getScreenName(): String = "search"
 
     companion object {
         private const val SEARCH_DEBOUNCE = 1000L

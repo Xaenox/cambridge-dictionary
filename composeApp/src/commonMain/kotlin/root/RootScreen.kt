@@ -20,6 +20,7 @@ import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.active
+import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
 import favorites.FavoritesContent
@@ -135,16 +136,18 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                 .padding(innerpadding)
         ) {
             if (component.childStack.active.instance is RootComponent.Child.SplashScreen) {
-                ChildStack(
+                AnalyticsChildStack(
                     stack = component.childStack,
+                    analytics = component.analytics,
                     modifier = Modifier.background(Color(0xFFF9F9F9)),
                     animation = stackAnimation()
                 ) { childElement ->
                     ContentByChild(childElement, this@SharedTransitionLayout, this)
                 }
             } else {
-                ChildStack(
+                AnalyticsChildStack(
                     stack = component.childStack,
+                    analytics = component.analytics,
                     modifier = Modifier.background(Color(0xFFF9F9F9)).navigationBarsPadding(),
                     animation = stackAnimation()
                 ) { childElement ->

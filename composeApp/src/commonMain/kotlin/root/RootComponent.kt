@@ -1,5 +1,6 @@
 package root
 
+import analytics.AnalyticsTracker
 import auth.AuthComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
@@ -10,7 +11,6 @@ import com.arkivanov.decompose.value.update
 import components.SplashScreenComponent
 import favorites.FavoritesComponent
 import home.HomeComponent
-import io.ktor.util.reflect.instanceOf
 import kotlinx.serialization.Serializable
 import message.di.createMessageComponent
 import message.presentation.MessageComponent
@@ -26,7 +26,6 @@ import utils.ComponentFactory
 import utils.Logger
 import word.WordDetailsComponent
 import kotlin.reflect.KClass
-import kotlin.reflect.cast
 
 interface RootComponent {
     /**
@@ -37,6 +36,7 @@ interface RootComponent {
     val messageComponent: MessageComponent
     val updateComponent: UpdateComponent
     val reviewComponent: ReviewComponent
+    val analytics: AnalyticsTracker
 
     fun openHome()
 
@@ -91,7 +91,8 @@ interface RootComponent {
 
 class DefaultRootComponent(
     componentContext: ComponentContext,
-    private val componentFactory: ComponentFactory
+    private val componentFactory: ComponentFactory,
+    override val analytics: AnalyticsTracker
 ) : RootComponent, ComponentContext by componentContext {
     override val messageComponent: MessageComponent =
         componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))

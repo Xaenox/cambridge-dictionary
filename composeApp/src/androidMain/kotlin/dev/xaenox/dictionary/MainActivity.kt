@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
         enableEdgeToEdge()
         
         Logger.init(BuildConfig.DEBUG)
-        val root = DefaultRootComponent(defaultComponentContext(), get())
+        val root = DefaultRootComponent(defaultComponentContext(), get(), get())
         initFirebase()
         activityProvider.setMainActivity(this)
 

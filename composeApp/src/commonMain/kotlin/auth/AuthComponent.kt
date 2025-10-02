@@ -14,13 +14,14 @@ import error.domain.toAnalyticsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import utils.AnalyticsScreenProvider
 import utils.Logger
 import utils.OnOutput
 import utils.PlatformSettingsHandler
 import utils.componentScope
 import utils.safeLaunch
 
-interface AuthComponent {
+interface AuthComponent : AnalyticsScreenProvider {
     val state: Value<State>
     
     fun onLoginChanged(value: String)
@@ -350,4 +351,6 @@ class DefaultAuthComponent(
             throw error
         }
     }
+
+    override fun getScreenName(): String = "auth"
 }

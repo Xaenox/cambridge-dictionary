@@ -12,10 +12,10 @@ import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
 import kotlinx.serialization.Serializable
 import onboarding.steps.FinalStepComponent
-import onboarding.steps.FeaturesStepComponent
 import onboarding.steps.PermissionsStepComponent
 import onboarding.steps.WelcomeStepComponent
 import settings.SettingsRepository
+import utils.AnalyticsScreenProvider
 import utils.ComponentFactory
 import utils.OnOutput
 import utils.componentScope
@@ -23,7 +23,7 @@ import utils.safeLaunch
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 
-interface OnboardingComponent {
+interface OnboardingComponent : AnalyticsScreenProvider {
     val childStack: Value<ChildStack<*, Child>>
     val progress: Value<OnboardingProgress>
     val navigation: Value<OnboardingNavigation>
@@ -320,6 +320,8 @@ class DefaultOnboardingComponent(
         Config.Permissions -> 1
         Config.Final -> 2
     }
+
+    override fun getScreenName(): String = "onboarding"
 
     private fun validateStepTransition(fromConfig: Config): Boolean {
         // Add any validation logic here

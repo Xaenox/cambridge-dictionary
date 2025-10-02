@@ -11,12 +11,13 @@ import com.arkivanov.essenty.lifecycle.doOnResume
 import error.domain.ErrorHandler
 import kotlinx.coroutines.Job
 import purchases.SubscriptionManager
+import utils.AnalyticsScreenProvider
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
 
-interface HomeComponent {
+interface HomeComponent : AnalyticsScreenProvider {
 
     val wordOfTheDay: Value<WordOfTheDay>
     val recentSearch: Value<List<String>>
@@ -64,6 +65,8 @@ class DefaultHomeComponent(
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
         onOutput(HomeComponent.Output.WordDetails(word))
     }
+
+    override fun getScreenName(): String = "home"
 
     init {
         lifecycle.doOnCreate {

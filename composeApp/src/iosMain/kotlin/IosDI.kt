@@ -19,6 +19,8 @@ var koinInstance: Koin? = null
 
 fun getFactory(): ComponentFactory? = koinInstance?.get()
 
+fun getAnalytics(): AnalyticsTracker? = koinInstance?.get()
+
 
 fun initKoin() {
     startKoin {

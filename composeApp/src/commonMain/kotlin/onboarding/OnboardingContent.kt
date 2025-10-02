@@ -236,6 +236,7 @@ private class PreviewOnboardingComponent(
     override fun nextStep() {}
     override fun skipOnboarding() {}
     override fun completeOnboarding() {}
+    override fun getScreenName(): String = "onboarding_preview"
 }
 
 // Preview component stubs

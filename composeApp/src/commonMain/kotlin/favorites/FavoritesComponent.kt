@@ -8,13 +8,14 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnResume
 import favorites.FavoritesList.Companion.toFavoritesList
+import utils.AnalyticsScreenProvider
 import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
 
-interface FavoritesComponent {
+interface FavoritesComponent : AnalyticsScreenProvider {
 
     val favoritesWord: Value<FavoritesList>
 
@@ -87,6 +88,8 @@ class DefaultFavoritesComponent(
             }
         }
     }
+
+    override fun getScreenName(): String = "favorites"
 
     private suspend fun updateWordList() {
         favoritesWord.value = dictionaryRepository.getFavorites().toFavoritesList()
