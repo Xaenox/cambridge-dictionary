@@ -17,7 +17,6 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import onboarding.steps.FinalStepContent
-import onboarding.steps.FeaturesStepContent
 import onboarding.steps.PermissionsStepContent
 import onboarding.steps.WelcomeStepContent
 import androidx.compose.animation.SharedTransitionLayout
@@ -25,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
-import onboarding.steps.FeaturesStepComponent
 import onboarding.steps.FinalStepComponent
 import onboarding.steps.PermissionsStepComponent
 import onboarding.steps.WelcomeStepComponent
@@ -71,12 +69,6 @@ fun OnboardingContent(
                         animatedVisibilityScope = animatedVisibilityScope
                     )
 
-                    is OnboardingComponent.Child.Features -> FeaturesStepContent(
-                        component = instance.component,
-                        modifier = Modifier.fillMaxSize(),
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = animatedVisibilityScope
-                    )
 
                     is OnboardingComponent.Child.Permissions -> PermissionsStepContent(
                         component = instance.component,
@@ -97,7 +89,6 @@ fun OnboardingContent(
 
         OnboardingNavigationButtons(
             component = component,
-            progress = progress.value,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
@@ -140,45 +131,69 @@ private fun OnboardingProgressBar(
 @Composable
 private fun OnboardingNavigationButtons(
     component: OnboardingComponent,
-    progress: OnboardingProgress,
     modifier: Modifier = Modifier
 ) {
+    val navigation = component.navigation.subscribeAsState()
+
     Row(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (progress.currentStep > 1) {
-            TextButton(
-                onClick = component::previousStep
-            ) {
-                Text("Назад")
+        // Левая кнопка или пустое место
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            navigation.value.leftButton?.let { button ->
+                TextButton(
+                    onClick = button.action,
+                    enabled = button.isEnabled,
+                    modifier = Modifier.height(40.dp)
+                ) {
+                    Text(
+                        text = button.text,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
-        } else {
-            Spacer(modifier = Modifier.width(80.dp))
         }
 
-        if (progress.currentStep < progress.totalSteps) {
-            TextButton(
-                onClick = component::skipOnboarding
-            ) {
-                Text("Пропустить")
+        // Центральная кнопка или пустое место
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            navigation.value.centerButton?.let { button ->
+                TextButton(
+                    onClick = button.action,
+                    enabled = button.isEnabled,
+                    modifier = Modifier.height(40.dp)
+                ) {
+                    Text(
+                        text = button.text,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
-        } else {
-            Spacer(modifier = Modifier.width(80.dp))
         }
 
-        if (progress.currentStep < progress.totalSteps) {
-            Button(
-                onClick = component::nextStep
-            ) {
-                Text(if (progress.currentStep == 1) "Начать" else "Далее")
-            }
-        } else {
-            Button(
-                onClick = component::completeOnboarding
-            ) {
-                Text("Начать изучение")
+        // Правая кнопка или пустое место
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            navigation.value.rightButton?.let { button ->
+                Button(
+                    onClick = button.action,
+                    enabled = button.isEnabled,
+                    modifier = Modifier.height(40.dp)
+                ) {
+                    Text(
+                        text = button.text,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
     }
@@ -207,67 +222,60 @@ private class PreviewOnboardingComponent(
         )
     )
 
+    override val navigation = MutableValue(
+        OnboardingNavigation(
+            leftButton = if (current > 1) NavigationButton("Назад") {} else null,
+            centerButton = if (current < total) NavigationButton("Пропустить") {} else null,
+            rightButton = NavigationButton(
+                when (current) {
+                    1 -> "Попробовать прямо сейчас"
+                    total -> "Найти первое слово"
+                    else -> "Далее"
+                }
+            ) {}
+        )
+    )
+
     override fun previousStep() {}
     override fun nextStep() {}
     override fun skipOnboarding() {}
     override fun completeOnboarding() {}
 }
 
-// Заглушки компонентов шагов (подправьте под ваши реальные интерфейсы, если нужно)
+// Заглушки компонентов шагов для превью
 private object PreviewWelcomeStepComponent : WelcomeStepComponent {
-    override fun onNextClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onSkipClicked() {
-        TODO("Not yet implemented")
-    }
+    override fun onNextClicked() {}
+    override fun onSkipClicked() {}
 }
 
-private object PreviewFeaturesStepComponent : FeaturesStepComponent {
-    override val features: Value<List<OnboardingFeature>> = MutableValue(listOf(OnboardingFeature("test", "description"), OnboardingFeature("test2", "description")))
-
-    override fun onNextClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onBackClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onSkipClicked() {
-        TODO("Not yet implemented")
-    }
-}
 
 private object PreviewPermissionsStepComponent : PermissionsStepComponent {
-    override val permissions: Value<List<PermissionItem>> = MutableValue(listOf(PermissionItem(title = "test", "description")))
+    override val permissions: Value<List<PermissionItem>> = MutableValue(
+        listOf(
+            PermissionItem(
+                title = "🔔 Уведомления",
+                description = "Напомним повторить слова",
+                isRequired = false,
+                isGranted = false
+            ),
+            PermissionItem(
+                title = "🌐 Интернет",
+                description = "Доступ к полной базе Cambridge",
+                isRequired = true,
+                isGranted = true
+            )
+        )
+    )
 
-    override fun onPermissionRequested(permission: PermissionItem) {
-        TODO("Not yet implemented")
-    }
-
-    override fun onNextClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onBackClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onSkipClicked() {
-        TODO("Not yet implemented")
-    }
+    override fun onPermissionRequested(permission: PermissionItem) {}
+    override fun onNextClicked() {}
+    override fun onBackClicked() {}
+    override fun onSkipClicked() {}
 }
 
 private object PreviewFinalStepComponent : FinalStepComponent {
-    override fun onCompleteClicked() {
-        TODO("Not yet implemented")
-    }
-
-    override fun onBackClicked() {
-        TODO("Not yet implemented")
-    }
+    override fun onCompleteClicked() {}
+    override fun onBackClicked() {}
 }
 
 // --- Превью разных состояний онбординга ---
@@ -282,7 +290,7 @@ private fun Onboarding_Welcome_Preview() {
                     component = PreviewOnboardingComponent(
                         initialStep = OnboardingComponent.Child.Welcome(PreviewWelcomeStepComponent),
                         current = 1,
-                        total = 4
+                        total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
                     sharedTransitionScope = this@SharedTransitionLayout,
@@ -293,26 +301,6 @@ private fun Onboarding_Welcome_Preview() {
     }
 }
 
-@Preview
-@Composable
-private fun Onboarding_Features_Preview() {
-    MaterialTheme {
-        SharedTransitionLayout {
-            AnimatedVisibility(visible = true) {
-                OnboardingContent(
-                    component = PreviewOnboardingComponent(
-                        initialStep = OnboardingComponent.Child.Features(PreviewFeaturesStepComponent),
-                        current = 2,
-                        total = 4
-                    ),
-                    modifier = Modifier.fillMaxSize(),
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = this
-                )
-            }
-        }
-    }
-}
 
 @Preview
 @Composable
@@ -323,8 +311,8 @@ private fun Onboarding_Permissions_Preview() {
                 OnboardingContent(
                     component = PreviewOnboardingComponent(
                         initialStep = OnboardingComponent.Child.Permissions(PreviewPermissionsStepComponent),
-                        current = 3,
-                        total = 4
+                        current = 2,
+                        total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
                     sharedTransitionScope = this@SharedTransitionLayout,
@@ -344,8 +332,8 @@ private fun Onboarding_Final_Preview() {
                 OnboardingContent(
                     component = PreviewOnboardingComponent(
                         initialStep = OnboardingComponent.Child.Final(PreviewFinalStepComponent),
-                        current = 4,
-                        total = 4
+                        current = 3,
+                        total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
                     sharedTransitionScope = this@SharedTransitionLayout,

@@ -26,6 +26,7 @@ interface PermissionsStepComponent {
         data object NextClicked : Output()
         data object BackClicked : Output()
         data object SkipClicked : Output()
+        data class PermissionGranted(val permissionType: String) : Output()
     }
 }
 
@@ -40,14 +41,14 @@ class DefaultPermissionsStepComponent(
     private val _permissions = MutableValue(
         listOf(
             PermissionItem(
-                title = "Уведомления",
-                description = "Получайте напоминания о слове дня и изучении новых слов",
+                title = "🔔 Уведомления",
+                description = "Напомним повторить слова",
                 isRequired = false,
                 isGranted = false
             ),
             PermissionItem(
-                title = "Интернет",
-                description = "Для поиска слов и получения актуальных данных",
+                title = "🌐 Интернет",
+                description = "Доступ к полной базе Cambridge",
                 isRequired = true,
                 isGranted = true
             )
@@ -70,9 +71,15 @@ class DefaultPermissionsStepComponent(
     }
 
     override fun onPermissionRequested(permission: PermissionItem) {
+        val permissionType = when (permission.title) {
+            "🔔 Уведомления" -> "notifications"
+            "🌐 Интернет" -> "internet"
+            else -> permission.title.lowercase()
+        }
+
         try {
             analytics.logEvent("onboarding_permission_requested", mapOf(
-                "permission_title" to permission.title,
+                "permission_type" to permissionType,
                 "is_required" to permission.isRequired
             ))
         } catch (e: Exception) {
@@ -82,7 +89,7 @@ class DefaultPermissionsStepComponent(
         }
 
         when (permission.title) {
-            "Уведомления" -> {
+            "🔔 Уведомления" -> {
                 // Запрашиваем реальное разрешение на уведомления
                 componentScope.safeLaunch(errorHandler = errorHandler) {
                     permissionHandler.requestPermission()
@@ -98,14 +105,51 @@ class DefaultPermissionsStepComponent(
                     }
                 }
                 _permissions.value = updatedPermissions
+
+                // Track and notify for internet permission
+                if (permission.title == "🌐 Интернет") {
+                    try {
+                        analytics.logEvent("onboarding_permission_granted", mapOf(
+                            "permission_type" to "internet",
+                            "is_required" to permission.isRequired
+                        ))
+                        onOutput(PermissionsStepComponent.Output.PermissionGranted("internet"))
+                    } catch (e: Exception) {
+                        componentScope.launch {
+                            errorHandler.handle(e, "PermissionsStepComponent", showError = false)
+                        }
+                    }
+                }
             }
         }
     }
 
     private fun updateNotificationPermissionState(state: PermissionState) {
         val isGranted = state is PermissionState.Granted
+        val permission = _permissions.value.find { it.title == "🔔 Уведомления" }
+
+        // Track permission granted/denied if state changed
+        if (permission != null && permission.isGranted != isGranted) {
+            try {
+                val eventName = if (isGranted) "onboarding_permission_granted" else "onboarding_permission_denied"
+                analytics.logEvent(eventName, mapOf(
+                    "permission_type" to "notifications",
+                    "is_required" to permission.isRequired
+                ))
+
+                // Notify parent component if permission was granted
+                if (isGranted) {
+                    onOutput(PermissionsStepComponent.Output.PermissionGranted("notifications"))
+                }
+            } catch (e: Exception) {
+                componentScope.launch {
+                    errorHandler.handle(e, "PermissionsStepComponent", showError = false)
+                }
+            }
+        }
+
         val updatedPermissions = _permissions.value.map { permission ->
-            if (permission.title == "Уведомления") {
+            if (permission.title == "🔔 Уведомления") {
                 permission.copy(isGranted = isGranted)
             } else {
                 permission

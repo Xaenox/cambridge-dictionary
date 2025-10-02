@@ -72,6 +72,12 @@ AnalyticsEvents.trackSettingsManageAccountClicked(analytics, userAuthenticated =
 AnalyticsEvents.trackAuthScreenShown(analytics, authMode = "sign_in")
 AnalyticsEvents.trackAuthEmailLoginAttempted(analytics, authMode = "sign_in")
 AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
+
+// Track onboarding flow
+analytics.logEvent("onboarding_started")
+analytics.logEvent("onboarding_step_viewed", mapOf("step_name" to "welcome", "step_index" to 0))
+analytics.logEvent("onboarding_permission_requested", mapOf("permission_type" to "notifications", "is_required" to false))
+analytics.logEvent("onboarding_completed", mapOf("total_time" to 45000L, "steps_completed" to 3, "permissions_granted" to listOf("notifications")))
 ```
 
 ### User Properties
@@ -126,6 +132,18 @@ All events follow `snake_case` naming:
 - `auth_google_login_failed` - Google login failed
 - `auth_form_validation_error` - Form validation error occurred
 - `auth_screen_closed` - User closed authentication screen
+
+**Onboarding Flow Events:**
+- `onboarding_started` - User enters onboarding flow
+- `onboarding_step_viewed` - Specific onboarding step is displayed
+- `onboarding_step_completed` - User successfully completes a step
+- `onboarding_navigation_clicked` - User clicks navigation buttons (back/next/skip/complete)
+- `onboarding_permission_requested` - User requests a permission
+- `onboarding_permission_granted` - Permission is granted by system
+- `onboarding_permission_denied` - Permission is denied by user
+- `onboarding_completed` - User completes entire onboarding flow
+- `onboarding_skipped` - User skips onboarding at any step
+- `onboarding_abandoned` - User exits onboarding without completing
 
 ## Configuration
 

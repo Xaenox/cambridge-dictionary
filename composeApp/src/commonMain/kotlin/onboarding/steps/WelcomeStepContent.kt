@@ -42,7 +42,7 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "Добро пожаловать!",
+            text = "Забываете английские слова через день?",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -50,13 +50,69 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "Изучайте английский язык с помощью Кембриджского словаря",
+            text = "Cambridge Dictionary поможет запомнить навсегда",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 48.dp)
+            modifier = Modifier.padding(bottom = 32.dp)
         )
 
+        // Ключевые ценности
+        Column(
+            modifier = Modifier.padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ValuePropositionItem(
+                title = "🎯 Официальные определения",
+                description = "Проверенные Cambridge University"
+            )
+
+            ValuePropositionItem(
+                title = "🔊 Правильное произношение",
+                description = "Настоящий британский или американский акцент"
+            )
+
+            ValuePropositionItem(
+                title = "❤️ Персональная коллекция",
+                description = "Ваши слова всегда под рукой"
+            )
+        }
+
         Spacer(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ValuePropositionItem(
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title.take(2), // Emoji part
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = title.drop(3), // Text without emoji and space
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

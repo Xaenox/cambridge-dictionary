@@ -36,3 +36,16 @@ data class PermissionItem(
     val isRequired: Boolean = false,
     val isGranted: Boolean = false
 )
+
+data class NavigationButton(
+    val text: String,
+    val isVisible: Boolean = true,
+    val isEnabled: Boolean = true,
+    val action: () -> Unit
+)
+
+data class OnboardingNavigation(
+    val leftButton: NavigationButton? = null,
+    val centerButton: NavigationButton? = null,
+    val rightButton: NavigationButton? = null
+)

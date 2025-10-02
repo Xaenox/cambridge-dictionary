@@ -14,14 +14,18 @@
 The Onboarding System is a comprehensive multi-step user introduction flow built for the Cambridge Dictionary KMM application. It provides new users with an interactive introduction to the app's key features, handles permission requests, and ensures a smooth first-time user experience.
 
 ### Goals
-- **User Education**: Introduce key app features and functionality
-- **Permission Management**: Request necessary permissions with proper context
-- **User Engagement**: Create a welcoming first impression
-- **Analytics Integration**: Track user behavior and drop-off points
+- **Problem-Solution Presentation**: Clearly communicate user pain points and our solution
+- **Value-Focused Marketing**: Emphasize Cambridge University authority and personal benefits
+- **Permission Management**: Request necessary permissions with clear user benefits
+- **User Engagement**: Create motivation to start using the app immediately
+- **Analytics Integration**: Track user behavior and conversion rates
 - **Smooth Integration**: Seamlessly integrate with existing app architecture
 
 ### Key Features
-- **Multi-step Flow**: 4 distinct steps (Welcome, Features, Permissions, Final)
+- **Streamlined 3-Step Flow**: (Problem-Solution-Benefits, Permissions, Personalization)
+- **Integrated Value Proposition**: Combines problem, solution, and key benefits on one screen
+- **Authority Positioning**: Emphasizes Cambridge University credibility
+- **Value-Driven Messaging**: Focus on personal benefits and results
 - **Real Permission Integration**: Handles actual system permissions via `NotificationPermissionHandler`
 - **Analytics Tracking**: Comprehensive event tracking throughout the flow
 - **Skip Functionality**: Users can skip the onboarding at any point
@@ -109,33 +113,39 @@ Welcome → Features → Permissions → Final → Complete
 Each step follows a consistent pattern with component and content separation.
 
 #### WelcomeStepComponent
-- **Purpose**: Welcome users and introduce the app
-- **Actions**: Next, Skip
-- **Analytics**: Tracks welcome interactions
-
-#### FeaturesStepComponent
-- **Purpose**: Showcase key app features
-- **Features Displayed**:
-  - Word Search
-  - Favorites
-  - Pronunciation
-  - Word of the Day
-- **Actions**: Next, Back, Skip
-- **Data**: Static list of `OnboardingFeature` objects
+- **Purpose**: Present problem, solution, and key value propositions in one integrated view
+- **Messaging Structure**:
+  - **Problem**: "Забываете английские слова через день?"
+  - **Solution**: "Cambridge Dictionary поможет запомнить навсегда"
+  - **Value Propositions**:
+    - 🎯 **Официальные определения** - Проверенные Cambridge University
+    - 🔊 **Правильное произношение** - Настоящий британский или американский акцент
+    - ❤️ **Персональная коллекция** - Ваши слова всегда под рукой
+- **Marketing Focus**: Complete value story on one screen
+- **Actions**: "Попробовать прямо сейчас", Skip
+- **Analytics**: Tracks integrated value proposition engagement
 
 #### PermissionsStepComponent
-- **Purpose**: Request necessary permissions with context
+- **Purpose**: Request permissions with clear user benefits
+- **Title**: "Настройте для лучшего результата"
+- **Messaging**: "Эти разрешения помогут вам не забывать учиться"
 - **Real Integration**: Uses `NotificationPermissionHandler` for actual permission requests
 - **Permissions Handled**:
-  - **Notifications**: Optional, for word of the day and reminders
-  - **Internet**: Required, always granted (informational)
+  - 🔔 **Уведомления**: "Напомним повторить слова" (Optional)
+  - 🌐 **Интернет**: "Доступ к полной базе Cambridge" (Required, always granted)
 - **State Management**: Reactive permission state updates
 - **Actions**: Next, Back, Skip, Request Permission
 
 #### FinalStepComponent
-- **Purpose**: Final step before completing onboarding
-- **Actions**: Complete, Back
-- **Completion**: Triggers onboarding completion flow
+- **Purpose**: Emphasize personalization and motivate first action
+- **Title**: "Создайте свой персональный словарь"
+- **Messaging**:
+  - "История поиска и избранное - ваша личная библиотека слов"
+  - "Ваши слова синхронизируются между устройствами"
+  - "Готовы начать? Начните с поиска любого слова"
+- **Focus**: Personal ownership and immediate action
+- **Actions**: "Найти первое слово", Back
+- **Completion**: Triggers onboarding completion and directs to search
 
 ## User Flow
 
@@ -189,23 +199,25 @@ Check Onboarding Status
 
 1. **App Launch**: User opens app for the first time
 2. **Splash Screen**: Checks onboarding completion status
-3. **Welcome Step**:
-   - User sees welcome message and app introduction
-   - Options: Next, Skip
-4. **Features Step**:
-   - User learns about key app features
-   - Interactive feature list with descriptions
-   - Options: Next, Back, Skip
-5. **Permissions Step**:
-   - User sees permission requests with explanations
-   - Can grant notifications permission
+3. **Integrated Problem-Solution-Benefits Step**:
+   - User sees relatable problem: "Забываете английские слова через день?"
+   - Immediate solution: "Cambridge Dictionary поможет запомнить навсегда"
+   - Key value propositions displayed with visual hierarchy
+   - Cambridge University credibility and personal benefits emphasized
+   - Options: "Попробовать прямо сейчас", Skip
+4. **Permissions Step**:
+   - User sees permissions with clear personal benefits
+   - "Настройте для лучшего результата"
+   - Focus on how permissions help user achieve their goals
    - Options: Next, Back, Skip, Grant Permissions
-6. **Final Step**:
-   - User sees completion message
-   - Options: Complete, Back
-7. **Completion**:
+5. **Personalization Step**:
+   - User sees personal ownership concept
+   - "Создайте свой персональный словарь"
+   - Motivation for immediate action
+   - Options: "Найти первое слово", Back
+6. **Completion**:
    - Onboarding marked as completed in settings
-   - Navigation to home screen
+   - Navigation to search functionality (immediate action)
 
 ### Permission Handling Flow
 
@@ -708,22 +720,35 @@ Children(
 }
 ```
 
-### Customizing Features List
+### Customizing Value Propositions
 
-To modify the features shown in the Features step:
+To modify the value propositions shown in the Features step:
 
 ```kotlin
 // In FeaturesStepComponent.kt
 private val _features = MutableValue(
     listOf(
         OnboardingFeature(
-            title = "Your Custom Feature",
-            description = "Description of what this feature does"
+            title = "🎯 Официальные определения",
+            description = "Проверенные Cambridge University"
         ),
-        // ... other features
+        OnboardingFeature(
+            title = "🔊 Правильное произношение",
+            description = "Настоящий британский или американский акцент"
+        ),
+        OnboardingFeature(
+            title = "❤️ Персональная коллекция",
+            description = "Ваши слова всегда под рукой"
+        )
     )
 )
 ```
+
+**Key Principles for Value Propositions:**
+- **Authority**: Mention Cambridge University credibility
+- **Personal Benefit**: Focus on "your words", "your progress"
+- **Emotional Connection**: Use emojis and relatable language
+- **Specificity**: "британский или американский акцент" vs "good pronunciation"
 
 ### Customizing Permissions
 
@@ -734,28 +759,39 @@ To modify permissions requested in the Permissions step:
 private val _permissions = MutableValue(
     listOf(
         PermissionItem(
-            title = "Camera",
-            description = "For taking photos of vocabulary words",
+            title = "🔔 Уведомления",
+            description = "Напомним повторить слова",
             isRequired = false,
             isGranted = false
         ),
-        // ... other permissions
+        PermissionItem(
+            title = "🌐 Интернет",
+            description = "Доступ к полной базе Cambridge",
+            isRequired = true,
+            isGranted = true
+        )
     )
 )
 
-// Add permission handling logic
+// Permission handling logic focuses on user benefits
 override fun onPermissionRequested(permission: PermissionItem) {
     when (permission.title) {
-        "Camera" -> {
-            // Handle camera permission request
+        "🔔 Уведомления" -> {
+            // Emphasize learning benefits, not technical features
             componentScope.safeLaunch(errorHandler = errorHandler) {
-                cameraPermissionHandler.requestPermission()
+                permissionHandler.requestPermission()
             }
         }
         // ... other permissions
     }
 }
 ```
+
+**Key Principles for Permission Messaging:**
+- **User Benefit Focus**: "Напомним повторить слова" vs "Send notifications"
+- **Learning-Oriented**: Connect permissions to learning goals
+- **Emoji Usage**: Visual recognition and friendliness
+- **Concise**: Short, clear benefits
 
 ## Troubleshooting
 

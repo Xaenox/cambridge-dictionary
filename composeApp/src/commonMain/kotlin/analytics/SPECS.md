@@ -83,6 +83,32 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `auth_method`: Either `"email"` or `"google"`
 - `error_type`: Type of error that occurred (e.g., "invalid_email", "network_error")
 
+#### Onboarding Flow Events
+
+| Event Name                           | Parameters                                                    | When to Trigger                                        |
+|--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
+| `onboarding_started`                 | —                                                             | When user enters onboarding flow                       |
+| `onboarding_step_viewed`             | `step_name: String`, `step_index: Int`                       | When a specific onboarding step is displayed           |
+| `onboarding_step_completed`          | `step_name: String`, `step_index: Int`, `completion_time: Long` | When user successfully completes a step               |
+| `onboarding_navigation_clicked`      | `button_type: String`, `current_step: String`, `action: String` | When user clicks navigation buttons                    |
+| `onboarding_permission_requested`    | `permission_type: String`, `is_required: Boolean`            | When user requests a permission                        |
+| `onboarding_permission_granted`      | `permission_type: String`, `is_required: Boolean`            | When permission is actually granted by system          |
+| `onboarding_permission_denied`       | `permission_type: String`, `is_required: Boolean`            | When permission is denied by user                      |
+| `onboarding_completed`               | `total_time: Long`, `steps_completed: Int`, `permissions_granted: List<String>` | When user completes entire onboarding flow            |
+| `onboarding_skipped`                 | `current_step: String`, `step_index: Int`, `total_time: Long` | When user skips onboarding at any step                |
+| `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |
+
+**Onboarding Parameters:**
+- `step_name`: Step identifier (`"welcome"`, `"permissions"`, `"final"`)
+- `step_index`: Zero-based step position (0, 1, 2)
+- `button_type`: Navigation button type (`"back"`, `"next"`, `"skip"`, `"complete"`)
+- `action`: Specific action taken (`"previous_step"`, `"next_step"`, `"skip_onboarding"`, `"complete_onboarding"`)
+- `permission_type`: Permission identifier (`"notifications"`, `"internet"`)
+- `is_required`: Whether the permission is marked as required
+- `completion_time`/`total_time`: Time spent in milliseconds
+- `steps_completed`: Total number of steps user went through
+- `permissions_granted`: List of permission types that were granted
+
 ---
 
 ### 2. User Properties

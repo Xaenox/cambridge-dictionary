@@ -34,20 +34,16 @@ class DefaultFeaturesStepComponent(
     private val _features = MutableValue(
         listOf(
             OnboardingFeature(
-                title = "Поиск слов",
-                description = "Быстро находите значения и примеры использования английских слов"
+                title = "🎯 Официальные определения",
+                description = "Проверенные Cambridge University"
             ),
             OnboardingFeature(
-                title = "Избранное",
-                description = "Сохраняйте важные слова для быстрого доступа"
+                title = "🔊 Правильное произношение",
+                description = "Настоящий британский или американский акцент"
             ),
             OnboardingFeature(
-                title = "Произношение",
-                description = "Слушайте правильное произношение слов"
-            ),
-            OnboardingFeature(
-                title = "Слово дня",
-                description = "Изучайте новые слова каждый день"
+                title = "❤️ Персональная коллекция",
+                description = "Ваши слова всегда под рукой"
             )
         )
     )

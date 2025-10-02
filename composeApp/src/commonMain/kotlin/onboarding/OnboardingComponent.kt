@@ -23,6 +23,7 @@ import kotlinx.datetime.Clock
 interface OnboardingComponent {
     val childStack: Value<ChildStack<*, Child>>
     val progress: Value<OnboardingProgress>
+    val navigation: Value<OnboardingNavigation>
 
     fun nextStep()
     fun previousStep()
@@ -31,7 +32,6 @@ interface OnboardingComponent {
 
     sealed class Child {
         data class Welcome(val component: WelcomeStepComponent) : Child()
-        data class Features(val component: FeaturesStepComponent) : Child()
         data class Permissions(val component: PermissionsStepComponent) : Child()
         data class Final(val component: FinalStepComponent) : Child()
     }
@@ -51,10 +51,44 @@ class DefaultOnboardingComponent(
     private val onOutput: OnOutput<OnboardingComponent.Output>
 ) : OnboardingComponent, ComponentContext by componentContext {
 
-    private val navigation = StackNavigation<Config>()
+    private val stackNavigation = StackNavigation<Config>()
+    private val onboardingStartTime = Clock.System.now().toEpochMilliseconds()
+    private var currentStepStartTime = onboardingStartTime
+    private val permissionsGranted = mutableListOf<String>()
+
+    init {
+        // Track onboarding start
+        try {
+            analytics.logEvent("onboarding_started")
+        } catch (e: Exception) {
+            componentScope.launch {
+                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
+            }
+        }
+
+        // Track step views when child stack changes
+        componentScope.launch {
+            childStack.subscribe { stack ->
+                val config = stack.active.configuration as Config
+                val stepName = getStepName(config)
+                val stepIndex = getStepIndex(config)
+
+                try {
+                    analytics.logEvent("onboarding_step_viewed", mapOf(
+                        "step_name" to stepName,
+                        "step_index" to stepIndex
+                    ))
+                } catch (e: Exception) {
+//                    errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
+                }
+
+                currentStepStartTime = Clock.System.now().toEpochMilliseconds()
+            }
+        }
+    }
 
     override val childStack: Value<ChildStack<*, OnboardingComponent.Child>> = childStack(
-        source = navigation,
+        source = stackNavigation,
         serializer = Config.serializer(),
         initialConfiguration = Config.Welcome,
         handleBackButton = true,
@@ -64,19 +98,44 @@ class DefaultOnboardingComponent(
     override val progress: Value<OnboardingProgress> = childStack.map { stack ->
         val currentStepIndex = when (stack.active.configuration) {
             Config.Welcome -> 0
-            Config.Features -> 1
-            Config.Permissions -> 2
-            Config.Final -> 3
+            Config.Permissions -> 1
+            Config.Final -> 2
             else -> 0
         }
-        OnboardingProgress(currentStepIndex + 1, 4)
+        OnboardingProgress(currentStepIndex + 1, 3)
+    }
+
+    override val navigation: Value<OnboardingNavigation> = childStack.map { stack ->
+        createNavigationForConfig(stack.active.configuration as Config)
     }
 
     override fun nextStep() {
         val currentConfig = childStack.value.active.configuration
+        val currentStepName = getStepName(currentConfig as Config)
+        val currentStepIndex = getStepIndex(currentConfig)
+
+        // Track step completion before moving to next
+        try {
+            val completionTime = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
+            analytics.logEvent("onboarding_step_completed", mapOf(
+                "step_name" to currentStepName,
+                "step_index" to currentStepIndex,
+                "completion_time" to completionTime
+            ))
+
+            analytics.logEvent("onboarding_navigation_clicked", mapOf(
+                "button_type" to "next",
+                "current_step" to currentStepName,
+                "action" to "next_step"
+            ))
+        } catch (e: Exception) {
+            componentScope.launch {
+                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
+            }
+        }
+
         val nextConfig = when (currentConfig) {
-            Config.Welcome -> Config.Features
-            Config.Features -> Config.Permissions
+            Config.Welcome -> Config.Permissions
             Config.Permissions -> Config.Final
             Config.Final -> {
                 completeOnboarding()
@@ -86,23 +145,50 @@ class DefaultOnboardingComponent(
         }
 
         // Validate step transition
-        if (validateStepTransition(currentConfig as Config)) {
-            navigation.push(nextConfig)
+        if (validateStepTransition(currentConfig)) {
+            stackNavigation.push(nextConfig)
             trackStepChanged(nextConfig)
         }
     }
 
     override fun previousStep() {
         if (childStack.value.backStack.isNotEmpty()) {
-            navigation.pop()
+            val currentConfig = childStack.value.active.configuration as Config
+            val currentStepName = getStepName(currentConfig)
+
+            try {
+                analytics.logEvent("onboarding_navigation_clicked", mapOf(
+                    "button_type" to "back",
+                    "current_step" to currentStepName,
+                    "action" to "previous_step"
+                ))
+            } catch (e: Exception) {
+                componentScope.launch {
+                    errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
+                }
+            }
+
+            stackNavigation.pop()
         }
     }
 
     override fun skipOnboarding() {
+        val currentConfig = childStack.value.active.configuration as Config
+        val currentStepName = getStepName(currentConfig)
+        val currentStepIndex = getStepIndex(currentConfig)
+        val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
+
         try {
+            analytics.logEvent("onboarding_navigation_clicked", mapOf(
+                "button_type" to "skip",
+                "current_step" to currentStepName,
+                "action" to "skip_onboarding"
+            ))
+
             analytics.logEvent("onboarding_skipped", mapOf(
-                "current_step" to getCurrentStepName(),
-                "progress_percentage" to progress.value.progressPercentage
+                "current_step" to currentStepName,
+                "step_index" to currentStepIndex,
+                "total_time" to totalTime
             ))
         } catch (e: Exception) {
             componentScope.launch {
@@ -113,9 +199,20 @@ class DefaultOnboardingComponent(
     }
 
     override fun completeOnboarding() {
+        val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
+        val stepsCompleted = 3 // Total number of steps in onboarding
+
         try {
+            analytics.logEvent("onboarding_navigation_clicked", mapOf(
+                "button_type" to "complete",
+                "current_step" to "final",
+                "action" to "complete_onboarding"
+            ))
+
             analytics.logEvent("onboarding_completed", mapOf(
-                "completion_time" to Clock.System.now().toEpochMilliseconds()
+                "total_time" to totalTime,
+                "steps_completed" to stepsCompleted,
+                "permissions_granted" to permissionsGranted.toList()
             ))
         } catch (e: Exception) {
             componentScope.launch {
@@ -147,12 +244,6 @@ class DefaultOnboardingComponent(
                 onOutput = ::onWelcomeStepOutput
             )
         )
-        Config.Features -> OnboardingComponent.Child.Features(
-            componentFactory.createFeaturesStepComponent(
-                componentContext = componentContext,
-                onOutput = ::onFeaturesStepOutput
-            )
-        )
         Config.Permissions -> OnboardingComponent.Child.Permissions(
             componentFactory.createPermissionsStepComponent(
                 componentContext = componentContext,
@@ -174,19 +265,15 @@ class DefaultOnboardingComponent(
         }
     }
 
-    private fun onFeaturesStepOutput(output: FeaturesStepComponent.Output) {
-        when (output) {
-            FeaturesStepComponent.Output.NextClicked -> nextStep()
-            FeaturesStepComponent.Output.BackClicked -> previousStep()
-            FeaturesStepComponent.Output.SkipClicked -> skipOnboarding()
-        }
-    }
 
     private fun onPermissionsStepOutput(output: PermissionsStepComponent.Output) {
         when (output) {
             PermissionsStepComponent.Output.NextClicked -> nextStep()
             PermissionsStepComponent.Output.BackClicked -> previousStep()
             PermissionsStepComponent.Output.SkipClicked -> skipOnboarding()
+            is PermissionsStepComponent.Output.PermissionGranted -> {
+                permissionsGranted.add(output.permissionType)
+            }
         }
     }
 
@@ -216,18 +303,14 @@ class DefaultOnboardingComponent(
 
     private fun getStepName(config: Config): String = when (config) {
         Config.Welcome -> "welcome"
-        Config.Features -> "features"
         Config.Permissions -> "permissions"
         Config.Final -> "final"
-        else -> "unknown"
     }
 
     private fun getStepIndex(config: Config): Int = when (config) {
         Config.Welcome -> 0
-        Config.Features -> 1
-        Config.Permissions -> 2
-        Config.Final -> 3
-        else -> 0
+        Config.Permissions -> 1
+        Config.Final -> 2
     }
 
     private fun validateStepTransition(fromConfig: Config): Boolean {
@@ -236,13 +319,52 @@ class DefaultOnboardingComponent(
         return true
     }
 
+    private fun createNavigationForConfig(config: Config): OnboardingNavigation {
+        return when (config) {
+            Config.Welcome -> OnboardingNavigation(
+                leftButton = null,
+                centerButton = NavigationButton(
+                    text = "Пропустить",
+                    action = ::skipOnboarding
+                ),
+                rightButton = NavigationButton(
+                    text = "Попробовать прямо сейчас",
+                    action = ::nextStep
+                )
+            )
+            Config.Permissions -> OnboardingNavigation(
+                leftButton = NavigationButton(
+                    text = "Назад",
+                    action = ::previousStep
+                ),
+                centerButton = NavigationButton(
+                    text = "Пропустить",
+                    action = ::skipOnboarding
+                ),
+                rightButton = NavigationButton(
+                    text = "Далее",
+                    action = ::nextStep
+                )
+            )
+            Config.Final -> OnboardingNavigation(
+                leftButton = NavigationButton(
+                    text = "Назад",
+                    action = ::previousStep
+                ),
+                centerButton = null,
+                rightButton = NavigationButton(
+                    text = "Найти первое слово",
+                    action = ::completeOnboarding
+                )
+            )
+        }
+    }
+
     @Serializable
     private sealed class Config {
         @Serializable
         data object Welcome : Config()
 
-        @Serializable
-        data object Features : Config()
 
         @Serializable
         data object Permissions : Config()
