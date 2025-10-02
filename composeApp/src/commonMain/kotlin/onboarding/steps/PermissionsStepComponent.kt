@@ -4,15 +4,18 @@ import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.lifecycle.doOnStart
+import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
 import kotlinx.coroutines.launch
+import localization.AppStrings
+import localization.String
 import notifications.NotificationPermissionHandler
 import notifications.PermissionState
 import onboarding.PermissionItem
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
-import kotlinx.coroutines.launch
 
 interface PermissionsStepComponent {
     val permissions: Value<List<PermissionItem>>
@@ -41,14 +44,16 @@ class DefaultPermissionsStepComponent(
     private val _permissions = MutableValue(
         listOf(
             PermissionItem(
-                title = "🔔 Notifications",
-                description = "We'll remind you to review words",
+                title = AppStrings.onboarding.permissionNotificationsTitle,
+                description = AppStrings.onboarding.permissionNotificationsDesc,
+                emoji = "\uD83D\uDD14 ",
                 isRequired = false,
                 isGranted = false
             ),
             PermissionItem(
-                title = "🌐 Internet",
-                description = "Access to the full Cambridge database",
+                title = AppStrings.onboarding.permissionInternetTitle,
+                description = AppStrings.onboarding.permissionInternetDesc,
+                emoji = "\uD83C\uDF10 ",
                 isRequired = true,
                 isGranted = true
             )
@@ -56,25 +61,33 @@ class DefaultPermissionsStepComponent(
     )
     override val permissions: Value<List<PermissionItem>> = _permissions
 
-    init {
-        // Subscribe to permission state changes
-        componentScope.launch {
-            // Monitor permission changes through Value
-            val currentState = permissionHandler.permissionState.value
-            updateNotificationPermissionState(currentState)
-        }
+    private var permissionStateSubscription: kotlinx.coroutines.Job? = null
 
-        // Check current permission state
+    init {
+        // Check current permission state on initialization
         componentScope.safeLaunch(errorHandler = errorHandler) {
             permissionHandler.checkNotificationPermission()
+        }
+
+        lifecycle.doOnStart {
+            // Subscribe to permission state changes
+            permissionStateSubscription = componentScope.launch {
+                permissionHandler.permissionState.subscribe { state ->
+                    updateNotificationPermissionState(state)
+                }
+            }
+        }
+
+        lifecycle.doOnStop {
+            permissionStateSubscription?.cancel()
         }
     }
 
     override fun onPermissionRequested(permission: PermissionItem) {
-        val permissionType = when (permission.title) {
-            "🔔 Notifications" -> "notifications"
-            "🌐 Internet" -> "internet"
-            else -> permission.title.lowercase()
+        val permissionType = when {
+            permission.emoji.startsWith("🔔") -> "notifications"
+            permission.emoji.startsWith("🌐") -> "internet"
+            else -> permission.title.toString().lowercase()
         }
 
         try {
@@ -88,8 +101,8 @@ class DefaultPermissionsStepComponent(
             }
         }
 
-        when (permission.title) {
-            "🔔 Notifications" -> {
+        when {
+            permission.emoji.startsWith("🔔") -> {
                 // Request actual notification permission
                 componentScope.safeLaunch(errorHandler = errorHandler) {
                     permissionHandler.requestPermission()
@@ -107,7 +120,7 @@ class DefaultPermissionsStepComponent(
                 _permissions.value = updatedPermissions
 
                 // Track and notify for internet permission
-                if (permission.title == "🌐 Internet") {
+                if (permission.emoji.startsWith("🌐")) {
                     try {
                         analytics.logEvent("onboarding_permission_granted", mapOf(
                             "permission_type" to "internet",
@@ -126,7 +139,7 @@ class DefaultPermissionsStepComponent(
 
     private fun updateNotificationPermissionState(state: PermissionState) {
         val isGranted = state is PermissionState.Granted
-        val permission = _permissions.value.find { it.title == "🔔 Notifications" }
+        val permission = _permissions.value.find { it.emoji.startsWith("🔔") }
 
         // Track permission granted/denied if state changed
         if (permission != null && permission.isGranted != isGranted) {
@@ -149,7 +162,7 @@ class DefaultPermissionsStepComponent(
         }
 
         val updatedPermissions = _permissions.value.map { permission ->
-            if (permission.title == "🔔 Notifications") {
+            if (permission.emoji.startsWith("🔔")) {
                 permission.copy(isGranted = isGranted)
             } else {
                 permission

@@ -109,6 +109,10 @@
     <string name="onboarding_permissions_subtitle">Эти разрешения помогут вам последовательно изучать язык</string>
     <string name="onboarding_permission_allow">Разрешить</string>
     <string name="onboarding_permission_allowed">Разрешено</string>
+    <string name="onboarding_permission_notifications_title">🔔 Уведомления</string>
+    <string name="onboarding_permission_notifications_desc">Мы будем напоминать вам повторять слова</string>
+    <string name="onboarding_permission_internet_title">🌐 Интернет</string>
+    <string name="onboarding_permission_internet_desc">Доступ к полной базе данных Cambridge</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Восстановить покупки</string>

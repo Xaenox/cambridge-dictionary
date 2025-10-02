@@ -89,6 +89,10 @@ object OnboardingStrings {
     val permissionsSubtitle = StringDesc.resource(Res.string.onboarding_permissions_subtitle)
     val permissionAllow = StringDesc.resource(Res.string.onboarding_permission_allow)
     val permissionAllowed = StringDesc.resource(Res.string.onboarding_permission_allowed)
+    val permissionNotificationsTitle = StringDesc.resource(Res.string.onboarding_permission_notifications_title)
+    val permissionNotificationsDesc = StringDesc.resource(Res.string.onboarding_permission_notifications_desc)
+    val permissionInternetTitle = StringDesc.resource(Res.string.onboarding_permission_internet_title)
+    val permissionInternetDesc = StringDesc.resource(Res.string.onboarding_permission_internet_desc)
 }
 
 /**

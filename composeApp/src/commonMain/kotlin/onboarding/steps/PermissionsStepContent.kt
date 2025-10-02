@@ -24,6 +24,7 @@ import onboarding.PermissionItem
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import localization.AppStrings
 import localization.String
+import localization.resolve
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -99,7 +100,7 @@ private fun PermissionItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = permission.title.take(2), // Emoji part
+                    text = permission.emoji, // Emoji part
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(end = 8.dp)
                 )
@@ -108,13 +109,13 @@ private fun PermissionItem(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = permission.title.drop(3), // Text without emoji and space
+                        text = permission.title.resolve(), // Text without emoji and space
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
 
                     Text(
-                        text = permission.description,
+                        text = permission.description.resolve(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)

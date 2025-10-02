@@ -251,18 +251,18 @@ private object PreviewWelcomeStepComponent : WelcomeStepComponent {
 private object PreviewPermissionsStepComponent : PermissionsStepComponent {
     override val permissions: Value<List<PermissionItem>> = MutableValue(
         listOf(
-            PermissionItem(
-                title = "🔔 Notifications",
-                description = "We'll remind you to review words",
-                isRequired = false,
-                isGranted = false
-            ),
-            PermissionItem(
-                title = "🌐 Internet",
-                description = "Access to the full Cambridge database",
-                isRequired = true,
-                isGranted = true
-            )
+//            PermissionItem(
+//                title = "🔔 Notifications",
+//                description = "We'll remind you to review words",
+//                isRequired = false,
+//                isGranted = false
+//            ),
+//            PermissionItem(
+//                title = "🌐 Internet",
+//                description = "Access to the full Cambridge database",
+//                isRequired = true,
+//                isGranted = true
+//            )
         )
     )
 

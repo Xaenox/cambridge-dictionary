@@ -109,6 +109,10 @@
     <string name="onboarding_permissions_subtitle">Estos permisos te ayudarán a mantener la consistencia en el aprendizaje</string>
     <string name="onboarding_permission_allow">Permitir</string>
     <string name="onboarding_permission_allowed">Permitido</string>
+    <string name="onboarding_permission_notifications_title">🔔 Notificaciones</string>
+    <string name="onboarding_permission_notifications_desc">Te recordaremos repasar palabras</string>
+    <string name="onboarding_permission_internet_title">🌐 Internet</string>
+    <string name="onboarding_permission_internet_desc">Acceso a la base de datos completa de Cambridge</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Restaurar Compras</string>

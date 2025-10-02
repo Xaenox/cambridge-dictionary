@@ -32,8 +32,9 @@ data class OnboardingProgress(
 }
 
 data class PermissionItem(
-    val title: String,
-    val description: String,
+    val title: StringDesc,
+    val description: StringDesc,
+    val emoji: String,
     val isRequired: Boolean = false,
     val isGranted: Boolean = false
 )
