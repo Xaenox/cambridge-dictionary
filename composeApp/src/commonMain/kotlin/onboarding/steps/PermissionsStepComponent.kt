@@ -41,14 +41,14 @@ class DefaultPermissionsStepComponent(
     private val _permissions = MutableValue(
         listOf(
             PermissionItem(
-                title = "🔔 Уведомления",
-                description = "Напомним повторить слова",
+                title = "🔔 Notifications",
+                description = "We'll remind you to review words",
                 isRequired = false,
                 isGranted = false
             ),
             PermissionItem(
-                title = "🌐 Интернет",
-                description = "Доступ к полной базе Cambridge",
+                title = "🌐 Internet",
+                description = "Access to the full Cambridge database",
                 isRequired = true,
                 isGranted = true
             )
@@ -57,14 +57,14 @@ class DefaultPermissionsStepComponent(
     override val permissions: Value<List<PermissionItem>> = _permissions
 
     init {
-        // Подписываемся на изменения состояния разрешений
+        // Subscribe to permission state changes
         componentScope.launch {
-            // Мониторим изменения разрешений через Value
+            // Monitor permission changes through Value
             val currentState = permissionHandler.permissionState.value
             updateNotificationPermissionState(currentState)
         }
 
-        // Проверяем текущее состояние разрешений
+        // Check current permission state
         componentScope.safeLaunch(errorHandler = errorHandler) {
             permissionHandler.checkNotificationPermission()
         }
@@ -72,8 +72,8 @@ class DefaultPermissionsStepComponent(
 
     override fun onPermissionRequested(permission: PermissionItem) {
         val permissionType = when (permission.title) {
-            "🔔 Уведомления" -> "notifications"
-            "🌐 Интернет" -> "internet"
+            "🔔 Notifications" -> "notifications"
+            "🌐 Internet" -> "internet"
             else -> permission.title.lowercase()
         }
 
@@ -89,14 +89,14 @@ class DefaultPermissionsStepComponent(
         }
 
         when (permission.title) {
-            "🔔 Уведомления" -> {
-                // Запрашиваем реальное разрешение на уведомления
+            "🔔 Notifications" -> {
+                // Request actual notification permission
                 componentScope.safeLaunch(errorHandler = errorHandler) {
                     permissionHandler.requestPermission()
                 }
             }
             else -> {
-                // Для других разрешений (например, Интернет) просто обновляем состояние
+                // For other permissions (e.g., Internet) just update state
                 val updatedPermissions = _permissions.value.map { item ->
                     if (item.title == permission.title) {
                         item.copy(isGranted = true)
@@ -107,7 +107,7 @@ class DefaultPermissionsStepComponent(
                 _permissions.value = updatedPermissions
 
                 // Track and notify for internet permission
-                if (permission.title == "🌐 Интернет") {
+                if (permission.title == "🌐 Internet") {
                     try {
                         analytics.logEvent("onboarding_permission_granted", mapOf(
                             "permission_type" to "internet",
@@ -126,7 +126,7 @@ class DefaultPermissionsStepComponent(
 
     private fun updateNotificationPermissionState(state: PermissionState) {
         val isGranted = state is PermissionState.Granted
-        val permission = _permissions.value.find { it.title == "🔔 Уведомления" }
+        val permission = _permissions.value.find { it.title == "🔔 Notifications" }
 
         // Track permission granted/denied if state changed
         if (permission != null && permission.isGranted != isGranted) {
@@ -149,7 +149,7 @@ class DefaultPermissionsStepComponent(
         }
 
         val updatedPermissions = _permissions.value.map { permission ->
-            if (permission.title == "🔔 Уведомления") {
+            if (permission.title == "🔔 Notifications") {
                 permission.copy(isGranted = isGranted)
             } else {
                 permission

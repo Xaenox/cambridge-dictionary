@@ -220,13 +220,13 @@ private class PreviewOnboardingComponent(
 
     override val navigation = MutableValue(
         OnboardingNavigation(
-            leftButton = if (current > 1) NavigationButton("Назад") {} else null,
-            centerButton = if (current < total) NavigationButton("Пропустить") {} else null,
+            leftButton = if (current > 1) NavigationButton("Back") {} else null,
+            centerButton = if (current < total) NavigationButton("Skip") {} else null,
             rightButton = NavigationButton(
                 when (current) {
-                    1 -> "Попробовать прямо сейчас"
-                    total -> "Найти первое слово"
-                    else -> "Далее"
+                    1 -> "Try it now"
+                    total -> "Find my first word"
+                    else -> "Next"
                 }
             ) {}
         )
@@ -238,7 +238,7 @@ private class PreviewOnboardingComponent(
     override fun completeOnboarding() {}
 }
 
-// Заглушки компонентов шагов для превью
+// Preview component stubs
 private object PreviewWelcomeStepComponent : WelcomeStepComponent {
     override fun onNextClicked() {}
     override fun onSkipClicked() {}
@@ -249,14 +249,14 @@ private object PreviewPermissionsStepComponent : PermissionsStepComponent {
     override val permissions: Value<List<PermissionItem>> = MutableValue(
         listOf(
             PermissionItem(
-                title = "🔔 Уведомления",
-                description = "Напомним повторить слова",
+                title = "🔔 Notifications",
+                description = "We'll remind you to review words",
                 isRequired = false,
                 isGranted = false
             ),
             PermissionItem(
-                title = "🌐 Интернет",
-                description = "Доступ к полной базе Cambridge",
+                title = "🌐 Internet",
+                description = "Access to the full Cambridge database",
                 isRequired = true,
                 isGranted = true
             )
@@ -274,7 +274,7 @@ private object PreviewFinalStepComponent : FinalStepComponent {
     override fun onBackClicked() {}
 }
 
-// --- Превью разных состояний онбординга ---
+// --- Preview different onboarding states ---
 
 @Preview
 @Composable

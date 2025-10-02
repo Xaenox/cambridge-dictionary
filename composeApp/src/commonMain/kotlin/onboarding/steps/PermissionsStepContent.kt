@@ -42,7 +42,7 @@ fun PermissionsStepContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Настройте для лучшего результата",
+            text = "Set up for better results",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -50,7 +50,7 @@ fun PermissionsStepContent(
         )
 
         Text(
-            text = "Эти разрешения помогут вам не забывать учиться",
+            text = "These permissions will help you stay consistent with learning",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,7 +124,7 @@ private fun PermissionItem(
                             modifier = Modifier.height(32.dp)
                         ) {
                             Text(
-                                text = "Разрешить",
+                                text = "Allow",
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -139,7 +139,7 @@ private fun PermissionItem(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Разрешено",
+                                text = "Allowed",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 4.dp)

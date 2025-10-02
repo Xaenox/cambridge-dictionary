@@ -48,7 +48,7 @@ fun FinalStepContent(
         )
 
         Text(
-            text = "Создайте свой персональный словарь",
+            text = "Create your personal dictionary",
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -56,7 +56,7 @@ fun FinalStepContent(
         )
 
         Text(
-            text = "История поиска и избранное - ваша личная библиотека слов",
+            text = "Search history and favorites - your personal word library",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -90,13 +90,13 @@ fun FinalStepContent(
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
                         Text(
-                            text = "Синхронизация между устройствами",
+                            text = "Synchronization across devices",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     Text(
-                        text = "Ваши слова доступны везде",
+                        text = "Your words available everywhere",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -131,14 +131,14 @@ fun FinalStepContent(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Готовы начать?",
+                        text = "Ready to start?",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
                     Text(
-                        text = "Начните с поиска любого слова",
+                        text = "Start by searching for any word",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

@@ -332,36 +332,36 @@ class DefaultOnboardingComponent(
             Config.Welcome -> OnboardingNavigation(
                 leftButton = null,
                 centerButton = NavigationButton(
-                    text = "Пропустить",
+                    text = "Skip",
                     action = ::skipOnboarding
                 ),
                 rightButton = NavigationButton(
-                    text = "Попробовать прямо сейчас",
+                    text = "Try it now",
                     action = ::nextStep
                 )
             )
             Config.Permissions -> OnboardingNavigation(
                 leftButton = NavigationButton(
-                    text = "Назад",
+                    text = "Back",
                     action = ::previousStep
                 ),
                 centerButton = NavigationButton(
-                    text = "Пропустить",
+                    text = "Skip",
                     action = ::skipOnboarding
                 ),
                 rightButton = NavigationButton(
-                    text = "Далее",
+                    text = "Next",
                     action = ::nextStep
                 )
             )
             Config.Final -> OnboardingNavigation(
                 leftButton = null,
                 centerButton = NavigationButton(
-                    text = "Назад",
+                    text = "Back",
                     action = ::previousStep
                 ),
                 rightButton = NavigationButton(
-                    text = "Найти первое слово",
+                    text = "Find my first word",
                     action = ::completeOnboarding
                 )
             )

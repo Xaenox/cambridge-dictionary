@@ -45,7 +45,7 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "Забываете английские слова через день?",
+            text = "Forget English words the next day?",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -53,31 +53,31 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "Cambridge Dictionary поможет запомнить навсегда",
+            text = "English Dictionary helps you remember forever",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        // Ключевые ценности
+        // Key value propositions
         Column(
             modifier = Modifier.padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ValuePropositionItem(
-                title = "🎯 Официальные определения",
-                description = "Проверенные Cambridge University"
+                title = "🎯 Official definitions",
+                description = "Verified by Cambridge University"
             )
 
             ValuePropositionItem(
-                title = "🔊 Правильное произношение",
-                description = "Настоящий британский или американский акцент"
+                title = "🔊 Correct pronunciation",
+                description = "Authentic British or American accent"
             )
 
             ValuePropositionItem(
-                title = "❤️ Персональная коллекция",
-                description = "Ваши слова всегда под рукой"
+                title = "❤️ Personal collection",
+                description = "Your words always at hand"
             )
         }
 
