@@ -1,11 +1,14 @@
 package onboarding
 
 import analytics.AnalyticsTracker
+import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.*
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
+import com.arkivanov.essenty.lifecycle.doOnStart
+import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
 import kotlinx.serialization.Serializable
 import onboarding.steps.FinalStepComponent
@@ -56,6 +59,8 @@ class DefaultOnboardingComponent(
     private var currentStepStartTime = onboardingStartTime
     private val permissionsGranted = mutableListOf<String>()
 
+    private var cancellation: Cancellation? = null
+
     init {
         // Track onboarding start
         try {
@@ -66,9 +71,8 @@ class DefaultOnboardingComponent(
             }
         }
 
-        // Track step views when child stack changes
-        componentScope.launch {
-            childStack.subscribe { stack ->
+        lifecycle.doOnStart {
+            cancellation = childStack.subscribe { stack ->
                 val config = stack.active.configuration as Config
                 val stepName = getStepName(config)
                 val stepIndex = getStepIndex(config)
@@ -84,6 +88,10 @@ class DefaultOnboardingComponent(
 
                 currentStepStartTime = Clock.System.now().toEpochMilliseconds()
             }
+        }
+
+        lifecycle.doOnStop {
+            cancellation?.cancel()
         }
     }
 
@@ -347,11 +355,11 @@ class DefaultOnboardingComponent(
                 )
             )
             Config.Final -> OnboardingNavigation(
-                leftButton = NavigationButton(
+                leftButton = null,
+                centerButton = NavigationButton(
                     text = "Назад",
                     action = ::previousStep
                 ),
-                centerButton = null,
                 rightButton = NavigationButton(
                     text = "Найти первое слово",
                     action = ::completeOnboarding

@@ -19,6 +19,7 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.arkivanov.decompose.router.stack.active
 import components.ReviewPrompt
 import components.SplashScreenContent
 import favorites.FavoritesContent
@@ -133,12 +134,22 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
             modifier = Modifier
                 .padding(innerpadding)
         ) {
-            ChildStack(
-                stack = component.childStack,
-                modifier = Modifier.background(Color(0xFFF9F9F9)),
-                animation = stackAnimation()
-            ) { childElement ->
-                ContentByChild(childElement, this@SharedTransitionLayout, this)
+            if (component.childStack.active.instance is RootComponent.Child.SplashScreen) {
+                ChildStack(
+                    stack = component.childStack,
+                    modifier = Modifier.background(Color(0xFFF9F9F9)),
+                    animation = stackAnimation()
+                ) { childElement ->
+                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                }
+            } else {
+                ChildStack(
+                    stack = component.childStack,
+                    modifier = Modifier.background(Color(0xFFF9F9F9)).navigationBarsPadding(),
+                    animation = stackAnimation()
+                ) { childElement ->
+                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                }
             }
         }
     }
@@ -188,7 +199,7 @@ private fun ContentByChild(
         }
 
         is RootComponent.Child.Auth -> {
-            AuthScreen(child.component)
+            AuthScreen(child.component, modifier = Modifier)
         }
 
         is RootComponent.Child.Notifications -> NotificationsScreen(

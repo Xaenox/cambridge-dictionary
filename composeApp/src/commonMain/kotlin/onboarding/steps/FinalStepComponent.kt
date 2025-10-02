@@ -17,6 +17,12 @@ interface FinalStepComponent {
     }
 }
 
+class EmptyFinalStepComponent : FinalStepComponent {
+    override fun onCompleteClicked() {}
+
+    override fun onBackClicked() {}
+}
+
 class DefaultFinalStepComponent(
     componentContext: ComponentContext,
     private val analytics: AnalyticsTracker,

@@ -105,8 +105,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-                    .height(56.dp),
+                    .padding(bottom = 16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
             )
 
@@ -116,14 +115,15 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray)
+                    .padding(bottom = 8.dp)
+                    .height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(IconGoogle, contentDescription = "Google Icon")
+                    Image(IconGoogle, contentDescription = "Google Icon", modifier = Modifier.padding(4.dp))
                     Text(
                         state.value.googleButton.text,
                         color = Color.Black,
