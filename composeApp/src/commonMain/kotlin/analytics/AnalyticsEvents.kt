@@ -49,6 +49,9 @@ object AnalyticsEvents {
     private const val EVENT_AUTH_GOOGLE_LOGIN_FAILED = "auth_google_login_failed"
     private const val EVENT_AUTH_FORM_VALIDATION_ERROR = "auth_form_validation_error"
     private const val EVENT_AUTH_SCREEN_CLOSED = "auth_screen_closed"
+    private const val EVENT_GOOGLE_AUTH_FALLBACK_SHOWN = "google_auth_fallback_shown"
+    private const val EVENT_GOOGLE_AUTH_SETTINGS_OPENED = "google_auth_settings_opened"
+    private const val EVENT_GOOGLE_AUTH_SWITCHED_TO_EMAIL = "google_auth_switched_to_email"
 
     // Parameter Names
     private const val PARAM_WORD = "word"
@@ -630,6 +633,48 @@ object AnalyticsEvents {
             Napier.d("Tracked auth_screen_closed event: mode=$authMode")
         } catch (e: Exception) {
             Napier.e("Failed to track auth_screen_closed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when Google auth fallback bottom sheet is shown.
+     * @param analytics The analytics tracker
+     * @param errorType The type of error that triggered the fallback
+     */
+    fun trackGoogleAuthFallbackShown(analytics: AnalyticsTracker, errorType: String) {
+        try {
+            analytics.logEvent(EVENT_GOOGLE_AUTH_FALLBACK_SHOWN, mapOf(
+                PARAM_ERROR_TYPE to errorType
+            ))
+            Napier.d("Tracked google_auth_fallback_shown event: error=$errorType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track google_auth_fallback_shown event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user chooses to open device settings.
+     * @param analytics The analytics tracker
+     */
+    fun trackGoogleAuthSettingsOpened(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_GOOGLE_AUTH_SETTINGS_OPENED, emptyMap())
+            Napier.d("Tracked google_auth_settings_opened event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track google_auth_settings_opened event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user switches to email authentication.
+     * @param analytics The analytics tracker
+     */
+    fun trackGoogleAuthSwitchedToEmail(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_GOOGLE_AUTH_SWITCHED_TO_EMAIL, emptyMap())
+            Napier.d("Tracked google_auth_switched_to_email event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track google_auth_switched_to_email event: ${e.message}", e)
         }
     }
 }

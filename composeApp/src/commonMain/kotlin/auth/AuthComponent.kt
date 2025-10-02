@@ -9,12 +9,14 @@ import components.Button
 import components.TextField
 import components.safeLaunchWithLoading
 import error.domain.ErrorHandler
+import error.domain.GoogleCredentialsNotFoundError
 import error.domain.toAnalyticsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import utils.Logger
 import utils.OnOutput
+import utils.PlatformSettingsHandler
 import utils.componentScope
 import utils.safeLaunch
 
@@ -29,6 +31,9 @@ interface AuthComponent {
     fun onSignUpClicked()
     fun onSignInClicked()
     fun onCloseClicked()
+    fun onOpenDeviceSettings()
+    fun onSwitchToEmailAuth()
+    fun onDismissGoogleFallbackSheet()
 
     data class State(
         val login: TextField = TextField(text = "", label = "Email", minLength = 1),
@@ -37,7 +42,9 @@ interface AuthComponent {
         val isFormValid: Boolean = false,
         val mainButton: Button = Button(text = "Sign Up"),
         val googleButton: Button = Button(text = "Continue with Google"),
-        val appleButton: Button = Button(text = "Continue with Apple")
+        val appleButton: Button = Button(text = "Continue with Apple"),
+        val showGoogleFallbackSheet: Boolean = false,
+        val isGoogleAuthAvailable: Boolean = true
     )
 
     sealed interface Output {
@@ -50,6 +57,7 @@ class DefaultAuthComponent(
     componentContext: ComponentContext,
     private val authRepository: AuthRepository,
     private val googleAuthUiProvider: GoogleAuthUiProvider,
+    private val platformSettingsHandler: PlatformSettingsHandler,
     private val errorHandler: ErrorHandler,
     private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<AuthComponent.Output>
@@ -212,11 +220,12 @@ class DefaultAuthComponent(
                     Logger.i("Google authentication completed")
                 } else {
                     val error = signInResult.exceptionOrNull() ?: error("Google sign in failed with null error")
-                    errorHandler.handle(error)
+                    handleGoogleAuthError(error)
                     Logger.w("Google sign in returned null data")
                     AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data", error)
                 }
             } catch (e: Exception) {
+                handleGoogleAuthError(e)
                 AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e.toAnalyticsInfo())
                 throw e
             }
@@ -285,10 +294,60 @@ class DefaultAuthComponent(
 
     private fun isFormValid(): Boolean {
         val state = _state.value
-        val isValid = state.login.text.isNotEmpty() && 
+        val isValid = state.login.text.isNotEmpty() &&
                state.login.text.contains("@") &&
                state.password.text.length >= 6
 
         return isValid
+    }
+
+    override fun onOpenDeviceSettings() {
+        Logger.d("Opening device settings for Google account")
+        AnalyticsEvents.trackGoogleAuthSettingsOpened(analytics)
+
+        componentScope.safeLaunch {
+            val success = platformSettingsHandler.openGoogleAccountSettings()
+            if (success) {
+                Logger.d("Successfully opened device settings")
+                // Dismiss the sheet after opening settings
+                onDismissGoogleFallbackSheet()
+            } else {
+                Logger.w("Failed to open device settings")
+                // Keep the sheet open so user can try the email option
+            }
+        }
+    }
+
+    override fun onSwitchToEmailAuth() {
+        Logger.d("Switching to email auth instead of Google")
+        AnalyticsEvents.trackGoogleAuthSwitchedToEmail(analytics)
+        _state.value = _state.value.copy(
+            showGoogleFallbackSheet = false,
+            isGoogleAuthAvailable = true
+        )
+    }
+
+    override fun onDismissGoogleFallbackSheet() {
+        Logger.d("Dismissing Google fallback sheet")
+        _state.value = _state.value.copy(showGoogleFallbackSheet = false)
+    }
+
+    private fun handleGoogleAuthError(error: Throwable) {
+        Logger.w("Handling Google auth error: ${error.message}")
+
+        // Check if this is a credentials not found error
+        val errorMessage = error.message?.lowercase() ?: ""
+        val isCredentialsError = errorMessage.contains("credential") ||
+                                errorMessage.contains("account") ||
+                                errorMessage.contains("sign_in_required")
+
+        if (isCredentialsError) {
+            Logger.d("Detected credentials error, showing fallback sheet")
+            AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "credentials_not_found")
+            _state.value = _state.value.copy(showGoogleFallbackSheet = true)
+        } else {
+            // Let the error propagate up to be handled by safeLaunchWithLoading
+            throw error
+        }
     }
 }

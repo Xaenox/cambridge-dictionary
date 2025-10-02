@@ -11,4 +11,6 @@ class ApiError(message: String, cause: Throwable? = null) : ApplicationError(mes
 
 class ThirdPartyError(message: String, cause: Throwable? = null) : ApplicationError(message, cause)
 
+class GoogleCredentialsNotFoundError(message: String = "No Google account found on device", cause: Throwable? = null) : ApplicationError(message, cause)
+
 fun Throwable.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"

@@ -121,6 +121,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         authRepository = get(),
         googleAuthUiProvider = get(),
+        platformSettingsHandler = get(),
         errorHandler = get(),
         analytics = get(),
         onOutput = onOutput

@@ -10,6 +10,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dev.xaenox.dictionary.ActivityProvider
+import error.domain.GoogleCredentialsNotFoundError
 import error.domain.ThirdPartyError
 import utils.Logger
 
@@ -32,7 +33,23 @@ actual class GoogleAuthUiProvider(
             Result.failure(e)
         } catch (e: GetCredentialException) {
             Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
-            Result.failure(ThirdPartyError(e.errorMessage.toString(), cause = e))
+
+            // Check if this is a credentials not found error
+            val errorMessage = e.message?.lowercase() ?: ""
+            val isCredentialsNotFound = errorMessage.contains("sign_in_required") ||
+                                      errorMessage.contains("no_credentials") ||
+                                      errorMessage.contains("credential not found") ||
+                                      errorMessage.contains("no account")
+
+            if (isCredentialsNotFound) {
+                Logger.w("No Google credentials found, need to add account", "GoogleAuthUiProvider")
+                Result.failure(GoogleCredentialsNotFoundError(
+                    "No Google account found on device. Please add a Google account in device settings.",
+                    e
+                ))
+            } else {
+                Result.failure(ThirdPartyError(e.errorMessage.toString(), cause = e))
+            }
         }
     }
 

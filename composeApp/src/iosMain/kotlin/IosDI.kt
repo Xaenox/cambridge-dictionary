@@ -9,6 +9,7 @@ import org.koin.dsl.module
 import utils.ComponentFactory
 import utils.MediaController
 import utils.PlatformInteractionRepository
+import utils.PlatformSettingsHandler
 import utils.appKoinModule
 import utils.createDataStore
 
@@ -36,4 +37,5 @@ val iosModule = module {
     single<MediaController> { MediaController() }
     single { PlatformInteractionRepository() }
     single { createDataStore() }
+    factory { PlatformSettingsHandler() }
 }

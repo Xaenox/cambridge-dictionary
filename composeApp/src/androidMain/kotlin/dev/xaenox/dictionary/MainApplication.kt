@@ -32,6 +32,7 @@ import purchases.SubscriptionManager
 import remoteconfig.RemoteConfigManager
 import search.SearchPreferences
 import settings.NotificationPreferences
+import utils.PlatformSettingsHandler
 import utils.appKoinModule
 import utils.safeLaunch
 import utils.toStateFlow
@@ -51,6 +52,7 @@ class MainApplication : Application() {
             single { ActivityProvider(applicationScope) }
             factory { FirebaseAuthDataSource(get()) }
             factory { GoogleAuthUiProvider(get(), get(), get()) }
+            factory { PlatformSettingsHandler(get()) }
         }
     }
 

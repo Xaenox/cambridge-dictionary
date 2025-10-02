@@ -1,33 +1,13 @@
 package auth
 
 import androidx.compose.foundation.Image
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,12 +19,12 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.Button
 import components.TextField
-import components.icons.IconApple
 import components.icons.IconGoogle
 
 @Composable
 fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
     val state = component.state.subscribeAsState()
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -106,29 +86,37 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             )
 
-            AuthButton(
-                button = state.value.googleButton.copy(
-                    action = { component.onGoogleAuthClicked() }
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+            // Show Google button only if Google auth is available
+            if (state.value.isGoogleAuthAvailable) {
+                AuthButton(
+                    button = state.value.googleButton.copy(
+                        action = { component.onGoogleAuthClicked() }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                        .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(26, 125, 229))
                 ) {
-                    Image(IconGoogle, contentDescription = "Google Icon", modifier = Modifier.padding(4.dp))
-                    Text(
-                        state.value.googleButton.text,
-                        color = Color.Black,
-                        fontSize = 16.sp
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+//                        Image(
+//                            IconGoogle,
+//                            contentDescription = "Google Icon",
+//                            modifier = Modifier
+//                                .padding(end = 16.dp)
+//                        )
+                        Text(
+                            state.value.googleButton.text,
+                            color = Color.Black,
+                            fontSize = 16.sp
+                        )
+                    }
                 }
             }
 
@@ -167,6 +155,15 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             }
 
         }
+
+        // Show Google Auth Fallback BottomSheet
+        if (state.value.showGoogleFallbackSheet) {
+            GoogleAuthFallbackBottomSheet(
+                onOpenDeviceSettings = { component.onOpenDeviceSettings() },
+                onSwitchToEmailAuth = { component.onSwitchToEmailAuth() },
+                onDismiss = { component.onDismissGoogleFallbackSheet() }
+            )
+        }
     }
 }
 
@@ -198,6 +195,7 @@ private fun AuthButton(
         }
     }
 }
+
 @Composable
 fun AuthValueTextField(
     textField: TextField,
@@ -233,7 +231,7 @@ fun AuthValueTextField(
             modifier = modifier.fillMaxWidth()
                 .background(Color.Gray.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
         )
-    
+
         if (textField.error != null) {
             Text(
                 text = textField.error,
