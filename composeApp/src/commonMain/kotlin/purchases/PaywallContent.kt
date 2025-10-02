@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
 import components.icons.IconCross
+import localization.AppStrings
+import localization.String
 
 
 @Composable
@@ -41,11 +43,11 @@ fun PaywallContent(component: PaywallComponent) {
                 onClick = { component.onDismiss() },
                 modifier = Modifier.align(Alignment.TopEnd)
             ) {
-                Icon(IconCross, contentDescription = "Close")
+                Icon(IconCross, contentDescription = String(AppStrings.accessibility.close))
             }
             
             Text(
-                "Upgrade to Premium",
+                String(AppStrings.purchases.upgradeTitle),
                 modifier = Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
@@ -53,18 +55,46 @@ fun PaywallContent(component: PaywallComponent) {
         }
 
         // Features list
+        val premiumFeatures = listOf(
+                PremiumFeature(
+                    String(AppStrings.purchases.unlimitedSearchesTitle),
+                    String(AppStrings.purchases.unlimitedSearchesDesc),
+                    Icons.Default.Search
+                ),
+                PremiumFeature(
+                    String(AppStrings.purchases.audioPronunciationTitle),
+                    String(AppStrings.purchases.audioPronunciationDesc),
+                    Icons.Default.PlayArrow
+                ),
+                PremiumFeature(
+                    String(AppStrings.purchases.advancedDefinitionsTitle),
+                    String(AppStrings.purchases.advancedDefinitionsDesc),
+                    Icons.Default.MailOutline
+                ),
+                PremiumFeature(
+                    String(AppStrings.purchases.customWordListsTitle),
+                    String(AppStrings.purchases.customWordListsDesc),
+                    Icons.Default.List
+                ),
+                PremiumFeature(
+                    String(AppStrings.purchases.offlineAccessTitle),
+                    String(AppStrings.purchases.offlineAccessDesc),
+                    Icons.Default.ArrowDropDown
+                ),
+        )
+
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 Text(
-                    "Premium Features",
+                    String(AppStrings.purchases.premiumFeatures),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             }
-            
+
             items(premiumFeatures) { feature ->
                 FeatureItem(feature)
             }
@@ -102,7 +132,7 @@ fun PaywallContent(component: PaywallComponent) {
                 .align(Alignment.CenterHorizontally)
                 .padding(vertical = 16.dp)
         ) {
-            Text("Restore Purchases")
+            Text(String(AppStrings.purchases.restore))
         }
     }
 }
@@ -167,35 +197,3 @@ private data class PremiumFeature(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 )
 
-private val premiumFeatures = listOf(
-    PremiumFeature(
-        "Unlimited Searches",
-        "Search for any word without daily limits",
-        Icons.Default.Search
-    ),
-    PremiumFeature(
-        "Audio Pronunciation",
-        "Listen to native pronunciations for all words",
-        Icons.Default.PlayArrow
-    ),
-    PremiumFeature(
-        "Advanced Definitions",
-        "Access complete definitions, etymology, and usage examples",
-        Icons.Default.MailOutline
-    ),
-    PremiumFeature(
-        "Custom Word Lists",
-        "Create and organize multiple word lists",
-        Icons.Default.List
-    ),
-    PremiumFeature(
-        "Offline Access",
-        "Access your saved words and definitions without internet",
-        Icons.Default.ArrowDropDown
-    ),
-//    PremiumFeature(
-//        "No Ads",
-//        "Enjoy an ad-free experience",
-//        Icons.Default.Block
-//    )
-)

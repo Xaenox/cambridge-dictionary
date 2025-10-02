@@ -56,6 +56,8 @@ import com.valentinilk.shimmer.shimmer
 import components.DictionaryButton
 import search.SearchTextField
 import utils.conditional
+import localization.AppStrings
+import localization.String
 
 @ExperimentalSharedTransitionApi
 @Composable
@@ -160,7 +162,7 @@ fun WordDetailsContent(
 
         if (wordDetails.value.isFavorites) {
             DictionaryButton(
-                "Remove from favorites",
+                String(AppStrings.word.removeFromFavorites),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
                 isLoading = isFavoriteLoading.value
             ) {
@@ -168,7 +170,7 @@ fun WordDetailsContent(
             }
         } else {
             DictionaryButton(
-                "Add to favorites",
+                String(AppStrings.word.addToFavorites),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
                 isLoading = isFavoriteLoading.value
             ) {
@@ -198,7 +200,7 @@ private fun ExampleSentence(sentence: String, source: String) {
 @Composable
 private fun RelatedWords(relatedWords: List<String>, onRelatedWordClicked: (String) -> Unit) {
     Text(
-        text = "Related Words",
+        text = String(AppStrings.word.relatedWords),
         fontSize = 24.sp,
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold
@@ -253,7 +255,7 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Examples",
+                text = String(AppStrings.word.examples),
                 fontSize = 18.sp,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
@@ -282,7 +284,7 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
         } else {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    text = "No examples found for this meaning.",
+                    text = String(AppStrings.word.noExamples),
                     fontSize = 16.sp,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray,

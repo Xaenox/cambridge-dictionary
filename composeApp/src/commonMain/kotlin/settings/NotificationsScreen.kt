@@ -34,6 +34,8 @@ import notifications.NotificationTopicManager
 import notifications.NotificationTopicProvider
 import utils.componentScope
 import utils.safeLaunch
+import localization.AppStrings
+import localization.String
 
 interface NotificationsComponent {
     val settings: Value<NotificationsSettings>
@@ -95,10 +97,10 @@ fun NotificationsScreen(
             .padding(16.dp)
     ) {
         TopAppBar(
-            title = { Text("Notifications") },
+            title = { Text(String(AppStrings.settings.notifications)) },
             navigationIcon = {
                 IconButton(onClick = { component.onBackClicked() }) {
-                    Icon(IconBack, contentDescription = "Back")
+                    Icon(IconBack, contentDescription = String(AppStrings.accessibility.back))
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = Color.Transparent)

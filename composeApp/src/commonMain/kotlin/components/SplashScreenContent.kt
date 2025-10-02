@@ -14,9 +14,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.app_icon
+import cambridge_dictionary.composeapp.generated.resources.splash_version
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import update.UpdateInfo
+import localization.AppStrings
+import localization.String
+import localization.StringDesc
 
 @Composable
 fun SplashScreenContent(
@@ -57,7 +62,7 @@ private fun LoadingContent() {
     ) {
         Image(
             painter = painterResource(Res.drawable.app_icon),
-            contentDescription = "App Logo",
+            contentDescription = String(AppStrings.accessibility.appLogo),
             modifier = Modifier.size(200.dp)
         )
 
@@ -84,7 +89,7 @@ private fun UpdateRequiredContent(
     ) {
         Image(
             painter = painterResource(Res.drawable.app_icon),
-            contentDescription = "App Logo",
+            contentDescription = String(AppStrings.accessibility.appLogo),
             modifier = Modifier.size(120.dp)
         )
 
@@ -130,7 +135,7 @@ private fun UpdateRequiredContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Current version: ${updateInfo.currentVersion}",
+            text = String(AppStrings.splash.version(updateInfo.currentVersion)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
         )

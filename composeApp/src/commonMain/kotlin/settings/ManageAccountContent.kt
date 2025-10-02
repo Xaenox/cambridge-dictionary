@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import localization.AppStrings
+import localization.String
 
 @Composable
 fun ManageAccountContent(
@@ -35,10 +37,10 @@ fun ManageAccountContent(
                 onClick = { component.onBackClicked() },
                 modifier = Modifier.align(Alignment.CenterStart)
             ) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                Icon(Icons.Default.ArrowBack, contentDescription = String(AppStrings.accessibility.back))
             }
             Text(
-                "Manage Account",
+                String(AppStrings.settings.manageAccount),
                 modifier = Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.titleLarge
             )
@@ -55,7 +57,7 @@ fun ManageAccountContent(
                 account.avatarURL?.let {
                     SubcomposeAsyncImage(
                         model = it,
-                        contentDescription = "Profile picture",
+                        contentDescription = String(AppStrings.accessibility.profilePicture),
                         modifier = Modifier
                             .size(120.dp)
                             .clip(CircleShape)
@@ -95,7 +97,7 @@ fun ManageAccountContent(
                     color = MaterialTheme.colorScheme.onError
                 )
             } else {
-                Text("Delete Account")
+                Text(String(AppStrings.settings.deleteAccount))
             }
         }
     }

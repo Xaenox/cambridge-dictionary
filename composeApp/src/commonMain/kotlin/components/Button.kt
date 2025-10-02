@@ -16,6 +16,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import localization.AppStrings
+import localization.String
 
 val colorDirtyWhite = Color(240, 242, 245)
 
@@ -63,7 +65,7 @@ fun DictionaryButton(
 fun DictionaryButtonPreview() {
     MaterialTheme {
         DictionaryButton(
-            text = "Search Word",
+            text = String(AppStrings.components.searchWord),
             onClick = { }
         )
     }
@@ -89,15 +91,15 @@ fun DictionaryButtonMultiplePreview() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             DictionaryButton(
-                text = "Translate",
+                text = String(AppStrings.components.translate),
                 onClick = { }
             )
             DictionaryButton(
-                text = "Favorites",
+                text = String(AppStrings.components.favorites),
                 onClick = { }
             )
             DictionaryButton(
-                text = "History",
+                text = String(AppStrings.components.history),
                 onClick = { }
             )
         }
@@ -109,7 +111,7 @@ fun DictionaryButtonMultiplePreview() {
 fun DictionaryButtonDarkPreview() {
     MaterialTheme {
         DictionaryButton(
-            text = "Dictionary Button",
+            text = String(AppStrings.components.dictionary),
             onClick = { }
         )
     }

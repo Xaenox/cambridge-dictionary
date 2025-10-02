@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import onboarding.OnboardingFeature
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import localization.AppStrings
+import localization.String
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -37,7 +39,7 @@ fun FeaturesStepContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Возможности приложения",
+            text = String(AppStrings.onboarding.featuresTitle),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -45,7 +47,7 @@ fun FeaturesStepContent(
         )
 
         Text(
-            text = "Познакомьтесь с основными функциями",
+            text = String(AppStrings.onboarding.featuresSubtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

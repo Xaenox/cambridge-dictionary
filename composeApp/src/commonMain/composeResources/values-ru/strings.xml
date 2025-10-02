@@ -14,6 +14,7 @@
     <string name="auth_sign_in_button">Войти</string>
     <string name="auth_sign_up_button">Регистрация</string>
     <string name="auth_google_button">Продолжить с Google</string>
+    <string name="auth_apple_button">Продолжить с Apple</string>
     <string name="auth_switch_to_signin">Уже есть аккаунт? Войти</string>
     <string name="auth_switch_to_signup">Новый пользователь? Регистрация</string>
 
@@ -66,8 +67,79 @@
     <string name="common_next">Далее</string>
     <string name="common_skip">Пропустить</string>
 
+    <!-- Home Screen -->
+    <string name="home_title">Английский словарь</string>
+    <string name="home_search_placeholder">Найти слово</string>
+    <string name="home_word_of_day">Слово дня</string>
+    <string name="home_daily_quiz">Ежедневная викторина</string>
+    <string name="home_recent_searches">Последние поиски</string>
+    <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Поиск</string>
+    <string name="search_error_connection">Невозможно выполнить поиск в данный момент.\nПроверьте соединение и попробуйте снова.</string>
+    <string name="search_no_results">Результаты не найдены</string>
+
+    <!-- Word Details -->
+    <string name="word_related_words">Связанные слова</string>
+    <string name="word_examples">Примеры</string>
+    <string name="word_no_examples">Примеры для этого значения не найдены.</string>
+    <string name="word_add_to_favorites">Добавить в избранное</string>
+    <string name="word_remove_from_favorites">Удалить из избранного</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_account">Аккаунт</string>
+    <string name="settings_language">Язык (%1$s)</string>
+    <string name="settings_language_select">Выберите язык</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_privacy_policy">Политика конфиденциальности</string>
+    <string name="settings_help_center">Центр помощи</string>
+    <string name="settings_manage_account">Управление аккаунтом</string>
+    <string name="settings_sign_in">Войти</string>
+    <string name="settings_log_out">Выйти</string>
+    <string name="settings_delete_account">Удалить аккаунт</string>
+    <string name="settings_language_selected">Выбрано</string>
+
+    <!-- Onboarding Features -->
+    <string name="onboarding_features_title">Возможности приложения</string>
+    <string name="onboarding_features_subtitle">Познакомьтесь с основными функциями</string>
+    <string name="onboarding_permissions_title">Настройка для лучших результатов</string>
+    <string name="onboarding_permissions_subtitle">Эти разрешения помогут вам последовательно изучать язык</string>
+    <string name="onboarding_permission_allow">Разрешить</string>
+    <string name="onboarding_permission_allowed">Разрешено</string>
+
+    <!-- Purchases -->
+    <string name="purchases_restore">Восстановить покупки</string>
+    <string name="purchases_upgrade_title">Обновить до Premium</string>
+    <string name="purchases_premium_features">Премиум функции</string>
+    <string name="purchases_unlimited_searches_title">Безлимитный поиск</string>
+    <string name="purchases_unlimited_searches_desc">Ищите любые слова без ежедневных ограничений</string>
+    <string name="purchases_audio_pronunciation_title">Аудио произношение</string>
+    <string name="purchases_audio_pronunciation_desc">Слушайте правильное произношение всех слов</string>
+    <string name="purchases_advanced_definitions_title">Расширенные определения</string>
+    <string name="purchases_advanced_definitions_desc">Доступ к полным определениям, этимологии и примерам использования</string>
+    <string name="purchases_custom_word_lists_title">Пользовательские списки слов</string>
+    <string name="purchases_custom_word_lists_desc">Создавайте и организуйте несколько списков слов</string>
+    <string name="purchases_offline_access_title">Оффлайн доступ</string>
+    <string name="purchases_offline_access_desc">Доступ к сохраненным словам и определениям без интернета</string>
+
+    <!-- Splash -->
+    <string name="splash_version">Текущая версия: %1$s</string>
+
+    <!-- Components -->
+    <string name="button_search_word">Найти слово</string>
+    <string name="button_translate">Перевести</string>
+    <string name="button_favorites">Избранное</string>
+    <string name="button_history">История</string>
+    <string name="button_dictionary">Кнопка словаря</string>
+
     <!-- Accessibility -->
     <string name="accessibility_close">Закрыть</string>
+    <string name="accessibility_back">Назад</string>
+    <string name="accessibility_profile_picture">Фото профиля</string>
+    <string name="accessibility_app_logo">Логотип приложения</string>
     <string name="accessibility_google_icon">Иконка Google</string>
     <string name="accessibility_apple_icon">Иконка Apple</string>
 </resources>

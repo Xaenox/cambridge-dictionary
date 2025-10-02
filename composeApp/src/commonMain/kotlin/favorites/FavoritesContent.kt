@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.launch
+import localization.AppStrings
+import localization.String
 import search.SearchTextField
 import kotlin.math.abs
 import kotlin.math.min
@@ -87,7 +89,7 @@ fun FavoritesContent(
                 onValueChange = {},
                 onSearchCleared = {},
                 isEnabled = false,
-                placeholder = "Search",
+                placeholder = String(AppStrings.search.placeholder),
                 modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
                     rememberSharedContentState(key = "search"),
                     animatedVisibilityScope = animatedVisibilityScope,

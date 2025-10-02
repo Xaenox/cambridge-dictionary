@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import components.icons.*
+import localization.AppStrings
+import localization.String
 
 @Composable
 fun BottomBarWithAnimation(
@@ -42,7 +44,7 @@ private fun RowScope.BottomBarItems(
             },
             label = {
                 Text(
-                    text = screensBottom.name,
+                    text = getLocalizedBottomBarTitle(screensBottom.name),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Light
                 )
@@ -56,21 +58,32 @@ private fun RowScope.BottomBarItems(
 }
 
 @Composable
+private fun getLocalizedBottomBarTitle(name: String): String {
+    return when (name) {
+        "Home" -> String(AppStrings.navigation.home)
+        "Favorites" -> String(AppStrings.navigation.favorites)
+        "Settings" -> String(AppStrings.navigation.settings)
+        else -> name
+    }
+}
+
+@Composable
 private fun BottomBarIconByName(screensBottom: BottomBarElement) {
+    val contentDescription = getLocalizedBottomBarTitle(screensBottom.name)
     when (screensBottom.name) {
         "Home" -> Icon(
             if (screensBottom.isSelected) HomeSelected else Home,
-            contentDescription = "Home"
+            contentDescription = contentDescription
         )
 
         "Favorites" -> Icon(
             if (screensBottom.isSelected) FavoritesSelected else Favorites,
-            contentDescription = "Favorites"
+            contentDescription = contentDescription
         )
 
         "Settings" -> Icon(
             if (screensBottom.isSelected) SettingsSelected else Settings,
-            contentDescription = "Settings"
+            contentDescription = contentDescription
         )
     }
 }

@@ -42,6 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import localization.AppStrings
+import localization.String
 
 @ExperimentalSharedTransitionApi
 @Composable
@@ -113,7 +115,7 @@ private fun SearchResult(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Unable to search at the moment.\nPlease check your connection and try again.",
+                    text = String(AppStrings.search.errorConnection),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray,
                     textAlign = TextAlign.Center
@@ -126,7 +128,7 @@ private fun SearchResult(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No results found",
+                    text = String(AppStrings.search.noResults),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray
                 )

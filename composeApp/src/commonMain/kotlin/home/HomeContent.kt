@@ -24,6 +24,8 @@ import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.cardClickable
 import components.listItemClickable
+import localization.AppStrings
+import localization.String
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import search.SearchTextField
@@ -48,7 +50,7 @@ fun HomeContent(
             .padding(16.dp)
     ) {
         Text(
-            text = "English Dictionary",
+            text = String(AppStrings.home.title),
             fontSize = 18.sp,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
@@ -62,7 +64,7 @@ fun HomeContent(
                 onValueChange = {},
                 onSearchCleared = {},
                 isEnabled = false,
-                placeholder = "Look up a word",
+                placeholder = String(AppStrings.home.searchPlaceholder),
                 modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
                     rememberSharedContentState(key = "search"),
                     animatedVisibilityScope = animatedVisibilityScope,
@@ -114,7 +116,7 @@ private fun WordOfTheDayComposable(
             }
     ) {
         Text(
-            text = "Word of the Day",
+            text = String(AppStrings.home.wordOfDay),
             fontSize = 18.sp,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
@@ -158,7 +160,7 @@ private fun WordOfTheDayComposable(
 @Composable
 private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
     Text(
-        text = "Daily Quiz",
+        text = String(AppStrings.home.dailyQuiz),
         style = MaterialTheme.typography.headlineMedium,
         fontSize = 18.sp,
         fontWeight = FontWeight.Bold
@@ -181,7 +183,7 @@ private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
 @Composable
 private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Unit) {
     Text(
-        text = "Recent Searches",
+        text = String(AppStrings.home.recentSearches),
         style = MaterialTheme.typography.headlineMedium,
         fontSize = 18.sp,
         fontWeight = FontWeight.Bold
@@ -191,7 +193,7 @@ private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Un
 
     if (recentSearches.isEmpty()) {
         Text(
-            text = "Your recent searches will appear here",
+            text = String(AppStrings.home.recentSearchesEmpty),
             fontSize = 14.sp,
             style = MaterialTheme.typography.bodySmall,
             color = Color.Gray,

@@ -20,6 +20,8 @@ import utils.OnOutput
 import utils.PlatformSettingsHandler
 import utils.componentScope
 import utils.safeLaunch
+import localization.AppStrings
+import localization.String
 
 interface AuthComponent : AnalyticsScreenProvider {
     val state: Value<State>

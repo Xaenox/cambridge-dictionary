@@ -14,6 +14,7 @@
     <string name="auth_sign_in_button">Iniciar Sesión</string>
     <string name="auth_sign_up_button">Registrarse</string>
     <string name="auth_google_button">Continuar con Google</string>
+    <string name="auth_apple_button">Continuar con Apple</string>
     <string name="auth_switch_to_signin">¿Ya tienes cuenta? Iniciar Sesión</string>
     <string name="auth_switch_to_signup">¿Usuario nuevo? Registrarse</string>
 
@@ -66,8 +67,79 @@
     <string name="common_next">Siguiente</string>
     <string name="common_skip">Omitir</string>
 
+    <!-- Home Screen -->
+    <string name="home_title">Diccionario de Inglés</string>
+    <string name="home_search_placeholder">Buscar una palabra</string>
+    <string name="home_word_of_day">Palabra del Día</string>
+    <string name="home_daily_quiz">Quiz Diario</string>
+    <string name="home_recent_searches">Búsquedas Recientes</string>
+    <string name="home_recent_searches_empty">Tus búsquedas recientes aparecerán aquí</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Buscar</string>
+    <string name="search_error_connection">No se puede buscar en este momento.\nVerifica tu conexión e inténtalo de nuevo.</string>
+    <string name="search_no_results">No se encontraron resultados</string>
+
+    <!-- Word Details -->
+    <string name="word_related_words">Palabras Relacionadas</string>
+    <string name="word_examples">Ejemplos</string>
+    <string name="word_no_examples">No se encontraron ejemplos para este significado.</string>
+    <string name="word_add_to_favorites">Agregar a favoritos</string>
+    <string name="word_remove_from_favorites">Eliminar de favoritos</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_account">Cuenta</string>
+    <string name="settings_language">Idioma (%1$s)</string>
+    <string name="settings_language_select">Seleccionar idioma</string>
+    <string name="settings_notifications">Notificaciones</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_help_center">Centro de ayuda</string>
+    <string name="settings_manage_account">Administrar cuenta</string>
+    <string name="settings_sign_in">Iniciar sesión</string>
+    <string name="settings_log_out">Cerrar sesión</string>
+    <string name="settings_delete_account">Eliminar Cuenta</string>
+    <string name="settings_language_selected">Seleccionado</string>
+
+    <!-- Onboarding Features -->
+    <string name="onboarding_features_title">Características de la App</string>
+    <string name="onboarding_features_subtitle">Conoce las funciones principales</string>
+    <string name="onboarding_permissions_title">Configurar para mejores resultados</string>
+    <string name="onboarding_permissions_subtitle">Estos permisos te ayudarán a mantener la consistencia en el aprendizaje</string>
+    <string name="onboarding_permission_allow">Permitir</string>
+    <string name="onboarding_permission_allowed">Permitido</string>
+
+    <!-- Purchases -->
+    <string name="purchases_restore">Restaurar Compras</string>
+    <string name="purchases_upgrade_title">Actualizar a Premium</string>
+    <string name="purchases_premium_features">Características Premium</string>
+    <string name="purchases_unlimited_searches_title">Búsquedas Ilimitadas</string>
+    <string name="purchases_unlimited_searches_desc">Busca cualquier palabra sin límites diarios</string>
+    <string name="purchases_audio_pronunciation_title">Pronunciación de Audio</string>
+    <string name="purchases_audio_pronunciation_desc">Escucha pronunciaciones nativas de todas las palabras</string>
+    <string name="purchases_advanced_definitions_title">Definiciones Avanzadas</string>
+    <string name="purchases_advanced_definitions_desc">Accede a definiciones completas, etimología y ejemplos de uso</string>
+    <string name="purchases_custom_word_lists_title">Listas de Palabras Personalizadas</string>
+    <string name="purchases_custom_word_lists_desc">Crea y organiza múltiples listas de palabras</string>
+    <string name="purchases_offline_access_title">Acceso Sin Conexión</string>
+    <string name="purchases_offline_access_desc">Accede a tus palabras y definiciones guardadas sin internet</string>
+
+    <!-- Splash -->
+    <string name="splash_version">Versión actual: %1$s</string>
+
+    <!-- Components -->
+    <string name="button_search_word">Buscar Palabra</string>
+    <string name="button_translate">Traducir</string>
+    <string name="button_favorites">Favoritos</string>
+    <string name="button_history">Historial</string>
+    <string name="button_dictionary">Botón de Diccionario</string>
+
     <!-- Accessibility -->
     <string name="accessibility_close">Cerrar</string>
+    <string name="accessibility_back">Atrás</string>
+    <string name="accessibility_profile_picture">Foto de perfil</string>
+    <string name="accessibility_app_logo">Logo de la aplicación</string>
     <string name="accessibility_google_icon">Ícono de Google</string>
     <string name="accessibility_apple_icon">Ícono de Apple</string>
 </resources>

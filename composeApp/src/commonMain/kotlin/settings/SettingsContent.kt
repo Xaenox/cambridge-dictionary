@@ -34,6 +34,12 @@ import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
 import purchases.SubscriptionState
+import localization.AppStrings
+import localization.String
+import localization.StringDesc
+import cambridge_dictionary.composeapp.generated.resources.Res
+import cambridge_dictionary.composeapp.generated.resources.settings_language
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
@@ -54,8 +60,8 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             AccountContent(account = it)
         }
 
-        Title("Account")
-        ItemWithAction(settingsState.account?.let { "Manage Account" } ?: "Sign in" ) {
+        Title(String(AppStrings.settings.account))
+        ItemWithAction(settingsState.account?.let { String(AppStrings.settings.manageAccount) } ?: String(AppStrings.settings.signIn) ) {
             component.onManageAccountClicked()
         }
 
@@ -78,7 +84,7 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
 //            }
 //        }
 
-        Title("Settings")
+        Title(String(AppStrings.settings.title))
         LanguageSelector(
             currentLanguage = settingsState.language,
             onLanguageSelected = { component.onLanguageChanged(it) },
@@ -86,25 +92,25 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             onSelectorClicked = { component.onLanguageSelectorClicked() },
             onDismissRequest = { component.onLanguageBottomSheetDismissed() }
         )
-        ItemWithAction("Notifications") {
+        ItemWithAction(String(AppStrings.settings.notifications)) {
             component.onNotificationClicked()
         }
 
-        Title("About")
-        ItemWithAction("Privacy policy") {
+        Title(String(AppStrings.settings.about))
+        ItemWithAction(String(AppStrings.settings.privacyPolicy)) {
             component.onPrivacyPolicyClicked()
         }
 //        ItemWithAction("Terms of service") {
 //            component.onTermsOfServiceClicked()
 //        }
-        ItemWithAction("Help center") {
+        ItemWithAction(String(AppStrings.settings.helpCenter)) {
             component.onHelpCenterClicked()
         }
 
         settingsState.account?.let {
-            DictionaryButton("Log out") { component.onLogoutClicked() }
+            DictionaryButton(String(AppStrings.settings.logOut)) { component.onLogoutClicked() }
         } ?: run {
-            DictionaryButton("Sign in") { component.onSignInClicked() }
+            DictionaryButton(String(AppStrings.settings.signIn)) { component.onSignInClicked() }
         }
         Spacer(Modifier.height(32.dp))
     }
@@ -120,7 +126,7 @@ fun LanguageSelector(
     onDismissRequest: () -> Unit
 ) {
     ItemWithAction(
-        text = "Language (${currentLanguage.displayName})",
+        text = String(AppStrings.settings.language(currentLanguage.displayName)),
         onClick = onSelectorClicked
     )
 
@@ -135,7 +141,7 @@ fun LanguageSelector(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    "Select Language",
+                    String(AppStrings.settings.languageSelect),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(16.dp)
                 )
@@ -159,7 +165,7 @@ fun LanguageSelector(
                         if (language == currentLanguage) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Selected",
+                                contentDescription = String(AppStrings.settings.languageSelected),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -178,7 +184,7 @@ private fun Toolbar() {
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
     ) {
         Text(
-            "Settings",
+            String(AppStrings.settings.title),
             Modifier.align(Alignment.Center),
             style = MaterialTheme.typography.bodyMedium,
             fontSize = 16.sp,

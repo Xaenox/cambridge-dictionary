@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import onboarding.PermissionItem
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import localization.AppStrings
+import localization.String
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -42,7 +44,7 @@ fun PermissionsStepContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Set up for better results",
+            text = String(AppStrings.onboarding.permissionsTitle),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -50,7 +52,7 @@ fun PermissionsStepContent(
         )
 
         Text(
-            text = "These permissions will help you stay consistent with learning",
+            text = String(AppStrings.onboarding.permissionsSubtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,7 +126,7 @@ private fun PermissionItem(
                             modifier = Modifier.height(32.dp)
                         ) {
                             Text(
-                                text = "Allow",
+                                text = String(AppStrings.onboarding.permissionAllow),
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -139,7 +141,7 @@ private fun PermissionItem(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Allowed",
+                                text = String(AppStrings.onboarding.permissionAllowed),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(start = 4.dp)
