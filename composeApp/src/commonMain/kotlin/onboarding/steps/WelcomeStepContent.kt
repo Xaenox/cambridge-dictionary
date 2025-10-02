@@ -15,8 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cambridge_dictionary.composeapp.generated.resources.Res
-import cambridge_dictionary.composeapp.generated.resources.worldoftheday
+import cambridge_dictionary.composeapp.generated.resources.*
+import localization.AppStrings
+import localization.String
 import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -45,7 +46,7 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "Forget English words the next day?",
+            text = String(AppStrings.onboarding.welcomeTitle),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -53,7 +54,7 @@ fun WelcomeStepContent(
         )
 
         Text(
-            text = "English Dictionary helps you remember forever",
+            text = String(AppStrings.onboarding.welcomeSubtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -66,18 +67,18 @@ fun WelcomeStepContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ValuePropositionItem(
-                title = "🎯 Official definitions",
-                description = "Verified by Cambridge University"
+                title = String(AppStrings.onboarding.featureDefinitionsTitle),
+                description = String(AppStrings.onboarding.featureDefinitionsDesc)
             )
 
             ValuePropositionItem(
-                title = "🔊 Correct pronunciation",
-                description = "Authentic British or American accent"
+                title = String(AppStrings.onboarding.featurePronunciationTitle),
+                description = String(AppStrings.onboarding.featurePronunciationDesc)
             )
 
             ValuePropositionItem(
-                title = "❤️ Personal collection",
-                description = "Your words always at hand"
+                title = String(AppStrings.onboarding.featureCollectionTitle),
+                description = String(AppStrings.onboarding.featureCollectionDesc)
             )
         }
 

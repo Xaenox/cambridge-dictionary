@@ -59,7 +59,7 @@ class DefaultSettingsRepository(
                 val languageCode = settings.getString(LANGUAGE_KEY, Language.ENGLISH.code)
                 Language.fromCode(languageCode)
             } catch (e: Exception) {
-                Logger.w("Can't get language from settings, using default")
+                Logger.w("Can't get language from settings, using default", throwable = e)
                 Language.ENGLISH
             }
         }
@@ -82,7 +82,7 @@ class DefaultSettingsRepository(
                     NotificationsSettings()
                 }
             } catch (e: Exception) {
-                Logger.w("Can't get notifications settings from settings, using default")
+                Logger.w("Can't get notifications settings from settings, using default", throwable = e)
                 NotificationsSettings()
             }
         }

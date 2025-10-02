@@ -1,6 +1,7 @@
 package onboarding
 
 import kotlinx.serialization.Serializable
+import localization.StringDesc
 
 @Serializable
 sealed class OnboardingStep {
@@ -38,7 +39,7 @@ data class PermissionItem(
 )
 
 data class NavigationButton(
-    val text: String,
+    val text: StringDesc,
     val isVisible: Boolean = true,
     val isEnabled: Boolean = true,
     val action: () -> Unit

@@ -20,6 +20,8 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import onboarding.steps.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import localization.String
+import localization.StringDesc
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -148,7 +150,7 @@ private fun OnboardingNavigationButtons(
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = button.text,
+                        text = String(button.text),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -169,7 +171,7 @@ private fun OnboardingNavigationButtons(
                     modifier = Modifier.height(40.dp)
                 ) {
                     Text(
-                        text = button.text,
+                        text = String(button.text),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -186,7 +188,7 @@ private fun OnboardingNavigationButtons(
                     modifier = Modifier.height(40.dp)
                 ) {
                     Text(
-                        text = button.text,
+                        text = String(button.text),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -220,14 +222,14 @@ private class PreviewOnboardingComponent(
 
     override val navigation = MutableValue(
         OnboardingNavigation(
-            leftButton = if (current > 1) NavigationButton("Back") {} else null,
-            centerButton = if (current < total) NavigationButton("Skip") {} else null,
+            leftButton = if (current > 1) NavigationButton(StringDesc.raw("Back")) {} else null,
+            centerButton = if (current < total) NavigationButton(StringDesc.raw("Skip")) {} else null,
             rightButton = NavigationButton(
-                when (current) {
+                StringDesc.raw(when (current) {
                     1 -> "Try it now"
                     total -> "Find my first word"
                     else -> "Next"
-                }
+                })
             ) {}
         )
     )

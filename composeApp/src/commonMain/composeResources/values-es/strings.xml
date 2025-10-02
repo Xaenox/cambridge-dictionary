@@ -1,8 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Словарь</string>
-    <string name="welcome_message">Добро пожаловать в Словарь</string>
-    <string name="search_hint">Поиск слова...</string>
-    <string name="settings">Настройки</string>
-    <string name="language">Язык</string>
+    <!-- App Info -->
+    <string name="app_name">Diccionario</string>
+    <string name="welcome_message">Bienvenido al Diccionario</string>
+    <string name="search_hint">Buscar una palabra...</string>
+    <string name="settings">Configuración</string>
+    <string name="language">Idioma</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome">Bienvenido</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Contraseña</string>
+    <string name="auth_sign_in_button">Iniciar Sesión</string>
+    <string name="auth_sign_up_button">Registrarse</string>
+    <string name="auth_google_button">Continuar con Google</string>
+    <string name="auth_switch_to_signin">¿Ya tienes cuenta? Iniciar Sesión</string>
+    <string name="auth_switch_to_signup">¿Usuario nuevo? Registrarse</string>
+
+    <!-- Authentication Errors -->
+    <string name="auth_error_email_empty">El email no puede estar vacío</string>
+    <string name="auth_error_email_invalid">Formato de email inválido</string>
+    <string name="auth_error_password_empty">La contraseña no puede estar vacía</string>
+    <string name="auth_error_password_short">La contraseña debe tener al menos 6 caracteres</string>
+
+    <!-- Google Auth Fallback -->
+    <string name="auth_google_failed_title">Error en el inicio de sesión con Google</string>
+    <string name="auth_google_no_account">🔐 No se encontró cuenta de Google</string>
+    <string name="auth_google_choose_continue">Elige cómo continuar:</string>
+    <string name="auth_google_add_account">Agregar cuenta de Google</string>
+    <string name="auth_google_settings_desc">Ve a la configuración del dispositivo y agrega tu cuenta de Google</string>
+    <string name="auth_google_open_settings">Abrir Configuración</string>
+    <string name="auth_switch_email_title">Iniciar sesión con Email</string>
+    <string name="auth_switch_email_desc">Usar email y contraseña en lugar de cuenta de Google</string>
+    <string name="auth_continue_email">Continuar con Email</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">¿Olvidas las palabras en inglés al día siguiente?</string>
+    <string name="onboarding_welcome_subtitle">El Diccionario de Inglés te ayuda a recordar para siempre</string>
+    <string name="onboarding_feature_definitions_title">🎯 Definiciones oficiales</string>
+    <string name="onboarding_feature_definitions_desc">Verificado por la Universidad de Cambridge</string>
+    <string name="onboarding_feature_pronunciation_title">🔊 Pronunciación correcta</string>
+    <string name="onboarding_feature_pronunciation_desc">Acento británico o americano auténtico</string>
+    <string name="onboarding_feature_collection_title">❤️ Colección personal</string>
+    <string name="onboarding_feature_collection_desc">Tus palabras siempre a mano</string>
+    <string name="onboarding_final_title">Crea tu diccionario personal</string>
+    <string name="onboarding_final_subtitle">Historial de búsqueda y favoritos - tu biblioteca personal de palabras</string>
+    <string name="onboarding_final_sync_title">Sincronización entre dispositivos</string>
+    <string name="onboarding_final_sync_desc">Tus palabras disponibles en todas partes</string>
+    <string name="onboarding_skip_button">Omitir</string>
+    <string name="onboarding_try_button">Probarlo ahora</string>
+    <string name="onboarding_find_word_button">Encontrar mi primera palabra</string>
+    <string name="onboarding_final_ready_title">¿Listo para empezar?</string>
+    <string name="onboarding_final_ready_desc">Comienza buscando cualquier palabra</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_settings">Configuración</string>
+
+    <!-- Common -->
+    <string name="common_close">Cerrar</string>
+    <string name="common_save">Guardar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_back">Atrás</string>
+    <string name="common_next">Siguiente</string>
+    <string name="common_skip">Omitir</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_close">Cerrar</string>
+    <string name="accessibility_google_icon">Ícono de Google</string>
+    <string name="accessibility_apple_icon">Ícono de Apple</string>
 </resources>

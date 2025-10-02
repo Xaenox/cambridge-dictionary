@@ -19,7 +19,8 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.Button
 import components.TextField
-import components.icons.IconGoogle
+import localization.AppStrings
+import localization.String
 
 @Composable
 fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
@@ -38,7 +39,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
         ) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = "Close",
+                contentDescription = String(AppStrings.accessibility.close),
                 tint = Color.Black
             )
         }
@@ -50,7 +51,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(60.dp))
 
             Text(
-                text = "Welcome",
+                text = String(AppStrings.auth.welcome),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -146,7 +147,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Text(
-                    if (state.value.isSignIn) "New user? Sign Up" else "Already have account? Sign In",
+                    if (state.value.isSignIn) String(AppStrings.auth.switchToSignUp) else String(AppStrings.auth.switchToSignIn),
                     color = Color.Black,
                     fontSize = 14.sp,
                     style = MaterialTheme.typography.bodyMedium,

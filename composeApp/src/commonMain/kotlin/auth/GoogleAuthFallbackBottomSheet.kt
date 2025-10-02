@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import localization.AppStrings
+import localization.String
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +62,7 @@ private fun GoogleAuthFallbackContent(
 
         // Title
         Text(
-            text = "Google Sign In Failed",
+            text = String(AppStrings.auth.googleFailedTitle),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -70,7 +72,7 @@ private fun GoogleAuthFallbackContent(
 
         // Subtitle
         Text(
-            text = "🔐 No Google account found",
+            text = String(AppStrings.auth.googleNoAccount),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -79,7 +81,7 @@ private fun GoogleAuthFallbackContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Choose how to continue:",
+            text = String(AppStrings.auth.googleChooseContinue),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -90,9 +92,9 @@ private fun GoogleAuthFallbackContent(
         // Option 1: Add Google Account
         FallbackOptionCard(
             icon = Icons.Default.Settings,
-            title = "Add Google Account",
-            description = "Go to device settings and add your Google account",
-            buttonText = "Open Settings",
+            title = String(AppStrings.auth.googleAddAccount),
+            description = String(AppStrings.auth.googleSettingsDesc),
+            buttonText = String(AppStrings.auth.googleOpenSettings),
             onClick = onOpenDeviceSettings,
             modifier = Modifier.fillMaxWidth()
         )
@@ -102,9 +104,9 @@ private fun GoogleAuthFallbackContent(
         // Option 2: Email Auth
         FallbackOptionCard(
             icon = Icons.Default.Email,
-            title = "Sign in with Email",
-            description = "Use email and password instead of Google account",
-            buttonText = "Continue with Email",
+            title = String(AppStrings.auth.switchEmailTitle),
+            description = String(AppStrings.auth.switchEmailDesc),
+            buttonText = String(AppStrings.auth.continueEmail),
             onClick = onSwitchToEmailAuth,
             modifier = Modifier.fillMaxWidth()
         )

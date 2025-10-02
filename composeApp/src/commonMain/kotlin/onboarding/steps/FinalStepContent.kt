@@ -3,7 +3,6 @@ package onboarding.steps
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,8 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import cambridge_dictionary.composeapp.generated.resources.Res
-import cambridge_dictionary.composeapp.generated.resources.app_icon
+import cambridge_dictionary.composeapp.generated.resources.*
+import localization.AppStrings
+import localization.String
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -48,7 +48,7 @@ fun FinalStepContent(
         )
 
         Text(
-            text = "Create your personal dictionary",
+            text = String(AppStrings.onboarding.finalTitle),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -56,7 +56,7 @@ fun FinalStepContent(
         )
 
         Text(
-            text = "Search history and favorites - your personal word library",
+            text = String(AppStrings.onboarding.finalSubtitle),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -90,13 +90,13 @@ fun FinalStepContent(
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
                         Text(
-                            text = "Synchronization across devices",
+                            text = String(AppStrings.onboarding.finalSyncTitle),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     Text(
-                        text = "Your words available everywhere",
+                        text = String(AppStrings.onboarding.finalSyncDesc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -131,14 +131,14 @@ fun FinalStepContent(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Ready to start?",
+                        text = String(AppStrings.onboarding.finalReadyTitle),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
                     Text(
-                        text = "Start by searching for any word",
+                        text = String(AppStrings.onboarding.finalReadyDesc),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

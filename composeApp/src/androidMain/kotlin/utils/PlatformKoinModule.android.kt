@@ -4,6 +4,7 @@ import analytics.DeviceIdProvider
 import android.content.Context
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
+import localization.LocaleProvider
 import org.koin.dsl.module
 
 actual val platformModule = module {
@@ -18,4 +19,7 @@ actual val platformModule = module {
 
     // Register DeviceIdProvider for Android
     single { DeviceIdProvider(get<Context>()) }
+
+    // Register platform-specific LocaleProvider for Android
+    single<LocaleProvider> { LocaleProvider(get<Context>(), get()) }
 }

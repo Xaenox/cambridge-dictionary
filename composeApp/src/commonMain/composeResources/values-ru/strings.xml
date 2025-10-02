@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Info -->
+    <string name="app_name">Словарь</string>
+    <string name="welcome_message">Добро пожаловать в Словарь</string>
+    <string name="search_hint">Поиск слова...</string>
+    <string name="settings">Настройки</string>
+    <string name="language">Язык</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome">Добро пожаловать</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="auth_sign_in_button">Войти</string>
+    <string name="auth_sign_up_button">Регистрация</string>
+    <string name="auth_google_button">Продолжить с Google</string>
+    <string name="auth_switch_to_signin">Уже есть аккаунт? Войти</string>
+    <string name="auth_switch_to_signup">Новый пользователь? Регистрация</string>
+
+    <!-- Authentication Errors -->
+    <string name="auth_error_email_empty">Email не может быть пустым</string>
+    <string name="auth_error_email_invalid">Неверный формат email</string>
+    <string name="auth_error_password_empty">Пароль не может быть пустым</string>
+    <string name="auth_error_password_short">Пароль должен содержать минимум 6 символов</string>
+
+    <!-- Google Auth Fallback -->
+    <string name="auth_google_failed_title">Вход через Google не удался</string>
+    <string name="auth_google_no_account">🔐 Аккаунт Google не найден</string>
+    <string name="auth_google_choose_continue">Выберите способ продолжения:</string>
+    <string name="auth_google_add_account">Добавить аккаунт Google</string>
+    <string name="auth_google_settings_desc">Перейдите в настройки устройства и добавьте аккаунт Google</string>
+    <string name="auth_google_open_settings">Открыть настройки</string>
+    <string name="auth_switch_email_title">Войти через Email</string>
+    <string name="auth_switch_email_desc">Использовать email и пароль вместо аккаунта Google</string>
+    <string name="auth_continue_email">Продолжить с Email</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Забываете английские слова на следующий день?</string>
+    <string name="onboarding_welcome_subtitle">Английский словарь поможет вам запомнить навсегда</string>
+    <string name="onboarding_feature_definitions_title">🎯 Официальные определения</string>
+    <string name="onboarding_feature_definitions_desc">Проверено Кембриджским университетом</string>
+    <string name="onboarding_feature_pronunciation_title">🔊 Правильное произношение</string>
+    <string name="onboarding_feature_pronunciation_desc">Подлинный британский или американский акцент</string>
+    <string name="onboarding_feature_collection_title">❤️ Персональная коллекция</string>
+    <string name="onboarding_feature_collection_desc">Ваши слова всегда под рукой</string>
+    <string name="onboarding_final_title">Создайте свой личный словарь</string>
+    <string name="onboarding_final_subtitle">История поиска и избранное - ваша личная библиотека слов</string>
+    <string name="onboarding_final_sync_title">Синхронизация между устройствами</string>
+    <string name="onboarding_final_sync_desc">Ваши слова доступны везде</string>
+    <string name="onboarding_skip_button">Пропустить</string>
+    <string name="onboarding_try_button">Попробовать сейчас</string>
+    <string name="onboarding_find_word_button">Найти моё первое слово</string>
+    <string name="onboarding_final_ready_title">Готовы начать?</string>
+    <string name="onboarding_final_ready_desc">Начните с поиска любого слова</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Common -->
+    <string name="common_close">Закрыть</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_next">Далее</string>
+    <string name="common_skip">Пропустить</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_close">Закрыть</string>
+    <string name="accessibility_google_icon">Иконка Google</string>
+    <string name="accessibility_apple_icon">Иконка Apple</string>
+</resources>

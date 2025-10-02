@@ -1,8 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App Info -->
     <string name="app_name">Dictionary</string>
     <string name="welcome_message">Welcome to Dictionary</string>
     <string name="search_hint">Search for a word...</string>
     <string name="settings">Settings</string>
     <string name="language">Language</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome">Welcome</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_sign_in_button">Sign In</string>
+    <string name="auth_sign_up_button">Sign Up</string>
+    <string name="auth_google_button">Continue with Google</string>
+    <string name="auth_switch_to_signin">Already have account? Sign In</string>
+    <string name="auth_switch_to_signup">New user? Sign Up</string>
+
+    <!-- Authentication Errors -->
+    <string name="auth_error_email_empty">Email cannot be empty</string>
+    <string name="auth_error_email_invalid">Invalid email format</string>
+    <string name="auth_error_password_empty">Password cannot be empty</string>
+    <string name="auth_error_password_short">Password must be at least 6 characters</string>
+
+    <!-- Google Auth Fallback -->
+    <string name="auth_google_failed_title">Google Sign In Failed</string>
+    <string name="auth_google_no_account">🔐 No Google account found</string>
+    <string name="auth_google_choose_continue">Choose how to continue:</string>
+    <string name="auth_google_add_account">Add Google Account</string>
+    <string name="auth_google_settings_desc">Go to device settings and add your Google account</string>
+    <string name="auth_google_open_settings">Open Settings</string>
+    <string name="auth_switch_email_title">Sign in with Email</string>
+    <string name="auth_switch_email_desc">Use email and password instead of Google account</string>
+    <string name="auth_continue_email">Continue with Email</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Forget English words the next day?</string>
+    <string name="onboarding_welcome_subtitle">English Dictionary helps you remember forever</string>
+    <string name="onboarding_feature_definitions_title">🎯 Official definitions</string>
+    <string name="onboarding_feature_definitions_desc">Verified by Cambridge University</string>
+    <string name="onboarding_feature_pronunciation_title">🔊 Correct pronunciation</string>
+    <string name="onboarding_feature_pronunciation_desc">Authentic British or American accent</string>
+    <string name="onboarding_feature_collection_title">❤️ Personal collection</string>
+    <string name="onboarding_feature_collection_desc">Your words always at hand</string>
+    <string name="onboarding_final_title">Create your personal dictionary</string>
+    <string name="onboarding_final_subtitle">Search history and favorites - your personal word library</string>
+    <string name="onboarding_final_sync_title">Synchronization across devices</string>
+    <string name="onboarding_final_sync_desc">Your words available everywhere</string>
+    <string name="onboarding_skip_button">Skip</string>
+    <string name="onboarding_try_button">Try it now</string>
+    <string name="onboarding_find_word_button">Find my first word</string>
+    <string name="onboarding_final_ready_title">Ready to start?</string>
+    <string name="onboarding_final_ready_desc">Start by searching for any word</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="common_close">Close</string>
+    <string name="common_save">Save</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
+    <string name="common_next">Next</string>
+    <string name="common_skip">Skip</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_close">Close</string>
+    <string name="accessibility_google_icon">Google Icon</string>
+    <string name="accessibility_apple_icon">Apple Icon</string>
 </resources>

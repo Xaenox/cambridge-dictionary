@@ -22,6 +22,8 @@ import utils.componentScope
 import utils.safeLaunch
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
+import localization.AppStrings
+import localization.StringDesc
 
 interface OnboardingComponent : AnalyticsScreenProvider {
     val childStack: Value<ChildStack<*, Child>>
@@ -334,36 +336,36 @@ class DefaultOnboardingComponent(
             Config.Welcome -> OnboardingNavigation(
                 leftButton = null,
                 centerButton = NavigationButton(
-                    text = "Skip",
+                    text = AppStrings.onboarding.skipButton,
                     action = ::skipOnboarding
                 ),
                 rightButton = NavigationButton(
-                    text = "Try it now",
+                    text = AppStrings.onboarding.tryButton,
                     action = ::nextStep
                 )
             )
             Config.Permissions -> OnboardingNavigation(
                 leftButton = NavigationButton(
-                    text = "Back",
+                    text = AppStrings.common.back,
                     action = ::previousStep
                 ),
                 centerButton = NavigationButton(
-                    text = "Skip",
+                    text = AppStrings.common.skip,
                     action = ::skipOnboarding
                 ),
                 rightButton = NavigationButton(
-                    text = "Next",
+                    text = AppStrings.common.next,
                     action = ::nextStep
                 )
             )
             Config.Final -> OnboardingNavigation(
                 leftButton = null,
                 centerButton = NavigationButton(
-                    text = "Back",
+                    text = AppStrings.common.back,
                     action = ::previousStep
                 ),
                 rightButton = NavigationButton(
-                    text = "Find my first word",
+                    text = AppStrings.onboarding.findWordButton,
                     action = ::completeOnboarding
                 )
             )
