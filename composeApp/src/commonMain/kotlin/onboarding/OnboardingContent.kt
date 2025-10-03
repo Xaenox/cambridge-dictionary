@@ -267,6 +267,7 @@ private object PreviewPermissionsStepComponent : PermissionsStepComponent {
     )
 
     override fun onPermissionRequested(permission: PermissionItem) {}
+    override fun onOpenSettingsClicked(permission: PermissionItem) {}
     override fun onNextClicked() {}
     override fun onBackClicked() {}
     override fun onSkipClicked() {}

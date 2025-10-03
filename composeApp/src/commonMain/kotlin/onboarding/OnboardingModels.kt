@@ -2,6 +2,7 @@ package onboarding
 
 import kotlinx.serialization.Serializable
 import localization.StringDesc
+import notifications.PermissionState
 
 @Serializable
 sealed class OnboardingStep {
@@ -36,7 +37,8 @@ data class PermissionItem(
     val description: StringDesc,
     val emoji: String,
     val isRequired: Boolean = false,
-    val isGranted: Boolean = false
+    val isGranted: Boolean = false,
+    val permissionState: PermissionState = PermissionState.NotRequested
 )
 
 data class NavigationButton(

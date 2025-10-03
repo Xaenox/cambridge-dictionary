@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import notifications.PermissionState
 import onboarding.PermissionItem
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import localization.AppStrings
@@ -67,7 +68,8 @@ fun PermissionsStepContent(
             items(permissions.value) { permission ->
                 PermissionItem(
                     permission = permission,
-                    onRequestPermission = { component.onPermissionRequested(permission) }
+                    onRequestPermission = { component.onPermissionRequested(permission) },
+                    onOpenSettings = { component.onOpenSettingsClicked(permission) }
                 )
             }
         }
@@ -80,6 +82,7 @@ fun PermissionsStepContent(
 private fun PermissionItem(
     permission: PermissionItem,
     onRequestPermission: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -121,32 +124,54 @@ private fun PermissionItem(
                         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
                     )
 
-                    if (!permission.isGranted) {
-                        Button(
-                            onClick = onRequestPermission,
-                            modifier = Modifier.height(32.dp)
-                        ) {
-                            Text(
-                                text = String(AppStrings.onboarding.permissionAllow),
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                    when {
+                        permission.isGranted -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = String(AppStrings.onboarding.permissionAllowed),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(start = 4.dp)
+                                )
+                            }
                         }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = String(AppStrings.onboarding.permissionAllowed),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
+                        permission.permissionState == PermissionState.DeniedPermanently -> {
+                            Column {
+                                Text(
+                                    text = String(AppStrings.onboarding.permissionDenied),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                                Button(
+                                    onClick = onOpenSettings,
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Text(
+                                        text = String(AppStrings.onboarding.permissionOpenSettings),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
+                            }
+                        }
+                        else -> {
+                            Button(
+                                onClick = onRequestPermission,
+                                modifier = Modifier.height(32.dp)
+                            ) {
+                                Text(
+                                    text = String(AppStrings.onboarding.permissionAllow),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
                         }
                     }
                 }

@@ -9,7 +9,6 @@ import components.Button
 import components.TextField
 import components.safeLaunchWithLoading
 import error.domain.ErrorHandler
-import error.domain.GoogleCredentialsNotFoundError
 import error.domain.toAnalyticsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +20,6 @@ import utils.PlatformSettingsHandler
 import utils.componentScope
 import utils.safeLaunch
 import localization.AppStrings
-import localization.String
 
 interface AuthComponent : AnalyticsScreenProvider {
     val state: Value<State>
@@ -43,9 +41,9 @@ interface AuthComponent : AnalyticsScreenProvider {
         val password: TextField = TextField(text = "", label = "Password", minLength = 6),
         val isSignIn: Boolean = false,
         val isFormValid: Boolean = false,
-        val mainButton: Button = Button(text = "Sign Up"),
-        val googleButton: Button = Button(text = "Continue with Google"),
-        val appleButton: Button = Button(text = "Continue with Apple"),
+        val mainButton: Button = Button(text = AppStrings.auth.signUpButton),
+        val googleButton: Button = Button(text = AppStrings.auth.googleButton),
+        val appleButton: Button = Button(text = AppStrings.auth.appleButton),
         val showGoogleFallbackSheet: Boolean = false,
         val isGoogleAuthAvailable: Boolean = true
     )
@@ -164,7 +162,7 @@ class DefaultAuthComponent(
         componentScope.safeLaunch {
             mainButtonState.emit(
                 mainButtonState.value.copy(
-                    text = "Sign In",
+                    text = AppStrings.auth.signInButton,
                     isEnabled = _state.value.isFormValid
                 )
             )
@@ -189,7 +187,7 @@ class DefaultAuthComponent(
         componentScope.safeLaunch {
             mainButtonState.emit(
                 mainButtonState.value.copy(
-                    text = "Sign Up",
+                    text = AppStrings.auth.signUpButton,
                     isEnabled = _state.value.isFormValid
                 )
             )

@@ -21,6 +21,7 @@ interface PermissionsStepComponent {
     val permissions: Value<List<PermissionItem>>
 
     fun onPermissionRequested(permission: PermissionItem)
+    fun onOpenSettingsClicked(permission: PermissionItem)
     fun onNextClicked()
     fun onBackClicked()
     fun onSkipClicked()
@@ -48,14 +49,16 @@ class DefaultPermissionsStepComponent(
                 description = AppStrings.onboarding.permissionNotificationsDesc,
                 emoji = "\uD83D\uDD14 ",
                 isRequired = false,
-                isGranted = false
+                isGranted = false,
+                permissionState = PermissionState.NotRequested
             ),
             PermissionItem(
                 title = AppStrings.onboarding.permissionInternetTitle,
                 description = AppStrings.onboarding.permissionInternetDesc,
                 emoji = "\uD83C\uDF10 ",
                 isRequired = true,
-                isGranted = true
+                isGranted = true,
+                permissionState = PermissionState.Granted
             )
         )
     )
@@ -70,6 +73,11 @@ class DefaultPermissionsStepComponent(
         }
 
         lifecycle.doOnStart {
+            // Re-check permission state when component becomes active (e.g., returning from settings)
+            componentScope.safeLaunch(errorHandler = errorHandler) {
+                permissionHandler.checkNotificationPermission()
+            }
+
             // Subscribe to permission state changes
             permissionStateSubscription = componentScope.launch {
                 permissionHandler.permissionState.subscribe { state ->
@@ -137,6 +145,25 @@ class DefaultPermissionsStepComponent(
         }
     }
 
+    override fun onOpenSettingsClicked(permission: PermissionItem) {
+        try {
+            analytics.logEvent("onboarding_permission_settings_opened", mapOf(
+                "permission_type" to if (permission.emoji.startsWith("🔔")) "notifications" else "unknown"
+            ))
+        } catch (e: Exception) {
+            componentScope.launch {
+                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
+            }
+        }
+
+        componentScope.safeLaunch(errorHandler = errorHandler) {
+            // Only handle notifications for now since internet doesn't need settings
+            if (permission.emoji.startsWith("🔔")) {
+                permissionHandler.openAppSettings()
+            }
+        }
+    }
+
     private fun updateNotificationPermissionState(state: PermissionState) {
         val isGranted = state is PermissionState.Granted
         val permission = _permissions.value.find { it.emoji.startsWith("🔔") }
@@ -163,7 +190,7 @@ class DefaultPermissionsStepComponent(
 
         val updatedPermissions = _permissions.value.map { permission ->
             if (permission.emoji.startsWith("🔔")) {
-                permission.copy(isGranted = isGranted)
+                permission.copy(isGranted = isGranted, permissionState = state)
             } else {
                 permission
             }

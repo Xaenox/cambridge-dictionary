@@ -113,7 +113,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
 //                                .padding(end = 16.dp)
 //                        )
                         Text(
-                            state.value.googleButton.text,
+                            String(state.value.googleButton.text),
                             color = Color.Black,
                             fontSize = 16.sp
                         )
@@ -189,7 +189,7 @@ private fun AuthButton(
             )
         } else {
             content?.invoke() ?: Text(
-                button.text,
+                String(button.text),
                 color = Color.White,
                 fontSize = 16.sp
             )

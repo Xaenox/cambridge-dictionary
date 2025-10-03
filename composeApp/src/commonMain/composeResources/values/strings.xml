@@ -109,6 +109,8 @@
     <string name="onboarding_permissions_subtitle">These permissions will help you stay consistent with learning</string>
     <string name="onboarding_permission_allow">Allow</string>
     <string name="onboarding_permission_allowed">Allowed</string>
+    <string name="onboarding_permission_denied">Denied</string>
+    <string name="onboarding_permission_open_settings">Open Settings</string>
     <string name="onboarding_permission_notifications_title">Notifications</string>
     <string name="onboarding_permission_notifications_desc">We'll remind you to review words</string>
     <string name="onboarding_permission_internet_title">Internet</string>
