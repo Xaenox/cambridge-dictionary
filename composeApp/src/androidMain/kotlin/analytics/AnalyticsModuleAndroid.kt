@@ -10,13 +10,20 @@ import org.koin.dsl.module
 val analyticsModuleAndroid = module {
     // AmplitudeAnalytics for Android
     factory(AnalyticsPlatform.Amplitude) { AmplitudeAnalyticsAndroid(androidContext()) }
-        .binds(arrayOf(AmplitudeAnalytics::class, AnalyticsTracker::class))
+        .binds(
+            arrayOf(
+                AmplitudeAnalytics::class,
+                AnalyticsTracker::class,
+                UserIdConsumer::class
+            )
+        )
 
     // FirebaseAnalytics for Android
     factory(AnalyticsPlatform.Firebase) { FirebaseAnalyticsImpl(androidContext()) }.binds(
         arrayOf(
             FirebaseAnalyticsImpl::class,
-            AnalyticsTracker::class
+            AnalyticsTracker::class,
+            UserIdConsumer::class
         )
     )
 
@@ -24,7 +31,8 @@ val analyticsModuleAndroid = module {
     factory(AnalyticsPlatform.AppsFlyer) { AppsFlyerAnalyticsAndroid(androidContext()) }.binds(
         arrayOf(
             AppsFlyerAnalyticsAndroid::class,
-            AnalyticsTracker::class
+            AnalyticsTracker::class,
+            UserIdConsumer::class
         )
     )
 }

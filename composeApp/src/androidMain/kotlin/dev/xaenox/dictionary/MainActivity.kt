@@ -1,6 +1,8 @@
 package dev.xaenox.dictionary
 
 import App
+import analytics.AnalyticsFacade
+import analytics.ComposedAnalyticsTrackerQualifier
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,7 +46,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
         enableEdgeToEdge()
         
         Logger.init(BuildConfig.DEBUG)
-        val root = DefaultRootComponent(defaultComponentContext(), get(), get())
+        val root = DefaultRootComponent(defaultComponentContext(), get(), get(ComposedAnalyticsTrackerQualifier))
         initFirebase()
         activityProvider.setMainActivity(this)
 

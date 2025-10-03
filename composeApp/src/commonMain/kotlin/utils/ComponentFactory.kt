@@ -1,5 +1,6 @@
 package utils
 
+import analytics.ComposedAnalyticsTrackerQualifier
 import audio.DefaultMediaPlayerComponent
 import audio.MediaPlayerComponent
 import auth.AuthComponent
@@ -43,7 +44,7 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         subscriptionManager = get(),
         errorHandler = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         onOutput = onOutput
     )
 
@@ -56,7 +57,7 @@ class ComponentFactory : KoinComponent {
         settingsRepository = get(),
         authRepository = get(),
         subscriptionManager = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         onOutput = onOutput
     )
 
@@ -67,7 +68,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         dictionaryRepository = get(),
         mediaController = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         onOutput = onOutput
     )
 
@@ -80,7 +81,7 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         mediaController = get(),
         errorHandler = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         searchPreferences = get(),
         reviewManager = get(),
         reviewComponent = reviewComponent,
@@ -101,7 +102,7 @@ class ComponentFactory : KoinComponent {
         mediaController = get(),
         subscriptionManager = get(),
         errorHandler = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         reviewManager = get(),
         reviewComponent = reviewComponent,
         onOutput = onOutput
@@ -123,7 +124,7 @@ class ComponentFactory : KoinComponent {
         googleAuthUiProvider = get(),
         platformSettingsHandler = get(),
         errorHandler = get(),
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         onOutput = onOutput
     )
 
@@ -164,7 +165,7 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         updateManager = get(),
         remoteConfigManager = get(),
-        analytics = get()
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
     )
     
     fun createReviewComponent(
@@ -172,7 +173,7 @@ class ComponentFactory : KoinComponent {
     ): ReviewComponent = DefaultReviewComponent(
         componentContext = componentContext,
         appReviewManager = get(),
-        analytics = get()
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
     )
     
     fun createSplashScreenComponent(
@@ -192,7 +193,7 @@ class ComponentFactory : KoinComponent {
     ): OnboardingComponent = DefaultOnboardingComponent(
         componentContext = componentContext,
         componentFactory = this,
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         settingsRepository = get(),
         errorHandler = get(),
         onOutput = onOutput
@@ -203,7 +204,7 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<WelcomeStepComponent.Output>
     ): WelcomeStepComponent = DefaultWelcomeStepComponent(
         componentContext = componentContext,
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         errorHandler = get(),
         onOutput = onOutput
     )
@@ -213,7 +214,7 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<FeaturesStepComponent.Output>
     ): FeaturesStepComponent = DefaultFeaturesStepComponent(
         componentContext = componentContext,
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         errorHandler = get(),
         onOutput = onOutput
     )
@@ -223,7 +224,7 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<PermissionsStepComponent.Output>
     ): PermissionsStepComponent = DefaultPermissionsStepComponent(
         componentContext = componentContext,
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         errorHandler = get(),
         permissionHandler = get(),
         onOutput = onOutput
@@ -234,7 +235,7 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<FinalStepComponent.Output>
     ): FinalStepComponent = DefaultFinalStepComponent(
         componentContext = componentContext,
-        analytics = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         errorHandler = get(),
         onOutput = onOutput
     )

@@ -2,8 +2,10 @@ import analytics.AmplitudeAnalyticsIOS
 import analytics.AnalyticsTracker
 import analytics.AmplitudeAnalytics
 import analytics.AnalyticsPlatform
+import analytics.ComposedAnalyticsTrackerQualifier
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import org.koin.core.qualifier.qualifier
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import utils.ComponentFactory
@@ -19,7 +21,7 @@ var koinInstance: Koin? = null
 
 fun getFactory(): ComponentFactory? = koinInstance?.get()
 
-fun getAnalytics(): AnalyticsTracker? = koinInstance?.get()
+fun getAnalytics(): AnalyticsTracker? = koinInstance?.get(qualifier = ComposedAnalyticsTrackerQualifier)
 
 
 fun initKoin() {

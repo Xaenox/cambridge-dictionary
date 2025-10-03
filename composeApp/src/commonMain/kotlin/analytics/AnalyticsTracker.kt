@@ -1,5 +1,11 @@
 package analytics
 
+import org.koin.core.qualifier.Qualifier
+
+data object ComposedAnalyticsTrackerQualifier: Qualifier {
+    override val value: String = "ComposedAnalyticsTracker"
+}
+
 /**
  * Interface for tracking analytics events.
  * This interface defines the methods that all analytics trackers must implement.

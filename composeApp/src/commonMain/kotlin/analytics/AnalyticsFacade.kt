@@ -80,6 +80,4 @@ class AnalyticsFacade : AnalyticsTracker {
             }
         }
     }
-
-    // No longer need the singleton pattern as Koin will manage the instance
 }

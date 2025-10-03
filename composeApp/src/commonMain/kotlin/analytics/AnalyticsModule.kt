@@ -9,8 +9,12 @@ import org.koin.dsl.module
  * Koin module for analytics dependencies.
  */
 val analyticsModule = module {
-    // AnalyticsFacade as a singleton
-    single { AnalyticsFacade() }.binds(arrayOf(AnalyticsFacade::class, AnalyticsTracker::class))
+    single { AnalyticsFacade() }.binds(arrayOf(AnalyticsFacade::class, UserIdConsumer::class))
+    single(qualifier = ComposedAnalyticsTrackerQualifier) { get<AnalyticsFacade>() }.binds(
+        arrayOf(
+            AnalyticsTracker::class,
+        )
+    )
     single {
         UserIdManagerImpl(get())
     }.binds(arrayOf(UserIdProvider::class, UserIdManager::class))
