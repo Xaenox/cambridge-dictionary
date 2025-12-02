@@ -81,7 +81,7 @@ fun HomeContent(
                 explanation = explanation,
                 partOfSpeech = type,
             ) {
-                component.openWordDetails(it)
+                component.openWordOfTheDayDetails(it)
             }
         }
 
@@ -89,7 +89,7 @@ fun HomeContent(
         Spacer(modifier = Modifier.height(16.dp))
 
         RecentSearches(recentSearches.value) {
-            component.openWordDetails(it)
+            component.openRecentSearchWord(it)
         }
 
         Spacer(modifier = Modifier.height(16.dp))

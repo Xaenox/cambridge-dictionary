@@ -25,7 +25,9 @@ interface HomeComponent : AnalyticsScreenProvider {
 
     fun openSearch()
 
-    fun openWordDetails(word: String)
+    fun openRecentSearchWord(word: String)
+
+    fun openWordOfTheDayDetails(word: String)
 
     sealed class Output {
         data object Search : Output()
@@ -60,9 +62,15 @@ class DefaultHomeComponent(
         onOutput(HomeComponent.Output.Search)
     }
 
-    override fun openWordDetails(word: String) {
+    override fun openRecentSearchWord(word: String) {
         // Track word opened from history list
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
+        onOutput(HomeComponent.Output.WordDetails(word))
+    }
+
+    override fun openWordOfTheDayDetails(word: String) {
+        // Track word opened from word of the day
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "word_of_day")
         onOutput(HomeComponent.Output.WordDetails(word))
     }
 

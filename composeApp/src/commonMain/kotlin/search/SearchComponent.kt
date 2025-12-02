@@ -67,6 +67,8 @@ class DefaultSearchComponent(
     override fun onSearchResultClicked(result: SearchResult) {
         componentScope.safeLaunch {
             dictionaryRepository.storeToLatestSearch(result.word)
+            // Track word opened from search results
+            AnalyticsEvents.trackWordOpenedFromList(analytics, result.word, "search_results")
             onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
         }
     }

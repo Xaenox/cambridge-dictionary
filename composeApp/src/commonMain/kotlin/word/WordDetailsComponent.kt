@@ -79,6 +79,8 @@ class DefaultWordDetailsComponent(
     }
 
     override fun onRelatedWordClicked(word: String) {
+        // Track word opened from related word
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "related_word")
         onOutput(WordDetailsComponent.Output.OnWordClicked(word))
     }
 
