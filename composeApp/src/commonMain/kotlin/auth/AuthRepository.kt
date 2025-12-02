@@ -1,16 +1,18 @@
 package auth
 
 import analytics.UserIdManager
+import error.domain.ErrorHandler
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import firebase.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import notifications.FCMTokenManager
 import purchases.RevenueCatRepository
+import utils.Logger
+import utils.safeLaunch
 
 class AuthRepository(
     private val firebaseAuthDataSource: FirebaseAuthDataSource,
@@ -18,12 +20,13 @@ class AuthRepository(
     private val revenueCatRepository: RevenueCatRepository,
     private val fcmTokenManager: FCMTokenManager,
     private val userIdManager: UserIdManager,
+    private val errorHandler: ErrorHandler
 ) {
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
     val userState = MutableStateFlow(firebaseAuthDataSource.getUser().convertToUserState())
 
     init {
-        coroutineScope.launch {
+        coroutineScope.safeLaunch(errorHandler = errorHandler) {
             val state = userState.value
             when (state) {
                 is UserState.LoggedIn -> {
@@ -129,8 +132,68 @@ class AuthRepository(
     }
 
     private suspend fun updateUserToken(userId: String) {
-        val token = fcmTokenManager.getToken()
-        updateUserFcmToken(userId, token)
+        // Сначала проверяем кэшированный токен
+        val cachedToken = fcmTokenManager.getCachedToken()
+
+        if (cachedToken != null) {
+            // Если есть кэшированный токен - используем его
+            updateUserFcmToken(userId, cachedToken)
+        } else {
+            // Иначе получаем свежий токен и сохраняем его
+            val freshToken = fcmTokenManager.getToken()
+            fcmTokenManager.saveTokenLocally(freshToken)
+            updateUserFcmToken(userId, freshToken)
+        }
+    }
+
+    /**
+     * Обработка нового FCM токена.
+     * Вызывается из FirebaseMessagingService.onNewToken().
+     *
+     * 1. Всегда сохраняет токен локально
+     * 2. Если пользователь залогинен - отправляет на сервер
+     * 3. Если не залогинен - токен будет отправлен при следующем логине
+     */
+    suspend fun handleNewFCMToken(token: String) {
+        try {
+            // 1. ВСЕГДА сохранять токен локально (критично!)
+            fcmTokenManager.saveTokenLocally(token)
+
+            // 2. Если пользователь залогинен - отправить на сервер
+            val currentUser = firebaseAuthDataSource.getUser()
+            if (currentUser != null) {
+                updateUserFcmToken(currentUser.id, token)
+            }
+            // 3. Если НЕ залогинен - токен уже сохранен локально,
+            // он будет отправлен на сервер при следующем логине
+        } catch (e: Exception) {
+            // Токен уже сохранен локально, просто логируем ошибку
+            errorHandler.handle(e)
+        }
+    }
+
+    /**
+     * Синхронизация FCM токена при старте приложения.
+     * Проверяет, изменился ли токен, и если да - обновляет его на сервере.
+     * Вызывается при запуске приложения в MainActivity/RootComponent.
+     */
+    suspend fun syncFCMToken() {
+        try {
+            Logger.d("Syncing FCM token")
+            val currentUser = firebaseAuthDataSource.getUser()
+            if (currentUser != null) {
+                val cachedToken = fcmTokenManager.getCachedToken()
+                val freshToken = fcmTokenManager.getToken()
+
+                // Если токены отличаются или кэш пуст - обновляем
+                if (cachedToken != freshToken) {
+                    fcmTokenManager.saveTokenLocally(freshToken)
+                    updateUserFcmToken(currentUser.id, freshToken)
+                }
+            }
+        } catch (e: Exception) {
+            errorHandler.handle(e)
+        }
     }
 
     private fun User?.convertToUserState(): UserState = this?.let {

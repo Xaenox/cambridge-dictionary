@@ -13,6 +13,7 @@ import kotlinx.coroutines.cancel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.component.inject
+import utils.Logger
 import utils.safeLaunch
 
 class DictionaryFirebaseMessagingService : FirebaseMessagingService(), KoinComponent {
@@ -57,10 +58,9 @@ class DictionaryFirebaseMessagingService : FirebaseMessagingService(), KoinCompo
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
+        Logger.d("New FCM token: $token")
         coroutineScope.safeLaunch(errorHandler = errorHandler, showError = false) {
-            FirebaseAuth.getInstance().currentUser?.uid?.let { userId ->
-                authRepository.updateUserFcmToken(userId, token)
-            } ?: throw UnAuthorizedError("Current User in firebaseAuth is null")
+            authRepository.handleNewFCMToken(token)
         }
     }
 }

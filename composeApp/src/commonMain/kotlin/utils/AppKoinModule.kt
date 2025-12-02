@@ -44,7 +44,9 @@ val appKoinModule = module {
     // create at start to init user auth state (maybe should move to other component)
     single(createdAtStart = true) {
         AuthRepository(get(), get(), get(), get(),
-            get())
+            get(),
+            get()
+        )
     }
 
     // Subscription related dependencies

@@ -2,6 +2,7 @@ package root
 
 import analytics.AnalyticsTracker
 import auth.AuthComponent
+import auth.AuthRepository
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.stack.*
@@ -15,6 +16,8 @@ import kotlinx.serialization.Serializable
 import message.di.createMessageComponent
 import message.presentation.MessageComponent
 import onboarding.OnboardingComponent
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import purchases.PaywallComponent
 import review.ReviewComponent
 import search.SearchComponent
@@ -24,6 +27,8 @@ import settings.SettingsComponent
 import update.UpdateComponent
 import utils.ComponentFactory
 import utils.Logger
+import utils.componentScope
+import utils.safeLaunch
 import word.WordDetailsComponent
 import kotlin.reflect.KClass
 
@@ -93,7 +98,7 @@ class DefaultRootComponent(
     componentContext: ComponentContext,
     private val componentFactory: ComponentFactory,
     override val analytics: AnalyticsTracker
-) : RootComponent, ComponentContext by componentContext {
+) : RootComponent, ComponentContext by componentContext, KoinComponent {
     override val messageComponent: MessageComponent =
         componentFactory.createMessageComponent(componentContext.childContext("MessageComponent"))
     override val updateComponent: UpdateComponent =
@@ -102,9 +107,14 @@ class DefaultRootComponent(
         componentFactory.createReviewComponent(componentContext.childContext("ReviewComponent"))
 
     private val navigation = StackNavigation<Config>()
+    private val authRepository: AuthRepository by lazy { get() }
 
     init {
         reviewComponent.onAppLaunched()
+
+        componentScope.safeLaunch {
+            authRepository.syncFCMToken()
+        }
     }
 
     override val rootState: MutableValue<RootComponent.RootState> = MutableValue(
