@@ -265,6 +265,7 @@ private object PreviewPermissionsStepComponent : PermissionsStepComponent {
 //            )
         )
     )
+    override val notificationPermissionRequested: Value<Boolean> = MutableValue(false)
 
     override fun onPermissionRequested(permission: PermissionItem) {}
     override fun onOpenSettingsClicked(permission: PermissionItem) {}

@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import localization.StringDesc
 import notifications.PermissionState
 
+// TODO: maybe deprecated
 @Serializable
 sealed class OnboardingStep {
     @Serializable
@@ -36,10 +37,15 @@ data class PermissionItem(
     val title: StringDesc,
     val description: StringDesc,
     val emoji: String,
+    val permissionType: PermissionType,
     val isRequired: Boolean = false,
     val isGranted: Boolean = false,
     val permissionState: PermissionState = PermissionState.NotRequested
-)
+) {
+    enum class PermissionType(val text: String) {
+        Notifications("notification"), Internet("internet");
+    }
+}
 
 data class NavigationButton(
     val text: StringDesc,

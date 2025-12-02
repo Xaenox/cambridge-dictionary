@@ -397,7 +397,6 @@ class DefaultOnboardingComponent(
         @Serializable
         data object Welcome : Config()
 
-
         @Serializable
         data object Permissions : Config()
 
