@@ -114,10 +114,12 @@ fun WordDetailsContent(
                     fontWeight = FontWeight.Bold
                 )
 
-                PronunciationButton(
-                    isLoading = isPronunciationLoading.value,
-                    onClick = { component.onPronounceClicked() }
-                )
+                if (wordDetails.value.pronounceURI.isNotBlank()) {
+                    PronunciationButton(
+                        isLoading = isPronunciationLoading.value,
+                        onClick = { component.onPronounceClicked() }
+                    )
+                }
             }
 
             if (isLoading.value) {
@@ -235,7 +237,7 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
 
 @Composable
 private fun ExplanationWithExample(explanation: WordExplanation) {
-    var isUnwrapped = remember { mutableStateOf(false) }
+    val isUnwrapped = remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.listItemClickable {
             isUnwrapped.value = isUnwrapped.value.not()

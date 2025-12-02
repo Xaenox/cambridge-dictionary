@@ -196,7 +196,7 @@ private fun SearchResultItem(result: SearchResult, component: SearchComponent) {
             )
         }
 
-        result.pronounceURI?.let {
+        if (result.pronounceURI?.isNotBlank() == true) {
             IconButton(
                 onClick = { component.onPronounceClicked(pronounceURI = result.pronounceURI) },
             ) {

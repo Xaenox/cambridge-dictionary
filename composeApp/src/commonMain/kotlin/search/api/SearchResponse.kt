@@ -46,7 +46,7 @@ fun SearchResponse.convertToSearchResults() = SearchResultList(
             word = it.wordWithMean.word.value,
             explanation = it.wordWithMean.mean.text,
             type = it.wordWithMean.pos,
-            pronounceURI = it.pronunciation.first().url,
+            pronounceURI = it.pronunciation.firstOrNull()?.url,
         )
     } ?: emptyList()
 )
