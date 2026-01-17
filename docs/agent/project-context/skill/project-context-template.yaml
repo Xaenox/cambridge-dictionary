@@ -1,0 +1,285 @@
+# =============================================================================
+# PROJECT CONTEXT FILE
+# =============================================================================
+# This file provides project-specific context for the mobile analytics agent.
+# Update this file when app strategy, pricing, or key definitions change.
+#
+# Usage:
+#   1. Copy this template to your project directory
+#   2. Rename to: project-context.yaml
+#   3. Fill in the fields relevant to your app
+#   4. Keep updated as your app evolves
+#
+# Last updated: [DATE]
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# BASIC INFORMATION
+# -----------------------------------------------------------------------------
+project:
+  name: ""                          # App name
+  bundle_id: ""                     # iOS bundle ID (e.g., "com.company.appname")
+  package_name: ""                  # Android package name (e.g., "com.company.appname")
+  category: ""                      # App Store category (e.g., "Education", "Utility", "Games")
+  subcategory: ""                   # More specific (e.g., "Language Learning", "Dictionary")
+  launch_date: ""                   # Initial launch date (YYYY-MM-DD)
+  current_version: ""               # Current live version (e.g., "2.3.1")
+  platforms:                        # Active platforms
+    - ios
+    - android
+
+# -----------------------------------------------------------------------------
+# BUSINESS MODEL
+# -----------------------------------------------------------------------------
+monetization:
+  # Primary model: "subscription" | "freemium" | "paid" | "ads" | "hybrid"
+  model: ""
+  
+  # Subscription details (fill if model includes subscriptions)
+  subscription:
+    plans:
+      - name: ""                    # e.g., "Monthly Premium"
+        price_usd: 0.00             # Base price in USD
+        period: ""                  # "weekly" | "monthly" | "yearly" | "lifetime"
+        trial_days: 0               # Free trial length (0 if none)
+      # Add more plans as needed:
+      # - name: "Yearly Premium"
+      #   price_usd: 49.99
+      #   period: "yearly"
+      #   trial_days: 7
+    
+    regional_pricing:
+      enabled: false                # true if you have different prices by region
+      tiers:                        # Define regional price tiers
+        # - region: "India"
+        #   price_multiplier: 0.2   # 20% of US price
+        # - region: "Brazil"
+        #   price_multiplier: 0.4
+  
+  # Advertising details (fill if model includes ads)
+  advertising:
+    enabled: false
+    formats:                        # Active ad formats
+      # - banner
+      # - interstitial
+      # - rewarded
+      # - native
+    networks:                       # Primary ad networks
+      # - admob
+      # - applovin
+      # - unity_ads
+    remove_ads_for_subscribers: true
+    frequency_caps:                 # Optional: define frequency limits
+      # interstitial_cooldown_seconds: 60
+      # rewarded_daily_limit: 10
+  
+  # In-app purchases (fill if model includes one-time purchases)
+  iap:
+    enabled: false
+    products:
+      # - sku: "premium_pack_1"
+      #   price_usd: 4.99
+      #   type: "consumable"        # "consumable" | "non_consumable"
+      # - sku: "remove_ads"
+      #   price_usd: 2.99
+      #   type: "non_consumable"
+
+# -----------------------------------------------------------------------------
+# TARGET AUDIENCE
+# -----------------------------------------------------------------------------
+audience:
+  primary_regions:                  # Top markets by priority (list in order)
+    - country: ""                   # Country name or code (e.g., "US", "India")
+      tier: ""                      # "tier1" | "tier2" | "tier3"
+      language: ""                  # Primary language (e.g., "en", "es", "hi")
+      notes: ""                     # Market-specific notes
+    # Add more regions:
+    # - country: "India"
+    #   tier: "tier3"
+    #   language: "en"
+    #   notes: "Price-sensitive, high volume potential"
+  
+  user_persona: ""                  # Brief description of target user
+                                    # e.g., "Students and professionals learning English"
+  
+  use_frequency: ""                 # Expected usage pattern
+                                    # "daily" | "weekly" | "occasional" | "seasonal"
+  
+  session_expectation: ""           # Expected typical session length
+                                    # e.g., "2-5 minutes", "15-30 minutes"
+
+# -----------------------------------------------------------------------------
+# KEY DEFINITIONS
+# -----------------------------------------------------------------------------
+# These definitions ensure consistent metric calculation across all analyses.
+
+definitions:
+  active_user: ""                   # How "active" is defined
+                                    # e.g., "opened app", "completed at least one search"
+  
+  key_action: ""                    # The core value action that indicates activation
+                                    # e.g., "looked up a word", "completed first lesson"
+  
+  power_user: ""                    # Definition of highly engaged user
+                                    # e.g., "5+ sessions per week", "used premium features"
+  
+  churned_user: ""                  # When user is considered churned
+                                    # e.g., "no session in 14 days", "no session in 30 days"
+  
+  # Key events to track (customize for your app)
+  key_events:
+    - name: ""                      # Event name as tracked in analytics
+      description: ""               # What this event represents
+      funnel_stage: ""              # "acquisition" | "activation" | "engagement" | "revenue"
+    # Example events:
+    # - name: "onboarding_completed"
+    #   description: "User finished onboarding flow"
+    #   funnel_stage: "activation"
+    # - name: "first_search"
+    #   description: "User performed first word search"
+    #   funnel_stage: "activation"
+    # - name: "paywall_viewed"
+    #   description: "User saw the subscription paywall"
+    #   funnel_stage: "revenue"
+
+# -----------------------------------------------------------------------------
+# CURRENT METRICS (optional, for baseline comparison)
+# -----------------------------------------------------------------------------
+# Fill in approximate current values. These help identify significant changes.
+
+current_metrics:
+  # Engagement
+  dau: null                         # Current daily active users
+  mau: null                         # Current monthly active users
+  dau_mau_ratio: null               # Stickiness (DAU/MAU as decimal, e.g., 0.15)
+  
+  # Retention
+  d1_retention: null                # Day 1 retention % (e.g., 35)
+  d7_retention: null                # Day 7 retention % (e.g., 15)
+  d30_retention: null               # Day 30 retention % (e.g., 8)
+  
+  # Monetization
+  paying_conversion: null           # % of users who pay (e.g., 3.5)
+  arpu: null                        # Average revenue per user (monthly)
+  arppu: null                       # Average revenue per paying user (monthly)
+  trial_conversion: null            # Trial to paid conversion % (if applicable)
+  
+  # Quality
+  average_rating: null              # Current store rating (e.g., 4.2)
+  crash_free_rate: null             # % sessions without crash (e.g., 99.5)
+  
+  last_updated: ""                  # When these metrics were recorded (YYYY-MM-DD)
+
+# -----------------------------------------------------------------------------
+# GOALS AND TARGETS
+# -----------------------------------------------------------------------------
+goals:
+  primary_goal: ""                  # Current main objective
+                                    # e.g., "Improve D7 retention before scaling acquisition"
+  
+  target_metrics:
+    - metric: ""                    # Metric name (e.g., "d7_retention")
+      current: null                 # Current value
+      target: null                  # Target value
+      deadline: ""                  # Target date (YYYY-MM-DD)
+    # Add more targets:
+    # - metric: "paying_conversion"
+    #   current: 2.5
+    #   target: 4.0
+    #   deadline: "2024-06-30"
+  
+  constraints:                      # Any constraints or limitations
+    # - "Limited development resources (1 mobile dev)"
+    # - "Cannot change pricing until Q3"
+    # - "Must maintain 4.0+ rating"
+
+# -----------------------------------------------------------------------------
+# ANALYTICS SETUP
+# -----------------------------------------------------------------------------
+analytics:
+  primary_tool: ""                  # Main analytics platform
+                                    # "firebase" | "amplitude" | "mixpanel" | "appsflyer" | "custom"
+  
+  attribution_tool: ""              # Attribution/MMP platform
+                                    # "adjust" | "appsflyer" | "branch" | "singular" | "none"
+  
+  data_warehouse: ""                # Where raw data is stored (if applicable)
+                                    # "bigquery" | "snowflake" | "redshift" | "none"
+  
+  data_access:
+    realtime: false                 # Is realtime data available?
+    historical_depth: ""            # How far back data goes (e.g., "12 months", "all time")
+    export_available: false         # Can you export raw data?
+    known_gaps:                     # Any known data quality issues
+      # - "Attribution missing for iOS 14.5+ users"
+      # - "Revenue data delayed by 24-48 hours"
+
+# -----------------------------------------------------------------------------
+# TEAM AND COMMUNICATION
+# -----------------------------------------------------------------------------
+team:
+  size: null                        # Team size (number)
+  
+  stakeholders:                     # Who receives analytics insights
+    - role: ""                      # e.g., "Product Manager", "CEO", "Marketing Lead"
+      focus: ""                     # What they care about most
+      report_frequency: ""          # "daily" | "weekly" | "monthly" | "ad-hoc"
+    # Example:
+    # - role: "Founder"
+    #   focus: "Revenue, retention, growth trajectory"
+    #   report_frequency: "weekly"
+  
+  communication_channels:
+    primary: ""                     # Main communication tool
+                                    # "slack" | "email" | "notion" | "telegram" | "other"
+    alerts: ""                      # Where to send urgent alerts
+
+# -----------------------------------------------------------------------------
+# COMPETITIVE CONTEXT
+# -----------------------------------------------------------------------------
+competition:
+  main_competitors:
+    - name: ""                      # Competitor app name
+      store_url: ""                 # App Store / Play Store URL
+      differentiator: ""            # What makes them different
+      threat_level: ""              # "high" | "medium" | "low"
+    # Add more competitors:
+    # - name: "Competitor App"
+    #   differentiator: "Larger content library"
+    #   threat_level: "medium"
+  
+  competitive_advantage: ""         # Our key differentiator
+                                    # e.g., "Only app with offline mode and native pronunciation"
+
+# -----------------------------------------------------------------------------
+# NOTES AND CONTEXT
+# -----------------------------------------------------------------------------
+notes:
+  recent_changes:                   # Recent significant changes to track
+    # - date: "2024-01-15"
+    #   change: "Launched subscription model"
+    # - date: "2024-02-01"
+    #   change: "Redesigned onboarding"
+  
+  known_issues:                     # Known problems affecting metrics
+    # - "Android crash rate elevated on Samsung devices"
+    # - "Paywall not showing for users on app version < 2.0"
+  
+  upcoming_releases:                # Planned releases that may affect analysis
+    # - version: "2.5"
+    #   expected_date: "2024-03-01"
+    #   changes: "New subscription plans, redesigned premium features"
+  
+  other_context: ""                 # Any other relevant information
+
+# -----------------------------------------------------------------------------
+# CHANGELOG
+# -----------------------------------------------------------------------------
+# Track changes to this context file for reference.
+
+changelog:
+  # - date: "2024-01-15"
+  #   field: "monetization.model"
+  #   old_value: "ads"
+  #   new_value: "hybrid"
+  #   reason: "Added subscription tier"
