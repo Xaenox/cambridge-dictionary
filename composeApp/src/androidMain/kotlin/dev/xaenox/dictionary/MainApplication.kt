@@ -85,6 +85,10 @@ class MainApplication : Application() {
             analyticsFacade.registerTracker(firebase)
             analyticsFacade.registerTracker(amplitude)
             analyticsFacade.registerTracker(appsflyer)
+
+            // Mark analytics as ready after all trackers are registered
+            // This will flush any events that were buffered during app startup
+            analyticsFacade.markReady()
         }
 
         applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
