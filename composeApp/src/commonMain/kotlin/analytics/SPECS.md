@@ -21,6 +21,17 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `app_open`              | —                                                           | Automatically tracked when the app launches |
 | `screen_view`           | `screen_name: String`                                       | When a user opens any major screen          |
 
+**Screen View Parameters:**
+- `screen_name`: Screen identifier, one of:
+  - `"home"` - Main home screen
+  - `"search"` - Search screen
+  - `"word_details"` - Word details/definition screen
+  - `"favorites"` - Favorites list screen
+  - `"settings"` - Settings screen
+  - `"auth"` - Authentication screen
+  - `"onboarding"` - Onboarding flow
+  - `"splash_screen"` - Initial splash screen
+
 #### Review Banner Events
 
 | Event Name                      | Parameters                                    | When to Trigger                               |
@@ -72,16 +83,19 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `auth_email_login_attempted`   | `auth_method: String`, `auth_mode: String`              | When user attempts email/password login           |
 | `auth_email_login_success`     | `auth_method: String`, `auth_mode: String`              | When email/password login succeeds                |
 | `auth_email_login_failed`      | `auth_method: String`, `auth_mode: String`, `error_type: String` | When email/password login fails                   |
-| `auth_google_login_attempted`  | `auth_method: String`                                   | When user attempts Google login                   |
+| `auth_google_login_attempted`  | `auth_method: String`, `is_form_valid: Boolean`         | When user attempts Google login                   |
 | `auth_google_login_success`    | `auth_method: String`                                   | When Google login succeeds                        |
-| `auth_google_login_failed`     | `auth_method: String`, `error_type: String`            | When Google login fails                           |
-| `auth_form_validation_error`   | `error_type: String`                                    | When form validation errors occur                 |
+| `auth_google_login_failed`     | `auth_method: String`, `error_type: String`, `error_cause: String` | When Google login fails                           |
+| `auth_form_validation_error`   | `error_type: String`, `error_field_value: String`       | When form validation errors occur                 |
 | `auth_screen_closed`           | `auth_mode: String`                                     | When user closes authentication screen            |
 
 **Authentication Parameters:**
 - `auth_mode`: Either `"sign_in"` or `"sign_up"`
 - `auth_method`: Either `"email"` or `"google"`
 - `error_type`: Type of error that occurred (e.g., "invalid_email", "network_error")
+- `is_form_valid`: Whether the form was valid when Google login was attempted
+- `error_cause`: Detailed error cause information for debugging
+- `error_field_value`: The field value that caused validation error (for analytics)
 
 #### Onboarding Flow Events
 
@@ -94,6 +108,7 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `onboarding_permission_requested`    | `permission_type: String`, `is_required: Boolean`            | When user requests a permission                        |
 | `onboarding_permission_granted`      | `permission_type: String`, `is_required: Boolean`            | When permission is actually granted by system          |
 | `onboarding_permission_denied`       | `permission_type: String`, `is_required: Boolean`            | When permission is denied by user                      |
+| `onboarding_permission_settings_opened` | `permission_type: String`                                   | When user opens app settings for a permission          |
 | `onboarding_completed`               | `total_time: Long`, `steps_completed: Int`, `permissions_granted: List<String>` | When user completes entire onboarding flow            |
 | `onboarding_skipped`                 | `current_step: String`, `step_index: Int`, `total_time: Long` | When user skips onboarding at any step                |
 | `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |

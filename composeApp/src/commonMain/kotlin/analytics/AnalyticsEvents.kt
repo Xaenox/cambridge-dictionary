@@ -53,6 +53,19 @@ object AnalyticsEvents {
     private const val EVENT_GOOGLE_AUTH_SETTINGS_OPENED = "google_auth_settings_opened"
     private const val EVENT_GOOGLE_AUTH_SWITCHED_TO_EMAIL = "google_auth_switched_to_email"
 
+    // Onboarding Flow Events
+    private const val EVENT_ONBOARDING_STARTED = "onboarding_started"
+    private const val EVENT_ONBOARDING_STEP_VIEWED = "onboarding_step_viewed"
+    private const val EVENT_ONBOARDING_STEP_COMPLETED = "onboarding_step_completed"
+    private const val EVENT_ONBOARDING_NAVIGATION_CLICKED = "onboarding_navigation_clicked"
+    private const val EVENT_ONBOARDING_PERMISSION_REQUESTED = "onboarding_permission_requested"
+    private const val EVENT_ONBOARDING_PERMISSION_GRANTED = "onboarding_permission_granted"
+    private const val EVENT_ONBOARDING_PERMISSION_DENIED = "onboarding_permission_denied"
+    private const val EVENT_ONBOARDING_PERMISSION_SETTINGS_OPENED = "onboarding_permission_settings_opened"
+    private const val EVENT_ONBOARDING_COMPLETED = "onboarding_completed"
+    private const val EVENT_ONBOARDING_SKIPPED = "onboarding_skipped"
+    private const val EVENT_ONBOARDING_ABANDONED = "onboarding_abandoned"
+
     // Parameter Names
     private const val PARAM_WORD = "word"
     private const val PARAM_RESULT_FOUND = "result_found"
@@ -73,6 +86,19 @@ object AnalyticsEvents {
     private const val PARAM_ERROR_MESSAGE = "error_message"
     private const val PARAM_AUTH_METHOD = "auth_method"
     private const val PARAM_AUTH_IS_FORM_VALID = "auth_is_form_valid"
+
+    // Onboarding Parameter Names
+    private const val PARAM_STEP_NAME = "step_name"
+    private const val PARAM_STEP_INDEX = "step_index"
+    private const val PARAM_COMPLETION_TIME = "completion_time"
+    private const val PARAM_TOTAL_TIME = "total_time"
+    private const val PARAM_BUTTON_TYPE = "button_type"
+    private const val PARAM_CURRENT_STEP = "current_step"
+    private const val PARAM_ACTION = "action"
+    private const val PARAM_PERMISSION_TYPE = "permission_type"
+    private const val PARAM_IS_REQUIRED = "is_required"
+    private const val PARAM_STEPS_COMPLETED = "steps_completed"
+    private const val PARAM_PERMISSIONS_GRANTED = "permissions_granted"
 
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
@@ -692,6 +718,209 @@ object AnalyticsEvents {
             Napier.d("Tracked google_auth_switched_to_email event")
         } catch (e: Exception) {
             Napier.e("Failed to track google_auth_switched_to_email event: ${e.message}", e)
+        }
+    }
+
+    // ========== Onboarding Flow Analytics ==========
+
+    /**
+     * Track when user enters onboarding flow.
+     * @param analytics The analytics tracker
+     */
+    fun trackOnboardingStarted(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_STARTED)
+            Napier.d("Tracked onboarding_started event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_started event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when a specific onboarding step is displayed.
+     * @param analytics The analytics tracker
+     * @param stepName Step identifier ("welcome", "permissions", "final")
+     * @param stepIndex Zero-based step position (0, 1, 2)
+     */
+    fun trackOnboardingStepViewed(analytics: AnalyticsTracker, stepName: String, stepIndex: Int) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_STEP_VIEWED, mapOf(
+                PARAM_STEP_NAME to stepName,
+                PARAM_STEP_INDEX to stepIndex
+            ))
+            Napier.d("Tracked onboarding_step_viewed event: step=$stepName, index=$stepIndex")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_step_viewed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user successfully completes a step.
+     * @param analytics The analytics tracker
+     * @param stepName Step identifier
+     * @param stepIndex Zero-based step position
+     * @param completionTime Time spent in milliseconds
+     */
+    fun trackOnboardingStepCompleted(analytics: AnalyticsTracker, stepName: String, stepIndex: Int, completionTime: Long) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_STEP_COMPLETED, mapOf(
+                PARAM_STEP_NAME to stepName,
+                PARAM_STEP_INDEX to stepIndex,
+                PARAM_COMPLETION_TIME to completionTime
+            ))
+            Napier.d("Tracked onboarding_step_completed event: step=$stepName, index=$stepIndex, time=$completionTime")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_step_completed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user clicks navigation buttons.
+     * @param analytics The analytics tracker
+     * @param buttonType Navigation button type ("back", "next", "skip", "complete")
+     * @param currentStep Current step name
+     * @param action Specific action taken ("previous_step", "next_step", "skip_onboarding", "complete_onboarding")
+     */
+    fun trackOnboardingNavigationClicked(analytics: AnalyticsTracker, buttonType: String, currentStep: String, action: String) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_NAVIGATION_CLICKED, mapOf(
+                PARAM_BUTTON_TYPE to buttonType,
+                PARAM_CURRENT_STEP to currentStep,
+                PARAM_ACTION to action
+            ))
+            Napier.d("Tracked onboarding_navigation_clicked event: button=$buttonType, step=$currentStep, action=$action")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_navigation_clicked event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user requests a permission.
+     * @param analytics The analytics tracker
+     * @param permissionType Permission identifier ("notifications", "internet")
+     * @param isRequired Whether the permission is marked as required
+     */
+    fun trackOnboardingPermissionRequested(analytics: AnalyticsTracker, permissionType: String, isRequired: Boolean) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_PERMISSION_REQUESTED, mapOf(
+                PARAM_PERMISSION_TYPE to permissionType,
+                PARAM_IS_REQUIRED to isRequired
+            ))
+            Napier.d("Tracked onboarding_permission_requested event: type=$permissionType, required=$isRequired")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_permission_requested event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when permission is actually granted by system.
+     * @param analytics The analytics tracker
+     * @param permissionType Permission identifier
+     * @param isRequired Whether the permission is marked as required
+     */
+    fun trackOnboardingPermissionGranted(analytics: AnalyticsTracker, permissionType: String, isRequired: Boolean) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_PERMISSION_GRANTED, mapOf(
+                PARAM_PERMISSION_TYPE to permissionType,
+                PARAM_IS_REQUIRED to isRequired
+            ))
+            Napier.d("Tracked onboarding_permission_granted event: type=$permissionType, required=$isRequired")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_permission_granted event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when permission is denied by user.
+     * @param analytics The analytics tracker
+     * @param permissionType Permission identifier
+     * @param isRequired Whether the permission is marked as required
+     */
+    fun trackOnboardingPermissionDenied(analytics: AnalyticsTracker, permissionType: String, isRequired: Boolean) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_PERMISSION_DENIED, mapOf(
+                PARAM_PERMISSION_TYPE to permissionType,
+                PARAM_IS_REQUIRED to isRequired
+            ))
+            Napier.d("Tracked onboarding_permission_denied event: type=$permissionType, required=$isRequired")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_permission_denied event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user opens app settings for a permission.
+     * @param analytics The analytics tracker
+     * @param permissionType Permission identifier
+     */
+    fun trackOnboardingPermissionSettingsOpened(analytics: AnalyticsTracker, permissionType: String) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_PERMISSION_SETTINGS_OPENED, mapOf(
+                PARAM_PERMISSION_TYPE to permissionType
+            ))
+            Napier.d("Tracked onboarding_permission_settings_opened event: type=$permissionType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_permission_settings_opened event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user completes entire onboarding flow.
+     * @param analytics The analytics tracker
+     * @param totalTime Total time spent in milliseconds
+     * @param stepsCompleted Total number of steps user went through
+     * @param permissionsGranted List of permission types that were granted
+     */
+    fun trackOnboardingCompleted(analytics: AnalyticsTracker, totalTime: Long, stepsCompleted: Int, permissionsGranted: List<String>) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_COMPLETED, mapOf(
+                PARAM_TOTAL_TIME to totalTime,
+                PARAM_STEPS_COMPLETED to stepsCompleted,
+                PARAM_PERMISSIONS_GRANTED to permissionsGranted
+            ))
+            Napier.d("Tracked onboarding_completed event: time=$totalTime, steps=$stepsCompleted, permissions=$permissionsGranted")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_completed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user skips onboarding at any step.
+     * @param analytics The analytics tracker
+     * @param currentStep Current step name when skipped
+     * @param stepIndex Current step index when skipped
+     * @param totalTime Total time spent before skipping
+     */
+    fun trackOnboardingSkipped(analytics: AnalyticsTracker, currentStep: String, stepIndex: Int, totalTime: Long) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_SKIPPED, mapOf(
+                PARAM_CURRENT_STEP to currentStep,
+                PARAM_STEP_INDEX to stepIndex,
+                PARAM_TOTAL_TIME to totalTime
+            ))
+            Napier.d("Tracked onboarding_skipped event: step=$currentStep, index=$stepIndex, time=$totalTime")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_skipped event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user exits onboarding without completing (e.g., closes app).
+     * @param analytics The analytics tracker
+     * @param currentStep Current step name when abandoned
+     * @param stepIndex Current step index when abandoned
+     * @param totalTime Total time spent before abandoning
+     */
+    fun trackOnboardingAbandoned(analytics: AnalyticsTracker, currentStep: String, stepIndex: Int, totalTime: Long) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_ABANDONED, mapOf(
+                PARAM_CURRENT_STEP to currentStep,
+                PARAM_STEP_INDEX to stepIndex,
+                PARAM_TOTAL_TIME to totalTime
+            ))
+            Napier.d("Tracked onboarding_abandoned event: step=$currentStep, index=$stepIndex, time=$totalTime")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_abandoned event: ${e.message}", e)
         }
     }
 }

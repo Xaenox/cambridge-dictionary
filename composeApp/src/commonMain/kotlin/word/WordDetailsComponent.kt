@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import purchases.SubscriptionManager
+import utils.AnalyticsScreenProvider
 import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
@@ -19,7 +20,7 @@ import utils.safeLaunch
 import review.AppReviewManager
 import review.ReviewComponent
 
-interface WordDetailsComponent {
+interface WordDetailsComponent : AnalyticsScreenProvider {
 
     val wordDetails: Value<WordDetails>
     val isLoading: Value<Boolean>
@@ -188,4 +189,6 @@ class DefaultWordDetailsComponent(
             onPremiumFeatureClicked()
         }
     }
+
+    override fun getScreenName(): String = "word_details"
 }

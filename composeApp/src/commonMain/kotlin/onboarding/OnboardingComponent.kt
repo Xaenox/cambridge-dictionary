@@ -1,11 +1,13 @@
 package onboarding
 
+import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.*
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
@@ -54,18 +56,20 @@ class DefaultOnboardingComponent(
     private val onboardingStartTime = Clock.System.now().toEpochMilliseconds()
     private var currentStepStartTime = onboardingStartTime
     private val permissionsGranted = mutableListOf<String>()
+    private var isCompleted = false
+    private var isSkipped = false
+
+    // Track completed steps count dynamically
+    private var completedStepsCount = 0
+
+    // Track last viewed step to prevent duplicate step_viewed events
+    private var lastTrackedStepIndex = -1
 
     private var cancellation: Cancellation? = null
 
     init {
         // Track onboarding start
-        try {
-            analytics.logEvent("onboarding_started")
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-            }
-        }
+        AnalyticsEvents.trackOnboardingStarted(analytics)
 
         lifecycle.doOnStart {
             cancellation = childStack.subscribe { stack ->
@@ -73,15 +77,10 @@ class DefaultOnboardingComponent(
                 val stepName = getStepName(config)
                 val stepIndex = getStepIndex(config)
 
-                try {
-                    analytics.logEvent(
-                        "onboarding_step_viewed", mapOf(
-                            "step_name" to stepName,
-                            "step_index" to stepIndex
-                        )
-                    )
-                } catch (e: Exception) {
-//                    errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
+                // Only track step_viewed if step changed (prevents duplicates on lifecycle events)
+                if (stepIndex != lastTrackedStepIndex) {
+                    AnalyticsEvents.trackOnboardingStepViewed(analytics, stepName, stepIndex)
+                    lastTrackedStepIndex = stepIndex
                 }
 
                 currentStepStartTime = Clock.System.now().toEpochMilliseconds()
@@ -90,6 +89,18 @@ class DefaultOnboardingComponent(
 
         lifecycle.doOnStop {
             cancellation?.cancel()
+        }
+
+        // Track abandoned when component is destroyed without completing
+        lifecycle.doOnDestroy {
+            if (!isCompleted && !isSkipped) {
+                val currentConfig = childStack.value.active.configuration as Config
+                val currentStepName = getStepName(currentConfig)
+                val currentStepIndex = getStepIndex(currentConfig)
+                val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
+
+                AnalyticsEvents.trackOnboardingAbandoned(analytics, currentStepName, currentStepIndex, totalTime)
+            }
         }
     }
 
@@ -121,28 +132,12 @@ class DefaultOnboardingComponent(
         val currentStepIndex = getStepIndex(currentConfig)
 
         // Track step completion before moving to next
-        try {
-            val completionTime = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
-            analytics.logEvent(
-                "onboarding_step_completed", mapOf(
-                    "step_name" to currentStepName,
-                    "step_index" to currentStepIndex,
-                    "completion_time" to completionTime
-                )
-            )
+        val completionTime = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
+        AnalyticsEvents.trackOnboardingStepCompleted(analytics, currentStepName, currentStepIndex, completionTime)
+        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "next", currentStepName, "next_step")
 
-            analytics.logEvent(
-                "onboarding_navigation_clicked", mapOf(
-                    "button_type" to "next",
-                    "current_step" to currentStepName,
-                    "action" to "next_step"
-                )
-            )
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-            }
-        }
+        // Increment completed steps counter
+        completedStepsCount++
 
         val nextConfig = when (currentConfig) {
             Config.Welcome -> Config.Permissions
@@ -158,7 +153,6 @@ class DefaultOnboardingComponent(
         // Validate step transition
         if (validateStepTransition(currentConfig)) {
             stackNavigation.push(nextConfig)
-            trackStepChanged(nextConfig)
         }
     }
 
@@ -167,19 +161,7 @@ class DefaultOnboardingComponent(
             val currentConfig = childStack.value.active.configuration as Config
             val currentStepName = getStepName(currentConfig)
 
-            try {
-                analytics.logEvent(
-                    "onboarding_navigation_clicked", mapOf(
-                        "button_type" to "back",
-                        "current_step" to currentStepName,
-                        "action" to "previous_step"
-                    )
-                )
-            } catch (e: Exception) {
-                componentScope.launch {
-                    errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-                }
-            }
+            AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "back", currentStepName, "previous_step")
 
             stackNavigation.pop()
         }
@@ -191,27 +173,11 @@ class DefaultOnboardingComponent(
         val currentStepIndex = getStepIndex(currentConfig)
         val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
 
-        try {
-            analytics.logEvent(
-                "onboarding_navigation_clicked", mapOf(
-                    "button_type" to "skip",
-                    "current_step" to currentStepName,
-                    "action" to "skip_onboarding"
-                )
-            )
+        isSkipped = true
 
-            analytics.logEvent(
-                "onboarding_skipped", mapOf(
-                    "current_step" to currentStepName,
-                    "step_index" to currentStepIndex,
-                    "total_time" to totalTime
-                )
-            )
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-            }
-        }
+        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "skip", currentStepName, "skip_onboarding")
+        AnalyticsEvents.trackOnboardingSkipped(analytics, currentStepName, currentStepIndex, totalTime)
+
         componentScope.safeLaunch(errorHandler = errorHandler) {
             settingsRepository.setOnboardingCompleted(true)
             onOutput(OnboardingComponent.Output.OnboardingSkipped)
@@ -220,29 +186,13 @@ class DefaultOnboardingComponent(
 
     override fun completeOnboarding() {
         val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
-        val stepsCompleted = 3 // Total number of steps in onboarding
+        // Count the final step as completed (+1 for the current final step)
+        val stepsCompleted = completedStepsCount + 1
 
-        try {
-            analytics.logEvent(
-                "onboarding_navigation_clicked", mapOf(
-                    "button_type" to "complete",
-                    "current_step" to "final",
-                    "action" to "complete_onboarding"
-                )
-            )
+        isCompleted = true
 
-            analytics.logEvent(
-                "onboarding_completed", mapOf(
-                    "total_time" to totalTime,
-                    "steps_completed" to stepsCompleted,
-                    "permissions_granted" to permissionsGranted.toList()
-                )
-            )
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-            }
-        }
+        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "complete", "final", "complete_onboarding")
+        AnalyticsEvents.trackOnboardingCompleted(analytics, totalTime, stepsCompleted, permissionsGranted.toList())
 
         componentScope.safeLaunch(errorHandler = errorHandler) {
             try {
@@ -307,21 +257,6 @@ class DefaultOnboardingComponent(
         when (output) {
             FinalStepComponent.Output.CompleteClicked -> completeOnboarding()
             FinalStepComponent.Output.BackClicked -> previousStep()
-        }
-    }
-
-    private fun trackStepChanged(config: Config) {
-        try {
-            analytics.logEvent(
-                "onboarding_step_changed", mapOf(
-                    "step" to getStepName(config),
-                    "step_index" to getStepIndex(config)
-                )
-            )
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "OnboardingComponent-analytics", showError = false)
-            }
         }
     }
 

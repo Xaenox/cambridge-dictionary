@@ -39,9 +39,9 @@ interface AuthComponent : AnalyticsScreenProvider {
     data class State(
         val login: TextField = TextField(text = "", label = "Email", minLength = 1),
         val password: TextField = TextField(text = "", label = "Password", minLength = 6),
-        val isSignIn: Boolean = false,
+        val isSignIn: Boolean = true, // Default to Sign In mode (matches Settings entry point)
         val isFormValid: Boolean = false,
-        val mainButton: Button = Button(text = AppStrings.auth.signUpButton),
+        val mainButton: Button = Button(text = AppStrings.auth.signInButton),
         val googleButton: Button = Button(text = AppStrings.auth.googleButton),
         val appleButton: Button = Button(text = AppStrings.auth.appleButton),
         val showGoogleFallbackSheet: Boolean = false,
@@ -68,8 +68,12 @@ class DefaultAuthComponent(
     override val state: Value<AuthComponent.State> = _state
     
     private val mainButtonState = MutableStateFlow(_state.value.mainButton)
-    private val googleButtonState = MutableStateFlow(_state.value.googleButton) 
+    private val googleButtonState = MutableStateFlow(_state.value.googleButton)
     private val appleButtonState = MutableStateFlow(_state.value.appleButton)
+
+    // Track previous error states to avoid duplicate analytics events
+    private var previousEmailHasError = false
+    private var previousPasswordHasError = false
 
     init {
         // Track that auth screen was shown
@@ -221,14 +225,19 @@ class DefaultAuthComponent(
                     Logger.i("Google authentication completed")
                 } else {
                     val error = signInResult.exceptionOrNull() ?: error("Google sign in failed with null error")
-                    handleGoogleAuthError(error)
-                    Logger.w("Google sign in returned null data")
-                    AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data", error)
+                    val wasHandled = handleGoogleAuthError(error)
+                    if (!wasHandled) {
+                        Logger.w("Google sign in returned null data")
+                        AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data", error)
+                    }
                 }
             } catch (e: Exception) {
-                handleGoogleAuthError(e)
-                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e.toAnalyticsInfo())
-                throw e
+                val wasHandled = handleGoogleAuthError(e)
+                if (!wasHandled) {
+                    // Only track failed event and rethrow if error wasn't handled (e.g., shown as fallback sheet)
+                    AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, e.toAnalyticsInfo())
+                    throw e
+                }
             }
         }
     }
@@ -247,19 +256,21 @@ class DefaultAuthComponent(
             !value.contains("@") -> "Invalid email format"
             else -> null
         }
-        
-        // Track validation errors
-        if (error != null && value.isNotEmpty()) {
+
+        // Track validation error only when error state changes from valid to invalid
+        val currentHasError = error != null && value.isNotEmpty()
+        if (currentHasError && !previousEmailHasError) {
             AnalyticsEvents.trackAuthFormValidationError(analytics, "email_$error", value)
         }
-        
+        previousEmailHasError = currentHasError
+
         _state.value = _state.value.copy(
             login = _state.value.login.copy(
                 text = value,
                 error = error
             )
         )
-        
+
         _state.value = _state.value.copy(isFormValid = isFormValid())
         updateMainButtonState()
     }
@@ -270,19 +281,21 @@ class DefaultAuthComponent(
             value.length < 6 -> "Password must be at least 6 characters"
             else -> null
         }
-        
-        // Track validation errors
-        if (error != null && value.isNotEmpty()) {
+
+        // Track validation error only when error state changes from valid to invalid
+        val currentHasError = error != null && value.isNotEmpty()
+        if (currentHasError && !previousPasswordHasError) {
             AnalyticsEvents.trackAuthFormValidationError(analytics, "password_$error", "size is ${value.length}")
         }
-        
+        previousPasswordHasError = currentHasError
+
         _state.value = _state.value.copy(
             password = _state.value.password.copy(
                 text = value,
                 error = error
             )
         )
-        
+
         _state.value = _state.value.copy(isFormValid = isFormValid())
         updateMainButtonState()
     }
@@ -333,7 +346,11 @@ class DefaultAuthComponent(
         _state.value = _state.value.copy(showGoogleFallbackSheet = false)
     }
 
-    private fun handleGoogleAuthError(error: Throwable) {
+    /**
+     * Handle Google auth errors.
+     * @return true if error was handled (e.g., fallback sheet shown), false if error should propagate
+     */
+    private fun handleGoogleAuthError(error: Throwable): Boolean {
         Logger.w("Handling Google auth error: ${error.message}")
 
         // Check if this is a credentials not found error
@@ -342,13 +359,13 @@ class DefaultAuthComponent(
                                 errorMessage.contains("account") ||
                                 errorMessage.contains("sign_in_required")
 
-        if (isCredentialsError) {
+        return if (isCredentialsError) {
             Logger.d("Detected credentials error, showing fallback sheet")
             AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "credentials_not_found")
             _state.value = _state.value.copy(showGoogleFallbackSheet = true)
+            true // Error was handled
         } else {
-            // Let the error propagate up to be handled by safeLaunchWithLoading
-            throw error
+            false // Error should propagate
         }
     }
 

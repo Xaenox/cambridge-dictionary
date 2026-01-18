@@ -204,8 +204,6 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<WelcomeStepComponent.Output>
     ): WelcomeStepComponent = DefaultWelcomeStepComponent(
         componentContext = componentContext,
-        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
-        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -214,8 +212,6 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<FeaturesStepComponent.Output>
     ): FeaturesStepComponent = DefaultFeaturesStepComponent(
         componentContext = componentContext,
-        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
-        errorHandler = get(),
         onOutput = onOutput
     )
 
@@ -235,8 +231,6 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<FinalStepComponent.Output>
     ): FinalStepComponent = DefaultFinalStepComponent(
         componentContext = componentContext,
-        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
-        errorHandler = get(),
         onOutput = onOutput
     )
 }

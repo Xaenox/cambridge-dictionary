@@ -1,5 +1,6 @@
 package onboarding.steps
 
+import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
@@ -97,16 +98,9 @@ class DefaultPermissionsStepComponent(
     }
 
     override fun onPermissionRequested(permission: PermissionItem) {
-        try {
-            analytics.logEvent("onboarding_permission_requested", mapOf(
-                "permission_type" to permission.permissionType.text,
-                "is_required" to permission.isRequired
-            ))
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-            }
-        }
+        val permissionType = permission.permissionType.text
+
+        AnalyticsEvents.trackOnboardingPermissionRequested(analytics, permissionType, permission.isRequired)
 
         when(permission.permissionType) {
             PermissionItem.PermissionType.Notifications -> {
@@ -126,33 +120,17 @@ class DefaultPermissionsStepComponent(
                 _permissions.value = updatedPermissions
 
                 // Track and notify for internet permission
-//                if (permission.emoji.startsWith("🌐")) {
-//                    try {
-//                        analytics.logEvent("onboarding_permission_granted", mapOf(
-//                            "permission_type" to "internet",
-//                            "is_required" to permission.isRequired
-//                        ))
-//                        onOutput(PermissionsStepComponent.Output.PermissionGranted("internet"))
-//                    } catch (e: Exception) {
-//                        componentScope.launch {
-//                            errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-//                        }
-//                    }
-//                }
+                if (permission.permissionType == PermissionItem.PermissionType.Internet) {
+                    AnalyticsEvents.trackOnboardingPermissionGranted(analytics, "internet", permission.isRequired)
+                    onOutput(PermissionsStepComponent.Output.PermissionGranted("internet"))
+                }
             }
         }
     }
 
     override fun onOpenSettingsClicked(permission: PermissionItem) {
-        try {
-            analytics.logEvent("onboarding_permission_settings_opened", mapOf(
-                "permission_type" to permission.permissionType.text
-            ))
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-            }
-        }
+        val permissionType = permission.permissionType.text
+        AnalyticsEvents.trackOnboardingPermissionSettingsOpened(analytics, permissionType)
 
         componentScope.safeLaunch(errorHandler = errorHandler) {
             permissionHandler.openAppSettings()
@@ -165,86 +143,35 @@ class DefaultPermissionsStepComponent(
 
         // Track permission granted/denied if state changed
         if (permission != null && permission.isGranted != isGranted) {
-            try {
-                val eventName = if (isGranted) "onboarding_permission_granted" else "onboarding_permission_denied"
-                analytics.logEvent(eventName, mapOf(
-                    "permission_type" to "notifications",
-                    "is_required" to permission.isRequired
-                ))
-
-                // Notify parent component if permission was granted
-                if (isGranted) {
-                    onOutput(PermissionsStepComponent.Output.PermissionGranted("notifications"))
-                }
-            } catch (e: Exception) {
-                componentScope.launch {
-                    errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-                }
+            if (isGranted) {
+                AnalyticsEvents.trackOnboardingPermissionGranted(analytics, "notifications", permission.isRequired)
+                onOutput(PermissionsStepComponent.Output.PermissionGranted("notifications"))
+            } else {
+                AnalyticsEvents.trackOnboardingPermissionDenied(analytics, "notifications", permission.isRequired)
             }
         }
 
-        val updatedPermissions = _permissions.value.map { permission ->
-            if (permission.permissionType == PermissionItem.PermissionType.Notifications) {
-                permission.copy(isGranted = isGranted, permissionState = state)
+        val updatedPermissions = _permissions.value.map { perm ->
+            if (perm.permissionType == PermissionItem.PermissionType.Notifications) {
+                perm.copy(isGranted = isGranted, permissionState = state)
             } else {
-                permission
+                perm
             }
         }
         _permissions.value = updatedPermissions
     }
 
-    /**
-     * Try requesting notification permission if it hasn't been requested yet.
-     * @return true if permission was requested, false otherwise
-     */
-    private fun tryRequestPermission(): Boolean {
-        Logger.d("tryRequestPermission: ${notificationPermissionRequested.value}")
-        val permission = _permissions.value.find { it.permissionType == PermissionItem.PermissionType.Notifications } ?: return false
-        if (permission.isGranted || notificationPermissionRequested.value) return false
+    // Analytics for navigation is tracked centrally in OnboardingComponent via onboarding_navigation_clicked
 
-        Logger.d("tryRequestPermission: permission not granted, requesting")
-        onPermissionRequested(permission)
-        return true
-    }
-
-    // Doesn't used
     override fun onNextClicked() {
-        if (tryRequestPermission()) {
-            Logger.d("onNextClicked: permission not granted, skipping")
-            return
-        }
-
-        try {
-            analytics.logEvent("onboarding_permissions_next_clicked", mapOf(
-                "granted_permissions" to permissions.value.filter { it.isGranted }.map { it.title }
-            ))
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-            }
-        }
         onOutput(PermissionsStepComponent.Output.NextClicked)
     }
 
     override fun onBackClicked() {
-        try {
-            analytics.logEvent("onboarding_permissions_back_clicked")
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-            }
-        }
         onOutput(PermissionsStepComponent.Output.BackClicked)
     }
 
     override fun onSkipClicked() {
-        try {
-            analytics.logEvent("onboarding_permissions_skip_clicked")
-        } catch (e: Exception) {
-            componentScope.launch {
-                errorHandler.handle(e, "PermissionsStepComponent", showError = false)
-            }
-        }
         onOutput(PermissionsStepComponent.Output.SkipClicked)
     }
 }

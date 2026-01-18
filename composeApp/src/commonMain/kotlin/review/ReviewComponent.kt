@@ -70,23 +70,31 @@ class DefaultReviewComponent(
         val triggerSource = _state.value.triggerSource ?: "unknown"
         AnalyticsEvents.trackReviewPromptRateClicked(analytics, triggerSource)
         appReviewManager.requestReview()
-        dismissReview()
+        hideReviewPrompt()
     }
-    
+
     override fun onNotNowClicked() {
         val triggerSource = _state.value.triggerSource ?: "unknown"
         AnalyticsEvents.trackReviewPromptNotNowClicked(analytics, triggerSource)
         scope.launch {
             appReviewManager.onReviewDeclined()
         }
-        dismissReview()
+        hideReviewPrompt()
     }
-    
+
     override fun dismissReview() {
         val triggerSource = _state.value.triggerSource ?: "unknown"
         if (_state.value.showReviewPrompt) {
             AnalyticsEvents.trackReviewPromptDismissed(analytics, triggerSource)
         }
+        hideReviewPrompt()
+    }
+
+    /**
+     * Hides the review prompt without sending analytics event.
+     * Used internally after button clicks where specific events are already sent.
+     */
+    private fun hideReviewPrompt() {
         _state.value = _state.value.copy(
             showReviewPrompt = false,
             triggerSource = null
