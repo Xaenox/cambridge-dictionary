@@ -75,6 +75,7 @@ kotlin {
             implementation(libs.play.services.ads)
             implementation(libs.play.services.base)
             implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.play.services.auth)
             implementation(libs.googleid)
             implementation(libs.firebase.bom)
             implementation(libs.firebase.messaging)
@@ -143,8 +144,8 @@ android {
         applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 10
-        versionName = "1.3.1"
+        versionCode = 13
+        versionName = "1.4.1"
     }
     packaging {
         resources {
