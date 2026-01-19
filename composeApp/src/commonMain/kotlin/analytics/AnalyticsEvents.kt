@@ -70,9 +70,14 @@ object AnalyticsEvents {
 
     // Home Suggestions Events
     private const val EVENT_HOME_SUGGESTION_TAPPED = "home_suggestion_tapped"
+    private const val EVENT_HOME_SUGGESTIONS_SHOWN = "home_suggestions_shown"
+    private const val EVENT_HOME_SCREEN_ABANDONED = "home_screen_abandoned"
 
     // First Search Celebration Events
     private const val EVENT_FIRST_SEARCH_CELEBRATION_SHOWN = "first_search_celebration_shown"
+
+    // Second Search Events
+    private const val EVENT_SECOND_SEARCH_COMPLETED = "second_search_completed"
 
     // Parameter Names
     private const val PARAM_WORD = "word"
@@ -110,6 +115,23 @@ object AnalyticsEvents {
     private const val PARAM_METHOD = "method"
     private const val PARAM_POSITION = "position"
 
+    // P0 - Critical Parameters
+    private const val PARAM_WORDS_COUNT = "words_count"
+    private const val PARAM_SEARCH_SOURCE = "search_source"
+    private const val PARAM_IS_FIRST_SEARCH = "is_first_search"
+
+    // P1-P2 - Important Parameters
+    private const val PARAM_SUGGESTION_POSITION = "suggestion_position"
+    private const val PARAM_TIME_ON_STEP_MS = "time_on_step_ms"
+    private const val PARAM_TIME_SINCE_INSTALL_MS = "time_since_install_ms"
+
+    // P3 - Nice to Have Parameters
+    private const val PARAM_SESSION_DURATION_MS = "session_duration_ms"
+    private const val PARAM_SUGGESTIONS_VISIBLE = "suggestions_visible"
+    private const val PARAM_ANY_INTERACTION = "any_interaction"
+    private const val PARAM_FIRST_SEARCH_SOURCE = "first_search_source"
+    private const val PARAM_TIME_SINCE_FIRST_MS = "time_since_first_ms"
+
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
     private const val USER_PROP_WORDS_SEARCHED_COUNT = "words_searched_count"
@@ -119,14 +141,24 @@ object AnalyticsEvents {
      * @param analytics The analytics tracker
      * @param word The word that was searched
      * @param resultFound Whether a result was found for the search
+     * @param searchSource The source of the search (e.g., "search_bar", "home_suggestion", "onboarding_try_search")
+     * @param isFirstSearch Whether this is the user's first search
      */
-    fun trackWordSearched(analytics: AnalyticsTracker, word: String, resultFound: Boolean) {
+    fun trackWordSearched(
+        analytics: AnalyticsTracker,
+        word: String,
+        resultFound: Boolean,
+        searchSource: String = "search_bar",
+        isFirstSearch: Boolean = false
+    ) {
         try {
             analytics.logEvent(EVENT_WORD_SEARCHED, mapOf(
                 PARAM_WORD to word,
-                PARAM_RESULT_FOUND to resultFound
+                PARAM_RESULT_FOUND to resultFound,
+                PARAM_SEARCH_SOURCE to searchSource,
+                PARAM_IS_FIRST_SEARCH to isFirstSearch
             ))
-            Napier.d("Tracked word_searched event: $word, result found: $resultFound")
+            Napier.d("Tracked word_searched event: $word, result found: $resultFound, source: $searchSource, first: $isFirstSearch")
         } catch (e: Exception) {
             Napier.e("Failed to track word_searched event: ${e.message}", e)
         }
@@ -939,14 +971,26 @@ object AnalyticsEvents {
      * @param analytics The analytics tracker
      * @param word The word that was searched
      * @param method How the search was performed ("typed" or "suggestion_tap")
+     * @param suggestionPosition Position of suggestion if method="suggestion_tap" (0-indexed), null otherwise
+     * @param timeOnStepMs Time spent on the step in milliseconds
      */
-    fun trackOnboardingTrySearchCompleted(analytics: AnalyticsTracker, word: String, method: String) {
+    fun trackOnboardingTrySearchCompleted(
+        analytics: AnalyticsTracker,
+        word: String,
+        method: String,
+        suggestionPosition: Int? = null,
+        timeOnStepMs: Long = 0L
+    ) {
         try {
-            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_COMPLETED, mapOf(
+            val params = mutableMapOf<String, Any>(
                 PARAM_WORD to word,
-                PARAM_METHOD to method
-            ))
-            Napier.d("Tracked onboarding_try_search_completed event: word=$word, method=$method")
+                PARAM_METHOD to method,
+                PARAM_TIME_ON_STEP_MS to timeOnStepMs
+            )
+            suggestionPosition?.let { params[PARAM_SUGGESTION_POSITION] = it }
+
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_COMPLETED, params)
+            Napier.d("Tracked onboarding_try_search_completed event: word=$word, method=$method, position=$suggestionPosition, time=$timeOnStepMs")
         } catch (e: Exception) {
             Napier.e("Failed to track onboarding_try_search_completed event: ${e.message}", e)
         }
@@ -955,11 +999,14 @@ object AnalyticsEvents {
     /**
      * Track when user skips the Try Search step in onboarding.
      * @param analytics The analytics tracker
+     * @param timeOnStepMs Time spent on the step before skipping in milliseconds
      */
-    fun trackOnboardingTrySearchSkipped(analytics: AnalyticsTracker) {
+    fun trackOnboardingTrySearchSkipped(analytics: AnalyticsTracker, timeOnStepMs: Long = 0L) {
         try {
-            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_SKIPPED)
-            Napier.d("Tracked onboarding_try_search_skipped event")
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_SKIPPED, mapOf(
+                PARAM_TIME_ON_STEP_MS to timeOnStepMs
+            ))
+            Napier.d("Tracked onboarding_try_search_skipped event: time=$timeOnStepMs")
         } catch (e: Exception) {
             Napier.e("Failed to track onboarding_try_search_skipped event: ${e.message}", e)
         }
@@ -985,18 +1032,92 @@ object AnalyticsEvents {
         }
     }
 
+    /**
+     * Track when the home suggestions section is shown.
+     * @param analytics The analytics tracker
+     * @param wordsCount Number of suggestion words shown
+     */
+    fun trackHomeSuggestionsShown(analytics: AnalyticsTracker, wordsCount: Int) {
+        try {
+            analytics.logEvent(EVENT_HOME_SUGGESTIONS_SHOWN, mapOf(
+                PARAM_WORDS_COUNT to wordsCount
+            ))
+            Napier.d("Tracked home_suggestions_shown event: wordsCount=$wordsCount")
+        } catch (e: Exception) {
+            Napier.e("Failed to track home_suggestions_shown event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user abandons the home screen without interaction.
+     * @param analytics The analytics tracker
+     * @param sessionDurationMs Time spent on home screen in milliseconds
+     * @param suggestionsVisible Whether suggested words section was visible
+     * @param anyInteraction Whether user had any interaction
+     */
+    fun trackHomeScreenAbandoned(
+        analytics: AnalyticsTracker,
+        sessionDurationMs: Long,
+        suggestionsVisible: Boolean,
+        anyInteraction: Boolean
+    ) {
+        try {
+            analytics.logEvent(EVENT_HOME_SCREEN_ABANDONED, mapOf(
+                PARAM_SESSION_DURATION_MS to sessionDurationMs,
+                PARAM_SUGGESTIONS_VISIBLE to suggestionsVisible,
+                PARAM_ANY_INTERACTION to anyInteraction
+            ))
+            Napier.d("Tracked home_screen_abandoned event: duration=$sessionDurationMs, suggestions=$suggestionsVisible, interaction=$anyInteraction")
+        } catch (e: Exception) {
+            Napier.e("Failed to track home_screen_abandoned event: ${e.message}", e)
+        }
+    }
+
     // ========== First Search Celebration Analytics ==========
 
     /**
      * Track when the first search celebration toast is shown.
      * @param analytics The analytics tracker
+     * @param searchSource The source that triggered the first search
+     * @param timeSinceInstallMs Time since app installation in milliseconds
      */
-    fun trackFirstSearchCelebrationShown(analytics: AnalyticsTracker) {
+    fun trackFirstSearchCelebrationShown(
+        analytics: AnalyticsTracker,
+        searchSource: String = "unknown",
+        timeSinceInstallMs: Long = 0L
+    ) {
         try {
-            analytics.logEvent(EVENT_FIRST_SEARCH_CELEBRATION_SHOWN)
-            Napier.d("Tracked first_search_celebration_shown event")
+            analytics.logEvent(EVENT_FIRST_SEARCH_CELEBRATION_SHOWN, mapOf(
+                PARAM_SEARCH_SOURCE to searchSource,
+                PARAM_TIME_SINCE_INSTALL_MS to timeSinceInstallMs
+            ))
+            Napier.d("Tracked first_search_celebration_shown event: source=$searchSource, timeSinceInstall=$timeSinceInstallMs")
         } catch (e: Exception) {
             Napier.e("Failed to track first_search_celebration_shown event: ${e.message}", e)
+        }
+    }
+
+    // ========== Second Search Analytics (Habit Formation) ==========
+
+    /**
+     * Track when user completes their second search (habit formation tracking).
+     * @param analytics The analytics tracker
+     * @param firstSearchSource Source of the first search
+     * @param timeSinceFirstMs Time since first search in milliseconds
+     */
+    fun trackSecondSearchCompleted(
+        analytics: AnalyticsTracker,
+        firstSearchSource: String,
+        timeSinceFirstMs: Long
+    ) {
+        try {
+            analytics.logEvent(EVENT_SECOND_SEARCH_COMPLETED, mapOf(
+                PARAM_FIRST_SEARCH_SOURCE to firstSearchSource,
+                PARAM_TIME_SINCE_FIRST_MS to timeSinceFirstMs
+            ))
+            Napier.d("Tracked second_search_completed event: firstSource=$firstSearchSource, timeSinceFirst=$timeSinceFirstMs")
+        } catch (e: Exception) {
+            Napier.e("Failed to track second_search_completed event: ${e.message}", e)
         }
     }
 }

@@ -12,7 +12,7 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 
 | Event Name              | Parameters                                                  | When to Trigger                             |
 |-------------------------|-------------------------------------------------------------|---------------------------------------------|
-| `word_searched`         | `word: String`, `result_found: Boolean`                     | When a user performs a word search          |
+| `word_searched`         | `word: String`, `result_found: Boolean`, `search_source: String`, `is_first_search: Boolean` | When a user performs a word search |
 | `word_opened_from_list` | `word: String`, `source: String` (`favorites` or `history`) | When a user opens a word from a saved list  |
 | `favorite_added`        | `word: String`                                              | When a user adds a word to favorites        |
 | `favorite_removed`      | `word: String`                                              | When a user removes a word from favorites   |
@@ -112,25 +112,35 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `onboarding_completed`               | `total_time: Long`, `steps_completed: Int`, `permissions_granted: List<String>` | When user completes entire onboarding flow            |
 | `onboarding_skipped`                 | `current_step: String`, `step_index: Int`, `total_time: Long` | When user skips onboarding at any step                |
 | `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |
-| `onboarding_try_search_completed`    | `word: String`, `method: String`                              | When user completes the Try Search step               |
-| `onboarding_try_search_skipped`      | —                                                             | When user skips the Try Search step                   |
+| `onboarding_try_search_completed`    | `word: String`, `method: String`, `suggestion_position: Int?`, `time_on_step_ms: Long` | When user completes the Try Search step               |
+| `onboarding_try_search_skipped`      | `time_on_step_ms: Long`                                       | When user skips the Try Search step                   |
 
 #### Home Suggestions Events
 
 | Event Name                           | Parameters                                                    | When to Trigger                                        |
 |--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
 | `home_suggestion_tapped`             | `word: String`, `position: Int`                               | When user taps a suggested word on home screen         |
+| `home_suggestions_shown`             | `words_count: Int`                                            | When suggested words section is displayed              |
+| `home_screen_abandoned`              | `session_duration_ms: Long`, `suggestions_visible: Boolean`, `any_interaction: Boolean` | When user leaves home screen without interaction       |
 
 #### First Search Celebration Events
 
 | Event Name                           | Parameters                                                    | When to Trigger                                        |
 |--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
-| `first_search_celebration_shown`     | —                                                             | When the first search celebration toast is displayed   |
+| `first_search_celebration_shown`     | `search_source: String`, `time_since_install_ms: Long`        | When the first search celebration toast is displayed   |
+
+#### Second Search Events (Habit Formation)
+
+| Event Name                           | Parameters                                                    | When to Trigger                                        |
+|--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
+| `second_search_completed`            | `first_search_source: String`, `time_since_first_ms: Long`    | When user completes their second search                |
 
 **Onboarding Parameters:**
 - `step_name`: Step identifier (`"welcome"`, `"permissions"`, `"try_search"`, `"final"`)
 - `step_index`: Zero-based step position (0, 1, 2, 3)
 - `method`: How search was performed in Try Search step (`"typed"` or `"suggestion_tap"`)
+- `suggestion_position`: Position of tapped suggestion (0-indexed), null if typed
+- `time_on_step_ms`: Time spent on the step in milliseconds
 - `button_type`: Navigation button type (`"back"`, `"next"`, `"skip"`, `"complete"`)
 - `action`: Specific action taken (`"previous_step"`, `"next_step"`, `"skip_onboarding"`, `"complete_onboarding"`)
 - `permission_type`: Permission identifier (`"notifications"`, `"internet"`)
@@ -138,6 +148,24 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `completion_time`/`total_time`: Time spent in milliseconds
 - `steps_completed`: Total number of steps user went through
 - `permissions_granted`: List of permission types that were granted
+
+**Home & Search Parameters:**
+- `words_count`: Number of suggested words displayed
+- `search_source`: Source of the search/word lookup:
+  - `"search_bar"` - Direct search from search screen
+  - `"home_suggestion"` - Tapped suggested word on home screen
+  - `"history"` - Tapped word from recent searches on home screen
+  - `"favorites"` - Opened word from favorites list
+  - `"word_details"` - Clicked related word in word details
+  - `"onboarding_try_search"` - Search during onboarding try search step
+  - `"unknown"` - Fallback when source cannot be determined
+- `is_first_search`: Whether this is the user's first search (Boolean)
+- `time_since_install_ms`: Time since app installation in milliseconds
+- `first_search_source`: Source of the user's first search
+- `time_since_first_ms`: Time between first and second search in milliseconds
+- `session_duration_ms`: Time spent on a screen in milliseconds
+- `suggestions_visible`: Whether suggested words section was visible (Boolean)
+- `any_interaction`: Whether user had any interaction on screen (Boolean)
 
 ---
 

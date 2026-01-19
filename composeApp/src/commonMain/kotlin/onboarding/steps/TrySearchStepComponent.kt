@@ -7,6 +7,7 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.update
 import error.domain.ErrorHandler
+import kotlinx.datetime.Clock
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -31,8 +32,13 @@ interface TrySearchStepComponent {
     }
 
     sealed class Output {
-        data class SearchCompleted(val word: String, val method: String) : Output()
-        data object SkipClicked : Output()
+        data class SearchCompleted(
+            val word: String,
+            val method: String,
+            val suggestionPosition: Int? = null,
+            val timeOnStepMs: Long = 0L
+        ) : Output()
+        data class SkipClicked(val timeOnStepMs: Long = 0L) : Output()
         data object ContinueClicked : Output()
     }
 }
@@ -60,6 +66,8 @@ class DefaultTrySearchStepComponent(
 
     private var hasCompletedSearch = false
     private var searchMethod = "typed"
+    private var suggestionPosition: Int? = null
+    private val stepStartTime = Clock.System.now().toEpochMilliseconds()
 
     override fun onSearchQueryChanged(query: String) {
         _searchQuery.update { query }
@@ -70,17 +78,20 @@ class DefaultTrySearchStepComponent(
         if (query.isBlank()) return
 
         searchMethod = "typed"
+        suggestionPosition = null
         performSearch(query)
     }
 
     override fun onSuggestionClicked(word: String) {
         _searchQuery.update { word }
         searchMethod = "suggestion_tap"
+        suggestionPosition = _suggestedWords.value.indexOf(word).takeIf { it >= 0 }
         performSearch(word)
     }
 
     override fun onSkipClicked() {
-        onOutput(TrySearchStepComponent.Output.SkipClicked)
+        val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
+        onOutput(TrySearchStepComponent.Output.SkipClicked(timeOnStep))
     }
 
     override fun onContinueClicked() {
@@ -98,8 +109,14 @@ class DefaultTrySearchStepComponent(
                 _searchState.update { TrySearchStepComponent.SearchState.Success(wordDetails) }
                 hasCompletedSearch = true
 
-                // Report search completed
-                onOutput(TrySearchStepComponent.Output.SearchCompleted(query, searchMethod))
+                // Report search completed with time and position
+                val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
+                onOutput(TrySearchStepComponent.Output.SearchCompleted(
+                    word = query,
+                    method = searchMethod,
+                    suggestionPosition = suggestionPosition,
+                    timeOnStepMs = timeOnStep
+                ))
             } catch (e: Exception) {
                 _searchState.update {
                     TrySearchStepComponent.SearchState.Error("Word not found. Try another one!")

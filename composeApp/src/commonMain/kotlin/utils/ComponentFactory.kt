@@ -85,6 +85,7 @@ class ComponentFactory : KoinComponent {
         searchPreferences = get(),
         reviewManager = get(),
         reviewComponent = reviewComponent,
+        settingsRepository = get(),
         onOutput = onOutput
     )
 
@@ -92,6 +93,7 @@ class ComponentFactory : KoinComponent {
         componentContext: ComponentContext,
         word: String,
         fromLocal: Boolean = false,
+        searchSource: String = "unknown",
         reviewComponent: ReviewComponent,
         onOutput: OnOutput<WordDetailsComponent.Output>
     ): WordDetailsComponent = DefaultWordDetailsComponent(
@@ -99,6 +101,7 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         word = word,
         fromLocal = fromLocal,
+        searchSource = searchSource,
         mediaController = get(),
         subscriptionManager = get(),
         errorHandler = get(),

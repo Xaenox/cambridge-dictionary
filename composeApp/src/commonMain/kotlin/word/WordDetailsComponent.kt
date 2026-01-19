@@ -9,6 +9,7 @@ import com.arkivanov.decompose.value.Value
 import error.domain.ErrorHandler
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CancellationException
+import kotlinx.datetime.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import purchases.SubscriptionManager
@@ -60,6 +61,7 @@ class DefaultWordDetailsComponent(
     private val dictionaryRepository: DictionaryRepository,
     private val word: String,
     private val fromLocal: Boolean,
+    private val searchSource: String,
     private val mediaController: MediaController,
     private val subscriptionManager: SubscriptionManager,
     private val errorHandler: ErrorHandler,
@@ -195,8 +197,18 @@ class DefaultWordDetailsComponent(
                 // This is the user's first successful word lookup!
                 showFirstSearchCelebration.value = true
                 settingsRepository.setFirstSearchCompleted(true)
-                // Track the celebration shown event
-                AnalyticsEvents.trackFirstSearchCelebrationShown(analytics)
+
+                // Calculate time since install for analytics
+                val installTime = settingsRepository.getInstallTime()
+                val currentTime = Clock.System.now().toEpochMilliseconds()
+                val timeSinceInstall = if (installTime > 0) currentTime - installTime else 0L
+
+                // Track the celebration shown event with parameters
+                AnalyticsEvents.trackFirstSearchCelebrationShown(
+                    analytics = analytics,
+                    searchSource = searchSource,
+                    timeSinceInstallMs = timeSinceInstall
+                )
             }
         } catch (e: Exception) {
             Napier.e { "Error checking first search celebration: ${e.message}" }

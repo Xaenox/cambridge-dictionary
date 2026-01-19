@@ -267,12 +267,18 @@ class DefaultOnboardingComponent(
     private fun onTrySearchStepOutput(output: TrySearchStepComponent.Output) {
         when (output) {
             is TrySearchStepComponent.Output.SearchCompleted -> {
-                // Track the try search completion
-                AnalyticsEvents.trackOnboardingTrySearchCompleted(analytics, output.word, output.method)
+                // Track the try search completion with time and position
+                AnalyticsEvents.trackOnboardingTrySearchCompleted(
+                    analytics = analytics,
+                    word = output.word,
+                    method = output.method,
+                    suggestionPosition = output.suggestionPosition,
+                    timeOnStepMs = output.timeOnStepMs
+                )
                 nextStep()
             }
-            TrySearchStepComponent.Output.SkipClicked -> {
-                AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics)
+            is TrySearchStepComponent.Output.SkipClicked -> {
+                AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics, output.timeOnStepMs)
                 nextStep()
             }
             TrySearchStepComponent.Output.ContinueClicked -> nextStep()

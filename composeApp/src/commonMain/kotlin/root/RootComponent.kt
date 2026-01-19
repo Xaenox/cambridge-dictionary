@@ -235,6 +235,7 @@ class DefaultRootComponent(
                 componentContext = componentContext,
                 word = config.word,
                 fromLocal = config.fromLocal,
+                searchSource = config.searchSource,
                 reviewComponent = reviewComponent,
                 onOutput = ::onWordDetailsOutput
             )
@@ -303,7 +304,9 @@ class DefaultRootComponent(
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
             HomeComponent.Output.Search -> navigation.pushToFront(Config.Search)
-            is HomeComponent.Output.WordDetails -> navigation.pushToFront(Config.WordDetails(output.word))
+            is HomeComponent.Output.WordDetails -> navigation.pushToFront(
+                Config.WordDetails(word = output.word, searchSource = output.searchSource)
+            )
             HomeComponent.Output.ShowPaywall -> navigation.pushToFront(Config.Paywall)
         }
     }
@@ -311,7 +314,7 @@ class DefaultRootComponent(
     private fun onSearchOutput(output: SearchComponent.Output) {
         when (output) {
             is SearchComponent.Output.OnClickOnSearchResult -> navigation.pushToFront(
-                Config.WordDetails(output.word)
+                Config.WordDetails(word = output.word, searchSource = "search_bar")
             )
 
             SearchComponent.Output.OnBackButtonClicked -> navigation.pop()
@@ -323,8 +326,9 @@ class DefaultRootComponent(
             FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
             is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(
                 Config.WordDetails(
-                    output.word,
-                    output.fromLocal
+                    word = output.word,
+                    fromLocal = output.fromLocal,
+                    searchSource = "favorites"
                 )
             )
 
@@ -338,7 +342,8 @@ class DefaultRootComponent(
             WordDetailsComponent.Output.OnBackPressed -> navigation.pop()
             is WordDetailsComponent.Output.OnWordClicked -> navigation.pushToFront(
                 Config.WordDetails(
-                    output.word
+                    word = output.word,
+                    searchSource = "word_details"
                 )
             )
 
@@ -412,7 +417,11 @@ class DefaultRootComponent(
         data object Search : Config()
 
         @Serializable
-        data class WordDetails(val word: String, val fromLocal: Boolean = false) : Config()
+        data class WordDetails(
+            val word: String,
+            val fromLocal: Boolean = false,
+            val searchSource: String = "unknown"
+        ) : Config()
 
         @Serializable
         data object Auth : Config()

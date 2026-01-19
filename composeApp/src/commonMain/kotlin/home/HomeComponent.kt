@@ -7,9 +7,11 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnCreate
+import com.arkivanov.essenty.lifecycle.doOnPause
 import com.arkivanov.essenty.lifecycle.doOnResume
 import error.domain.ErrorHandler
 import kotlinx.coroutines.Job
+import kotlinx.datetime.Clock
 import purchases.SubscriptionManager
 import utils.AnalyticsScreenProvider
 import utils.OnOutput
@@ -32,9 +34,11 @@ interface HomeComponent : AnalyticsScreenProvider {
 
     fun onSuggestionClicked(word: String, position: Int)
 
+    fun trackSuggestionsShown()
+
     sealed class Output {
         data object Search : Output()
-        data class WordDetails(val word: String) : Output()
+        data class WordDetails(val word: String, val searchSource: String) : Output()
         data object ShowPaywall : Output()
     }
 
@@ -64,26 +68,43 @@ class DefaultHomeComponent(
 
     private var recentSearchUpdateJob: Job? = null
 
+    // Tracking for home_screen_abandoned event
+    private var screenStartTime: Long = 0L
+    private var hadInteraction: Boolean = false
+
     override fun openSearch() {
+        hadInteraction = true
         onOutput(HomeComponent.Output.Search)
     }
 
     override fun openRecentSearchWord(word: String) {
+        hadInteraction = true
         // Track word opened from history list
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
-        onOutput(HomeComponent.Output.WordDetails(word))
+        onOutput(HomeComponent.Output.WordDetails(word, searchSource = "history"))
     }
 
     override fun openWordOfTheDayDetails(word: String) {
+        hadInteraction = true
         // Track word opened from word of the day
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "word_of_day")
-        onOutput(HomeComponent.Output.WordDetails(word))
+        onOutput(HomeComponent.Output.WordDetails(word, searchSource = "word_of_day"))
     }
 
     override fun onSuggestionClicked(word: String, position: Int) {
+        hadInteraction = true
         // Track home suggestion tapped
         AnalyticsEvents.trackHomeSuggestionTapped(analytics, word, position)
-        onOutput(HomeComponent.Output.WordDetails(word))
+        onOutput(HomeComponent.Output.WordDetails(word, searchSource = "home_suggestion"))
+    }
+
+    private var suggestionsShownTracked = false
+
+    override fun trackSuggestionsShown() {
+        if (!suggestionsShownTracked) {
+            suggestionsShownTracked = true
+            AnalyticsEvents.trackHomeSuggestionsShown(analytics, suggestedWords.value.size)
+        }
     }
 
     override fun getScreenName(): String = "home"
@@ -99,9 +120,27 @@ class DefaultHomeComponent(
         }
 
         lifecycle.doOnResume {
+            // Reset tracking state on resume
+            screenStartTime = Clock.System.now().toEpochMilliseconds()
+            hadInteraction = false
+
             recentSearchUpdateJob?.cancel()
             recentSearchUpdateJob = componentScope.safeLaunch {
                 recentSearch.value = dictionaryRepository.getLatestSearch()
+            }
+        }
+
+        lifecycle.doOnPause {
+            // Track home screen abandoned if user didn't interact
+            if (!hadInteraction && screenStartTime > 0) {
+                val sessionDuration = Clock.System.now().toEpochMilliseconds() - screenStartTime
+                val suggestionsVisible = recentSearch.value.isEmpty()
+                AnalyticsEvents.trackHomeScreenAbandoned(
+                    analytics = analytics,
+                    sessionDurationMs = sessionDuration,
+                    suggestionsVisible = suggestionsVisible,
+                    anyInteraction = false
+                )
             }
         }
     }

@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,6 +93,10 @@ fun HomeContent(
         val suggestedWords = component.suggestedWords.subscribeAsState()
 
         if (recentSearches.value.isEmpty()) {
+            // Track suggestions shown when they become visible
+            LaunchedEffect(Unit) {
+                component.trackSuggestionsShown()
+            }
             SuggestedWords(
                 words = suggestedWords.value,
                 onWordClicked = { word, position ->

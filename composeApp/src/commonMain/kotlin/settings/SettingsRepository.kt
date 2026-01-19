@@ -29,6 +29,16 @@ interface SettingsRepository {
 
     suspend fun hasCompletedFirstSearch(): Boolean
     suspend fun setFirstSearchCompleted(completed: Boolean)
+
+    // Install time tracking for analytics
+    suspend fun getInstallTime(): Long
+    suspend fun setInstallTime(time: Long)
+
+    // First search tracking for analytics
+    suspend fun getFirstSearchTime(): Long
+    suspend fun setFirstSearchTime(time: Long)
+    suspend fun getFirstSearchSource(): String?
+    suspend fun setFirstSearchSource(source: String)
 }
 
 class DefaultSettingsRepository(
@@ -48,6 +58,9 @@ class DefaultSettingsRepository(
         private const val NOTIFICATIONS_SETTINGS_KEY = "notifications_settings"
         private const val ONBOARDING_COMPLETED_KEY = "onboarding_completed"
         private const val FIRST_SEARCH_COMPLETED_KEY = "first_search_completed"
+        private const val INSTALL_TIME_KEY = "install_time"
+        private const val FIRST_SEARCH_TIME_KEY = "first_search_time"
+        private const val FIRST_SEARCH_SOURCE_KEY = "first_search_source"
     }
 
     override suspend fun setLanguage(language: Language) {
@@ -124,6 +137,43 @@ class DefaultSettingsRepository(
     override suspend fun setFirstSearchCompleted(completed: Boolean) {
         withContext(Dispatchers.IO) {
             settings.putBoolean(FIRST_SEARCH_COMPLETED_KEY, completed)
+        }
+    }
+
+    override suspend fun getInstallTime(): Long {
+        return withContext(Dispatchers.IO) {
+            settings.getLong(INSTALL_TIME_KEY, 0L)
+        }
+    }
+
+    override suspend fun setInstallTime(time: Long) {
+        withContext(Dispatchers.IO) {
+            settings.putLong(INSTALL_TIME_KEY, time)
+        }
+    }
+
+    override suspend fun getFirstSearchTime(): Long {
+        return withContext(Dispatchers.IO) {
+            settings.getLong(FIRST_SEARCH_TIME_KEY, 0L)
+        }
+    }
+
+    override suspend fun setFirstSearchTime(time: Long) {
+        withContext(Dispatchers.IO) {
+            settings.putLong(FIRST_SEARCH_TIME_KEY, time)
+        }
+    }
+
+    override suspend fun getFirstSearchSource(): String? {
+        return withContext(Dispatchers.IO) {
+            val source = settings.getString(FIRST_SEARCH_SOURCE_KEY, "")
+            source.ifEmpty { null }
+        }
+    }
+
+    override suspend fun setFirstSearchSource(source: String) {
+        withContext(Dispatchers.IO) {
+            settings.putString(FIRST_SEARCH_SOURCE_KEY, source)
         }
     }
 }

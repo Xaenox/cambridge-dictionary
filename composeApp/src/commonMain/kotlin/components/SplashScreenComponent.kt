@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import error.domain.ErrorHandler
+import kotlinx.datetime.Clock
 import settings.SettingsRepository
 import update.UpdateManager
 import update.UpdateInfo
@@ -46,7 +47,20 @@ class DefaultSplashScreenComponent(
         MutableValue(SplashScreenComponent.State.Loading)
     
     init {
+        recordInstallTimeIfNeeded()
         checkForUpdates()
+    }
+
+    private fun recordInstallTimeIfNeeded() {
+        componentScope.launch {
+            try {
+                if (settingsRepository.getInstallTime() == 0L) {
+                    settingsRepository.setInstallTime(Clock.System.now().toEpochMilliseconds())
+                }
+            } catch (e: Exception) {
+                // Ignore errors - install time is not critical
+            }
+        }
     }
     
     private fun checkForUpdates() {
