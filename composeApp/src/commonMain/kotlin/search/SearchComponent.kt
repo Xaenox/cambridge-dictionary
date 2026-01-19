@@ -79,10 +79,19 @@ class DefaultSearchComponent(
     override fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
         searchJob?.cancel()
+
+        // Block empty search queries - don't execute search or track analytics
+        if (query.isBlank()) {
+            searchResults.value = SearchResultList.empty()
+            hasError.value = false
+            isLoading.value = false
+            return
+        }
+
         searchJob = componentScope.safeLaunch(
             errorHandler = errorHandler,
             showError = false, // Don't show toast for search errors
-            onException = { 
+            onException = {
                 // Handle search errors by showing placeholder
                 hasError.value = true
             },

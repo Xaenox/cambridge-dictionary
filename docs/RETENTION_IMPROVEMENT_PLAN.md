@@ -35,7 +35,7 @@
 
 ### Phase 1: Quick Wins (Week 1) — Activation & UX Fixes
 
-#### 1.1 Block Empty Search Queries
+#### 1.1 Block Empty Search Queries ✅ DONE
 **Priority:** HIGH
 **Effort:** 1 day
 **Impact:** Search success rate +5-10%
@@ -43,9 +43,13 @@
 **Problem:** 56 пустых поисковых запросов за месяц — пользователи нажимают поиск без ввода текста.
 
 **Solution:**
-- Disable search button when input is empty
-- Show placeholder hint: "Type a word to search..."
-- Add input validation before API call
+- ~~Disable search button when input is empty~~
+- ~~Show placeholder hint: "Type a word to search..."~~
+- ✅ Add input validation before API call — implemented in `SearchComponent.onSearchQueryChanged()`
+
+**Implementation:**
+- Added `query.isBlank()` check at the start of `onSearchQueryChanged`
+- Empty queries immediately clear results and return without API call or analytics
 
 **Success Metric:** Empty search events → 0
 
