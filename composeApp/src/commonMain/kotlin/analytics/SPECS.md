@@ -107,6 +107,16 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `google_auth_settings_opened`   | —                 | When user opens device settings from fallback|
 | `google_auth_switched_to_email` | —                 | When user switches to email auth from fallback|
 
+**Google Auth Fallback `error_type` Values:**
+- `"no_account"` - `GoogleCredentialsNotFoundError` was thrown (no Google account on device)
+- `"credentials_not_found"` - Credentials-related error detected from error message patterns (e.g., "No credentials available", "Cannot find a matching credential")
+
+**Google Auth `auth_google_login_failed` `error_type` Values:**
+- `"null_data"` - Google returned null data (unhandled error)
+- `"configuration_error"` - SHA-1 or Client ID misconfiguration
+- `"unsupported_device"` - Device doesn't support Google Sign-In
+- `"interrupted"` - Sign-in was interrupted, user can retry
+
 **Authentication Parameters:**
 - `auth_mode`: Either `"sign_in"` or `"sign_up"`
 - `auth_method`: Either `"email"` or `"google"`

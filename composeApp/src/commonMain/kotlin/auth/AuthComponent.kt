@@ -9,6 +9,12 @@ import components.Button
 import components.TextField
 import components.safeLaunchWithLoading
 import error.domain.ErrorHandler
+import error.domain.GoogleConfigurationError
+import error.domain.GoogleCredentialsNotFoundError
+import error.domain.GoogleRetryableError
+import error.domain.GoogleUnsupportedError
+import error.domain.ThirdPartyError
+import error.domain.UserCancelledException
 import error.domain.toAnalyticsInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -351,21 +357,83 @@ class DefaultAuthComponent(
      * @return true if error was handled (e.g., fallback sheet shown), false if error should propagate
      */
     private fun handleGoogleAuthError(error: Throwable): Boolean {
-        Logger.w("Handling Google auth error: ${error.message}")
+        Logger.w("Handling Google auth error: ${error::class.simpleName} - ${error.message}")
 
-        // Check if this is a credentials not found error
-        val errorMessage = error.message?.lowercase() ?: ""
-        val isCredentialsError = errorMessage.contains("credential") ||
-                                errorMessage.contains("account") ||
-                                errorMessage.contains("sign_in_required")
+        return when (error) {
+            is UserCancelledException -> {
+                // User cancelled - don't show any error, just log
+                Logger.d("User cancelled Google Sign-In")
+                true
+            }
+            is GoogleCredentialsNotFoundError -> {
+                Logger.d("No Google credentials found, showing fallback sheet")
+                AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "no_account")
+                _state.value = _state.value.copy(showGoogleFallbackSheet = true)
+                true
+            }
+            is GoogleConfigurationError -> {
+                Logger.e("Google configuration error - check SHA-1 and Client ID")
+                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "configuration_error", error)
+                componentScope.safeLaunch {
+                    errorHandler.handle(error, showError = true)
+                }
+                true
+            }
+            is GoogleUnsupportedError -> {
+                Logger.w("Device doesn't support Google Sign-In")
+                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "unsupported_device", error)
+                // Hide Google button and guide user to email
+                _state.value = _state.value.copy(isGoogleAuthAvailable = false)
+                componentScope.safeLaunch {
+                    errorHandler.handle(error, showError = true)
+                }
+                true
+            }
+            is GoogleRetryableError -> {
+                Logger.w("Google Sign-In was interrupted, user can retry")
+                AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "interrupted", error)
+                componentScope.safeLaunch {
+                    errorHandler.handle(error, showError = true)
+                }
+                true
+            }
+            is ThirdPartyError -> {
+                // Check both error message and cause message for credentials-related patterns
+                val errorMessage = error.message?.lowercase() ?: ""
+                val causeMessage = error.cause?.message?.lowercase() ?: ""
+                val combinedMessage = "$errorMessage $causeMessage"
 
-        return if (isCredentialsError) {
-            Logger.d("Detected credentials error, showing fallback sheet")
-            AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "credentials_not_found")
-            _state.value = _state.value.copy(showGoogleFallbackSheet = true)
-            true // Error was handled
-        } else {
-            false // Error should propagate
+                val isCredentialsError = combinedMessage.contains("credential") ||
+                        combinedMessage.contains("account") ||
+                        combinedMessage.contains("sign_in_required") ||
+                        combinedMessage.contains("no_credentials")
+
+                if (isCredentialsError) {
+                    Logger.d("ThirdPartyError with credentials issue, showing fallback sheet. Cause: ${error.cause?.message}")
+                    AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "credentials_not_found")
+                    _state.value = _state.value.copy(showGoogleFallbackSheet = true)
+                    true
+                } else {
+                    Logger.w("ThirdPartyError without credentials pattern: ${error.message}, cause: ${error.cause?.message}")
+                    false // Error should propagate to generic handler
+                }
+            }
+            else -> {
+                // Fallback: check error message for credentials-related patterns
+                val errorMessage = error.message?.lowercase() ?: ""
+                val isCredentialsError = errorMessage.contains("credential") ||
+                        errorMessage.contains("account") ||
+                        errorMessage.contains("sign_in_required")
+
+                if (isCredentialsError) {
+                    Logger.d("Detected credentials error from message, showing fallback sheet")
+                    AnalyticsEvents.trackGoogleAuthFallbackShown(analytics, "credentials_not_found")
+                    _state.value = _state.value.copy(showGoogleFallbackSheet = true)
+                    true
+                } else {
+                    false // Error should propagate
+                }
+            }
         }
     }
 

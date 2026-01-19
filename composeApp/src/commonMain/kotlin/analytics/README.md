@@ -129,9 +129,14 @@ All events follow `snake_case` naming:
 - `auth_email_login_failed` - Email/password login failed
 - `auth_google_login_attempted` - Google login attempt
 - `auth_google_login_success` - Google login succeeded
-- `auth_google_login_failed` - Google login failed
+- `auth_google_login_failed` - Google login failed (error_type: null_data, configuration_error, unsupported_device, interrupted)
 - `auth_form_validation_error` - Form validation error occurred
 - `auth_screen_closed` - User closed authentication screen
+
+**Google Auth Fallback Events:**
+- `google_auth_fallback_shown` - Fallback sheet displayed when Google auth fails (error_type: no_account, credentials_not_found)
+- `google_auth_settings_opened` - User opened device settings from fallback sheet
+- `google_auth_switched_to_email` - User switched to email auth from fallback sheet
 
 **Onboarding Flow Events:**
 - `onboarding_started` - User enters onboarding flow

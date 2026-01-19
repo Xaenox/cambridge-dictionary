@@ -6,13 +6,22 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dev.xaenox.dictionary.ActivityProvider
+import error.domain.GoogleConfigurationError
 import error.domain.GoogleCredentialsNotFoundError
+import error.domain.GoogleRetryableError
+import error.domain.GoogleUnsupportedError
 import error.domain.ThirdPartyError
+import error.domain.UserCancelledException
 import utils.Logger
+import java.util.UUID
 
 actual class GoogleAuthUiProvider(
     private val activityProvider: ActivityProvider,
@@ -29,26 +38,67 @@ actual class GoogleAuthUiProvider(
             Logger.d("Received credential: $credential", "GoogleAuthUiProvider")
             Result.success(getGoogleUserFromCredential(credential))
         } catch (e: GetCredentialCancellationException) {
-            Logger.w("cancelled: ${e.message}", "GoogleAuthUiProvider")
-            Result.failure(e)
+            Logger.d("User cancelled Google Sign-In", "GoogleAuthUiProvider")
+            Result.failure(UserCancelledException("User cancelled sign-in", e))
         } catch (e: GetCredentialException) {
-            Logger.e("error: ${e.message}", "GoogleAuthUiProvider")
+            Logger.e("GetCredentialException: ${e::class.simpleName} - ${e.message}", "GoogleAuthUiProvider")
+            Result.failure(mapCredentialException(e))
+        }
+    }
 
-            // Check if this is a credentials not found error
-            val errorMessage = e.message?.lowercase() ?: ""
-            val isCredentialsNotFound = errorMessage.contains("sign_in_required") ||
-                                      errorMessage.contains("no_credentials") ||
-                                      errorMessage.contains("credential not found") ||
-                                      errorMessage.contains("no account")
-
-            if (isCredentialsNotFound) {
-                Logger.w("No Google credentials found, need to add account", "GoogleAuthUiProvider")
-                Result.failure(GoogleCredentialsNotFoundError(
+    private fun mapCredentialException(e: GetCredentialException): Throwable {
+        return when (e) {
+            is NoCredentialException -> {
+                Logger.w("No Google credentials found on device", "GoogleAuthUiProvider")
+                GoogleCredentialsNotFoundError(
                     "No Google account found on device. Please add a Google account in device settings.",
                     e
-                ))
-            } else {
-                Result.failure(ThirdPartyError(e.errorMessage.toString(), cause = e))
+                )
+            }
+            is GetCredentialProviderConfigurationException -> {
+                Logger.e("Configuration error - check SHA-1 and Client ID", "GoogleAuthUiProvider")
+                GoogleConfigurationError(
+                    "Unable to sign in with Google. Please try again later.",
+                    e
+                )
+            }
+            is GetCredentialUnsupportedException -> {
+                Logger.w("Device doesn't support Credential Manager", "GoogleAuthUiProvider")
+                GoogleUnsupportedError(
+                    "Google Sign-In is not available on this device. Please use email.",
+                    e
+                )
+            }
+            is GetCredentialInterruptedException -> {
+                Logger.w("Sign-in was interrupted, can retry", "GoogleAuthUiProvider")
+                GoogleRetryableError(
+                    "Sign-in was interrupted. Please try again.",
+                    e
+                )
+            }
+            else -> {
+                // Fallback: check error message for additional patterns
+                val errorMessage = e.message?.lowercase() ?: ""
+                val isCredentialsNotFound = errorMessage.contains("sign_in_required") ||
+                        errorMessage.contains("no_credentials") ||
+                        errorMessage.contains("credential not found") ||
+                        errorMessage.contains("no account") ||
+                        errorMessage.contains("no credentials available") ||
+                        errorMessage.contains("cannot find a matching credential")
+
+                if (isCredentialsNotFound) {
+                    Logger.w("Detected no credentials from error message: ${e.message}", "GoogleAuthUiProvider")
+                    GoogleCredentialsNotFoundError(
+                        "No Google account found on device. Please add a Google account in device settings.",
+                        e
+                    )
+                } else {
+                    Logger.e("Unknown credential error: ${e.message}", "GoogleAuthUiProvider")
+                    ThirdPartyError(
+                        "Unable to sign in with Google. Please try again or use email.",
+                        e
+                    )
+                }
             }
         }
     }
@@ -86,10 +136,16 @@ actual class GoogleAuthUiProvider(
     }
 
     private fun getGoogleIdOption(serverClientId: String): GetGoogleIdOption {
+        val nonce = generateNonce()
         return GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
-            .setAutoSelectEnabled(false)
+            .setAutoSelectEnabled(true)
             .setServerClientId(serverClientId)
+            .setNonce(nonce)
             .build()
+    }
+
+    private fun generateNonce(): String {
+        return UUID.randomUUID().toString()
     }
 }
