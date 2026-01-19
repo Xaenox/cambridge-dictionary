@@ -72,6 +72,11 @@ actual class DeviceIdProvider(
                 } else {
                     null // User has opted out of ad tracking
                 }
+            } catch (e: NoClassDefFoundError) {
+                // java.time.Duration not available on Android API < 26 without core library desugaring
+                // This happens with play-services-ads-identifier:18.2.0 on older devices
+                Logger.e(throwable = e, message = "Advertising ID not available (missing java.time classes)", tag = TAG)
+                null
             } catch (e: Exception) {
                 Logger.e(throwable = e, message = "Advertising ID not found", tag = TAG)
                 null // Service unavailable or other error

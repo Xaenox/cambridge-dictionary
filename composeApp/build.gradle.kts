@@ -122,6 +122,15 @@ kotlin {
     }
 }
 
+// Force billing-client version to fix NPE crash in ProxyBillingActivity.onCreate
+// See: https://issuetracker.google.com/issues/... (billing-client:7.0.0 bug)
+configurations.all {
+    resolutionStrategy {
+        force("com.android.billingclient:billing:7.1.1")
+        force("com.android.billingclient:billing-ktx:7.1.1")
+    }
+}
+
 android {
     namespace = "dev.xaenox.dictionary"
     compileSdk = libs.versions.android.compileSdk.get().toInt()

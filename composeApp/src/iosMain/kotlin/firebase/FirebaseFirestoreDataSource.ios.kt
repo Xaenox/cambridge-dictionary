@@ -22,4 +22,11 @@ actual class FirebaseFirestoreDataSource {
         TODO("Not yet implemented")
     }
 
+    actual suspend fun setWithMerge(collection: String, document: String, data: Map<String, Any>) {
+        // TODO: Implement with Firebase iOS SDK
+    }
+
+    actual suspend fun removeFields(collection: String, document: String, fields: List<String>) {
+        // TODO: Implement with Firebase iOS SDK
+    }
 }
