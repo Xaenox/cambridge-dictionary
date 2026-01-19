@@ -452,23 +452,6 @@ object AnalyticsEvents {
     }
 
     /**
-     * Track when user changes language in settings.
-     * @param analytics The analytics tracker
-     * @param languageFrom The previous language
-     * @param languageTo The new language selected
-     */
-    fun trackSettingsLanguageClicked(analytics: AnalyticsTracker, currentLanguage: String) {
-        try {
-            analytics.logEvent(EVENT_SETTINGS_LANGUAGE_CHANGED, mapOf(
-                PARAM_LANGUAGE_FROM to currentLanguage,
-            ))
-            Napier.d("Tracked settings_language_changed event: from=$currentLanguage")
-        } catch (e: Exception) {
-            Napier.e("Failed to track settings_language_changed event: ${e.message}", e)
-        }
-    }
-
-    /**
      * Track when user clicks notifications settings.
      * @param analytics The analytics tracker
      * @param userAuthenticated Whether user is logged in

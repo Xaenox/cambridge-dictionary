@@ -32,12 +32,13 @@ import error.domain.ErrorHandler
 import notifications.NotificationPermissionHandler
 import notifications.NotificationTopicManager
 import notifications.NotificationTopicProvider
+import utils.AnalyticsScreenProvider
 import utils.componentScope
 import utils.safeLaunch
 import localization.AppStrings
 import localization.String
 
-interface NotificationsComponent {
+interface NotificationsComponent : AnalyticsScreenProvider {
     val settings: Value<NotificationsSettings>
     fun onBackClicked()
     fun onSettingChanged(settings: NotificationsSettings)
@@ -81,6 +82,8 @@ class DefaultNotificationsComponent(
             notificationTopicManager.updateTopicsState()
         }
     }
+
+    override fun getScreenName(): String = "notifications"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

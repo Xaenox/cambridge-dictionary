@@ -13,7 +13,7 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | Event Name              | Parameters                                                  | When to Trigger                             |
 |-------------------------|-------------------------------------------------------------|---------------------------------------------|
 | `word_searched`         | `word: String`, `result_found: Boolean`, `search_source: String`, `is_first_search: Boolean` | When a user performs a word search |
-| `word_opened_from_list` | `word: String`, `source: String` (`favorites` or `history`) | When a user opens a word from a saved list  |
+| `word_opened_from_list` | `word: String`, `source: String` | When a user opens a word from a saved list  |
 | `favorite_added`        | `word: String`                                              | When a user adds a word to favorites        |
 | `favorite_removed`      | `word: String`                                              | When a user removes a word from favorites   |
 | `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button   |
@@ -31,6 +31,16 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
   - `"auth"` - Authentication screen
   - `"onboarding"` - Onboarding flow
   - `"splash_screen"` - Initial splash screen
+  - `"paywall"` - Paywall/subscription screen
+  - `"manage_account"` - Manage account screen
+  - `"notifications"` - Notifications settings screen
+
+**Word Opened From List `source` Values:**
+- `"favorites"` - Opened from favorites list
+- `"history"` - Opened from recent searches on home screen
+- `"search_results"` - Opened from search results
+- `"related_word"` - Opened from related words in word details
+- `"word_of_day"` - Opened from word of the day on home screen
 
 #### Review Banner Events
 
@@ -88,6 +98,14 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `auth_google_login_failed`     | `auth_method: String`, `error_type: String`, `error_cause: String` | When Google login fails                           |
 | `auth_form_validation_error`   | `error_type: String`, `error_field_value: String`       | When form validation errors occur                 |
 | `auth_screen_closed`           | `auth_mode: String`                                     | When user closes authentication screen            |
+
+#### Google Auth Fallback Events
+
+| Event Name                      | Parameters        | When to Trigger                              |
+|---------------------------------|-------------------|----------------------------------------------|
+| `google_auth_fallback_shown`    | `error_type: String` | When Google auth fallback sheet is displayed |
+| `google_auth_settings_opened`   | —                 | When user opens device settings from fallback|
+| `google_auth_switched_to_email` | —                 | When user switches to email auth from fallback|
 
 **Authentication Parameters:**
 - `auth_mode`: Either `"sign_in"` or `"sign_up"`

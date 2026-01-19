@@ -146,7 +146,6 @@ class DefaultSettingsComponent(
     }
 
     override fun onLanguageSelectorClicked() {
-        AnalyticsEvents.trackSettingsLanguageClicked(analytics, settings.value.language.name)
         _isLanguageBottomSheetVisible.value = true
     }
 

@@ -5,10 +5,11 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.revenuecat.purchases.kmp.models.Package
 import error.domain.ErrorHandler
+import utils.AnalyticsScreenProvider
 import utils.componentScope
 import utils.safeLaunch
 
-interface PaywallComponent {
+interface PaywallComponent : AnalyticsScreenProvider {
     val state: Value<State>
 
     fun onPackageSelected(pck: Package)
@@ -76,4 +77,6 @@ class DefaultPaywallComponent(
     override fun onDismiss() {
         onOutput(PaywallComponent.Output.Dismissed)
     }
+
+    override fun getScreenName(): String = "paywall"
 }

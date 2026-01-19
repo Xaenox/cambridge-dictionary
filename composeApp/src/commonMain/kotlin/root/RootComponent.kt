@@ -1,5 +1,6 @@
 package root
 
+import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import auth.AuthComponent
 import auth.AuthRepository
@@ -110,6 +111,9 @@ class DefaultRootComponent(
     private val authRepository: AuthRepository by lazy { get() }
 
     init {
+        // Track app open event
+        AnalyticsEvents.trackAppOpen(analytics)
+
         reviewComponent.onAppLaunched()
 
         componentScope.safeLaunch {
