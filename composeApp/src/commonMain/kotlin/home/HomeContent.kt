@@ -197,6 +197,7 @@ private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
     QuizOptions(options = dailyQuiz.value.answers)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuggestedWords(
     words: List<String>,
@@ -211,11 +212,11 @@ private fun SuggestedWords(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        items(words.size) { index ->
-            val word = words[index]
+        words.forEachIndexed { index, word ->
             SuggestionChip(
                 onClick = { onWordClicked(word, index) },
                 label = { Text(word) }
