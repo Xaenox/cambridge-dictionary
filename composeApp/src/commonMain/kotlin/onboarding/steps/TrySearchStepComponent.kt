@@ -96,9 +96,18 @@ class DefaultTrySearchStepComponent(
 
     override fun onContinueClicked() {
         if (hasCompletedSearch) {
-            onOutput(TrySearchStepComponent.Output.ContinueClicked)
+            // Report search completed when user clicks Continue (after seeing the result)
+            val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
+            onOutput(TrySearchStepComponent.Output.SearchCompleted(
+                word = lastSearchedWord,
+                method = searchMethod,
+                suggestionPosition = suggestionPosition,
+                timeOnStepMs = timeOnStep
+            ))
         }
     }
+
+    private var lastSearchedWord: String = ""
 
     private fun performSearch(query: String) {
         _searchState.update { TrySearchStepComponent.SearchState.Loading }
@@ -108,15 +117,8 @@ class DefaultTrySearchStepComponent(
                 val wordDetails = dictionaryRepository.getWordDetails(query)
                 _searchState.update { TrySearchStepComponent.SearchState.Success(wordDetails) }
                 hasCompletedSearch = true
-
-                // Report search completed with time and position
-                val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
-                onOutput(TrySearchStepComponent.Output.SearchCompleted(
-                    word = query,
-                    method = searchMethod,
-                    suggestionPosition = suggestionPosition,
-                    timeOnStepMs = timeOnStep
-                ))
+                lastSearchedWord = query
+                // Don't auto-advance - wait for user to click Continue after seeing the result
             } catch (e: Exception) {
                 _searchState.update {
                     TrySearchStepComponent.SearchState.Error("Word not found. Try another one!")

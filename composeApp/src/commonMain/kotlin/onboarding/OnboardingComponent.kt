@@ -348,9 +348,15 @@ class DefaultOnboardingComponent(
             )
 
             Config.TrySearch -> OnboardingNavigation(
-                leftButton = null,
-                centerButton = null,
-                rightButton = null // Navigation is handled within the step itself
+                leftButton = NavigationButton(
+                    text = AppStrings.common.back,
+                    action = ::previousStep
+                ),
+                centerButton = NavigationButton(
+                    text = AppStrings.common.skip,
+                    action = ::skipOnboarding
+                ),
+                rightButton = null // Continue button is shown inside content after successful search
             )
 
             Config.Final -> OnboardingNavigation(

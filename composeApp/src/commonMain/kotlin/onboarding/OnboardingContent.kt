@@ -166,39 +166,41 @@ private fun OnboardingNavigationButtons(
 
         Row(
             modifier = Modifier
-                .padding(8.dp),
-            horizontalArrangement = Arrangement
-                .spacedBy(16.dp, Alignment.CenterHorizontally),
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            navigation.value.leftButton?.let { button ->
+            // Left button (Back) - or empty spacer to maintain layout
+            if (navigation.value.leftButton != null) {
                 TextButton(
-                    onClick = button.action,
-                    enabled = button.isEnabled,
+                    onClick = navigation.value.leftButton!!.action,
+                    enabled = navigation.value.leftButton!!.isEnabled,
                     modifier = Modifier.height(40.dp)
                 ) {
                     Text(
-                        text = String(button.text),
+                        text = String(navigation.value.leftButton!!.text),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+            } else {
+                Spacer(modifier = Modifier.width(1.dp))
             }
 
-            if (navigation.value.leftButton != null && navigation.value.rightButton != null) {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            navigation.value.centerButton?.let { button ->
+            // Center/Right button (Skip) - or empty spacer
+            if (navigation.value.centerButton != null) {
                 TextButton(
-                    onClick = button.action,
-                    enabled = button.isEnabled,
+                    onClick = navigation.value.centerButton!!.action,
+                    enabled = navigation.value.centerButton!!.isEnabled,
                     modifier = Modifier.height(40.dp)
                 ) {
                     Text(
-                        text = String(button.text),
+                        text = String(navigation.value.centerButton!!.text),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+            } else {
+                Spacer(modifier = Modifier.width(1.dp))
             }
         }
     }

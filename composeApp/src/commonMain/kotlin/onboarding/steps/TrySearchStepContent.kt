@@ -1,11 +1,13 @@
 package onboarding.steps
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -88,97 +90,142 @@ fun TrySearchStepContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Suggested words section
-        AnimatedVisibility(
-            visible = searchState is TrySearchStepComponent.SearchState.Idle ||
-                    searchState is TrySearchStepComponent.SearchState.Error,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = String(AppStrings.onboarding.trySearchSuggestionHint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // State-based content with smooth transitions
+        AnimatedContent(
+            targetState = searchState,
+            transitionSpec = {
+                fadeIn() togetherWith fadeOut()
+            },
+            label = "search_state_content"
+        ) { state ->
+            when (state) {
+                is TrySearchStepComponent.SearchState.Idle -> {
+                    // Suggested words section
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = String(AppStrings.onboarding.trySearchSuggestionHint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    suggestedWords.forEach { word ->
-                        SuggestionChip(
-                            onClick = { component.onSuggestionClicked(word) },
-                            label = { Text(word) },
-                            modifier = Modifier.weight(1f)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            suggestedWords.forEach { word ->
+                                SuggestionChip(
+                                    onClick = { component.onSuggestionClicked(word) },
+                                    label = {
+                                        Text(
+                                            text = word,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is TrySearchStepComponent.SearchState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(48.dp)
                         )
                     }
                 }
-            }
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
+                is TrySearchStepComponent.SearchState.Error -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center
+                        )
 
-        // Loading state
-        AnimatedVisibility(
-            visible = searchState is TrySearchStepComponent.SearchState.Loading,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(48.dp)
-            )
-        }
+                        Spacer(modifier = Modifier.height(16.dp))
 
-        // Error state
-        AnimatedVisibility(
-            visible = searchState is TrySearchStepComponent.SearchState.Error,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            val error = (searchState as? TrySearchStepComponent.SearchState.Error)?.message ?: ""
-            Text(
-                text = error,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center
-            )
-        }
+                        // Show suggestions again on error
+                        Text(
+                            text = String(AppStrings.onboarding.trySearchSuggestionHint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
 
-        // Success state - word preview
-        AnimatedVisibility(
-            visible = searchState is TrySearchStepComponent.SearchState.Success,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            val success = searchState as? TrySearchStepComponent.SearchState.Success
-            success?.let { state ->
-                WordPreviewCard(
-                    word = state.wordDetails.word,
-                    definition = state.wordDetails.explanation.firstOrNull()?.explanation ?: "",
-                    partOfSpeech = state.wordDetails.type
-                )
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            suggestedWords.forEach { word ->
+                                SuggestionChip(
+                                    onClick = { component.onSuggestionClicked(word) },
+                                    label = {
+                                        Text(
+                                            text = word,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is TrySearchStepComponent.SearchState.Success -> {
+                    WordPreviewCard(
+                        word = state.wordDetails.word,
+                        definition = state.wordDetails.explanation.firstOrNull()?.explanation ?: "",
+                        partOfSpeech = state.wordDetails.type,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Skip link
-        TextButton(
-            onClick = { component.onSkipClicked() }
+        // Continue button - appears after successful search
+        AnimatedVisibility(
+            visible = searchState is TrySearchStepComponent.SearchState.Success,
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
-            Text(
-                text = String(AppStrings.onboarding.trySearchSkip),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Button(
+                onClick = { component.onContinueClicked() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+            ) {
+                Text(text = String(AppStrings.common.next))
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // Reserve space for navigation buttons at bottom
+        Spacer(modifier = Modifier.height(56.dp))
     }
 }
 

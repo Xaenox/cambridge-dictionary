@@ -119,7 +119,7 @@
     <string name="onboarding_permission_internet_desc">Access to the full Cambridge database</string>
 
     <!-- Onboarding Try Search -->
-    <string name="onboarding_try_search_title">Let\'s find your first word</string>
+    <string name="onboarding_try_search_title">Let's find your first word</string>
     <string name="onboarding_try_search_subtitle">Try searching for something — it only takes a second</string>
     <string name="onboarding_try_search_placeholder">Look up a word...</string>
     <string name="onboarding_try_search_suggestion_hint">or tap a suggestion:</string>
