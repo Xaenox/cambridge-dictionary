@@ -5,8 +5,10 @@ import analytics.AnalyticsTracker
 import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.*
+import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
+import com.arkivanov.decompose.value.update
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
@@ -68,6 +70,7 @@ class DefaultOnboardingComponent(
     private var lastTrackedStepIndex = -1
 
     private var cancellation: Cancellation? = null
+    private var trySearchCanContinueCancellation: Cancellation? = null
 
     init {
         // Track onboarding start
@@ -86,11 +89,15 @@ class DefaultOnboardingComponent(
                 }
 
                 currentStepStartTime = Clock.System.now().toEpochMilliseconds()
+
+                // Update navigation for the current step
+                updateNavigationForCurrentStep()
             }
         }
 
         lifecycle.doOnStop {
             cancellation?.cancel()
+            trySearchCanContinueCancellation?.cancel()
         }
 
         // Track abandoned when component is destroyed without completing
@@ -125,9 +132,8 @@ class DefaultOnboardingComponent(
         OnboardingProgress(currentStepIndex + 1, 4)
     }
 
-    override val navigation: Value<OnboardingNavigation> = childStack.map { stack ->
-        createNavigationForConfig(stack.active.configuration as Config)
-    }
+    private val _navigation = MutableValue(createNavigationForConfig(Config.Welcome))
+    override val navigation: Value<OnboardingNavigation> = _navigation
 
     override fun nextStep() {
         val currentConfig = childStack.value.active.configuration
@@ -318,7 +324,32 @@ class DefaultOnboardingComponent(
         return true
     }
 
-    private fun createNavigationForConfig(config: Config): OnboardingNavigation {
+    private fun updateNavigationForCurrentStep() {
+        // Cancel previous TrySearch subscription
+        trySearchCanContinueCancellation?.cancel()
+        trySearchCanContinueCancellation = null
+
+        val currentChild = childStack.value.active.instance
+        val config = childStack.value.active.configuration as Config
+
+        if (currentChild is OnboardingComponent.Child.TrySearch) {
+            // Subscribe to canContinue changes for TrySearch step
+            trySearchCanContinueCancellation = currentChild.component.canContinue.subscribe { canContinue ->
+                _navigation.update { createNavigationForConfig(config, trySearchCanContinue = canContinue) }
+            }
+        } else {
+            _navigation.update { createNavigationForConfig(config) }
+        }
+    }
+
+    private fun onTrySearchContinueClicked() {
+        val currentChild = childStack.value.active.instance
+        if (currentChild is OnboardingComponent.Child.TrySearch) {
+            currentChild.component.onContinueClicked()
+        }
+    }
+
+    private fun createNavigationForConfig(config: Config, trySearchCanContinue: Boolean = false): OnboardingNavigation {
         return when (config) {
             Config.Welcome -> OnboardingNavigation(
                 leftButton = null,
@@ -356,15 +387,18 @@ class DefaultOnboardingComponent(
                     text = AppStrings.common.skip,
                     action = ::skipOnboarding
                 ),
-                rightButton = null // Continue button is shown inside content after successful search
+                rightButton = if (trySearchCanContinue) NavigationButton(
+                    text = AppStrings.common.next,
+                    action = ::onTrySearchContinueClicked
+                ) else null
             )
 
             Config.Final -> OnboardingNavigation(
-                leftButton = null,
-                centerButton = NavigationButton(
+                leftButton = NavigationButton(
                     text = AppStrings.common.back,
                     action = ::previousStep
                 ),
+                centerButton = null, // No Skip on final step
                 rightButton = NavigationButton(
                     text = AppStrings.onboarding.findWordButton,
                     action = ::completeOnboarding

@@ -5,6 +5,7 @@ import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.decompose.value.operator.map
 import com.arkivanov.decompose.value.update
 import error.domain.ErrorHandler
 import kotlinx.datetime.Clock
@@ -17,6 +18,7 @@ interface TrySearchStepComponent {
     val searchQuery: Value<String>
     val searchState: Value<SearchState>
     val suggestedWords: Value<List<String>>
+    val canContinue: Value<Boolean>
 
     fun onSearchQueryChanged(query: String)
     fun onSearchSubmit()
@@ -58,6 +60,8 @@ class DefaultTrySearchStepComponent(
         TrySearchStepComponent.SearchState.Idle
     )
     override val searchState: Value<TrySearchStepComponent.SearchState> = _searchState
+
+    override val canContinue: Value<Boolean> = _searchState.map { it is TrySearchStepComponent.SearchState.Success }
 
     private val _suggestedWords = MutableValue(
         listOf("hello", "serendipity", "ubiquitous")

@@ -1,7 +1,6 @@
 package onboarding.steps
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -208,24 +207,8 @@ fun TrySearchStepContent(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Continue button - appears after successful search
-        AnimatedVisibility(
-            visible = searchState is TrySearchStepComponent.SearchState.Success,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Button(
-                onClick = { component.onContinueClicked() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
-            ) {
-                Text(text = String(AppStrings.common.next))
-            }
-        }
-
         // Reserve space for navigation buttons at bottom
-        Spacer(modifier = Modifier.height(56.dp))
+        Spacer(modifier = Modifier.height(80.dp))
     }
 }
 

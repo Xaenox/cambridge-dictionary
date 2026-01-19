@@ -142,9 +142,10 @@ private fun OnboardingNavigationButtons(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Box(
-            modifier = Modifier,
-            contentAlignment = Alignment.CenterEnd
+        AnimatedVisibility(
+            visible = navigation.value.rightButton != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
             navigation.value.rightButton?.let { button ->
                 Button(
