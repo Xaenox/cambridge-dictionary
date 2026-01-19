@@ -117,8 +117,8 @@ class DefaultOnboardingComponent(
     override val progress: Value<OnboardingProgress> = childStack.map { stack ->
         val currentStepIndex = when (stack.active.configuration) {
             Config.Welcome -> 0
-            Config.Permissions -> 1
-            Config.TrySearch -> 2
+            Config.TrySearch -> 1
+            Config.Permissions -> 2
             Config.Final -> 3
             else -> 0
         }
@@ -143,9 +143,9 @@ class DefaultOnboardingComponent(
         completedStepsCount++
 
         val nextConfig = when (currentConfig) {
-            Config.Welcome -> Config.Permissions
-            Config.Permissions -> Config.TrySearch
-            Config.TrySearch -> Config.Final
+            Config.Welcome -> Config.TrySearch
+            Config.TrySearch -> Config.Permissions
+            Config.Permissions -> Config.Final
             Config.Final -> {
                 completeOnboarding()
                 return
@@ -305,8 +305,8 @@ class DefaultOnboardingComponent(
 
     private fun getStepIndex(config: Config): Int = when (config) {
         Config.Welcome -> 0
-        Config.Permissions -> 1
-        Config.TrySearch -> 2
+        Config.TrySearch -> 1
+        Config.Permissions -> 2
         Config.Final -> 3
     }
 
