@@ -95,6 +95,15 @@ object OnboardingStrings {
     val permissionNotificationsDesc = StringDesc.resource(Res.string.onboarding_permission_notifications_desc)
     val permissionInternetTitle = StringDesc.resource(Res.string.onboarding_permission_internet_title)
     val permissionInternetDesc = StringDesc.resource(Res.string.onboarding_permission_internet_desc)
+
+    // Try Search step
+    val trySearchTitle = StringDesc.resource(Res.string.onboarding_try_search_title)
+    val trySearchSubtitle = StringDesc.resource(Res.string.onboarding_try_search_subtitle)
+    val trySearchPlaceholder = StringDesc.resource(Res.string.onboarding_try_search_placeholder)
+    val trySearchSuggestionHint = StringDesc.resource(Res.string.onboarding_try_search_suggestion_hint)
+    val trySearchSkip = StringDesc.resource(Res.string.onboarding_try_search_skip)
+    val trySearchSuccess = StringDesc.resource(Res.string.onboarding_try_search_success)
+    val trySearchError = StringDesc.resource(Res.string.onboarding_try_search_error)
 }
 
 /**
@@ -144,6 +153,7 @@ object HomeStrings {
     val dailyQuiz = StringDesc.resource(Res.string.home_daily_quiz)
     val recentSearches = StringDesc.resource(Res.string.home_recent_searches)
     val recentSearchesEmpty = StringDesc.resource(Res.string.home_recent_searches_empty)
+    val tryTheseWords = StringDesc.resource(Res.string.home_try_these_words)
 }
 
 /**
@@ -166,6 +176,7 @@ object WordStrings {
     val noExamples = StringDesc.resource(Res.string.word_no_examples)
     val addToFavorites = StringDesc.resource(Res.string.word_add_to_favorites)
     val removeFromFavorites = StringDesc.resource(Res.string.word_remove_from_favorites)
+    val firstSearchCelebration = StringDesc.resource(Res.string.word_first_search_celebration)
 }
 
 /**

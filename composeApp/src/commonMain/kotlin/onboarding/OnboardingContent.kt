@@ -71,6 +71,13 @@ fun OnboardingContent(
                         animatedVisibilityScope = animatedVisibilityScope
                     )
 
+                    is OnboardingComponent.Child.TrySearch -> TrySearchStepContent(
+                        component = instance.component,
+                        modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = animatedVisibilityScope
+                    )
+
                     is OnboardingComponent.Child.Final -> FinalStepContent(
                         component = instance.component,
                         modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),

@@ -112,10 +112,25 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `onboarding_completed`               | `total_time: Long`, `steps_completed: Int`, `permissions_granted: List<String>` | When user completes entire onboarding flow            |
 | `onboarding_skipped`                 | `current_step: String`, `step_index: Int`, `total_time: Long` | When user skips onboarding at any step                |
 | `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |
+| `onboarding_try_search_completed`    | `word: String`, `method: String`                              | When user completes the Try Search step               |
+| `onboarding_try_search_skipped`      | —                                                             | When user skips the Try Search step                   |
+
+#### Home Suggestions Events
+
+| Event Name                           | Parameters                                                    | When to Trigger                                        |
+|--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
+| `home_suggestion_tapped`             | `word: String`, `position: Int`                               | When user taps a suggested word on home screen         |
+
+#### First Search Celebration Events
+
+| Event Name                           | Parameters                                                    | When to Trigger                                        |
+|--------------------------------------|---------------------------------------------------------------|---------------------------------------------------------|
+| `first_search_celebration_shown`     | —                                                             | When the first search celebration toast is displayed   |
 
 **Onboarding Parameters:**
-- `step_name`: Step identifier (`"welcome"`, `"permissions"`, `"final"`)
-- `step_index`: Zero-based step position (0, 1, 2)
+- `step_name`: Step identifier (`"welcome"`, `"permissions"`, `"try_search"`, `"final"`)
+- `step_index`: Zero-based step position (0, 1, 2, 3)
+- `method`: How search was performed in Try Search step (`"typed"` or `"suggestion_tap"`)
 - `button_type`: Navigation button type (`"back"`, `"next"`, `"skip"`, `"complete"`)
 - `action`: Specific action taken (`"previous_step"`, `"next_step"`, `"skip_onboarding"`, `"complete_onboarding"`)
 - `permission_type`: Permission identifier (`"notifications"`, `"internet"`)

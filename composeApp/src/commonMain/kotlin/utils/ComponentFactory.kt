@@ -105,6 +105,7 @@ class ComponentFactory : KoinComponent {
         analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         reviewManager = get(),
         reviewComponent = reviewComponent,
+        settingsRepository = get(),
         onOutput = onOutput
     )
 
@@ -231,6 +232,17 @@ class ComponentFactory : KoinComponent {
         onOutput: OnOutput<FinalStepComponent.Output>
     ): FinalStepComponent = DefaultFinalStepComponent(
         componentContext = componentContext,
+        onOutput = onOutput
+    )
+
+    fun createTrySearchStepComponent(
+        componentContext: ComponentContext,
+        onOutput: OnOutput<TrySearchStepComponent.Output>
+    ): TrySearchStepComponent = DefaultTrySearchStepComponent(
+        componentContext = componentContext,
+        dictionaryRepository = get(),
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
+        errorHandler = get(),
         onOutput = onOutput
     )
 }

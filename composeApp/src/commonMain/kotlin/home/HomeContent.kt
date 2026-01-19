@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -88,8 +89,19 @@ fun HomeContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        RecentSearches(recentSearches.value) {
-            component.openRecentSearchWord(it)
+        val suggestedWords = component.suggestedWords.subscribeAsState()
+
+        if (recentSearches.value.isEmpty()) {
+            SuggestedWords(
+                words = suggestedWords.value,
+                onWordClicked = { word, position ->
+                    component.onSuggestionClicked(word, position)
+                }
+            )
+        } else {
+            RecentSearches(recentSearches.value) {
+                component.openRecentSearchWord(it)
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -181,6 +193,33 @@ private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
 }
 
 @Composable
+private fun SuggestedWords(
+    words: List<String>,
+    onWordClicked: (word: String, position: Int) -> Unit
+) {
+    Text(
+        text = String(AppStrings.home.tryTheseWords),
+        style = MaterialTheme.typography.headlineMedium,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(words.size) { index ->
+            val word = words[index]
+            SuggestionChip(
+                onClick = { onWordClicked(word, index) },
+                label = { Text(word) }
+            )
+        }
+    }
+}
+
+@Composable
 private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Unit) {
     Text(
         text = String(AppStrings.home.recentSearches),
@@ -191,29 +230,19 @@ private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Un
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    if (recentSearches.isEmpty()) {
-        Text(
-            text = String(AppStrings.home.recentSearchesEmpty),
-            fontSize = 14.sp,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray,
-            modifier = Modifier.padding(vertical = 12.dp)
-        )
-    } else {
-        LazyColumn {
-            items(recentSearches) { searchQuery ->
-                Text(
-                    text = searchQuery,
-                    fontSize = 16.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .listItemClickable {
-                            onClick(searchQuery)
-                        }
-                        .padding(vertical = 12.dp)
-                )
-            }
+    LazyColumn {
+        items(recentSearches) { searchQuery ->
+            Text(
+                text = searchQuery,
+                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .listItemClickable {
+                        onClick(searchQuery)
+                    }
+                    .padding(vertical = 12.dp)
+            )
         }
     }
 }

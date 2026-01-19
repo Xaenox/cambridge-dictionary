@@ -37,10 +37,15 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -72,6 +77,15 @@ fun WordDetailsContent(
     val isLoading = component.isLoading.subscribeAsState()
     val isPronunciationLoading = component.isPronunciationLoading.subscribeAsState()
     val isFavoriteLoading = component.isFavoriteLoading.subscribeAsState()
+    val showFirstSearchCelebration = component.showFirstSearchCelebration.subscribeAsState()
+
+    // Auto-dismiss celebration after 3 seconds
+    LaunchedEffect(showFirstSearchCelebration.value) {
+        if (showFirstSearchCelebration.value) {
+            delay(3000)
+            component.dismissFirstSearchCelebration()
+        }
+    }
 
     Box {
 
@@ -178,6 +192,36 @@ fun WordDetailsContent(
             ) {
                 component.onAddToFavoriteClicked()
             }
+        }
+
+        // First search celebration snackbar
+        if (showFirstSearchCelebration.value) {
+            FirstSearchCelebrationBanner(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 80.dp, start = 16.dp, end = 16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FirstSearchCelebrationBanner(modifier: Modifier = Modifier) {
+    Snackbar(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = String(AppStrings.word.firstSearchCelebration),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }

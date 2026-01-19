@@ -65,6 +65,14 @@ object AnalyticsEvents {
     private const val EVENT_ONBOARDING_COMPLETED = "onboarding_completed"
     private const val EVENT_ONBOARDING_SKIPPED = "onboarding_skipped"
     private const val EVENT_ONBOARDING_ABANDONED = "onboarding_abandoned"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_COMPLETED = "onboarding_try_search_completed"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_SKIPPED = "onboarding_try_search_skipped"
+
+    // Home Suggestions Events
+    private const val EVENT_HOME_SUGGESTION_TAPPED = "home_suggestion_tapped"
+
+    // First Search Celebration Events
+    private const val EVENT_FIRST_SEARCH_CELEBRATION_SHOWN = "first_search_celebration_shown"
 
     // Parameter Names
     private const val PARAM_WORD = "word"
@@ -99,6 +107,8 @@ object AnalyticsEvents {
     private const val PARAM_IS_REQUIRED = "is_required"
     private const val PARAM_STEPS_COMPLETED = "steps_completed"
     private const val PARAM_PERMISSIONS_GRANTED = "permissions_granted"
+    private const val PARAM_METHOD = "method"
+    private const val PARAM_POSITION = "position"
 
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
@@ -921,6 +931,72 @@ object AnalyticsEvents {
             Napier.d("Tracked onboarding_abandoned event: step=$currentStep, index=$stepIndex, time=$totalTime")
         } catch (e: Exception) {
             Napier.e("Failed to track onboarding_abandoned event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user completes the Try Search step in onboarding.
+     * @param analytics The analytics tracker
+     * @param word The word that was searched
+     * @param method How the search was performed ("typed" or "suggestion_tap")
+     */
+    fun trackOnboardingTrySearchCompleted(analytics: AnalyticsTracker, word: String, method: String) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_COMPLETED, mapOf(
+                PARAM_WORD to word,
+                PARAM_METHOD to method
+            ))
+            Napier.d("Tracked onboarding_try_search_completed event: word=$word, method=$method")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_completed event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when user skips the Try Search step in onboarding.
+     * @param analytics The analytics tracker
+     */
+    fun trackOnboardingTrySearchSkipped(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_SKIPPED)
+            Napier.d("Tracked onboarding_try_search_skipped event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_skipped event: ${e.message}", e)
+        }
+    }
+
+    // ========== Home Suggestions Analytics ==========
+
+    /**
+     * Track when user taps a suggested word on the home screen.
+     * @param analytics The analytics tracker
+     * @param word The word that was tapped
+     * @param position The 0-indexed position of the suggestion in the list
+     */
+    fun trackHomeSuggestionTapped(analytics: AnalyticsTracker, word: String, position: Int) {
+        try {
+            analytics.logEvent(EVENT_HOME_SUGGESTION_TAPPED, mapOf(
+                PARAM_WORD to word,
+                PARAM_POSITION to position
+            ))
+            Napier.d("Tracked home_suggestion_tapped event: word=$word, position=$position")
+        } catch (e: Exception) {
+            Napier.e("Failed to track home_suggestion_tapped event: ${e.message}", e)
+        }
+    }
+
+    // ========== First Search Celebration Analytics ==========
+
+    /**
+     * Track when the first search celebration toast is shown.
+     * @param analytics The analytics tracker
+     */
+    fun trackFirstSearchCelebrationShown(analytics: AnalyticsTracker) {
+        try {
+            analytics.logEvent(EVENT_FIRST_SEARCH_CELEBRATION_SHOWN)
+            Napier.d("Tracked first_search_celebration_shown event")
+        } catch (e: Exception) {
+            Napier.e("Failed to track first_search_celebration_shown event: ${e.message}", e)
         }
     }
 }

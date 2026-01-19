@@ -19,6 +19,7 @@ import utils.componentScope
 import utils.safeLaunch
 import review.AppReviewManager
 import review.ReviewComponent
+import settings.SettingsRepository
 
 interface WordDetailsComponent : AnalyticsScreenProvider {
 
@@ -26,6 +27,7 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
     val isLoading: Value<Boolean>
     val isPronunciationLoading: Value<Boolean>
     val isFavoriteLoading: Value<Boolean>
+    val showFirstSearchCelebration: Value<Boolean>
 
     fun openSearch()
 
@@ -38,6 +40,8 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
     fun onAddToFavoriteClicked()
 
     fun onRemoveFromFavoriteClicked()
+
+    fun dismissFirstSearchCelebration()
 
     sealed interface Output {
         data class OnWordClicked(val word: String) : Output
@@ -62,6 +66,7 @@ class DefaultWordDetailsComponent(
     private val analytics: AnalyticsTracker,
     private val reviewManager: AppReviewManager,
     private val reviewComponent: ReviewComponent,
+    private val settingsRepository: SettingsRepository,
     private val onOutput: OnOutput<WordDetailsComponent.Output>
 ) : ComponentContext by componentContext, WordDetailsComponent {
 
@@ -75,6 +80,7 @@ class DefaultWordDetailsComponent(
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override val isPronunciationLoading: MutableValue<Boolean> = MutableValue(false)
     override val isFavoriteLoading: MutableValue<Boolean> = MutableValue(false)
+    override val showFirstSearchCelebration: MutableValue<Boolean> = MutableValue(false)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
     }
@@ -152,6 +158,10 @@ class DefaultWordDetailsComponent(
         }
     }
 
+    override fun dismissFirstSearchCelebration() {
+        showFirstSearchCelebration.value = false
+    }
+
     init {
         componentScope.safeLaunch(errorHandler = errorHandler, finally = { isLoading.value = false }) {
             updateWord()
@@ -167,12 +177,29 @@ class DefaultWordDetailsComponent(
     private suspend fun DefaultWordDetailsComponent.tryLoadWordDetails() {
         try {
             wordDetails.value = dictionaryRepository.getWordDetails(word)
+            // Check if this is the first successful search and show celebration
+            checkAndShowFirstSearchCelebration()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Napier.e { "Error getting word details: ${e.message}" }
             AnalyticsEvents.trackWordSearched(analytics, word, false)
 //            tryToLoadFromFavorites()
+        }
+    }
+
+    private suspend fun checkAndShowFirstSearchCelebration() {
+        try {
+            val hasCompletedFirstSearch = settingsRepository.hasCompletedFirstSearch()
+            if (!hasCompletedFirstSearch) {
+                // This is the user's first successful word lookup!
+                showFirstSearchCelebration.value = true
+                settingsRepository.setFirstSearchCompleted(true)
+                // Track the celebration shown event
+                AnalyticsEvents.trackFirstSearchCelebrationShown(analytics)
+            }
+        } catch (e: Exception) {
+            Napier.e { "Error checking first search celebration: ${e.message}" }
         }
     }
 

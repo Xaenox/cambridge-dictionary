@@ -74,6 +74,7 @@
     <string name="home_daily_quiz">Ежедневная викторина</string>
     <string name="home_recent_searches">Последние поиски</string>
     <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
+    <string name="home_try_these_words">Попробуйте эти слова</string>
 
     <!-- Search -->
     <string name="search_placeholder">Поиск</string>
@@ -86,6 +87,7 @@
     <string name="word_no_examples">Примеры для этого значения не найдены.</string>
     <string name="word_add_to_favorites">Добавить в избранное</string>
     <string name="word_remove_from_favorites">Удалить из избранного</string>
+    <string name="word_first_search_celebration">🎉 Первое слово найдено! Продолжайте исследовать.</string>
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
@@ -115,6 +117,15 @@
     <string name="onboarding_permission_notifications_desc">Мы будем напоминать вам повторять слова</string>
     <string name="onboarding_permission_internet_title">Интернет</string>
     <string name="onboarding_permission_internet_desc">Доступ к полной базе данных Cambridge</string>
+
+    <!-- Onboarding Try Search -->
+    <string name="onboarding_try_search_title">Найдём ваше первое слово</string>
+    <string name="onboarding_try_search_subtitle">Попробуйте найти слово — это займёт секунду</string>
+    <string name="onboarding_try_search_placeholder">Введите слово...</string>
+    <string name="onboarding_try_search_suggestion_hint">или выберите из предложенных:</string>
+    <string name="onboarding_try_search_skip">Пропустить</string>
+    <string name="onboarding_try_search_success">Отлично! Вы нашли:</string>
+    <string name="onboarding_try_search_error">Слово не найдено. Попробуйте другое!</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Восстановить покупки</string>

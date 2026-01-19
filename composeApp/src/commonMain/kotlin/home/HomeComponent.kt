@@ -22,12 +22,15 @@ interface HomeComponent : AnalyticsScreenProvider {
     val wordOfTheDay: Value<WordOfTheDay>
     val recentSearch: Value<List<String>>
     val dailyQuiz: Value<DailyQuiz>
+    val suggestedWords: Value<List<String>>
 
     fun openSearch()
 
     fun openRecentSearchWord(word: String)
 
     fun openWordOfTheDayDetails(word: String)
+
+    fun onSuggestionClicked(word: String, position: Int)
 
     sealed class Output {
         data object Search : Output()
@@ -55,6 +58,9 @@ class DefaultHomeComponent(
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
     override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
+    override val suggestedWords: Value<List<String>> = MutableValue(
+        listOf("hello", "beautiful", "serendipity", "wanderlust", "coffee", "music")
+    )
 
     private var recentSearchUpdateJob: Job? = null
 
@@ -71,6 +77,12 @@ class DefaultHomeComponent(
     override fun openWordOfTheDayDetails(word: String) {
         // Track word opened from word of the day
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "word_of_day")
+        onOutput(HomeComponent.Output.WordDetails(word))
+    }
+
+    override fun onSuggestionClicked(word: String, position: Int) {
+        // Track home suggestion tapped
+        AnalyticsEvents.trackHomeSuggestionTapped(analytics, word, position)
         onOutput(HomeComponent.Output.WordDetails(word))
     }
 

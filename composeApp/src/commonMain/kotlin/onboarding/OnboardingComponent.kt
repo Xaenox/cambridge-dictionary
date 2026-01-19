@@ -17,6 +17,7 @@ import kotlinx.serialization.Serializable
 import localization.AppStrings
 import onboarding.steps.FinalStepComponent
 import onboarding.steps.PermissionsStepComponent
+import onboarding.steps.TrySearchStepComponent
 import onboarding.steps.WelcomeStepComponent
 import settings.SettingsRepository
 import utils.*
@@ -34,6 +35,7 @@ interface OnboardingComponent : AnalyticsScreenProvider {
     sealed class Child {
         data class Welcome(val component: WelcomeStepComponent) : Child()
         data class Permissions(val component: PermissionsStepComponent) : Child()
+        data class TrySearch(val component: TrySearchStepComponent) : Child()
         data class Final(val component: FinalStepComponent) : Child()
     }
 
@@ -116,10 +118,11 @@ class DefaultOnboardingComponent(
         val currentStepIndex = when (stack.active.configuration) {
             Config.Welcome -> 0
             Config.Permissions -> 1
-            Config.Final -> 2
+            Config.TrySearch -> 2
+            Config.Final -> 3
             else -> 0
         }
-        OnboardingProgress(currentStepIndex + 1, 3)
+        OnboardingProgress(currentStepIndex + 1, 4)
     }
 
     override val navigation: Value<OnboardingNavigation> = childStack.map { stack ->
@@ -141,7 +144,8 @@ class DefaultOnboardingComponent(
 
         val nextConfig = when (currentConfig) {
             Config.Welcome -> Config.Permissions
-            Config.Permissions -> Config.Final
+            Config.Permissions -> Config.TrySearch
+            Config.TrySearch -> Config.Final
             Config.Final -> {
                 completeOnboarding()
                 return
@@ -226,6 +230,13 @@ class DefaultOnboardingComponent(
             )
         )
 
+        Config.TrySearch -> OnboardingComponent.Child.TrySearch(
+            componentFactory.createTrySearchStepComponent(
+                componentContext = componentContext,
+                onOutput = ::onTrySearchStepOutput
+            )
+        )
+
         Config.Final -> OnboardingComponent.Child.Final(
             componentFactory.createFinalStepComponent(
                 componentContext = componentContext,
@@ -253,6 +264,21 @@ class DefaultOnboardingComponent(
         }
     }
 
+    private fun onTrySearchStepOutput(output: TrySearchStepComponent.Output) {
+        when (output) {
+            is TrySearchStepComponent.Output.SearchCompleted -> {
+                // Track the try search completion
+                AnalyticsEvents.trackOnboardingTrySearchCompleted(analytics, output.word, output.method)
+                nextStep()
+            }
+            TrySearchStepComponent.Output.SkipClicked -> {
+                AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics)
+                nextStep()
+            }
+            TrySearchStepComponent.Output.ContinueClicked -> nextStep()
+        }
+    }
+
     private fun onFinalStepOutput(output: FinalStepComponent.Output) {
         when (output) {
             FinalStepComponent.Output.CompleteClicked -> completeOnboarding()
@@ -267,13 +293,15 @@ class DefaultOnboardingComponent(
     private fun getStepName(config: Config): String = when (config) {
         Config.Welcome -> "welcome"
         Config.Permissions -> "permissions"
+        Config.TrySearch -> "try_search"
         Config.Final -> "final"
     }
 
     private fun getStepIndex(config: Config): Int = when (config) {
         Config.Welcome -> 0
         Config.Permissions -> 1
-        Config.Final -> 2
+        Config.TrySearch -> 2
+        Config.Final -> 3
     }
 
     override fun getScreenName(): String = "onboarding"
@@ -313,6 +341,12 @@ class DefaultOnboardingComponent(
                 )
             )
 
+            Config.TrySearch -> OnboardingNavigation(
+                leftButton = null,
+                centerButton = null,
+                rightButton = null // Navigation is handled within the step itself
+            )
+
             Config.Final -> OnboardingNavigation(
                 leftButton = null,
                 centerButton = NavigationButton(
@@ -334,6 +368,9 @@ class DefaultOnboardingComponent(
 
         @Serializable
         data object Permissions : Config()
+
+        @Serializable
+        data object TrySearch : Config()
 
         @Serializable
         data object Final : Config()

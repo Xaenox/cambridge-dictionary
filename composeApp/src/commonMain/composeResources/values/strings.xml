@@ -74,6 +74,7 @@
     <string name="home_daily_quiz">Daily Quiz</string>
     <string name="home_recent_searches">Recent Searches</string>
     <string name="home_recent_searches_empty">Your recent searches will appear here</string>
+    <string name="home_try_these_words">Try these words</string>
 
     <!-- Search -->
     <string name="search_placeholder">Search</string>
@@ -86,6 +87,7 @@
     <string name="word_no_examples">No examples found for this meaning.</string>
     <string name="word_add_to_favorites">Add to favorites</string>
     <string name="word_remove_from_favorites">Remove from favorites</string>
+    <string name="word_first_search_celebration">🎉 First word found! Keep exploring.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -115,6 +117,15 @@
     <string name="onboarding_permission_notifications_desc">We'll remind you to review words</string>
     <string name="onboarding_permission_internet_title">Internet</string>
     <string name="onboarding_permission_internet_desc">Access to the full Cambridge database</string>
+
+    <!-- Onboarding Try Search -->
+    <string name="onboarding_try_search_title">Let\'s find your first word</string>
+    <string name="onboarding_try_search_subtitle">Try searching for something — it only takes a second</string>
+    <string name="onboarding_try_search_placeholder">Look up a word...</string>
+    <string name="onboarding_try_search_suggestion_hint">or tap a suggestion:</string>
+    <string name="onboarding_try_search_skip">Skip for now</string>
+    <string name="onboarding_try_search_success">Nice! You found:</string>
+    <string name="onboarding_try_search_error">Word not found. Try another one!</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Restore Purchases</string>

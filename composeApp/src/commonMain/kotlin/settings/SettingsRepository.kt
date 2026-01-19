@@ -26,6 +26,9 @@ interface SettingsRepository {
 
     suspend fun isOnboardingCompleted(): Boolean
     suspend fun setOnboardingCompleted(completed: Boolean)
+
+    suspend fun hasCompletedFirstSearch(): Boolean
+    suspend fun setFirstSearchCompleted(completed: Boolean)
 }
 
 class DefaultSettingsRepository(
@@ -44,6 +47,7 @@ class DefaultSettingsRepository(
         private const val LANGUAGE_KEY = "app_language"
         private const val NOTIFICATIONS_SETTINGS_KEY = "notifications_settings"
         private const val ONBOARDING_COMPLETED_KEY = "onboarding_completed"
+        private const val FIRST_SEARCH_COMPLETED_KEY = "first_search_completed"
     }
 
     override suspend fun setLanguage(language: Language) {
@@ -108,6 +112,18 @@ class DefaultSettingsRepository(
     override suspend fun setOnboardingCompleted(completed: Boolean) {
         withContext(Dispatchers.IO) {
             settings.putBoolean(ONBOARDING_COMPLETED_KEY, completed)
+        }
+    }
+
+    override suspend fun hasCompletedFirstSearch(): Boolean {
+        return withContext(Dispatchers.IO) {
+            settings.getBoolean(FIRST_SEARCH_COMPLETED_KEY, false)
+        }
+    }
+
+    override suspend fun setFirstSearchCompleted(completed: Boolean) {
+        withContext(Dispatchers.IO) {
+            settings.putBoolean(FIRST_SEARCH_COMPLETED_KEY, completed)
         }
     }
 }
