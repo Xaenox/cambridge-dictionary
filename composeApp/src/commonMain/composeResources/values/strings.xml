@@ -35,6 +35,12 @@
     <string name="auth_switch_email_desc">Use email and password instead of Google account</string>
     <string name="auth_continue_email">Continue with Email</string>
 
+    <!-- Google Auth Errors -->
+    <string name="error_google_configuration">Unable to sign in with Google. Please try again later.</string>
+    <string name="error_google_unsupported">Google Sign-In is not available on this device. Please use email.</string>
+    <string name="error_google_interrupted">Sign-in was interrupted. Please try again.</string>
+    <string name="error_google_unknown">Unable to sign in with Google. Please try email or try again later.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Forget English words the next day?</string>
     <string name="onboarding_welcome_subtitle">English Dictionary helps you remember forever</string>

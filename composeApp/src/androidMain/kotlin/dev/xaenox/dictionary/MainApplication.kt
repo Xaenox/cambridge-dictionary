@@ -11,7 +11,6 @@ import auth.GoogleAuthUiProvider
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import error.domain.ErrorHandler
-import firebase.FirebaseAuthDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +49,6 @@ class MainApplication : Application() {
             single { NotificationPreferences(get()) }
             single { SearchPreferences(get()) }
             single { ActivityProvider(applicationScope) }
-            factory { FirebaseAuthDataSource(get()) }
             factory { GoogleAuthUiProvider(get(), get(), get()) }
             factory { PlatformSettingsHandler(get()) }
         }

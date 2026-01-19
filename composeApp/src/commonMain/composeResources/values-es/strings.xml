@@ -35,6 +35,12 @@
     <string name="auth_switch_email_desc">Usar email y contraseña en lugar de cuenta de Google</string>
     <string name="auth_continue_email">Continuar con Email</string>
 
+    <!-- Google Auth Errors -->
+    <string name="error_google_configuration">No se pudo iniciar sesión con Google. Por favor, inténtalo más tarde.</string>
+    <string name="error_google_unsupported">Inicio de sesión con Google no disponible en este dispositivo. Por favor, usa email.</string>
+    <string name="error_google_interrupted">El inicio de sesión fue interrumpido. Por favor, inténtalo de nuevo.</string>
+    <string name="error_google_unknown">No se pudo iniciar sesión con Google. Prueba con email o inténtalo más tarde.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">¿Olvidas las palabras en inglés al día siguiente?</string>
     <string name="onboarding_welcome_subtitle">El Diccionario de Inglés te ayuda a recordar para siempre</string>

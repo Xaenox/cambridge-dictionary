@@ -13,4 +13,24 @@ class ThirdPartyError(message: String, cause: Throwable? = null) : ApplicationEr
 
 class GoogleCredentialsNotFoundError(message: String = "No Google account found on device", cause: Throwable? = null) : ApplicationError(message, cause)
 
+class GoogleConfigurationError(
+    message: String = "Google Sign-In configuration error",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
+class GoogleUnsupportedError(
+    message: String = "Google Sign-In not available on this device",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
+class GoogleRetryableError(
+    message: String = "Please try again",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
+class UserCancelledException(
+    message: String = "Cancelled by user",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
 fun Throwable.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"

@@ -55,6 +55,12 @@ object AuthStrings {
     val switchEmailTitle = StringDesc.resource(Res.string.auth_switch_email_title)
     val switchEmailDesc = StringDesc.resource(Res.string.auth_switch_email_desc)
     val continueEmail = StringDesc.resource(Res.string.auth_continue_email)
+
+    // Google Auth Errors
+    val errorGoogleConfiguration = StringDesc.resource(Res.string.error_google_configuration)
+    val errorGoogleUnsupported = StringDesc.resource(Res.string.error_google_unsupported)
+    val errorGoogleInterrupted = StringDesc.resource(Res.string.error_google_interrupted)
+    val errorGoogleUnknown = StringDesc.resource(Res.string.error_google_unknown)
 }
 
 /**

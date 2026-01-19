@@ -35,6 +35,12 @@
     <string name="auth_switch_email_desc">Использовать email и пароль вместо аккаунта Google</string>
     <string name="auth_continue_email">Продолжить с Email</string>
 
+    <!-- Google Auth Errors -->
+    <string name="error_google_configuration">Не удалось войти через Google. Попробуйте позже.</string>
+    <string name="error_google_unsupported">Вход через Google недоступен на этом устройстве. Используйте email.</string>
+    <string name="error_google_interrupted">Вход был прерван. Попробуйте ещё раз.</string>
+    <string name="error_google_unknown">Не удалось войти через Google. Попробуйте email или повторите позже.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Забываете английские слова на следующий день?</string>
     <string name="onboarding_welcome_subtitle">Английский словарь поможет вам запомнить навсегда</string>

@@ -30,5 +30,5 @@ val androidModule = module {
     single { NotificationManagerImpl(get(), get()) }
     single { NotificationPermissionHandlerImpl(get()) }
     single<FCMTokenManager> { FCMTokenManagerImpl() }
-    single { FirebaseAuthDataSource(get()) }
+    single { FirebaseAuthDataSource(get(), get()) }
 }
