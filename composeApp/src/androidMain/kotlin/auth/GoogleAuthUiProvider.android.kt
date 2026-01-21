@@ -30,9 +30,16 @@ actual class GoogleAuthUiProvider(
 ) {
 
     actual suspend fun signIn(): Result<GoogleSignInData> {
+        val activityResult = activityProvider.getMainActivity()
+        if (activityResult.isFailure) {
+            Logger.e("Activity not available for Google Sign-In", "GoogleAuthUiProvider")
+            return Result.failure(activityResult.exceptionOrNull()!!)
+        }
+        val activity = activityResult.getOrThrow()
+
         return try {
             val credential = credentialManager.getCredential(
-                context = activityProvider.getMainActivity(),
+                context = activity,
                 request = getCredentialRequest()
             ).credential
             Logger.d("Received credential: $credential", "GoogleAuthUiProvider")

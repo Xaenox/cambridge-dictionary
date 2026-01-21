@@ -13,6 +13,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.initialize
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import java.lang.ref.WeakReference
 import notifications.NotificationPermissionHandler
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -61,8 +62,12 @@ class MainActivity : ComponentActivity(), KoinComponent {
     }
 
     override fun onDestroy() {
+        try {
+            activityProvider.setMainActivity(null)
+        } catch (e: Exception) {
+            Logger.e("Failed to clear activity provider", "MainActivity", e)
+        }
         super.onDestroy()
-        activityProvider.setMainActivity(null)
     }
 
     private fun initFirebase() {
@@ -71,40 +76,49 @@ class MainActivity : ComponentActivity(), KoinComponent {
 }
 
 class ActivityProvider(private val scope: CoroutineScope) {
-    @Volatile
-    private var currentActivity: MainActivity? = null
-    private val activityAvailabilityFlow = MutableSharedFlow<MainActivity?>(replay = 1)
-    
+    // WeakReference prevents memory leaks if Activity is not properly cleared
+    private var currentActivityRef: WeakReference<MainActivity>? = null
+
+    // StateFlow is simpler than MutableSharedFlow for single-value state
+    private val _activityState = MutableStateFlow<MainActivity?>(null)
+
     companion object {
         private const val MAX_WAIT_TIME_MS = 10_000L // 10 seconds max wait
+        private const val TAG = "ActivityProvider"
     }
 
     fun setMainActivity(mainActivity: MainActivity?) {
-        Logger.d("Setting main activity to $mainActivity", "ActivityProvider")
+        Logger.d("Setting main activity to $mainActivity", TAG)
         synchronized(this) {
-            currentActivity = mainActivity
+            currentActivityRef = mainActivity?.let { WeakReference(it) }
         }
-        // Emit the new activity state
-        scope.launch {
-            activityAvailabilityFlow.emit(mainActivity)
-        }
+        _activityState.value = mainActivity
     }
 
-    suspend fun getMainActivity(): MainActivity {
+    /**
+     * Returns Result.success with MainActivity if available,
+     * or Result.failure with ActivityNotAvailableException if not available after timeout.
+     */
+    suspend fun getMainActivity(): Result<MainActivity> {
         // Fast path: if activity is available, return immediately
         synchronized(this) {
-            currentActivity?.let { return it }
+            currentActivityRef?.get()?.let {
+                return Result.success(it)
+            }
         }
-        
+
         // Wait for activity to become available
         return withTimeoutOrNull(MAX_WAIT_TIME_MS) {
-            activityAvailabilityFlow
+            _activityState
                 .filterNotNull()
                 .first()
-        } ?: error("MainActivity not available after ${MAX_WAIT_TIME_MS}ms")
+                .let { Result.success(it) }
+        } ?: Result.failure(ActivityNotAvailableException())
     }
-    
+
     fun getCurrentActivityOrNull(): MainActivity? {
-        return synchronized(this) { currentActivity }
+        return synchronized(this) { currentActivityRef?.get() }
     }
 }
+
+class ActivityNotAvailableException : Exception("MainActivity not available")

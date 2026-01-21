@@ -13,11 +13,16 @@ import dev.xaenox.dictionary.ActivityProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import utils.Logger
 import utils.safeLaunch
 
 class NotificationPermissionHandlerImpl(private val activityProvider: ActivityProvider) :
     NotificationPermissionHandler {
-    val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    companion object {
+        private const val TAG = "NotificationPermissionHandler"
+    }
 
     override val permissionState: MutableValue<PermissionState> =
         MutableValue(PermissionState.NotRequested)
@@ -29,38 +34,39 @@ class NotificationPermissionHandlerImpl(private val activityProvider: ActivityPr
     override suspend fun requestPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             when (permissionState.value) {
-                PermissionState.Granted -> {
-                    // Already granted, nothing to do
-                    return
-                }
-
-                PermissionState.DeniedPermanently -> {
-                    // Cannot request again, user must go to settings
+                PermissionState.Granted, PermissionState.DeniedPermanently -> {
+                    // Already granted or permanently denied, nothing to do
                     return
                 }
 
                 else -> {
-                    // Can request permission
-                    activityProvider.getMainActivity()
-                        .requestPermission(Manifest.permission.POST_NOTIFICATIONS) {
-                            coroutineScope.safeLaunch {
-                                if (it) {
-                                    permissionState.value = PermissionState.Granted
+                    // Get activity once and reuse it
+                    val activityResult = activityProvider.getMainActivity()
+                    if (activityResult.isFailure) {
+                        Logger.e("Activity not available for permission request", TAG)
+                        return
+                    }
+                    val activity = activityResult.getOrThrow()
+
+                    // Request permission using cached activity reference
+                    activity.requestPermission(Manifest.permission.POST_NOTIFICATIONS) { isGranted ->
+                        coroutineScope.safeLaunch {
+                            if (isGranted) {
+                                permissionState.value = PermissionState.Granted
+                            } else {
+                                // Use the same activity instance for rationale check
+                                val shouldExplain = shouldShowRequestPermissionRationale(
+                                    activity,
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                )
+                                permissionState.value = if (shouldExplain) {
+                                    PermissionState.ShouldExplain
                                 } else {
-                                    // Check if we should explain or if it's permanently denied
-                                    val activity = activityProvider.getMainActivity()
-                                    val shouldExplain = shouldShowRequestPermissionRationale(
-                                        activity,
-                                        Manifest.permission.POST_NOTIFICATIONS
-                                    )
-                                    permissionState.value = if (shouldExplain) {
-                                        PermissionState.ShouldExplain
-                                    } else {
-                                        PermissionState.DeniedPermanently
-                                    }
+                                    PermissionState.DeniedPermanently
                                 }
                             }
                         }
+                    }
                 }
             }
         } else {
@@ -69,7 +75,13 @@ class NotificationPermissionHandlerImpl(private val activityProvider: ActivityPr
     }
 
     override suspend fun openAppSettings() {
-        val activity = activityProvider.getMainActivity()
+        val activityResult = activityProvider.getMainActivity()
+        if (activityResult.isFailure) {
+            Logger.e("Activity not available to open app settings", TAG)
+            return
+        }
+        val activity = activityResult.getOrThrow()
+
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", activity.packageName, null)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -79,23 +91,30 @@ class NotificationPermissionHandlerImpl(private val activityProvider: ActivityPr
 
     override suspend fun checkNotificationPermission() {
         val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            when {
-                ContextCompat.checkSelfPermission(
-                    activityProvider.getMainActivity().applicationContext,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED -> {
-                    PermissionState.Granted
-                }
+            val activityResult = activityProvider.getMainActivity()
+            if (activityResult.isFailure) {
+                Logger.e("Activity not available to check notification permission", TAG)
+                PermissionState.NotRequested
+            } else {
+                val activity = activityResult.getOrThrow()
+                when {
+                    ContextCompat.checkSelfPermission(
+                        activity.applicationContext,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED -> {
+                        PermissionState.Granted
+                    }
 
-                shouldShowRequestPermissionRationale(
-                    activityProvider.getMainActivity(),
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) -> {
-                    PermissionState.ShouldExplain
-                }
+                    shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) -> {
+                        PermissionState.ShouldExplain
+                    }
 
-                else -> {
-                    PermissionState.NotRequested
+                    else -> {
+                        PermissionState.NotRequested
+                    }
                 }
             }
         } else {

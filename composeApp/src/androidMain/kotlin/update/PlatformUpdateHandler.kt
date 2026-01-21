@@ -13,12 +13,15 @@ actual class PlatformUpdateHandler : KoinComponent {
 
     private val activityProvider: ActivityProvider by inject()
 
-    private val activity
-        get() = activityProvider.getCurrentActivityOrNull() ?: throw IllegalStateException("Activity is null")
-
     actual fun getCurrentAppVersion(): String {
+        val currentActivity = activityProvider.getCurrentActivityOrNull()
+        if (currentActivity == null) {
+            Logger.e("Activity is null, returning default version", TAG)
+            return "1.0"
+        }
+
         return try {
-            val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            val packageInfo = currentActivity.packageManager.getPackageInfo(currentActivity.packageName, 0)
             packageInfo.versionName ?: "1.0"
         } catch (e: PackageManager.NameNotFoundException) {
             "1.0"
@@ -27,22 +30,28 @@ actual class PlatformUpdateHandler : KoinComponent {
 
     @SuppressLint("UseKtx")
     actual fun openAppStore() {
+        val currentActivity = activityProvider.getCurrentActivityOrNull()
+        if (currentActivity == null) {
+            Logger.e("Activity is null, cannot open app store", TAG)
+            return
+        }
+
         try {
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                data = "market://details?id=${activity.packageName}".toUri()
+                data = "market://details?id=${currentActivity.packageName}".toUri()
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            activity.startActivity(intent)
+            currentActivity.startActivity(intent)
         } catch (e: Exception) {
-            Logger.e("Fallback failed to open Play Store: ${e.message}, try another one", TAG, e)
+            Logger.e("Failed to open Play Store via market://, trying web URL", TAG, e)
             try {
                 val intent = Intent(Intent.ACTION_VIEW).apply {
-                    data = "https://play.google.com/store/apps/details?id=${activity.packageName}".toUri()
+                    data = "https://play.google.com/store/apps/details?id=${currentActivity.packageName}".toUri()
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                activity.startActivity(intent)
+                currentActivity.startActivity(intent)
             } catch (e: Exception) {
-                Logger.e("Fallback failed to open Play Store: ${e.message}", TAG, e)
+                Logger.e("Failed to open Play Store: ${e.message}", TAG, e)
             }
         }
     }
