@@ -18,20 +18,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 object ApiConfig {
-    const val PROD_BASE_URL = "https://cambridge-dictionary-go-api.vercel.app/api/"
-    const val DEV_BASE_URL = "https://cambridge-dictionary-api.fly.dev/api/"//"https://cambridge-dictionary-go-ap-git-368727-andreys-projects-a972c346.vercel.app/api/"
-    
-    // Change this to switch between environments
-    var isDevEnvironment = true
+    const val BASE_URL = "https://cambridge-dictionary-api.fly.dev/api/"
 }
 
-fun getApiBaseUrl(): String {
-    return if (ApiConfig.isDevEnvironment) {
-        ApiConfig.DEV_BASE_URL
-    } else {
-        ApiConfig.PROD_BASE_URL
-    }
-}
+fun getApiBaseUrl(): String = ApiConfig.BASE_URL
 
 fun getHttpClient() = HttpClient {
     install(HttpTimeout) {
