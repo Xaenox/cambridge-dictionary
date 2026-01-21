@@ -36,6 +36,12 @@ interface HomeComponent : AnalyticsScreenProvider {
 
     fun trackSuggestionsShown()
 
+    /**
+     * Called when user navigates away via bottom navigation.
+     * Prevents false "abandoned" event tracking.
+     */
+    fun onNavigatingAway()
+
     sealed class Output {
         data object Search : Output()
         data class WordDetails(val word: String, val searchSource: String) : Output()
@@ -107,6 +113,10 @@ class DefaultHomeComponent(
         }
     }
 
+    override fun onNavigatingAway() {
+        hadInteraction = true
+    }
+
     override fun getScreenName(): String = "home"
 
     init {
@@ -134,7 +144,8 @@ class DefaultHomeComponent(
             // Track home screen abandoned if user didn't interact
             if (!hadInteraction && screenStartTime > 0) {
                 val sessionDuration = Clock.System.now().toEpochMilliseconds() - screenStartTime
-                val suggestionsVisible = recentSearch.value.isEmpty()
+                // Use suggestionsShownTracked as more accurate indicator of UI state
+                val suggestionsVisible = suggestionsShownTracked
                 AnalyticsEvents.trackHomeScreenAbandoned(
                     analytics = analytics,
                     sessionDurationMs = sessionDuration,

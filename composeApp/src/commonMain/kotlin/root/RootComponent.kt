@@ -145,11 +145,24 @@ class DefaultRootComponent(
     }
 
     override fun openFavorites() {
+        notifyHomeComponentNavigatingAway()
         navigation.bringToFront(Config.Favorites)
     }
 
     override fun openSettings() {
+        notifyHomeComponentNavigatingAway()
         navigation.bringToFront(Config.Settings)
+    }
+
+    /**
+     * Notifies HomeComponent that user is navigating away via bottom navigation.
+     * This prevents false "home_screen_abandoned" events from being tracked.
+     */
+    private fun notifyHomeComponentNavigatingAway() {
+        val activeChild = childStack.value.active.instance
+        if (activeChild is RootComponent.Child.Home) {
+            activeChild.component.onNavigatingAway()
+        }
     }
 
 
