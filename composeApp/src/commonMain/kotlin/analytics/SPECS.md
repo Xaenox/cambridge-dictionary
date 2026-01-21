@@ -41,6 +41,7 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `"search_results"` - Opened from search results
 - `"related_word"` - Opened from related words in word details
 - `"word_of_day"` - Opened from word of the day on home screen
+- `"home_suggestion"` - Opened from suggested words on home screen
 
 #### Review Banner Events
 
@@ -140,8 +141,19 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `onboarding_completed`               | `total_time: Long`, `steps_completed: Int`, `permissions_granted: List<String>` | When user completes entire onboarding flow            |
 | `onboarding_skipped`                 | `current_step: String`, `step_index: Int`, `total_time: Long` | When user skips onboarding at any step                |
 | `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |
-| `onboarding_try_search_completed`    | `word: String`, `method: String`, `suggestion_position: Int?`, `time_on_step_ms: Long` | When user completes the Try Search step               |
+| `onboarding_try_search_completed`    | `word: String`, `method: String`, `suggestion_position: Int?`, `time_on_step_ms: Long` | When user completes the Try Search step (success only) |
 | `onboarding_try_search_skipped`      | `time_on_step_ms: Long`                                       | When user skips the Try Search step                   |
+
+**Note on Try Search Analytics:**
+- **Search attempt**: Fires `word_searched` with `search_source="onboarding_try_search"` immediately when search completes (both success and failure)
+  - `result_found=true` — word found, user sees definition
+  - `result_found=false` — word not found, user sees error
+- **Step completion**: Fires `onboarding_try_search_completed` only when user clicks Continue after successful search
+
+This allows measuring:
+- Search success rate during onboarding
+- Drop-off between seeing result and clicking Continue
+- Which words users search during onboarding
 
 #### Home Suggestions Events
 

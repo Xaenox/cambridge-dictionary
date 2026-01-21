@@ -1,6 +1,7 @@
 package onboarding.steps
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
@@ -122,11 +123,25 @@ class DefaultTrySearchStepComponent(
                 _searchState.update { TrySearchStepComponent.SearchState.Success(wordDetails) }
                 hasCompletedSearch = true
                 lastSearchedWord = query
+                // Track successful search - user sees the result now
+                AnalyticsEvents.trackWordSearched(
+                    analytics = analytics,
+                    word = query,
+                    resultFound = true,
+                    searchSource = "onboarding_try_search"
+                )
                 // Don't auto-advance - wait for user to click Continue after seeing the result
             } catch (e: Exception) {
                 _searchState.update {
                     TrySearchStepComponent.SearchState.Error("Word not found. Try another one!")
                 }
+                // Track failed search attempt
+                AnalyticsEvents.trackWordSearched(
+                    analytics = analytics,
+                    word = query,
+                    resultFound = false,
+                    searchSource = "onboarding_try_search"
+                )
             }
         }
     }

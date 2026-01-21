@@ -99,8 +99,10 @@ class DefaultHomeComponent(
 
     override fun onSuggestionClicked(word: String, position: Int) {
         hadInteraction = true
-        // Track home suggestion tapped
+        // Track home suggestion tapped (with position details)
         AnalyticsEvents.trackHomeSuggestionTapped(analytics, word, position)
+        // Track word opened from list (for consistency with other sources)
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "home_suggestion")
         onOutput(HomeComponent.Output.WordDetails(word, searchSource = "home_suggestion"))
     }
 
