@@ -33,4 +33,54 @@ class UserCancelledException(
     cause: Throwable? = null
 ) : ApplicationError(message, cause)
 
+// Network errors
+class NetworkError(
+    message: String = "Network error",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
+class NoInternetError(
+    message: String = "No internet connection",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
+class DnsResolutionError(
+    message: String = "Unable to connect to server",
+    cause: Throwable? = null
+) : ApplicationError(message, cause)
+
 fun Throwable.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"
+
+/**
+ * Check if throwable is a network connectivity error
+ */
+fun Throwable.isNetworkError(): Boolean {
+    val name = this::class.simpleName ?: ""
+    val causeName = this.cause?.let { it::class.simpleName } ?: ""
+    val networkExceptions = listOf(
+        "ConnectException",
+        "SocketTimeoutException",
+        "SocketException",
+        "NoRouteToHostException",
+        "ConnectTimeoutException"
+    )
+    return networkExceptions.any { name.contains(it) || causeName.contains(it) }
+}
+
+/**
+ * Check if throwable is a DNS resolution error
+ */
+fun Throwable.isDnsError(): Boolean {
+    val name = this::class.simpleName ?: ""
+    val causeName = this.cause?.let { it::class.simpleName } ?: ""
+    val dnsExceptions = listOf(
+        "UnknownHostException",
+        "UnresolvedAddressException"
+    )
+    return dnsExceptions.any { name.contains(it) || causeName.contains(it) }
+}
+
+/**
+ * Check if error is retryable (network or DNS issues)
+ */
+fun Throwable.isRetryable(): Boolean = isNetworkError() || isDnsError()
