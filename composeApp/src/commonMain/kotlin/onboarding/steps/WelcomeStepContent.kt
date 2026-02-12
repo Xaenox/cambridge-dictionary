@@ -25,8 +25,6 @@ import org.jetbrains.compose.resources.painterResource
 fun WelcomeStepContent(
     component: WelcomeStepComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val scrollState = rememberScrollState()
     Column(

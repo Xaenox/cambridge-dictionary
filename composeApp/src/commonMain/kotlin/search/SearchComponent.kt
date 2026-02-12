@@ -18,6 +18,63 @@ import utils.safeLaunch
 import review.AppReviewManager
 import review.ReviewComponent
 
+class FakeSearchComponent : SearchComponent {
+    override val searchQuery: MutableValue<String> = MutableValue("example")
+    override val searchResults: MutableValue<SearchResultList> = MutableValue(
+        SearchResultList(
+            listOf(
+                SearchResult(
+                    word = "hello",
+                    explanation = "приветствие",
+                    pronounceURI = "https://example.com/audio",
+                    type = "verb"
+                ),
+                SearchResult(
+                    word = "world",
+                    explanation = "мир",
+                    pronounceURI = null,
+                    type = "verb"
+                ),
+                SearchResult(
+                    word = "dictionary",
+                    explanation = "словарь",
+                    pronounceURI = "https://example.com/audio2",
+                    type = "verb"
+                )
+            )
+        )
+    )
+    override val filters: MutableValue<FilterList> = MutableValue(
+        FilterList(
+            listOf(
+                Filter(type = "Noun", isActive = true),
+                Filter(type = "Verb", isActive = false),
+                Filter(type = "Adjective", isActive = false)
+            )
+        )
+    )
+    override val isLoading: MutableValue<Boolean> = MutableValue(false)
+    override val hasError: MutableValue<Boolean> = MutableValue(false)
+
+    override fun onSearchQueryChanged(query: String) {
+        searchQuery.value = query
+    }
+
+    override fun onSearchCleared() {
+        searchQuery.value = ""
+    }
+
+    override fun onFilterClicked(filter: Filter) {}
+
+    override fun onSearchResultClicked(result: SearchResult) {}
+
+    override fun onPronounceClicked(pronounceURI: String) {}
+
+    override fun onBackButtonClicked() {}
+
+    override fun getScreenName(): String = "search_preview"
+}
+
 interface SearchComponent : AnalyticsScreenProvider {
     val searchQuery: Value<String>
     val searchResults: Value<SearchResultList>

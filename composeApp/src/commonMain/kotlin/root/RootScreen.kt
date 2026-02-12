@@ -2,21 +2,20 @@
 
 package root
 
-import androidx.compose.animation.*
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import auth.AuthScreen
 import com.arkivanov.decompose.Child
 import com.arkivanov.decompose.ExperimentalDecomposeApi
-import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.active
@@ -25,6 +24,8 @@ import components.ReviewPrompt
 import components.SplashScreenContent
 import favorites.FavoritesContent
 import home.HomeContent
+import home.LocalAnimatedVisibilityScope
+import home.LocalSharedTransitionScope
 import message.presentation.MessageComponent
 import onboarding.OnboardingContent
 import purchases.PaywallContent
@@ -142,7 +143,13 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                     modifier = Modifier.background(Color(0xFFF9F9F9)),
                     animation = stackAnimation()
                 ) { childElement ->
-                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                    CompositionLocalProvider(
+                        LocalSharedTransitionScope provides this@SharedTransitionLayout,
+                        LocalAnimatedVisibilityScope provides this
+                    ) {
+                        ContentByChild(childElement)
+                    }
+
                 }
             } else {
                 AnalyticsChildStack(
@@ -151,7 +158,12 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                     modifier = Modifier.background(Color(0xFFF9F9F9)).navigationBarsPadding(),
                     animation = stackAnimation()
                 ) { childElement ->
-                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                    CompositionLocalProvider(
+                        LocalSharedTransitionScope provides this@SharedTransitionLayout,
+                        LocalAnimatedVisibilityScope provides this
+                    ) {
+                        ContentByChild(childElement)
+                    }
                 }
             }
         }
@@ -161,23 +173,17 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
 @Composable
 private fun ContentByChild(
     childElement: Child.Created<Any, RootComponent.Child>,
-    scope: SharedTransitionScope,
-    scope0: AnimatedVisibilityScope
 ) {
     when (val child = childElement.instance) {
         is RootComponent.Child.Home -> {
             HomeContent(
-                child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
+                child.component
             )
         }
 
         is RootComponent.Child.Favorites -> {
             FavoritesContent(
                 child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
             )
         }
 
@@ -188,16 +194,13 @@ private fun ContentByChild(
         is RootComponent.Child.Search -> {
             SearchContent(
                 child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
+                Modifier.fillMaxSize()
             )
         }
 
         is RootComponent.Child.WordDetails -> {
             WordDetailsContent(
                 child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
             )
         }
 
@@ -230,8 +233,6 @@ private fun ContentByChild(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color(0xFFF9F9F9)),
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
             )
         }
     }

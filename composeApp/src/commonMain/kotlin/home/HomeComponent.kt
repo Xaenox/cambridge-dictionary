@@ -37,6 +37,35 @@ interface HomeComponent : AnalyticsScreenProvider {
 
 }
 
+object FakeHomeComponent : HomeComponent {
+    override val wordOfTheDay: Value<WordOfTheDay> = MutableValue(
+        WordOfTheDay(
+            word = "Serendipity",
+            explanation = "The occurrence and development of events by chance in a happy or beneficial way",
+            type = "noun"
+        )
+    )
+
+    override val recentSearch: Value<List<String>> = MutableValue(
+        listOf("beautiful", "knowledge", "adventure", "curiosity", "inspiration")
+    )
+
+    override val dailyQuiz: Value<DailyQuiz> = MutableValue(
+        DailyQuiz(
+            question = "What does 'ubiquitous' mean?",
+            answers = listOf("Rare", "Everywhere", "Hidden", "Ancient")
+        )
+    )
+
+    override fun openSearch() = Unit
+
+    override fun openRecentSearchWord(word: String) = Unit
+
+    override fun openWordOfTheDayDetails(word: String) = Unit
+
+    override fun getScreenName(): String = "home"
+}
+
 class DefaultHomeComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,

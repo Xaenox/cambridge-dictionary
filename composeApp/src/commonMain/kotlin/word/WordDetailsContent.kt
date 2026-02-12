@@ -2,39 +2,17 @@ package word
 
 import IconBack
 import IconSound
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import components.cardClickable
-import components.iconButtonClickable
-import components.listItemClickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -53,9 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.valentinilk.shimmer.shimmer
-import components.DictionaryButton
-import search.SearchTextField
-import utils.conditional
+import components.*
+import home.sharedElement
 import localization.AppStrings
 import localization.String
 
@@ -64,8 +41,6 @@ import localization.String
 fun WordDetailsContent(
     component: WordDetailsComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val wordDetails = component.wordDetails.subscribeAsState()
 
@@ -82,22 +57,29 @@ fun WordDetailsContent(
                 .verticalScroll(rememberScrollState())
         ) {
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            with(sharedTransitionScope) {
-                SearchTextField(
-                    onBackButton = component::onBackPressed,
-                    searchQuery = "",
-                    onValueChange = {},
-                    onSearchCleared = {},
-                    isEnabled = false,
-                    placeholder = wordDetails.value.word,
-                    modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
-                        rememberSharedContentState(key = "search"),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                    )
+            Row {
+                Icon(
+                    IconBack,
+                    contentDescription = "back",
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .clickableWithoutRipple(onClick = component::onBackPressed)
                 )
+
+                    SearchTextField(
+                        searchQuery = "",
+                        onValueChange = {},
+                        onClearClick = {},
+                        isEnabled = false,
+                        placeholder = wordDetails.value.word,
+                        modifier = Modifier
+                            .clickableWithoutRipple { component.openSearch() }
+                            .sharedElement(
+                                "search",
+//                                animatedVisibilityScope = animatedVisibilityScope,
+//                                resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                            )
+                    )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -111,7 +93,8 @@ fun WordDetailsContent(
                     text = wordDetails.value.word,
                     fontSize = 32.sp,
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
                 )
 
                 if (wordDetails.value.pronounceURI.isNotBlank()) {
@@ -228,7 +211,7 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
             .padding(end = 8.dp)
             .padding(vertical = 8.dp)
             .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp))
-            .cardClickable(onClick = onClick)
+            .clickableWithoutRipple(onClick = onClick)
             .padding(8.dp)
     ) {
         Text(text = word, fontSize = 14.sp)
@@ -239,7 +222,7 @@ private fun RelatedWord(word: String, onClick: () -> Unit) {
 private fun ExplanationWithExample(explanation: WordExplanation) {
     val isUnwrapped = remember { mutableStateOf(false) }
     Column(
-        modifier = Modifier.listItemClickable {
+        modifier = Modifier.clickableWithoutRipple {
             isUnwrapped.value = isUnwrapped.value.not()
         }
     ) {
@@ -271,8 +254,8 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
                     style = MaterialTheme.typography.labelSmall,
                 )
         }
-        
-        if(explanation.examples.isNotEmpty()) {
+
+        if (explanation.examples.isNotEmpty()) {
             ExampleSentence(
                 explanation.examples.first().sentence,
                 explanation.examples.first().source

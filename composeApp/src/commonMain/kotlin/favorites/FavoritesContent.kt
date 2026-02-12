@@ -3,49 +3,23 @@ package favorites
 import IconBack
 import IconDelete
 import IconSound
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import components.cardClickable
-import components.listItemClickable
-import components.iconButtonClickable
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,10 +30,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.SearchTextField
+import components.cardClickable
+import components.iconButtonClickable
+import components.listItemClickable
+import home.sharedElement
 import kotlinx.coroutines.launch
 import localization.AppStrings
 import localization.String
-import search.SearchTextField
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -69,8 +47,6 @@ import kotlin.math.roundToInt
 fun FavoritesContent(
     component: FavoritesComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val favoritesData = component.favoritesWord.subscribeAsState()
 
@@ -79,24 +55,16 @@ fun FavoritesContent(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Toolbar {
-            component.onBackPressed()
-        }
+        Toolbar()
 
-        with(sharedTransitionScope) {
-            SearchTextField(
-                searchQuery = "",
-                onValueChange = {},
-                onSearchCleared = {},
-                isEnabled = false,
-                placeholder = String(AppStrings.search.placeholder),
-                modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
-                    rememberSharedContentState(key = "search"),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                )
-            )
-        }
+        SearchTextField(
+            searchQuery = "",
+            onValueChange = {},
+            onClearClick = {},
+            isEnabled = false,
+            placeholder = String(AppStrings.search.placeholder),
+            modifier = Modifier.cardClickable { component.openSearch() }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -246,13 +214,15 @@ private fun FavoriteWord(
                 )
             }
 
-            IconButton(
-                onClick = onPronounceClicked,
-            ) {
-                Icon(
-                    IconSound,
-                    contentDescription = "Play word"
-                )
+            if (favoriteWord.pronounceURI.isNotBlank()) {
+                IconButton(
+                    onClick = onPronounceClicked,
+                ) {
+                    Icon(
+                        IconSound,
+                        contentDescription = "Play word"
+                    )
+                }
             }
         }
     }
@@ -262,19 +232,10 @@ private fun FavoriteWord(
 }
 
 @Composable
-private fun Toolbar(onBackPressed: () -> Unit) {
+private fun Toolbar() {
     Box(
         modifier = Modifier.fillMaxWidth()
     ) {
-        Icon(
-            imageVector = IconBack,
-            contentDescription = "Back",
-            modifier = Modifier
-                .iconButtonClickable(onClick = onBackPressed)
-                .padding(16.dp)
-                .align(Alignment.CenterStart)
-        )
-
         Text(
             "Favorites",
             Modifier.align(Alignment.Center),

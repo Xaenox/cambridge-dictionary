@@ -191,7 +191,6 @@ class DefaultRootComponent(
         RootComponent.Child.Home::class,
         RootComponent.Child.Settings::class,
         RootComponent.Child.Favorites::class,
-        RootComponent.Child.Search::class,
     )
 
     private fun shouldShowBottomBarForChild(child: RootComponent.Child): Boolean =

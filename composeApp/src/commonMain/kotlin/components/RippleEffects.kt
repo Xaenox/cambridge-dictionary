@@ -1,7 +1,6 @@
 package components
 
 import androidx.compose.foundation.Indication
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -231,4 +230,21 @@ fun Modifier.navigationClickable(
     shape = shape,
     enabled = enabled,
     role = Role.Tab
+)
+
+@Composable
+fun Modifier.clickableWithoutRipple(
+    interactionSource: MutableInteractionSource? = remember { MutableInteractionSource() },
+    indication: Indication? = null,
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    role: Role? = null,
+    onClick: () -> Unit
+) = this.clickable(
+    interactionSource = interactionSource,
+    indication = indication,
+    enabled = enabled,
+    onClickLabel = onClickLabel,
+    role = role,
+    onClick = onClick
 )

@@ -33,8 +33,6 @@ import localization.resolve
 fun PermissionsStepContent(
     component: PermissionsStepComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val permissions = component.permissions.subscribeAsState()
     val scrollState = rememberScrollState()

@@ -1,34 +1,15 @@
 package search
 
+import IconBack
 import IconSound
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import components.listItemClickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -42,16 +23,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import components.*
+import home.PreviewWrapper
+import home.sharedElement
 import localization.AppStrings
 import localization.String
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Preview
+@Composable
+fun SearchContentPreview() {
+    PreviewWrapper {
+        SearchContent(FakeSearchComponent(), Modifier
+            .fillMaxSize()
+            .themeBackground()
+        )
+    }
+}
 
 @ExperimentalSharedTransitionApi
 @Composable
 fun SearchContent(
     component: SearchComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val searchQuery = component.searchQuery.subscribeAsState()
     val isLoading = component.isLoading.subscribeAsState()
@@ -61,27 +56,42 @@ fun SearchContent(
     val focusRequester = remember { FocusRequester() }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp)
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.padding(16.dp)
     ) {
-        // Search TextField with SharedTransition
-        with(sharedTransitionScope) {
-            SearchTextField(
-                onBackButton = component::onBackButtonClicked,
-                searchQuery = searchQuery.value,
-                onValueChange = component::onSearchQueryChanged,
-                onSearchCleared = component::onSearchCleared,
-                modifier = Modifier.focusRequester(focusRequester).sharedBounds(
-                    rememberSharedContentState(key = "search"),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+
+            Icon(
+                IconBack,
+                contentDescription = "back",
+                modifier = Modifier
+                    .iconButtonClickable(onClick = component::onBackButtonClicked)
             )
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            SearchTextField(
+                searchQuery = searchQuery.value,
+                textFieldColor = Theme.surfaceAdditional.distortion(),
+                onValueChange = component::onSearchQueryChanged,
+                onClearClick = component::onSearchCleared,
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester)
+                    .sharedElement("search")
+            )
+
         }
 
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
         }
-        
+
         Spacer(modifier = Modifier.height(16.dp))
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -89,7 +99,7 @@ fun SearchContent(
             if (!isLoading.value) {
                 SearchResult(searchResult, hasError, component)
             }
-            
+
             // Show loader in center when loading
             if (isLoading.value) {
                 CircularProgressIndicator(
@@ -122,6 +132,7 @@ private fun SearchResult(
                 )
             }
         }
+
         searchResult.value.list.isEmpty() -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -134,6 +145,7 @@ private fun SearchResult(
                 )
             }
         }
+
         else -> {
             LazyColumn {
                 items(searchResult.value.list) { result ->

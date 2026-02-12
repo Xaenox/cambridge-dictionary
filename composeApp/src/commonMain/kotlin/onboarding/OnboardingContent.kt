@@ -28,8 +28,6 @@ import localization.StringDesc
 fun OnboardingContent(
     component: OnboardingComponent,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val progress = component.progress.subscribeAsState()
 
@@ -59,16 +57,12 @@ fun OnboardingContent(
                     is OnboardingComponent.Child.Welcome -> WelcomeStepContent(
                         component = instance.component,
                         modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = animatedVisibilityScope
                     )
 
 
                     is OnboardingComponent.Child.Permissions -> PermissionsStepContent(
                         component = instance.component,
                         modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = animatedVisibilityScope
                     )
 
                     is OnboardingComponent.Child.Final -> FinalStepContent(
@@ -294,8 +288,6 @@ private fun Onboarding_Welcome_Preview() {
                         total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = this
                 )
             }
         }
@@ -316,8 +308,6 @@ private fun Onboarding_Permissions_Preview() {
                         total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = this
                 )
             }
         }
@@ -337,8 +327,6 @@ private fun Onboarding_Final_Preview() {
                         total = 3
                     ),
                     modifier = Modifier.fillMaxSize(),
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = this
                 )
             }
         }
