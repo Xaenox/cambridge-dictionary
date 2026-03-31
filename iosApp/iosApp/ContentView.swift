@@ -3,10 +3,10 @@ import SwiftUI
 import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
-    private let lifecycle: LifecycleRegistry
+    private let lifecycle: LifecycleLifecycleRegistry
     private let bridges: IosBridges
 
-    init(lifecycle: LifecycleRegistry, bridges: IosBridges) {
+    init(lifecycle: LifecycleLifecycleRegistry, bridges: IosBridges) {
         self.lifecycle = lifecycle
         self.bridges = bridges
     }
@@ -22,10 +22,10 @@ struct ComposeView: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
-    private let lifecycle: LifecycleRegistry
+    private let lifecycle: LifecycleLifecycleRegistry
     private let bridges: IosBridges
 
-    init(lifecycle: LifecycleRegistry, bridges: IosBridges) {
+    init(lifecycle: LifecycleLifecycleRegistry, bridges: IosBridges) {
         self.lifecycle = lifecycle
         self.bridges = bridges
     }

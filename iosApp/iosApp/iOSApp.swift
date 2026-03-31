@@ -35,13 +35,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
 }
 
-@main
-struct iOSApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    private var lifecycle = LifecycleRegistryKt.LifecycleRegistry()
+class RootHolder: ObservableObject {
+    let lifecycle: LifecycleLifecycleRegistry
+    let bridges: IosBridges
 
-    private var bridges: IosBridges {
-        IosBridges(
+    init() {
+        lifecycle = MainViewControllerKt.createLifecycleRegistry()
+        bridges = IosBridges(
             auth: SwiftFirebaseAuthBridge(),
             firestore: SwiftFirebaseFirestoreBridge(),
             analytics: SwiftFirebaseAnalyticsBridge(),
@@ -49,11 +49,37 @@ struct iOSApp: App {
             messaging: SwiftFirebaseMessagingBridge(),
             remoteConfig: SwiftFirebaseRemoteConfigBridge()
         )
+        MainViewControllerKt.lifecycleCreate(lifecycle: lifecycle)
     }
+
+    deinit {
+        MainViewControllerKt.lifecycleDestroy(lifecycle: lifecycle)
+    }
+}
+
+@main
+struct iOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @StateObject private var rootHolder = RootHolder()
+
+    @Environment(\.scenePhase)
+    var scenePhase: ScenePhase
 
     var body: some Scene {
         WindowGroup {
-            ContentView(lifecycle: lifecycle, bridges: bridges)
+            ContentView(lifecycle: rootHolder.lifecycle, bridges: rootHolder.bridges)
+                .onChange(of: scenePhase) { newPhase in
+                    switch newPhase {
+                    case .background:
+                        MainViewControllerKt.lifecycleStop(lifecycle: rootHolder.lifecycle)
+                    case .inactive:
+                        MainViewControllerKt.lifecyclePause(lifecycle: rootHolder.lifecycle)
+                    case .active:
+                        MainViewControllerKt.lifecycleResume(lifecycle: rootHolder.lifecycle)
+                    @unknown default:
+                        break
+                    }
+                }
         }
     }
 }
