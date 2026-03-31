@@ -96,7 +96,11 @@ fun initKoin() {
     }
 }
 
+private var servicesInitialized = false
+
 fun initializeServices() {
+    if (servicesInitialized) return
+    servicesInitialized = true
     val koin = koinInstance ?: return
 
     // Initialize Remote Config
