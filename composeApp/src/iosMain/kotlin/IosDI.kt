@@ -7,6 +7,13 @@ import analytics.ComposedAnalyticsTrackerQualifier
 import analytics.FirebaseAnalyticsIOS
 import analytics.analyticsModule
 import auth.GoogleAuthUiProvider
+import bridges.FirebaseAnalyticsBridge
+import bridges.FirebaseAuthBridge
+import bridges.FirebaseCrashlyticsBridge
+import bridges.FirebaseFirestoreBridge
+import bridges.FirebaseMessagingBridge
+import bridges.FirebaseRemoteConfigBridge
+import bridges.IosBridges
 import firebase.FirebaseAuthDataSource
 import firebase.FirebaseFirestoreDataSource
 import notifications.FCMTokenManager
@@ -87,12 +94,23 @@ val iosModule = module {
     single { SearchPreferences(get()) }
 }
 
-fun initKoin() {
+fun initKoin(bridges: IosBridges) {
     if (koinInstance != null) return // Prevent double initialization
 
     startKoin {
         koinInstance = koin
-        modules(appKoinModule, iosModule, analyticsModule, analyticsModuleIOS)
+        modules(
+            module {
+                // Register bridges
+                single<FirebaseAuthBridge> { bridges.auth }
+                single<FirebaseFirestoreBridge> { bridges.firestore }
+                single<FirebaseAnalyticsBridge> { bridges.analytics }
+                single<FirebaseCrashlyticsBridge> { bridges.crashlytics }
+                single<FirebaseMessagingBridge> { bridges.messaging }
+                single<FirebaseRemoteConfigBridge> { bridges.remoteConfig }
+            },
+            appKoinModule, iosModule, analyticsModule, analyticsModuleIOS
+        )
     }
 }
 

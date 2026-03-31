@@ -1,44 +1,39 @@
 package notifications
 
-import cocoapods.FirebaseMessaging.FIRMessaging
+import bridges.FirebaseMessagingBridge
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import utils.Logger
 import kotlin.coroutines.resume
 
-class FCMTokenManagerImpl : FCMTokenManager {
+class FCMTokenManagerImpl : FCMTokenManager, KoinComponent {
+    private val bridge: FirebaseMessagingBridge by inject()
     private val TAG = "FCMTokenManager.iOS"
     private var cachedToken: String? = null
 
-    override suspend fun getToken(): String = suspendCancellableCoroutine { continuation ->
-        FIRMessaging.messaging().tokenWithCompletion { token, error ->
+    override suspend fun getToken(): String = suspendCancellableCoroutine { cont ->
+        bridge.getToken { token, error ->
             if (error != null) {
-                Logger.e("Failed to get FCM token: ${error.localizedDescription}", tag = TAG)
-                continuation.resume(cachedToken ?: "")
+                Logger.e(tag = TAG, message = "Failed to get token: ${error.localizedDescription}")
+                cont.resume(cachedToken ?: "")
             } else {
-                val tokenValue = token ?: ""
-                cachedToken = tokenValue
-                continuation.resume(tokenValue)
+                cachedToken = token ?: ""
+                cont.resume(cachedToken!!)
             }
         }
     }
 
     override suspend fun deleteToken() {
-        suspendCancellableCoroutine { continuation ->
-            FIRMessaging.messaging().deleteTokenWithCompletion { error ->
-                if (error != null) {
-                    Logger.e("Failed to delete FCM token: ${error.localizedDescription}", tag = TAG)
-                }
+        suspendCancellableCoroutine { cont ->
+            bridge.deleteToken { error ->
+                if (error != null) Logger.e(tag = TAG, message = "Failed to delete token: ${error.localizedDescription}")
                 cachedToken = null
-                continuation.resume(Unit)
+                cont.resume(Unit)
             }
         }
     }
 
-    override suspend fun saveTokenLocally(token: String) {
-        cachedToken = token
-    }
-
-    override suspend fun getCachedToken(): String? {
-        return cachedToken
-    }
+    override suspend fun saveTokenLocally(token: String) { cachedToken = token }
+    override suspend fun getCachedToken(): String? = cachedToken
 }

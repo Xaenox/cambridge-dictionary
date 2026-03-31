@@ -3,16 +3,18 @@ import SwiftUI
 import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
-
     private let lifecycle: LifecycleRegistry
+    private let bridges: IosBridges
 
-    init(lifecycle: LifecycleRegistry) {
+    init(lifecycle: LifecycleRegistry, bridges: IosBridges) {
         self.lifecycle = lifecycle
+        self.bridges = bridges
     }
 
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController(
-                lifecycle: lifecycle
+            lifecycle: lifecycle,
+            bridges: bridges
         )
     }
 
@@ -21,17 +23,16 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     private let lifecycle: LifecycleRegistry
+    private let bridges: IosBridges
 
-    init(lifecycle: LifecycleRegistry) {
+    init(lifecycle: LifecycleRegistry, bridges: IosBridges) {
         self.lifecycle = lifecycle
+        self.bridges = bridges
     }
 
     var body: some View {
-        ComposeView(lifecycle: lifecycle)
-                .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
-                .ignoresSafeArea(.all) // Enable edge-to-edge display
+        ComposeView(lifecycle: lifecycle, bridges: bridges)
+            .ignoresSafeArea(.keyboard)
+            .ignoresSafeArea(.all)
     }
 }
-
-
-

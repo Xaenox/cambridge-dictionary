@@ -2,6 +2,7 @@ import SwiftUI
 import Firebase
 import FirebaseMessaging
 import UserNotifications
+import ComposeApp
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
 
@@ -39,9 +40,20 @@ struct iOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     private var lifecycle = LifecycleRegistryKt.LifecycleRegistry()
 
+    private var bridges: IosBridges {
+        IosBridges(
+            auth: SwiftFirebaseAuthBridge(),
+            firestore: SwiftFirebaseFirestoreBridge(),
+            analytics: SwiftFirebaseAnalyticsBridge(),
+            crashlytics: SwiftFirebaseCrashlyticsBridge(),
+            messaging: SwiftFirebaseMessagingBridge(),
+            remoteConfig: SwiftFirebaseRemoteConfigBridge()
+        )
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView(lifecycle: lifecycle)
+            ContentView(lifecycle: lifecycle, bridges: bridges)
         }
     }
 }

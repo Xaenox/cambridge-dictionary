@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import java.util.Properties
 
 val localProperties = Properties().apply {
@@ -17,7 +18,6 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlinxSerialization)
-    kotlin("native.cocoapods")
 }
 
 kotlin {
@@ -28,46 +28,18 @@ kotlin {
         }
     }
 
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
+    val xcframeworkName = "ComposeApp"
+    val xcf = XCFramework(xcframeworkName)
 
-    cocoapods {
-        summary = "Cambridge Dictionary shared module"
-        homepage = "https://github.com/xaenox/cambridge-dictionary"
-        version = "1.4.1"
-        ios.deploymentTarget = "16.0"
-        podfile = project.file("../iosApp/Podfile")
-        framework {
-            baseName = "ComposeApp"
+    listOf(
+        iosX64(),
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = xcframeworkName
+            xcf.add(this)
             isStatic = true
-        }
-
-        pod("FirebaseAuth") {
-            version = "~> 11.2"
-            extraOpts += listOf("-compiler-option", "-fmodules")
-        }
-        pod("FirebaseFirestore") {
-            version = "~> 11.2"
-            moduleName = "FirebaseFirestoreInternal"
-            packageName = "cocoapods.FirebaseFirestore"
-            extraOpts += listOf("-compiler-option", "-fmodules")
-        }
-        pod("FirebaseAnalytics") {
-            version = "~> 11.2"
-            extraOpts += listOf("-compiler-option", "-fmodules")
-        }
-        pod("FirebaseCrashlytics") {
-            version = "~> 11.2"
-            extraOpts += listOf("-compiler-option", "-fmodules")
-        }
-        pod("FirebaseMessaging") {
-            version = "~> 11.2"
-            extraOpts += listOf("-compiler-option", "-fmodules")
-        }
-        pod("FirebaseRemoteConfig") {
-            version = "~> 11.2"
-            extraOpts += listOf("-compiler-option", "-fmodules")
         }
     }
 
