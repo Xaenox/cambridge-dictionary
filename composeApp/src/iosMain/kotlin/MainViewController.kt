@@ -9,6 +9,7 @@ fun MainViewController(
 ) = ComposeUIViewController {
     Logger.init(true)
     initKoin()
+    initializeServices()
 
     App(
         DefaultRootComponent(
