@@ -12,9 +12,19 @@ import ComposeApp
         remoteConfig.configSettings = settings
     }
 
-    public func fetchAndActivate(completion: @escaping (Bool) -> Void) {
+    // MARK: - fetchAndActivate
+
+    public func fetchAndActivate(completion: @escaping (KotlinBoolean) -> Void) {
         remoteConfig.fetchAndActivate { status, error in
-            completion(error == nil)
+            completion(KotlinBoolean(value: error == nil))
+        }
+    }
+
+    public func fetchAndActivate() async -> KotlinBoolean {
+        return await withCheckedContinuation { continuation in
+            fetchAndActivate { result in
+                continuation.resume(returning: result)
+            }
         }
     }
 
