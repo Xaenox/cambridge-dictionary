@@ -5,7 +5,11 @@ import platform.UIKit.UIApplication
 import platform.Foundation.NSURL
 
 actual class PlatformReviewHandler {
-    
+
+    companion object {
+        const val APP_STORE_ID = "PENDING_APP_STORE_ID"
+    }
+
     actual fun requestReview() {
         try {
             // Use SKStoreReviewController for iOS 10.3+
@@ -17,8 +21,7 @@ actual class PlatformReviewHandler {
     }
     
     private fun openAppStore() {
-        val appId = "YOUR_APP_ID" // Replace with actual App Store ID
-        val appStoreUrl = "https://apps.apple.com/app/id$appId?action=write-review"
+        val appStoreUrl = "https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review"
         
         NSURL.URLWithString(appStoreUrl)?.let { url ->
             if (UIApplication.sharedApplication.canOpenURL(url)) {

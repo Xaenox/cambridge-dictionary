@@ -3,6 +3,7 @@ package update
 import platform.Foundation.NSBundle
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
+import review.PlatformReviewHandler
 
 actual class PlatformUpdateHandler {
     
@@ -12,8 +13,7 @@ actual class PlatformUpdateHandler {
     }
     
     actual fun openAppStore() {
-        val appId = "YOUR_APP_ID" // Replace with actual App Store ID
-        val appStoreUrl = "https://apps.apple.com/app/id$appId"
+        val appStoreUrl = "https://apps.apple.com/app/id${PlatformReviewHandler.APP_STORE_ID}"
         
         NSURL.URLWithString(appStoreUrl)?.let { url ->
             if (UIApplication.sharedApplication.canOpenURL(url)) {
