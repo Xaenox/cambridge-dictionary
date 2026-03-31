@@ -1,30 +1,44 @@
 package notifications
 
-import io.github.aakira.napier.Napier
+import cocoapods.FirebaseMessaging.FIRMessaging
+import kotlinx.coroutines.suspendCancellableCoroutine
+import utils.Logger
+import kotlin.coroutines.resume
 
-/**
- * iOS implementation of FCMTokenManager.
- * Returns empty token as push notifications are not yet implemented.
- * This prevents crashes in AuthRepository when it calls getToken().
- */
 class FCMTokenManagerImpl : FCMTokenManager {
-    override suspend fun getToken(): String {
-        Napier.w("iOS push notifications not implemented, returning empty token")
-        return "" // Возвращаем пустую строку вместо исключения
+    private val TAG = "FCMTokenManager.iOS"
+    private var cachedToken: String? = null
+
+    override suspend fun getToken(): String = suspendCancellableCoroutine { continuation ->
+        FIRMessaging.messaging().tokenWithCompletion { token, error ->
+            if (error != null) {
+                Logger.e("Failed to get FCM token: ${error.localizedDescription}", tag = TAG)
+                continuation.resume(cachedToken ?: "")
+            } else {
+                val tokenValue = token ?: ""
+                cachedToken = tokenValue
+                continuation.resume(tokenValue)
+            }
+        }
     }
 
     override suspend fun deleteToken() {
-        Napier.w("iOS push notifications not implemented, deleteToken is no-op")
-        // No-op
+        suspendCancellableCoroutine { continuation ->
+            FIRMessaging.messaging().deleteTokenWithCompletion { error ->
+                if (error != null) {
+                    Logger.e("Failed to delete FCM token: ${error.localizedDescription}", tag = TAG)
+                }
+                cachedToken = null
+                continuation.resume(Unit)
+            }
+        }
     }
 
     override suspend fun saveTokenLocally(token: String) {
-        Napier.w("iOS push notifications not implemented, saveTokenLocally is no-op")
-        // No-op for iOS
+        cachedToken = token
     }
 
     override suspend fun getCachedToken(): String? {
-        Napier.w("iOS push notifications not implemented, getCachedToken returns null")
-        return null // No cached token on iOS
+        return cachedToken
     }
 }
