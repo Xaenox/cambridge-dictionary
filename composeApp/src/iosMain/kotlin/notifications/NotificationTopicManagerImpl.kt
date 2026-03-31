@@ -1,19 +1,22 @@
 package notifications
 
+import utils.Logger
+
 class NotificationTopicManagerImpl : NotificationTopicManager {
+
+    private companion object {
+        const val TAG = "NotificationTopicManagerImpl"
+    }
+
     override suspend fun subscribeToTopic(topic: String) {
-        // iOS implementation would go here
-        // For now this is a no-op since we haven't implemented iOS push notifications
-        TODO("Not yet implemented")
+        Logger.w("subscribeToTopic('$topic') not yet implemented for iOS", tag = TAG)
     }
 
     override suspend fun unsubscribeFromTopic(topic: String) {
-        // iOS implementation would go here
-        // For now this is a no-op since we haven't implemented iOS push notifications
-        TODO("Not yet implemented")
+        Logger.w("unsubscribeFromTopic('$topic') not yet implemented for iOS", tag = TAG)
     }
 
     override suspend fun updateTopicsState() {
-        TODO("Not yet implemented")
+        Logger.w("updateTopicsState() not yet implemented for iOS", tag = TAG)
     }
 }
