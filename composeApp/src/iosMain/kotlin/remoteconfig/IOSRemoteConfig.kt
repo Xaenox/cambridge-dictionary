@@ -2,7 +2,7 @@ package remoteconfig
 
 import cocoapods.FirebaseRemoteConfig.FIRRemoteConfig
 import cocoapods.FirebaseRemoteConfig.FIRRemoteConfigSettings
-import cocoapods.FirebaseRemoteConfig.FIRRemoteConfigSourceStatic
+import cocoapods.FirebaseRemoteConfig.FIRRemoteConfigSource
 import utils.Logger
 
 /**
@@ -57,7 +57,7 @@ class IOSRemoteConfigImpl : RemoteConfig {
     override fun getBoolean(key: String, defaultValue: Boolean): Boolean {
         return try {
             val value = remoteConfig.configValueForKey(key)
-            if (value.source == FIRRemoteConfigSourceStatic) {
+            if (value.source == FIRRemoteConfigSource.FIRRemoteConfigSourceStatic) {
                 defaultValue
             } else {
                 value.boolValue
@@ -71,7 +71,7 @@ class IOSRemoteConfigImpl : RemoteConfig {
     override fun getString(key: String, defaultValue: String): String {
         return try {
             val value = remoteConfig.configValueForKey(key)
-            if (value.source == FIRRemoteConfigSourceStatic) {
+            if (value.source == FIRRemoteConfigSource.FIRRemoteConfigSourceStatic) {
                 defaultValue
             } else {
                 value.stringValue ?: defaultValue
@@ -85,7 +85,7 @@ class IOSRemoteConfigImpl : RemoteConfig {
     override fun getLong(key: String, defaultValue: Long): Long {
         return try {
             val value = remoteConfig.configValueForKey(key)
-            if (value.source == FIRRemoteConfigSourceStatic) {
+            if (value.source == FIRRemoteConfigSource.FIRRemoteConfigSourceStatic) {
                 defaultValue
             } else {
                 value.numberValue?.longValue ?: defaultValue
@@ -99,7 +99,7 @@ class IOSRemoteConfigImpl : RemoteConfig {
     override fun getDouble(key: String, defaultValue: Double): Double {
         return try {
             val value = remoteConfig.configValueForKey(key)
-            if (value.source == FIRRemoteConfigSourceStatic) {
+            if (value.source == FIRRemoteConfigSource.FIRRemoteConfigSourceStatic) {
                 defaultValue
             } else {
                 value.numberValue?.doubleValue ?: defaultValue

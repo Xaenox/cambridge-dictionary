@@ -49,6 +49,8 @@ kotlin {
         }
         pod("FirebaseFirestore") {
             version = "~> 11.2"
+            moduleName = "FirebaseFirestoreInternal"
+            packageName = "cocoapods.FirebaseFirestore"
             extraOpts += listOf("-compiler-option", "-fmodules")
         }
         pod("FirebaseAnalytics") {
@@ -103,6 +105,7 @@ kotlin {
             implementation(libs.play.services.review)
             implementation(libs.amplitude.android)
             implementation(libs.appsflyer.android)
+            implementation(libs.androidx.compose.font)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -123,7 +126,6 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
-            implementation(libs.androidx.compose.font)
             implementation(libs.purchases.core)
             implementation(libs.purchases.datetime)
             implementation(libs.coil.core)

@@ -18,12 +18,12 @@ actual class FirebaseAuthDataSource {
     private val auth = FIRAuth.auth()
 
     actual fun getUser(): User? {
-        val firebaseUser = auth.currentUser ?: return null
+        val firebaseUser = auth.currentUser() ?: return null
         return User(
-            id = firebaseUser.uid,
-            name = firebaseUser.displayName ?: "",
-            email = firebaseUser.email ?: "",
-            avatarURL = firebaseUser.photoURL?.absoluteString
+            id = firebaseUser.uid(),
+            name = firebaseUser.displayName() ?: "",
+            email = firebaseUser.email() ?: "",
+            avatarURL = firebaseUser.photoURL()?.absoluteString
         )
     }
 
@@ -48,7 +48,7 @@ actual class FirebaseAuthDataSource {
     actual suspend fun signInWithApple(): Result<User> =
         suspendCancellableCoroutine { continuation ->
             val provider = FIROAuthProvider.providerWithProviderID("apple.com")
-            provider.scopes = listOf("email", "name")
+            provider.setScopes(listOf("email", "name"))
 
             provider.getCredentialWithUIDelegate(null) { credential, error ->
                 if (error != null) {
@@ -121,7 +121,7 @@ actual class FirebaseAuthDataSource {
 
     actual suspend fun deleteMe() {
         suspendCancellableCoroutine { continuation ->
-            auth.currentUser?.deleteWithCompletion { error ->
+            auth.currentUser()?.deleteWithCompletion { error ->
                 if (error != null) {
                     Logger.e("Delete account failed: ${error.localizedDescription}", tag = TAG)
                 }
@@ -131,13 +131,13 @@ actual class FirebaseAuthDataSource {
     }
 
     private fun FIRAuthDataResult?.toUserResult(fallbackError: String = "Auth failed"): Result<User> {
-        val user = this?.user ?: return Result.failure(AuthError(fallbackError))
+        val user = this?.user() ?: return Result.failure(AuthError(fallbackError))
         return Result.success(
             User(
-                id = user.uid,
-                name = user.displayName ?: "",
-                email = user.email ?: "",
-                avatarURL = user.photoURL?.absoluteString
+                id = user.uid(),
+                name = user.displayName() ?: "",
+                email = user.email() ?: "",
+                avatarURL = user.photoURL()?.absoluteString
             )
         )
     }

@@ -11,7 +11,7 @@ actual class GoogleAuthUiProvider {
 
     actual suspend fun signIn(): Result<GoogleSignInData> = suspendCancellableCoroutine { continuation ->
         val provider = FIROAuthProvider.providerWithProviderID("google.com")
-        provider.scopes = listOf("email", "profile")
+        provider.setScopes(listOf("email", "profile"))
 
         provider.getCredentialWithUIDelegate(null) { credential, error ->
             if (error != null) {
@@ -29,7 +29,7 @@ actual class GoogleAuthUiProvider {
                 if (signInError != null) {
                     continuation.resume(Result.failure(Exception(signInError.localizedDescription)))
                 } else {
-                    val user = result?.user
+                    val user = result?.user()
                     if (user != null) {
                         user.getIDTokenWithCompletion { token, tokenError ->
                             if (token != null) {

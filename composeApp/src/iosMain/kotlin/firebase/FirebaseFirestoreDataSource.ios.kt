@@ -3,6 +3,8 @@ package firebase
 import cocoapods.FirebaseFirestore.FIRFieldValue
 import cocoapods.FirebaseFirestore.FIRFirestore
 import cocoapods.FirebaseFirestore.FIRQueryDocumentSnapshot
+import cocoapods.FirebaseFirestore.FIRQuerySnapshot
+import cocoapods.FirebaseFirestore.FIRDocumentSnapshot
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSError
 import utils.Logger
@@ -19,8 +21,9 @@ actual class FirebaseFirestoreDataSource {
 
     actual suspend fun add(collection: String, document: String, data: Any) {
         suspendCancellableCoroutine { continuation ->
+            @Suppress("UNCHECKED_CAST")
             val dataMap: Map<Any?, *> = when (data) {
-                is Map<*, *> -> data
+                is Map<*, *> -> data as Map<Any?, *>
                 else -> mapOf("data" to data)
             }
             firestore.collectionWithPath(collection)
@@ -50,7 +53,7 @@ actual class FirebaseFirestoreDataSource {
         suspendCancellableCoroutine { continuation ->
             firestore.collectionWithPath(collection)
                 .documentWithPath(document)
-                .updateData(data) { error: NSError? ->
+                .updateData(data as Map<Any?, *>) { error: NSError? ->
                     if (error != null) {
                         Logger.e(
                             "Failed to update document '$document' in '$collection': ${error.localizedDescription}",
@@ -70,7 +73,7 @@ actual class FirebaseFirestoreDataSource {
     actual suspend fun get(collection: String): Any? {
         return suspendCancellableCoroutine { continuation ->
             firestore.collectionWithPath(collection)
-                .getDocumentsWithCompletion { snapshot, error: NSError? ->
+                .getDocumentsWithCompletion { snapshot: FIRQuerySnapshot?, error: NSError? ->
                     if (error != null) {
                         Logger.e(
                             "Failed to get collection '$collection': ${error.localizedDescription}",
@@ -78,8 +81,9 @@ actual class FirebaseFirestoreDataSource {
                         )
                         continuation.resume(null)
                     } else {
+                        val docs = snapshot?.documents()
                         Logger.d(
-                            "Got ${snapshot?.documents?.size ?: 0} documents from '$collection'",
+                            "Got ${docs?.size ?: 0} documents from '$collection'",
                             tag = TAG
                         )
                         continuation.resume(snapshot)
@@ -92,7 +96,7 @@ actual class FirebaseFirestoreDataSource {
         return suspendCancellableCoroutine { continuation ->
             firestore.collectionWithPath(collection)
                 .documentWithPath(document)
-                .getDocumentWithCompletion { snapshot, error: NSError? ->
+                .getDocumentWithCompletion { snapshot: FIRDocumentSnapshot?, error: NSError? ->
                     if (error != null) {
                         Logger.e(
                             "Failed to check existence of '$document' in '$collection': ${error.localizedDescription}",
@@ -114,7 +118,7 @@ actual class FirebaseFirestoreDataSource {
     actual suspend fun delete(collection: String) {
         suspendCancellableCoroutine { continuation ->
             firestore.collectionWithPath(collection)
-                .getDocumentsWithCompletion { snapshot, error: NSError? ->
+                .getDocumentsWithCompletion { snapshot: FIRQuerySnapshot?, error: NSError? ->
                     if (error != null) {
                         Logger.e(
                             "Failed to get documents for deletion in '$collection': ${error.localizedDescription}",
@@ -124,7 +128,7 @@ actual class FirebaseFirestoreDataSource {
                         return@getDocumentsWithCompletion
                     }
 
-                    val documents = snapshot?.documents
+                    val documents = snapshot?.documents()
                     if (documents.isNullOrEmpty()) {
                         Logger.d("No documents to delete in '$collection'", tag = TAG)
                         continuation.resume(Unit)
@@ -136,7 +140,7 @@ actual class FirebaseFirestoreDataSource {
 
                     for (doc in documents) {
                         val docSnapshot = doc as FIRQueryDocumentSnapshot
-                        docSnapshot.reference.deleteDocumentWithCompletion { deleteError: NSError? ->
+                        docSnapshot.reference().deleteDocumentWithCompletion { deleteError: NSError? ->
                             if (deleteError != null) {
                                 Logger.e(
                                     "Failed to delete document in '$collection': ${deleteError.localizedDescription}",
@@ -162,7 +166,7 @@ actual class FirebaseFirestoreDataSource {
         suspendCancellableCoroutine { continuation ->
             firestore.collectionWithPath(collection)
                 .documentWithPath(document)
-                .setData(data, merge = true) { error: NSError? ->
+                .setData(data as Map<Any?, *>, merge = true) { error: NSError? ->
                     if (error != null) {
                         Logger.e(
                             "Failed to setWithMerge '$document' in '$collection': ${error.localizedDescription}",
@@ -183,8 +187,8 @@ actual class FirebaseFirestoreDataSource {
     }
 
     actual suspend fun removeFields(collection: String, document: String, fields: List<String>) {
-        suspendCancellableCoroutine { continuation ->
-            val updates = fields.associateWith { FIRFieldValue.fieldValueForDelete() }
+        suspendCancellableCoroutine<Unit> { continuation ->
+            val updates: Map<Any?, Any?> = fields.associate { key -> (key as Any?) to FIRFieldValue.fieldValueForDelete() }
             firestore.collectionWithPath(collection)
                 .documentWithPath(document)
                 .updateData(updates) { error: NSError? ->

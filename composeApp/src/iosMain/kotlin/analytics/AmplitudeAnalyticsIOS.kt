@@ -3,6 +3,8 @@ package analytics
 import io.ktor.client.*
 import io.ktor.client.request.*
 import io.ktor.http.*
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +32,7 @@ class AmplitudeAnalyticsIOS(
     private var userId: String? = null
     private var deviceId: String? = null
     private val eventQueue = mutableListOf<AmplitudeEvent>()
+    private val lock = SynchronizedObject()
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val httpClient = HttpClient()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -67,7 +70,7 @@ class AmplitudeAnalyticsIOS(
             device_id = deviceId,
             event_properties = properties.mapValues { it.value.toString() }.takeIf { it.isNotEmpty() }
         )
-        synchronized(eventQueue) {
+        synchronized(lock) {
             eventQueue.add(event)
         }
         Logger.d(TAG, "Event queued: $eventName")
@@ -90,11 +93,11 @@ class AmplitudeAnalyticsIOS(
 
     override fun flush() {
         val key = apiKey ?: return
-        val events: List<AmplitudeEvent>
-        synchronized(eventQueue) {
+        val events: List<AmplitudeEvent> = synchronized(lock) {
             if (eventQueue.isEmpty()) return
-            events = eventQueue.toList()
+            val snapshot = eventQueue.toList()
             eventQueue.clear()
+            snapshot
         }
 
         coroutineScope.safeLaunch {
@@ -108,7 +111,7 @@ class AmplitudeAnalyticsIOS(
             } catch (e: Exception) {
                 Logger.e(tag = TAG, message = "Failed to flush events: ${e.message}", throwable = e)
                 // Re-queue events on failure
-                synchronized(eventQueue) {
+                synchronized(lock) {
                     eventQueue.addAll(0, events)
                 }
             }
