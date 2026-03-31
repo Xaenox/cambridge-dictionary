@@ -1,16 +1,50 @@
 package auth
 
+import cocoapods.FirebaseAuth.FIRAuth
+import cocoapods.FirebaseAuth.FIROAuthProvider
+import kotlinx.coroutines.suspendCancellableCoroutine
 import utils.Logger
+import kotlin.coroutines.resume
 
-// use this[https://www.droidcon.com/2023/12/28/integrating-google-sign-in-into-kotlin-multiplatform/] version for iOS implementation to finish iOS
 actual class GoogleAuthUiProvider {
+    private val TAG = "GoogleAuthUiProvider.iOS"
 
-    private companion object {
-        const val TAG = "GoogleAuthUiProvider"
-    }
+    actual suspend fun signIn(): Result<GoogleSignInData> = suspendCancellableCoroutine { continuation ->
+        val provider = FIROAuthProvider.providerWithProviderID("google.com")
+        provider.scopes = listOf("email", "profile")
 
-    actual suspend fun signIn(): Result<GoogleSignInData> {
-        Logger.w("signIn() not yet implemented for iOS", tag = TAG)
-        return Result.failure(UnsupportedOperationException("Google Sign-In is not yet implemented for iOS"))
+        provider.getCredentialWithUIDelegate(null) { credential, error ->
+            if (error != null) {
+                Logger.e(tag = TAG, message = "Google Sign-In failed: ${error.localizedDescription}")
+                continuation.resume(Result.failure(Exception(error.localizedDescription)))
+                return@getCredentialWithUIDelegate
+            }
+
+            if (credential == null) {
+                continuation.resume(Result.failure(Exception("Google credential is null")))
+                return@getCredentialWithUIDelegate
+            }
+
+            FIRAuth.auth().signInWithCredential(credential) { result, signInError ->
+                if (signInError != null) {
+                    continuation.resume(Result.failure(Exception(signInError.localizedDescription)))
+                } else {
+                    val user = result?.user
+                    if (user != null) {
+                        user.getIDTokenWithCompletion { token, tokenError ->
+                            if (token != null) {
+                                continuation.resume(Result.success(GoogleSignInData(idToken = token)))
+                            } else {
+                                continuation.resume(Result.failure(
+                                    Exception(tokenError?.localizedDescription ?: "Failed to get ID token")
+                                ))
+                            }
+                        }
+                    } else {
+                        continuation.resume(Result.failure(Exception("Google sign-in failed - no user")))
+                    }
+                }
+            }
+        }
     }
 }
