@@ -134,7 +134,7 @@ fun initializeServices() {
 
     applicationScope.safeLaunch(errorHandler = errorHandler, showError = false) {
         firebase.initialize("")
-        amplitude.initialize("") // TODO: Load Amplitude API key from configuration
+        amplitude.initialize("a57a8e3942747aa84a7a7b3391a1727a")
 
         analyticsFacade.registerTracker(firebase)
         analyticsFacade.registerTracker(amplitude)
