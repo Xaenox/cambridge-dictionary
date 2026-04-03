@@ -33,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
@@ -171,13 +172,19 @@ fun TrySearchStepContent(
                 }
 
                 is TrySearchStepComponent.SearchState.SlowSearch -> {
-                    // Show same loading indicator for slow search (enhanced UI in Task 4)
-                    Box(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(48.dp)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = String(AppStrings.onboarding.trySearchSlow),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -187,12 +194,34 @@ fun TrySearchStepContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        val errorMessage = when (state.errorType) {
+                            TrySearchStepComponent.SearchErrorType.NOT_FOUND ->
+                                String(AppStrings.onboarding.trySearchErrorNotFound)
+                            TrySearchStepComponent.SearchErrorType.NETWORK ->
+                                String(AppStrings.onboarding.trySearchErrorNetwork)
+                            TrySearchStepComponent.SearchErrorType.TIMEOUT ->
+                                String(AppStrings.onboarding.trySearchErrorTimeout)
+                            else ->
+                                String(AppStrings.onboarding.trySearchErrorServer)
+                        }
+
                         Text(
-                            text = "Word not found. Try another one!",
+                            text = errorMessage,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
                         )
+
+                        // Show Retry button for non-not_found errors
+                        if (state.errorType != TrySearchStepComponent.SearchErrorType.NOT_FOUND) {
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            OutlinedButton(
+                                onClick = { component.retrySearch() }
+                            ) {
+                                Text(String(AppStrings.onboarding.trySearchRetry))
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(16.dp))
 

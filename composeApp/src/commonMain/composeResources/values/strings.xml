@@ -132,6 +132,12 @@
     <string name="onboarding_try_search_skip">Skip for now</string>
     <string name="onboarding_try_search_success">Nice! You found:</string>
     <string name="onboarding_try_search_error">Word not found. Try another one!</string>
+    <string name="onboarding_try_search_error_not_found">Word not found. Try another one!</string>
+    <string name="onboarding_try_search_error_network">No internet connection. Check your connection and try again.</string>
+    <string name="onboarding_try_search_error_timeout">The search timed out. Please try again.</string>
+    <string name="onboarding_try_search_error_server">Something went wrong. Please try again.</string>
+    <string name="onboarding_try_search_slow">This is taking longer than usual...</string>
+    <string name="onboarding_try_search_retry">Retry</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Restore Purchases</string>

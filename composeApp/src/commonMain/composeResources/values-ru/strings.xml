@@ -132,6 +132,12 @@
     <string name="onboarding_try_search_skip">Пропустить</string>
     <string name="onboarding_try_search_success">Отлично! Вы нашли:</string>
     <string name="onboarding_try_search_error">Слово не найдено. Попробуйте другое!</string>
+    <string name="onboarding_try_search_error_not_found">Слово не найдено. Попробуйте другое!</string>
+    <string name="onboarding_try_search_error_network">Нет подключения к интернету. Проверьте соединение и попробуйте снова.</string>
+    <string name="onboarding_try_search_error_timeout">Время поиска истекло. Попробуйте ещё раз.</string>
+    <string name="onboarding_try_search_error_server">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="onboarding_try_search_slow">Поиск занимает больше времени, чем обычно...</string>
+    <string name="onboarding_try_search_retry">Повторить</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Восстановить покупки</string>

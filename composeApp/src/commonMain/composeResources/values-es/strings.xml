@@ -132,6 +132,12 @@
     <string name="onboarding_try_search_skip">Omitir por ahora</string>
     <string name="onboarding_try_search_success">¡Genial! Encontraste:</string>
     <string name="onboarding_try_search_error">Palabra no encontrada. ¡Prueba con otra!</string>
+    <string name="onboarding_try_search_error_not_found">Palabra no encontrada. ¡Prueba con otra!</string>
+    <string name="onboarding_try_search_error_network">Sin conexión a internet. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="onboarding_try_search_error_timeout">La búsqueda tardó demasiado. Inténtalo de nuevo.</string>
+    <string name="onboarding_try_search_error_server">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="onboarding_try_search_slow">Esto está tardando más de lo habitual...</string>
+    <string name="onboarding_try_search_retry">Reintentar</string>
 
     <!-- Purchases -->
     <string name="purchases_restore">Restaurar Compras</string>

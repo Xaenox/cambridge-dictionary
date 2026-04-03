@@ -110,6 +110,12 @@ object OnboardingStrings {
     val trySearchSkip = StringDesc.resource(Res.string.onboarding_try_search_skip)
     val trySearchSuccess = StringDesc.resource(Res.string.onboarding_try_search_success)
     val trySearchError = StringDesc.resource(Res.string.onboarding_try_search_error)
+    val trySearchErrorNotFound = StringDesc.resource(Res.string.onboarding_try_search_error_not_found)
+    val trySearchErrorNetwork = StringDesc.resource(Res.string.onboarding_try_search_error_network)
+    val trySearchErrorTimeout = StringDesc.resource(Res.string.onboarding_try_search_error_timeout)
+    val trySearchErrorServer = StringDesc.resource(Res.string.onboarding_try_search_error_server)
+    val trySearchSlow = StringDesc.resource(Res.string.onboarding_try_search_slow)
+    val trySearchRetry = StringDesc.resource(Res.string.onboarding_try_search_retry)
 }
 
 /**
