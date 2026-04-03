@@ -995,6 +995,52 @@ object AnalyticsEvents {
         }
     }
 
+    // ========== Onboarding Try Search Request Analytics ==========
+
+    /**
+     * Track when a search request is started in the onboarding try search step.
+     * TODO: Full implementation will be added in Task 2.
+     */
+    fun trackOnboardingTrySearchRequestStarted(
+        analytics: AnalyticsTracker,
+        attemptId: String,
+        entryId: String,
+        queryLength: Int,
+        method: String,
+        retryCount: Int
+    ) {
+        // TODO: Implement in Task 2
+    }
+
+    /**
+     * Track when a search request finishes (success or failure) in the onboarding try search step.
+     * TODO: Full implementation will be added in Task 2.
+     */
+    fun trackOnboardingTrySearchRequestFinished(
+        analytics: AnalyticsTracker,
+        attemptId: String,
+        entryId: String,
+        success: Boolean,
+        latencyMs: Long,
+        errorType: String?,
+        retryCount: Int
+    ) {
+        // TODO: Implement in Task 2
+    }
+
+    /**
+     * Track when an error is shown to the user in the onboarding try search step.
+     * TODO: Full implementation will be added in Task 2.
+     */
+    fun trackOnboardingTrySearchErrorShown(
+        analytics: AnalyticsTracker,
+        attemptId: String,
+        entryId: String,
+        errorType: String
+    ) {
+        // TODO: Implement in Task 2
+    }
+
     // ========== Home Suggestions Analytics ==========
 
     /**

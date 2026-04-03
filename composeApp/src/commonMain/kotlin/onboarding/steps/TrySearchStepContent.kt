@@ -1,20 +1,41 @@
+@file:OptIn(ExperimentalSharedTransitionApi::class)
+
 package onboarding.steps
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -24,10 +45,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.arkivanov.decompose.value.MutableValue
+import com.arkivanov.decompose.value.Value
 import localization.AppStrings
 import localization.String
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun TrySearchStepContent(
     component: TrySearchStepComponent,
@@ -147,13 +170,25 @@ fun TrySearchStepContent(
                     }
                 }
 
+                is TrySearchStepComponent.SearchState.SlowSearch -> {
+                    // Show same loading indicator for slow search (enhanced UI in Task 4)
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
+
                 is TrySearchStepComponent.SearchState.Error -> {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = state.message,
+                            text = "Word not found. Try another one!",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
@@ -270,4 +305,107 @@ private fun WordPreviewCard(
             )
         }
     }
+}
+
+@Preview
+@Composable
+private fun TrySearchStep_Idle_Preview() {
+    MaterialTheme {
+        SharedTransitionLayout {
+            AnimatedVisibility(visible = true) {
+                TrySearchStepContent(
+                    component = PreviewTrySearchStepComponent,
+                    modifier = Modifier.fillMaxSize(),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this
+                )
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun TrySearchStep_Loading_Preview() {
+    MaterialTheme {
+        SharedTransitionLayout {
+            AnimatedVisibility(visible = true) {
+                TrySearchStepContent(
+                    component = PreviewTrySearchStepComponentLoading,
+                    modifier = Modifier.fillMaxSize(),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this
+                )
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun TrySearchStep_Error_Preview() {
+    MaterialTheme {
+        SharedTransitionLayout {
+            AnimatedVisibility(visible = true) {
+                TrySearchStepContent(
+                    component = PreviewTrySearchStepComponentError,
+                    modifier = Modifier.fillMaxSize(),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this
+                )
+            }
+        }
+    }
+}
+
+private object PreviewTrySearchStepComponent : TrySearchStepComponent {
+    override val searchQuery: Value<String> = MutableValue("")
+    override val searchState: Value<TrySearchStepComponent.SearchState> =
+        MutableValue(TrySearchStepComponent.SearchState.Idle)
+    override val suggestedWords: Value<List<String>> =
+        MutableValue(listOf("hello", "world", "search"))
+    override val canContinue: Value<Boolean> = MutableValue(false)
+
+    override fun onSearchQueryChanged(query: String) {}
+    override fun onSearchSubmit() {}
+    override fun onSuggestionClicked(word: String) {}
+    override fun onSkipClicked() {}
+    override fun onContinueClicked() {}
+    override fun retrySearch() {}
+}
+
+private object PreviewTrySearchStepComponentLoading : TrySearchStepComponent {
+    override val searchQuery: Value<String> = MutableValue("hello")
+    override val searchState: Value<TrySearchStepComponent.SearchState> =
+        MutableValue(TrySearchStepComponent.SearchState.Loading)
+    override val suggestedWords: Value<List<String>> =
+        MutableValue(listOf("hello", "world", "search"))
+    override val canContinue: Value<Boolean> = MutableValue(false)
+
+    override fun onSearchQueryChanged(query: String) {}
+    override fun onSearchSubmit() {}
+    override fun onSuggestionClicked(word: String) {}
+    override fun onSkipClicked() {}
+    override fun onContinueClicked() {}
+    override fun retrySearch() {}
+}
+
+private object PreviewTrySearchStepComponentError : TrySearchStepComponent {
+    override val searchQuery: Value<String> = MutableValue("xyz123")
+    override val searchState: Value<TrySearchStepComponent.SearchState> = MutableValue(
+        TrySearchStepComponent.SearchState.Error(
+            TrySearchStepComponent.SearchErrorType.NOT_FOUND,
+            "xyz123"
+        )
+    )
+    override val suggestedWords: Value<List<String>> =
+        MutableValue(listOf("hello", "world", "search"))
+    override val canContinue: Value<Boolean> = MutableValue(false)
+
+    override fun onSearchQueryChanged(query: String) {}
+    override fun onSearchSubmit() {}
+    override fun onSuggestionClicked(word: String) {}
+    override fun onSkipClicked() {}
+    override fun onContinueClicked() {}
+    override fun retrySearch() {}
 }
