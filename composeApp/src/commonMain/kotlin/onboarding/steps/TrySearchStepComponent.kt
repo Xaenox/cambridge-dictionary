@@ -60,9 +60,13 @@ interface TrySearchStepComponent {
             val word: String,
             val method: String,
             val suggestionPosition: Int? = null,
-            val timeOnStepMs: Long = 0L
+            val timeOnStepMs: Long = 0L,
+            val entryId: String = ""
         ) : Output()
-        data class SkipClicked(val timeOnStepMs: Long = 0L) : Output()
+        data class SkipClicked(
+            val timeOnStepMs: Long = 0L,
+            val entryId: String = ""
+        ) : Output()
         data object ContinueClicked : Output()
     }
 }
@@ -134,7 +138,7 @@ class DefaultTrySearchStepComponent(
 
     override fun onSkipClicked() {
         val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
-        onOutput(TrySearchStepComponent.Output.SkipClicked(timeOnStep))
+        onOutput(TrySearchStepComponent.Output.SkipClicked(timeOnStep, entryId))
     }
 
     override fun onContinueClicked() {
@@ -144,7 +148,8 @@ class DefaultTrySearchStepComponent(
                 word = lastQuery,
                 method = searchMethod,
                 suggestionPosition = suggestionPosition,
-                timeOnStepMs = timeOnStep
+                timeOnStepMs = timeOnStep,
+                entryId = entryId
             ))
         }
     }
@@ -200,6 +205,12 @@ class DefaultTrySearchStepComponent(
                 if (result != null) {
                     _searchState.update { TrySearchStepComponent.SearchState.Success(result) }
                     hasCompletedSearch = true
+
+                    AnalyticsEvents.trackOnboardingTrySearchCtaEnabled(
+                        analytics = analytics,
+                        attemptId = attemptId,
+                        entryId = entryId
+                    )
 
                     AnalyticsEvents.trackOnboardingTrySearchRequestFinished(
                         analytics = analytics,
@@ -295,4 +306,9 @@ class DefaultTrySearchStepComponent(
             else -> TrySearchStepComponent.SearchErrorType.NOT_FOUND
         }
     }
+
+    // Note: SearchErrorType.CANCELLED is never returned by classifyError —
+    // CancellationException is caught and re-thrown before reaching error classification.
+    // SearchErrorType.UNKNOWN is reserved for future use if we need to distinguish
+    // unexpected errors from genuine "not found" responses.
 }

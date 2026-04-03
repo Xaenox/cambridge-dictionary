@@ -4,7 +4,11 @@ import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.stack.*
+import com.arkivanov.decompose.router.stack.ChildStack
+import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.router.stack.pop
+import com.arkivanov.decompose.router.stack.push
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
@@ -22,7 +26,11 @@ import onboarding.steps.PermissionsStepComponent
 import onboarding.steps.TrySearchStepComponent
 import onboarding.steps.WelcomeStepComponent
 import settings.SettingsRepository
-import utils.*
+import utils.AnalyticsScreenProvider
+import utils.ComponentFactory
+import utils.OnOutput
+import utils.componentScope
+import utils.safeLaunch
 
 interface OnboardingComponent : AnalyticsScreenProvider {
     val childStack: Value<ChildStack<*, Child>>
@@ -108,7 +116,12 @@ class DefaultOnboardingComponent(
                 val currentStepIndex = getStepIndex(currentConfig)
                 val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
 
-                AnalyticsEvents.trackOnboardingAbandoned(analytics, currentStepName, currentStepIndex, totalTime)
+                AnalyticsEvents.trackOnboardingAbandoned(
+                    analytics,
+                    currentStepName,
+                    currentStepIndex,
+                    totalTime
+                )
             }
         }
     }
@@ -142,8 +155,18 @@ class DefaultOnboardingComponent(
 
         // Track step completion before moving to next
         val completionTime = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
-        AnalyticsEvents.trackOnboardingStepCompleted(analytics, currentStepName, currentStepIndex, completionTime)
-        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "next", currentStepName, "next_step")
+        AnalyticsEvents.trackOnboardingStepCompleted(
+            analytics,
+            currentStepName,
+            currentStepIndex,
+            completionTime
+        )
+        AnalyticsEvents.trackOnboardingNavigationClicked(
+            analytics,
+            "next",
+            currentStepName,
+            "next_step"
+        )
 
         // Increment completed steps counter
         completedStepsCount++
@@ -156,14 +179,9 @@ class DefaultOnboardingComponent(
                 completeOnboarding()
                 return
             }
-
-            else -> return
         }
 
-        // Validate step transition
-        if (validateStepTransition(currentConfig)) {
-            stackNavigation.push(nextConfig)
-        }
+        stackNavigation.push(nextConfig)
     }
 
     override fun previousStep() {
@@ -171,7 +189,23 @@ class DefaultOnboardingComponent(
             val currentConfig = childStack.value.active.configuration as Config
             val currentStepName = getStepName(currentConfig)
 
-            AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "back", currentStepName, "previous_step")
+            // Track exit for try_search when going back
+            if (currentConfig == Config.TrySearch) {
+                val timeOnStep = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
+                AnalyticsEvents.trackOnboardingTrySearchExit(
+                    analytics = analytics,
+                    entryId = "",
+                    exitReason = "back",
+                    timeOnStepMs = timeOnStep
+                )
+            }
+
+            AnalyticsEvents.trackOnboardingNavigationClicked(
+                analytics,
+                "back",
+                currentStepName,
+                "previous_step"
+            )
 
             stackNavigation.pop()
         }
@@ -185,8 +219,18 @@ class DefaultOnboardingComponent(
 
         isSkipped = true
 
-        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "skip", currentStepName, "skip_onboarding")
-        AnalyticsEvents.trackOnboardingSkipped(analytics, currentStepName, currentStepIndex, totalTime)
+        AnalyticsEvents.trackOnboardingNavigationClicked(
+            analytics,
+            "skip",
+            currentStepName,
+            "skip_onboarding"
+        )
+        AnalyticsEvents.trackOnboardingSkipped(
+            analytics,
+            currentStepName,
+            currentStepIndex,
+            totalTime
+        )
 
         componentScope.safeLaunch(errorHandler = errorHandler) {
             settingsRepository.setOnboardingCompleted(true)
@@ -201,8 +245,18 @@ class DefaultOnboardingComponent(
 
         isCompleted = true
 
-        AnalyticsEvents.trackOnboardingNavigationClicked(analytics, "complete", "final", "complete_onboarding")
-        AnalyticsEvents.trackOnboardingCompleted(analytics, totalTime, stepsCompleted, permissionsGranted.toList())
+        AnalyticsEvents.trackOnboardingNavigationClicked(
+            analytics,
+            "complete",
+            "final",
+            "complete_onboarding"
+        )
+        AnalyticsEvents.trackOnboardingCompleted(
+            analytics,
+            totalTime,
+            stepsCompleted,
+            permissionsGranted.toList()
+        )
 
         componentScope.safeLaunch(errorHandler = errorHandler) {
             try {
@@ -273,7 +327,12 @@ class DefaultOnboardingComponent(
     private fun onTrySearchStepOutput(output: TrySearchStepComponent.Output) {
         when (output) {
             is TrySearchStepComponent.Output.SearchCompleted -> {
-                // Track the try search completion with time and position
+                AnalyticsEvents.trackOnboardingTrySearchExit(
+                    analytics = analytics,
+                    entryId = output.entryId,
+                    exitReason = "next",
+                    timeOnStepMs = output.timeOnStepMs
+                )
                 AnalyticsEvents.trackOnboardingTrySearchCompleted(
                     analytics = analytics,
                     word = output.word,
@@ -283,10 +342,18 @@ class DefaultOnboardingComponent(
                 )
                 nextStep()
             }
+
             is TrySearchStepComponent.Output.SkipClicked -> {
+                AnalyticsEvents.trackOnboardingTrySearchExit(
+                    analytics = analytics,
+                    entryId = output.entryId,
+                    exitReason = "skip",
+                    timeOnStepMs = output.timeOnStepMs
+                )
                 AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics, output.timeOnStepMs)
                 nextStep()
             }
+
             TrySearchStepComponent.Output.ContinueClicked -> nextStep()
         }
     }
@@ -296,10 +363,6 @@ class DefaultOnboardingComponent(
             FinalStepComponent.Output.CompleteClicked -> completeOnboarding()
             FinalStepComponent.Output.BackClicked -> previousStep()
         }
-    }
-
-    private fun getCurrentStepName(): String {
-        return getStepName(childStack.value.active.configuration as Config)
     }
 
     private fun getStepName(config: Config): String = when (config) {
@@ -318,12 +381,6 @@ class DefaultOnboardingComponent(
 
     override fun getScreenName(): String = "onboarding"
 
-    private fun validateStepTransition(fromConfig: Config): Boolean {
-        // Add any validation logic here
-        // For now, always allow transitions
-        return true
-    }
-
     private fun updateNavigationForCurrentStep() {
         // Cancel previous TrySearch subscription
         trySearchCanContinueCancellation?.cancel()
@@ -334,9 +391,15 @@ class DefaultOnboardingComponent(
 
         if (currentChild is OnboardingComponent.Child.TrySearch) {
             // Subscribe to canContinue changes for TrySearch step
-            trySearchCanContinueCancellation = currentChild.component.canContinue.subscribe { canContinue ->
-                _navigation.update { createNavigationForConfig(config, trySearchCanContinue = canContinue) }
-            }
+            trySearchCanContinueCancellation =
+                currentChild.component.canContinue.subscribe { canContinue ->
+                    _navigation.update {
+                        createNavigationForConfig(
+                            config,
+                            trySearchCanContinue = canContinue
+                        )
+                    }
+                }
         } else {
             _navigation.update { createNavigationForConfig(config) }
         }
@@ -349,7 +412,10 @@ class DefaultOnboardingComponent(
         }
     }
 
-    private fun createNavigationForConfig(config: Config, trySearchCanContinue: Boolean = false): OnboardingNavigation {
+    private fun createNavigationForConfig(
+        config: Config,
+        trySearchCanContinue: Boolean = false
+    ): OnboardingNavigation {
         return when (config) {
             Config.Welcome -> OnboardingNavigation(
                 leftButton = null,
