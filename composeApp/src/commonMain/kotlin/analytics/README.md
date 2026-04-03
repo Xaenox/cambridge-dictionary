@@ -78,6 +78,13 @@ analytics.logEvent("onboarding_started")
 analytics.logEvent("onboarding_step_viewed", mapOf("step_name" to "welcome", "step_index" to 0))
 analytics.logEvent("onboarding_permission_requested", mapOf("permission_type" to "notifications", "is_required" to false))
 analytics.logEvent("onboarding_completed", mapOf("total_time" to 45000L, "steps_completed" to 3, "permissions_granted" to listOf("notifications")))
+
+// Track try search instrumentation
+AnalyticsEvents.trackOnboardingTrySearchRequestStarted(analytics, attemptId = "uuid", entryId = "uuid", queryLength = 5, method = "typed", retryCount = 0)
+AnalyticsEvents.trackOnboardingTrySearchRequestFinished(analytics, attemptId = "uuid", entryId = "uuid", success = true, latencyMs = 450L, errorType = null, retryCount = 0)
+AnalyticsEvents.trackOnboardingTrySearchErrorShown(analytics, attemptId = "uuid", entryId = "uuid", errorType = "network")
+AnalyticsEvents.trackOnboardingTrySearchCtaEnabled(analytics, attemptId = "uuid", entryId = "uuid")
+AnalyticsEvents.trackOnboardingTrySearchExit(analytics, entryId = "uuid", exitReason = "next", timeOnStepMs = 12000L)
 ```
 
 ### User Properties
@@ -149,6 +156,11 @@ All events follow `snake_case` naming:
 - `onboarding_completed` - User completes entire onboarding flow
 - `onboarding_skipped` - User skips onboarding at any step
 - `onboarding_abandoned` - User exits onboarding without completing
+- `onboarding_try_search_request_started` - Search attempt initiated on Try Search step
+- `onboarding_try_search_request_finished` - Search request completed (success or failure)
+- `onboarding_try_search_error_shown` - Error message displayed to user during Try Search
+- `onboarding_try_search_cta_enabled` - Next button enabled after successful search
+- `onboarding_try_search_exit` - User leaves Try Search step (next/skip/back)
 
 ## Configuration
 

@@ -143,6 +143,11 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `onboarding_abandoned`               | `current_step: String`, `step_index: Int`, `total_time: Long` | When user exits onboarding without completing         |
 | `onboarding_try_search_completed`    | `word: String`, `method: String`, `suggestion_position: Int?`, `time_on_step_ms: Long` | When user completes the Try Search step (success only) |
 | `onboarding_try_search_skipped`      | `time_on_step_ms: Long`                                       | When user skips the Try Search step                   |
+| `onboarding_try_search_request_started` | `attempt_id: String`, `entry_id: String`, `query_length: Int`, `method: String`, `retry_count: Int` | When user submits a search on the Try Search step |
+| `onboarding_try_search_request_finished` | `attempt_id: String`, `entry_id: String`, `success: Boolean`, `latency_ms: Long`, `error_type: String?`, `retry_count: Int` | When search request completes (success or failure) |
+| `onboarding_try_search_error_shown` | `attempt_id: String`, `entry_id: String`, `error_type: String` | When an error message is displayed to user |
+| `onboarding_try_search_cta_enabled` | `attempt_id: String`, `entry_id: String` | When Next button becomes enabled after successful search |
+| `onboarding_try_search_exit` | `entry_id: String`, `exit_reason: String`, `time_on_step_ms: Long` | When user leaves the Try Search step |
 
 **Note on Try Search Analytics:**
 - **Search attempt**: Fires `word_searched` with `search_source="onboarding_try_search"` immediately when search completes (both success and failure)
@@ -154,6 +159,23 @@ This allows measuring:
 - Search success rate during onboarding
 - Drop-off between seeing result and clicking Continue
 - Which words users search during onboarding
+
+**Error Type → UI Mapping:**
+- `not_found` → "Word not found. Try another one!" + suggestion chips
+- `network` → "No internet connection..." + Retry button + suggestion chips
+- `timeout` → "The search timed out..." + Retry button + suggestion chips
+- `server` → "Something went wrong..." + Retry button + suggestion chips
+- `cancelled` → No UI change (logged in `request_finished` only, never shown to user)
+
+**Cancellation Handling:**
+- `CancellationException` is caught separately and re-thrown — no analytics events are fired
+- `error_type=cancelled` is not used in practice (cancellation exits the coroutine before tracking)
+- This prevents false `result_found=false` events when user navigates away mid-search
+
+**Anti-Freeze Behavior:**
+- Client-side timeout: 20 seconds. After timeout, `error_type=timeout` is shown.
+- After 3 seconds of loading, "This is taking longer than usual..." message appears.
+- Skip button is always available in the navigation bar.
 
 #### Home Suggestions Events
 
@@ -188,6 +210,14 @@ This allows measuring:
 - `completion_time`/`total_time`: Time spent in milliseconds
 - `steps_completed`: Total number of steps user went through
 - `permissions_granted`: List of permission types that were granted
+- `attempt_id`: UUID generated per search attempt (typed or suggestion tap)
+- `entry_id`: UUID generated when user enters the Try Search step (one per step visit)
+- `query_length`: Length of the search query string
+- `success`: Whether the search returned a valid result (Boolean)
+- `latency_ms`: Time from request start to response in milliseconds
+- `error_type`: Type of error (`"not_found"`, `"network"`, `"timeout"`, `"server"`, `"cancelled"`, `"unknown"`)
+- `retry_count`: Number of retry attempts for this query (0 = first attempt)
+- `exit_reason`: How user left the step (`"next"`, `"skip"`, `"back"`)
 
 **Home & Search Parameters:**
 - `words_count`: Number of suggested words displayed
