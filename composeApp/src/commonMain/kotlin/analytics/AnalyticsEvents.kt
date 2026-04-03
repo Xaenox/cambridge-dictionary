@@ -67,6 +67,11 @@ object AnalyticsEvents {
     private const val EVENT_ONBOARDING_ABANDONED = "onboarding_abandoned"
     private const val EVENT_ONBOARDING_TRY_SEARCH_COMPLETED = "onboarding_try_search_completed"
     private const val EVENT_ONBOARDING_TRY_SEARCH_SKIPPED = "onboarding_try_search_skipped"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_REQUEST_STARTED = "onboarding_try_search_request_started"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_REQUEST_FINISHED = "onboarding_try_search_request_finished"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_ERROR_SHOWN = "onboarding_try_search_error_shown"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_CTA_ENABLED = "onboarding_try_search_cta_enabled"
+    private const val EVENT_ONBOARDING_TRY_SEARCH_EXIT = "onboarding_try_search_exit"
 
     // Home Suggestions Events
     private const val EVENT_HOME_SUGGESTION_TAPPED = "home_suggestion_tapped"
@@ -114,6 +119,13 @@ object AnalyticsEvents {
     private const val PARAM_PERMISSIONS_GRANTED = "permissions_granted"
     private const val PARAM_METHOD = "method"
     private const val PARAM_POSITION = "position"
+    private const val PARAM_ATTEMPT_ID = "attempt_id"
+    private const val PARAM_ENTRY_ID = "entry_id"
+    private const val PARAM_QUERY_LENGTH = "query_length"
+    private const val PARAM_SUCCESS = "success"
+    private const val PARAM_LATENCY_MS = "latency_ms"
+    private const val PARAM_RETRY_COUNT = "retry_count"
+    private const val PARAM_EXIT_REASON = "exit_reason"
 
     // P0 - Critical Parameters
     private const val PARAM_WORDS_COUNT = "words_count"
@@ -999,7 +1011,6 @@ object AnalyticsEvents {
 
     /**
      * Track when a search request is started in the onboarding try search step.
-     * TODO: Full implementation will be added in Task 2.
      */
     fun trackOnboardingTrySearchRequestStarted(
         analytics: AnalyticsTracker,
@@ -1009,12 +1020,22 @@ object AnalyticsEvents {
         method: String,
         retryCount: Int
     ) {
-        // TODO: Implement in Task 2
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_REQUEST_STARTED, mapOf(
+                PARAM_ATTEMPT_ID to attemptId,
+                PARAM_ENTRY_ID to entryId,
+                PARAM_QUERY_LENGTH to queryLength,
+                PARAM_METHOD to method,
+                PARAM_RETRY_COUNT to retryCount
+            ))
+            Napier.d("Tracked onboarding_try_search_request_started: attempt=$attemptId, query_length=$queryLength, method=$method")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_request_started: ${e.message}", e)
+        }
     }
 
     /**
      * Track when a search request finishes (success or failure) in the onboarding try search step.
-     * TODO: Full implementation will be added in Task 2.
      */
     fun trackOnboardingTrySearchRequestFinished(
         analytics: AnalyticsTracker,
@@ -1025,12 +1046,25 @@ object AnalyticsEvents {
         errorType: String?,
         retryCount: Int
     ) {
-        // TODO: Implement in Task 2
+        try {
+            val params = mutableMapOf<String, Any>(
+                PARAM_ATTEMPT_ID to attemptId,
+                PARAM_ENTRY_ID to entryId,
+                PARAM_SUCCESS to success,
+                PARAM_LATENCY_MS to latencyMs,
+                PARAM_RETRY_COUNT to retryCount
+            )
+            errorType?.let { params[PARAM_ERROR_TYPE] = it }
+
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_REQUEST_FINISHED, params)
+            Napier.d("Tracked onboarding_try_search_request_finished: attempt=$attemptId, success=$success, latency=${latencyMs}ms")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_request_finished: ${e.message}", e)
+        }
     }
 
     /**
      * Track when an error is shown to the user in the onboarding try search step.
-     * TODO: Full implementation will be added in Task 2.
      */
     fun trackOnboardingTrySearchErrorShown(
         analytics: AnalyticsTracker,
@@ -1038,7 +1072,56 @@ object AnalyticsEvents {
         entryId: String,
         errorType: String
     ) {
-        // TODO: Implement in Task 2
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_ERROR_SHOWN, mapOf(
+                PARAM_ATTEMPT_ID to attemptId,
+                PARAM_ENTRY_ID to entryId,
+                PARAM_ERROR_TYPE to errorType
+            ))
+            Napier.d("Tracked onboarding_try_search_error_shown: attempt=$attemptId, error_type=$errorType")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_error_shown: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when the CTA button becomes enabled in the onboarding try search step.
+     */
+    fun trackOnboardingTrySearchCtaEnabled(
+        analytics: AnalyticsTracker,
+        attemptId: String,
+        entryId: String
+    ) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_CTA_ENABLED, mapOf(
+                PARAM_ATTEMPT_ID to attemptId,
+                PARAM_ENTRY_ID to entryId
+            ))
+            Napier.d("Tracked onboarding_try_search_cta_enabled: attempt=$attemptId")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_cta_enabled: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track when the user exits the onboarding try search step.
+     */
+    fun trackOnboardingTrySearchExit(
+        analytics: AnalyticsTracker,
+        entryId: String,
+        exitReason: String,
+        timeOnStepMs: Long
+    ) {
+        try {
+            analytics.logEvent(EVENT_ONBOARDING_TRY_SEARCH_EXIT, mapOf(
+                PARAM_ENTRY_ID to entryId,
+                PARAM_EXIT_REASON to exitReason,
+                PARAM_TIME_ON_STEP_MS to timeOnStepMs
+            ))
+            Napier.d("Tracked onboarding_try_search_exit: entry=$entryId, reason=$exitReason, time=${timeOnStepMs}ms")
+        } catch (e: Exception) {
+            Napier.e("Failed to track onboarding_try_search_exit: ${e.message}", e)
+        }
     }
 
     // ========== Home Suggestions Analytics ==========
