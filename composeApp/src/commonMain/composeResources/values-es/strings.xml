@@ -44,11 +44,11 @@
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">¿Olvidas las palabras en inglés al día siguiente?</string>
     <string name="onboarding_welcome_subtitle">El Diccionario de Inglés te ayuda a recordar para siempre</string>
-    <string name="onboarding_feature_definitions_title">🎯 Definiciones oficiales</string>
+    <string name="onboarding_feature_definitions_title">Definiciones oficiales</string>
     <string name="onboarding_feature_definitions_desc">Verificado por la Universidad de Cambridge</string>
-    <string name="onboarding_feature_pronunciation_title">🔊 Pronunciación correcta</string>
+    <string name="onboarding_feature_pronunciation_title">Pronunciación correcta</string>
     <string name="onboarding_feature_pronunciation_desc">Acento británico o americano auténtico</string>
-    <string name="onboarding_feature_collection_title">❤️ Colección personal</string>
+    <string name="onboarding_feature_collection_title">Colección personal</string>
     <string name="onboarding_feature_collection_desc">Tus palabras siempre a mano</string>
     <string name="onboarding_final_title">Crea tu diccionario personal</string>
     <string name="onboarding_final_subtitle">Historial de búsqueda y favoritos - tu biblioteca personal de palabras</string>

@@ -211,14 +211,6 @@ class ComponentFactory : KoinComponent {
         onOutput = onOutput
     )
 
-    fun createFeaturesStepComponent(
-        componentContext: ComponentContext,
-        onOutput: OnOutput<FeaturesStepComponent.Output>
-    ): FeaturesStepComponent = DefaultFeaturesStepComponent(
-        componentContext = componentContext,
-        onOutput = onOutput
-    )
-
     fun createPermissionsStepComponent(
         componentContext: ComponentContext,
         onOutput: OnOutput<PermissionsStepComponent.Output>

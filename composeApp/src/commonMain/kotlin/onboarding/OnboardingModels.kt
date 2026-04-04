@@ -1,30 +1,10 @@
 package onboarding
 
-import kotlinx.serialization.Serializable
+import androidx.compose.ui.graphics.Color
 import localization.StringDesc
 import notifications.PermissionState
 
-// TODO: maybe deprecated
-@Serializable
-sealed class OnboardingStep {
-    @Serializable
-    data object Welcome : OnboardingStep()
-
-    @Serializable
-    data object Features : OnboardingStep()
-
-    @Serializable
-    data object Permissions : OnboardingStep()
-
-    @Serializable
-    data object Final : OnboardingStep()
-}
-
-data class OnboardingFeature(
-    val title: String,
-    val description: String,
-    val iconResName: String? = null
-)
+val OnboardingBackground = Color(0xFFF9F9F9)
 
 data class OnboardingProgress(
     val currentStep: Int,

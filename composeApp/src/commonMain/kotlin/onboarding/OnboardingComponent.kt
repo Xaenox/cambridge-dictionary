@@ -17,7 +17,6 @@ import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
-import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.serialization.Serializable
 import localization.AppStrings
@@ -71,8 +70,8 @@ class DefaultOnboardingComponent(
     private var isCompleted = false
     private var isSkipped = false
 
-    // Track completed steps count dynamically
-    private var completedStepsCount = 0
+    // Track completed steps via set to prevent double-counting on back/forward navigation
+    private val completedSteps = mutableSetOf<String>()
 
     // Track last viewed step to prevent duplicate step_viewed events
     private var lastTrackedStepIndex = -1
@@ -168,8 +167,8 @@ class DefaultOnboardingComponent(
             "next_step"
         )
 
-        // Increment completed steps counter
-        completedStepsCount++
+        // Track completed step (set prevents double-counting)
+        completedSteps.add(currentStepName)
 
         val nextConfig = when (currentConfig) {
             Config.Welcome -> Config.TrySearch
@@ -258,8 +257,9 @@ class DefaultOnboardingComponent(
 
     override fun completeOnboarding() {
         val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
-        // Count the final step as completed (+1 for the current final step)
-        val stepsCompleted = completedStepsCount + 1
+        // Count all completed steps plus the final step
+        completedSteps.add("final")
+        val stepsCompleted = completedSteps.size
 
         isCompleted = true
 
@@ -276,17 +276,13 @@ class DefaultOnboardingComponent(
             permissionsGranted.toList()
         )
 
-        componentScope.safeLaunch(errorHandler = errorHandler) {
+        componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             try {
                 settingsRepository.setOnboardingCompleted(true)
-                onOutput(OnboardingComponent.Output.OnboardingCompleted)
-            } catch (e: Exception) {
-                componentScope.launch {
-                    errorHandler.handle(e, "OnboardingComponent-settings", showError = false)
-                }
-                // Even if saving fails, proceed to home - onboarding is complete from user perspective
-                onOutput(OnboardingComponent.Output.OnboardingCompleted)
+            } catch (_: Exception) {
+                // Even if saving fails, proceed — onboarding is complete from user perspective
             }
+            onOutput(OnboardingComponent.Output.OnboardingCompleted)
         }
     }
 

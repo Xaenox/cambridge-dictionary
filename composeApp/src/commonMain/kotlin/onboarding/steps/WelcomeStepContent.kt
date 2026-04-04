@@ -67,16 +67,19 @@ fun WelcomeStepContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ValuePropositionItem(
+                emoji = "\uD83C\uDFAF",
                 title = String(AppStrings.onboarding.featureDefinitionsTitle),
                 description = String(AppStrings.onboarding.featureDefinitionsDesc)
             )
 
             ValuePropositionItem(
+                emoji = "\uD83D\uDD0A",
                 title = String(AppStrings.onboarding.featurePronunciationTitle),
                 description = String(AppStrings.onboarding.featurePronunciationDesc)
             )
 
             ValuePropositionItem(
+                emoji = "❤️",
                 title = String(AppStrings.onboarding.featureCollectionTitle),
                 description = String(AppStrings.onboarding.featureCollectionDesc)
             )
@@ -88,6 +91,7 @@ fun WelcomeStepContent(
 
 @Composable
 private fun ValuePropositionItem(
+    emoji: String,
     title: String,
     description: String,
     modifier: Modifier = Modifier
@@ -97,7 +101,7 @@ private fun ValuePropositionItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = title.take(2), // Emoji part
+            text = emoji,
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(end = 12.dp)
         )
@@ -106,7 +110,7 @@ private fun ValuePropositionItem(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = title.drop(3), // Text without emoji and space
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(bottom = 4.dp)

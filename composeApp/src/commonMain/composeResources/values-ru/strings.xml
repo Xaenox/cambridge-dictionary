@@ -44,11 +44,11 @@
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Забываете английские слова на следующий день?</string>
     <string name="onboarding_welcome_subtitle">Английский словарь поможет вам запомнить навсегда</string>
-    <string name="onboarding_feature_definitions_title">🎯 Официальные определения</string>
+    <string name="onboarding_feature_definitions_title">Официальные определения</string>
     <string name="onboarding_feature_definitions_desc">Проверено Кембриджским университетом</string>
-    <string name="onboarding_feature_pronunciation_title">🔊 Правильное произношение</string>
+    <string name="onboarding_feature_pronunciation_title">Правильное произношение</string>
     <string name="onboarding_feature_pronunciation_desc">Подлинный британский или американский акцент</string>
-    <string name="onboarding_feature_collection_title">❤️ Персональная коллекция</string>
+    <string name="onboarding_feature_collection_title">Персональная коллекция</string>
     <string name="onboarding_feature_collection_desc">Ваши слова всегда под рукой</string>
     <string name="onboarding_final_title">Создайте свой личный словарь</string>
     <string name="onboarding_final_subtitle">История поиска и избранное - ваша личная библиотека слов</string>

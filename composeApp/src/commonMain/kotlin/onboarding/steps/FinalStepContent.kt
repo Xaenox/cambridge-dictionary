@@ -13,13 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
 import localization.AppStrings
 import localization.String
+import onboarding.OnboardingBackground
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -68,7 +68,7 @@ fun FinalStepContent(
                 .fillMaxWidth()
                 .padding(bottom = 24.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFF9F9F9)
+                containerColor = OnboardingBackground
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -109,7 +109,7 @@ fun FinalStepContent(
                 .fillMaxWidth()
                 .padding(bottom = 32.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFF9F9F9)
+                containerColor = OnboardingBackground
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -140,7 +140,6 @@ fun FinalStepContent(
                     Text(
                         text = String(AppStrings.onboarding.finalReadyDesc),
                         style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }

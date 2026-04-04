@@ -36,7 +36,7 @@ fun OnboardingContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF9F9F9))
+            .background(OnboardingBackground)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -91,7 +91,17 @@ fun OnboardingContent(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(16.dp)
+                .background(
+                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            OnboardingBackground
+                        ),
+                        startY = 0f,
+                        endY = 40f
+                    )
+                )
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 24.dp)
         )
     }
 }

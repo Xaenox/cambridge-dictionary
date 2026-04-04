@@ -44,11 +44,11 @@
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Forget English words the next day?</string>
     <string name="onboarding_welcome_subtitle">English Dictionary helps you remember forever</string>
-    <string name="onboarding_feature_definitions_title">🎯 Official definitions</string>
+    <string name="onboarding_feature_definitions_title">Official definitions</string>
     <string name="onboarding_feature_definitions_desc">Verified by Cambridge University</string>
-    <string name="onboarding_feature_pronunciation_title">🔊 Correct pronunciation</string>
+    <string name="onboarding_feature_pronunciation_title">Correct pronunciation</string>
     <string name="onboarding_feature_pronunciation_desc">Authentic British or American accent</string>
-    <string name="onboarding_feature_collection_title">❤️ Personal collection</string>
+    <string name="onboarding_feature_collection_title">Personal collection</string>
     <string name="onboarding_feature_collection_desc">Your words always at hand</string>
     <string name="onboarding_final_title">Create your personal dictionary</string>
     <string name="onboarding_final_subtitle">Search history and favorites - your personal word library</string>

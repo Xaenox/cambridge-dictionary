@@ -2,13 +2,13 @@ package onboarding.steps
 
 import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
+import com.arkivanov.decompose.Cancellation
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import error.domain.ErrorHandler
-import kotlinx.coroutines.launch
 import localization.AppStrings
 import notifications.NotificationPermissionHandler
 import notifications.PermissionState
@@ -70,7 +70,7 @@ class DefaultPermissionsStepComponent(
 
     override val notificationPermissionRequested: MutableValue<Boolean> = MutableValue(false)
 
-    private var permissionStateSubscription: kotlinx.coroutines.Job? = null
+    private var permissionStateCancellation: Cancellation? = null
 
     init {
         // Check current permission state on initialization
@@ -85,15 +85,13 @@ class DefaultPermissionsStepComponent(
             }
 
             // Subscribe to permission state changes
-            permissionStateSubscription = componentScope.launch {
-                permissionHandler.permissionState.subscribe { state ->
-                    updateNotificationPermissionState(state)
-                }
+            permissionStateCancellation = permissionHandler.permissionState.subscribe { state ->
+                updateNotificationPermissionState(state)
             }
         }
 
         lifecycle.doOnStop {
-            permissionStateSubscription?.cancel()
+            permissionStateCancellation?.cancel()
         }
     }
 
