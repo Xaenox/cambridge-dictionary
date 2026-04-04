@@ -12,37 +12,11 @@ import ComposeApp
         }
     }
 
-    public func getToken() async throws -> String {
-        return try await withCheckedThrowingContinuation { continuation in
-            getToken { token, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let token = token {
-                    continuation.resume(returning: token)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "MessagingError", code: -1))
-                }
-            }
-        }
-    }
-
     // MARK: - deleteToken
 
     public func deleteToken(completion: @escaping ((any Error)?) -> Void) {
         Messaging.messaging().deleteToken { error in
             completion(error)
-        }
-    }
-
-    public func deleteToken() async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            deleteToken { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
         }
     }
 
@@ -54,35 +28,11 @@ import ComposeApp
         }
     }
 
-    public func subscribeToTopic(topic: String) async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            subscribeToTopic(topic: topic) { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
-        }
-    }
-
     // MARK: - unsubscribeFromTopic
 
     public func unsubscribeFromTopic(topic: String, completion: @escaping ((any Error)?) -> Void) {
         Messaging.messaging().unsubscribe(fromTopic: topic) { error in
             completion(error)
-        }
-    }
-
-    public func unsubscribeFromTopic(topic: String) async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            unsubscribeFromTopic(topic: topic) { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
         }
     }
 }

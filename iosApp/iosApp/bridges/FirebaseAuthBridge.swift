@@ -29,20 +29,6 @@ import AuthenticationServices
         }
     }
 
-    public func signInWithEmail(email: String, password: String) async throws -> [String: Any] {
-        return try await withCheckedThrowingContinuation { continuation in
-            signInWithEmail(email: email, password: password) { result, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let result = result {
-                    continuation.resume(returning: result)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "AuthError", code: -1))
-                }
-            }
-        }
-    }
-
     // MARK: - signUpWithEmail
 
     public func signUpWithEmail(email: String, password: String, completion: @escaping ([String: Any]?, (any Error)?) -> Void) {
@@ -53,20 +39,6 @@ import AuthenticationServices
                 completion(self.userToDict(user), nil)
             } else {
                 completion(nil, NSError(domain: "AuthError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Sign up failed"]))
-            }
-        }
-    }
-
-    public func signUpWithEmail(email: String, password: String) async throws -> [String: Any] {
-        return try await withCheckedThrowingContinuation { continuation in
-            signUpWithEmail(email: email, password: password) { result, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let result = result {
-                    continuation.resume(returning: result)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "AuthError", code: -1))
-                }
             }
         }
     }
@@ -99,20 +71,6 @@ import AuthenticationServices
         }
     }
 
-    public func signInWithGoogle() async throws -> ([String: Any], String) {
-        return try await withCheckedThrowingContinuation { continuation in
-            signInWithGoogle { result, token, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let result = result, let token = token {
-                    continuation.resume(returning: (result, token))
-                } else {
-                    continuation.resume(throwing: NSError(domain: "AuthError", code: -1))
-                }
-            }
-        }
-    }
-
     // MARK: - signInWithApple
 
     public func signInWithApple(completion: @escaping ([String: Any]?, (any Error)?) -> Void) {
@@ -139,37 +97,11 @@ import AuthenticationServices
         }
     }
 
-    public func signInWithApple() async throws -> [String: Any] {
-        return try await withCheckedThrowingContinuation { continuation in
-            signInWithApple { result, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let result = result {
-                    continuation.resume(returning: result)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "AuthError", code: -1))
-                }
-            }
-        }
-    }
-
     // MARK: - resetPassword
 
     public func resetPassword(email: String, completion: @escaping ((any Error)?) -> Void) {
         Auth.auth().sendPasswordReset(withEmail: email) { error in
             completion(error)
-        }
-    }
-
-    public func resetPassword(email: String) async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            resetPassword(email: email) { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
         }
     }
 
@@ -184,36 +116,12 @@ import AuthenticationServices
         }
     }
 
-    public func logout() async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            logout { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
-        }
-    }
-
     // MARK: - deleteUser
 
     public func deleteUser(completion: @escaping ((any Error)?) -> Void) {
         Auth.auth().currentUser?.delete { error in
             completion(error)
         } ?? completion(nil)
-    }
-
-    public func deleteUser() async throws {
-        return try await withCheckedThrowingContinuation { continuation in
-            deleteUser { error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: ())
-                }
-            }
-        }
     }
 
     // MARK: - Helper

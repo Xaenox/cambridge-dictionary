@@ -20,14 +20,6 @@ import ComposeApp
         }
     }
 
-    public func fetchAndActivate() async -> KotlinBoolean {
-        return await withCheckedContinuation { continuation in
-            fetchAndActivate { result in
-                continuation.resume(returning: result)
-            }
-        }
-    }
-
     public func getBoolean(key: String, defaultValue: Bool) -> Bool {
         let value = remoteConfig.configValue(forKey: key)
         return value.source == .static ? defaultValue : value.boolValue
@@ -35,16 +27,16 @@ import ComposeApp
 
     public func getString(key: String, defaultValue: String) -> String {
         let value = remoteConfig.configValue(forKey: key)
-        return value.source == .static ? defaultValue : (value.stringValue ?? defaultValue)
+        return value.source == .static ? defaultValue : (value.stringValue)
     }
 
     public func getLong(key: String, defaultValue: Int64) -> Int64 {
         let value = remoteConfig.configValue(forKey: key)
-        return value.source == .static ? defaultValue : (value.numberValue?.int64Value ?? defaultValue)
+        return value.source == .static ? defaultValue : (value.numberValue.int64Value)
     }
 
     public func getDouble(key: String, defaultValue: Double) -> Double {
         let value = remoteConfig.configValue(forKey: key)
-        return value.source == .static ? defaultValue : (value.numberValue?.doubleValue ?? defaultValue)
+        return value.source == .static ? defaultValue : (value.numberValue.doubleValue)
     }
 }
