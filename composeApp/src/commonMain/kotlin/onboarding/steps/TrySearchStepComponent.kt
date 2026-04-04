@@ -24,6 +24,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 interface TrySearchStepComponent {
+    val entryId: String
     val searchQuery: Value<String>
     val searchState: Value<SearchState>
     val suggestedWords: Value<List<String>>
@@ -85,7 +86,7 @@ class DefaultTrySearchStepComponent(
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    private val entryId: String = Uuid.random().toString()
+    override val entryId: String = Uuid.random().toString()
 
     @OptIn(ExperimentalUuidApi::class)
     private var currentAttemptId: String = Uuid.random().toString()
@@ -187,9 +188,12 @@ class DefaultTrySearchStepComponent(
         val slowSearchJob = componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
             delay(SLOW_SEARCH_THRESHOLD_MS)
             // Only show if still loading (not cancelled/completed)
-            val currentState = _searchState.value
-            if (currentState is TrySearchStepComponent.SearchState.Loading) {
-                _searchState.update { TrySearchStepComponent.SearchState.SlowSearch(query) }
+            _searchState.update { current ->
+                if (current is TrySearchStepComponent.SearchState.Loading) {
+                    TrySearchStepComponent.SearchState.SlowSearch(query)
+                } else {
+                    current
+                }
             }
         }
 
@@ -206,12 +210,6 @@ class DefaultTrySearchStepComponent(
                     _searchState.update { TrySearchStepComponent.SearchState.Success(result) }
                     hasCompletedSearch = true
 
-                    AnalyticsEvents.trackOnboardingTrySearchCtaEnabled(
-                        analytics = analytics,
-                        attemptId = attemptId,
-                        entryId = entryId
-                    )
-
                     AnalyticsEvents.trackOnboardingTrySearchRequestFinished(
                         analytics = analytics,
                         attemptId = attemptId,
@@ -220,6 +218,12 @@ class DefaultTrySearchStepComponent(
                         latencyMs = latencyMs,
                         errorType = null,
                         retryCount = retryCount
+                    )
+
+                    AnalyticsEvents.trackOnboardingTrySearchCtaEnabled(
+                        analytics = analytics,
+                        attemptId = attemptId,
+                        entryId = entryId
                     )
 
                     AnalyticsEvents.trackWordSearched(
@@ -303,12 +307,10 @@ class DefaultTrySearchStepComponent(
                 TrySearchStepComponent.SearchErrorType.NETWORK
             e is error.domain.ApiError ->
                 TrySearchStepComponent.SearchErrorType.SERVER
-            else -> TrySearchStepComponent.SearchErrorType.NOT_FOUND
+            else -> TrySearchStepComponent.SearchErrorType.UNKNOWN
         }
     }
 
     // Note: SearchErrorType.CANCELLED is never returned by classifyError —
     // CancellationException is caught and re-thrown before reaching error classification.
-    // SearchErrorType.UNKNOWN is reserved for future use if we need to distinguish
-    // unexpected errors from genuine "not found" responses.
 }

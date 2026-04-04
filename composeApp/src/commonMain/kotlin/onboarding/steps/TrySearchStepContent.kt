@@ -388,6 +388,7 @@ private fun TrySearchStep_Error_Preview() {
 }
 
 private object PreviewTrySearchStepComponent : TrySearchStepComponent {
+    override val entryId: String = ""
     override val searchQuery: Value<String> = MutableValue("")
     override val searchState: Value<TrySearchStepComponent.SearchState> =
         MutableValue(TrySearchStepComponent.SearchState.Idle)
@@ -404,6 +405,7 @@ private object PreviewTrySearchStepComponent : TrySearchStepComponent {
 }
 
 private object PreviewTrySearchStepComponentLoading : TrySearchStepComponent {
+    override val entryId: String = ""
     override val searchQuery: Value<String> = MutableValue("hello")
     override val searchState: Value<TrySearchStepComponent.SearchState> =
         MutableValue(TrySearchStepComponent.SearchState.Loading)
@@ -420,6 +422,7 @@ private object PreviewTrySearchStepComponentLoading : TrySearchStepComponent {
 }
 
 private object PreviewTrySearchStepComponentError : TrySearchStepComponent {
+    override val entryId: String = ""
     override val searchQuery: Value<String> = MutableValue("xyz123")
     override val searchState: Value<TrySearchStepComponent.SearchState> = MutableValue(
         TrySearchStepComponent.SearchState.Error(

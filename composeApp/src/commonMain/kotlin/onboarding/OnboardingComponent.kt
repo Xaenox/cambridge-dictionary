@@ -191,13 +191,16 @@ class DefaultOnboardingComponent(
 
             // Track exit for try_search when going back
             if (currentConfig == Config.TrySearch) {
-                val timeOnStep = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
-                AnalyticsEvents.trackOnboardingTrySearchExit(
-                    analytics = analytics,
-                    entryId = "",
-                    exitReason = "back",
-                    timeOnStepMs = timeOnStep
-                )
+                val currentChild = childStack.value.active.instance
+                if (currentChild is OnboardingComponent.Child.TrySearch) {
+                    val timeOnStep = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
+                    AnalyticsEvents.trackOnboardingTrySearchExit(
+                        analytics = analytics,
+                        entryId = currentChild.component.entryId,
+                        exitReason = "back",
+                        timeOnStepMs = timeOnStep
+                    )
+                }
             }
 
             AnalyticsEvents.trackOnboardingNavigationClicked(
@@ -218,6 +221,20 @@ class DefaultOnboardingComponent(
         val totalTime = Clock.System.now().toEpochMilliseconds() - onboardingStartTime
 
         isSkipped = true
+
+        // Track exit for try_search when skipping via navigation bar
+        if (currentConfig == Config.TrySearch) {
+            val currentChild = childStack.value.active.instance
+            if (currentChild is OnboardingComponent.Child.TrySearch) {
+                val timeOnStep = Clock.System.now().toEpochMilliseconds() - currentStepStartTime
+                AnalyticsEvents.trackOnboardingTrySearchExit(
+                    analytics = analytics,
+                    entryId = currentChild.component.entryId,
+                    exitReason = "skip",
+                    timeOnStepMs = timeOnStep
+                )
+            }
+        }
 
         AnalyticsEvents.trackOnboardingNavigationClicked(
             analytics,
