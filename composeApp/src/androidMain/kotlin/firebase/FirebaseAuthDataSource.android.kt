@@ -38,7 +38,9 @@ actual class FirebaseAuthDataSource(
     actual suspend fun signInWithApple(): Result<User> {
         val activityResult = activityProvider.getMainActivity()
         if (activityResult.isFailure) {
-            return Result.failure(activityResult.exceptionOrNull()!!)
+            val exception = activityResult.exceptionOrNull()
+                ?: IllegalStateException("Activity not available")
+            return Result.failure(exception)
         }
 
         val provider = OAuthProvider.newBuilder("apple.com")

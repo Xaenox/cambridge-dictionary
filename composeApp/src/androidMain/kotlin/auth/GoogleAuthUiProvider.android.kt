@@ -33,7 +33,9 @@ actual class GoogleAuthUiProvider(
         val activityResult = activityProvider.getMainActivity()
         if (activityResult.isFailure) {
             Logger.e("Activity not available for Google Sign-In", "GoogleAuthUiProvider")
-            return Result.failure(activityResult.exceptionOrNull()!!)
+            val exception = activityResult.exceptionOrNull()
+                ?: IllegalStateException("Activity not available")
+            return Result.failure(exception)
         }
         val activity = activityResult.getOrThrow()
 
