@@ -13,6 +13,10 @@ class SubscriptionManager(
     val subscriptionState: StateFlow<SubscriptionState> = _subscriptionState
 
     suspend fun initialize(apiKey: String) {
+        if (apiKey.isBlank()) {
+            _subscriptionState.value = SubscriptionState.Free
+            return
+        }
         safeRun(onException = {
             _subscriptionState.value = SubscriptionState.Free
             throw it
