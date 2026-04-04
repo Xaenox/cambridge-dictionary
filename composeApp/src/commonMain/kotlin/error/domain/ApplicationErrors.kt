@@ -62,7 +62,8 @@ fun Throwable.isNetworkError(): Boolean {
         "SocketTimeoutException",
         "SocketException",
         "NoRouteToHostException",
-        "ConnectTimeoutException"
+        "ConnectTimeoutException",
+        "HttpRequestTimeoutException"
     )
     return networkExceptions.any { name.contains(it) || causeName.contains(it) }
 }
@@ -75,7 +76,8 @@ fun Throwable.isDnsError(): Boolean {
     val causeName = this.cause?.let { it::class.simpleName } ?: ""
     val dnsExceptions = listOf(
         "UnknownHostException",
-        "UnresolvedAddressException"
+        "UnresolvedAddressException",
+        "GaiException"
     )
     return dnsExceptions.any { name.contains(it) || causeName.contains(it) }
 }
