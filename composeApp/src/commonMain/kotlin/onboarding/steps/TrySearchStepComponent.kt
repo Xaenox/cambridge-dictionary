@@ -33,7 +33,6 @@ interface TrySearchStepComponent {
     fun onSearchQueryChanged(query: String)
     fun onSearchSubmit()
     fun onSuggestionClicked(word: String)
-    fun onSkipClicked()
     fun onContinueClicked()
     fun retrySearch()
 
@@ -64,11 +63,6 @@ interface TrySearchStepComponent {
             val timeOnStepMs: Long = 0L,
             val entryId: String = ""
         ) : Output()
-        data class SkipClicked(
-            val timeOnStepMs: Long = 0L,
-            val entryId: String = ""
-        ) : Output()
-        data object ContinueClicked : Output()
     }
 }
 
@@ -135,11 +129,6 @@ class DefaultTrySearchStepComponent(
         suggestionPosition = _suggestedWords.value.indexOf(word).takeIf { it >= 0 }
         retryCount = 0
         performSearch(word)
-    }
-
-    override fun onSkipClicked() {
-        val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
-        onOutput(TrySearchStepComponent.Output.SkipClicked(timeOnStep, entryId))
     }
 
     override fun onContinueClicked() {

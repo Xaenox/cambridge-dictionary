@@ -165,7 +165,7 @@ This allows measuring:
 - `network` → "No internet connection..." + Retry button + suggestion chips
 - `timeout` → "The search timed out..." + Retry button + suggestion chips
 - `server` → "Something went wrong..." + Retry button + suggestion chips
-- `cancelled` → No UI change (logged in `request_finished` only, never shown to user)
+- `cancelled` → No UI change, no analytics events fired (CancellationException is re-thrown before any tracking)
 
 **Cancellation Handling:**
 - `CancellationException` is caught separately and re-thrown — no analytics events are fired
@@ -216,7 +216,7 @@ This allows measuring:
 - `success`: Whether the search returned a valid result (Boolean)
 - `latency_ms`: Time from request start to response in milliseconds
 - `error_type`: Type of error (`"not_found"`, `"network"`, `"timeout"`, `"server"`, `"cancelled"`, `"unknown"`)
-- `retry_count`: Number of retry attempts for this query (0 = first attempt)
+- `retry_count`: Number of Retry button taps for this query (0 = first attempt). Only incremented by tapping the Retry button — manually re-submitting the same word resets to 0
 - `exit_reason`: How user left the step (`"next"`, `"skip"`, `"back"`)
 
 **Home & Search Parameters:**

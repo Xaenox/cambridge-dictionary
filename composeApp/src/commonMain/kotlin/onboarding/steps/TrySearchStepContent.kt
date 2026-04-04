@@ -372,6 +372,23 @@ private fun TrySearchStep_Loading_Preview() {
 
 @Preview
 @Composable
+private fun TrySearchStep_SlowSearch_Preview() {
+    MaterialTheme {
+        SharedTransitionLayout {
+            AnimatedVisibility(visible = true) {
+                TrySearchStepContent(
+                    component = PreviewTrySearchStepComponentSlowSearch,
+                    modifier = Modifier.fillMaxSize(),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this
+                )
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
 private fun TrySearchStep_Error_Preview() {
     MaterialTheme {
         SharedTransitionLayout {
@@ -399,7 +416,7 @@ private object PreviewTrySearchStepComponent : TrySearchStepComponent {
     override fun onSearchQueryChanged(query: String) {}
     override fun onSearchSubmit() {}
     override fun onSuggestionClicked(word: String) {}
-    override fun onSkipClicked() {}
+
     override fun onContinueClicked() {}
     override fun retrySearch() {}
 }
@@ -416,7 +433,23 @@ private object PreviewTrySearchStepComponentLoading : TrySearchStepComponent {
     override fun onSearchQueryChanged(query: String) {}
     override fun onSearchSubmit() {}
     override fun onSuggestionClicked(word: String) {}
-    override fun onSkipClicked() {}
+
+    override fun onContinueClicked() {}
+    override fun retrySearch() {}
+}
+
+private object PreviewTrySearchStepComponentSlowSearch : TrySearchStepComponent {
+    override val entryId: String = ""
+    override val searchQuery: Value<String> = MutableValue("serendipity")
+    override val searchState: Value<TrySearchStepComponent.SearchState> =
+        MutableValue(TrySearchStepComponent.SearchState.SlowSearch("serendipity"))
+    override val suggestedWords: Value<List<String>> =
+        MutableValue(listOf("hello", "world", "search"))
+    override val canContinue: Value<Boolean> = MutableValue(false)
+
+    override fun onSearchQueryChanged(query: String) {}
+    override fun onSearchSubmit() {}
+    override fun onSuggestionClicked(word: String) {}
     override fun onContinueClicked() {}
     override fun retrySearch() {}
 }
@@ -437,7 +470,7 @@ private object PreviewTrySearchStepComponentError : TrySearchStepComponent {
     override fun onSearchQueryChanged(query: String) {}
     override fun onSearchSubmit() {}
     override fun onSuggestionClicked(word: String) {}
-    override fun onSkipClicked() {}
+
     override fun onContinueClicked() {}
     override fun retrySearch() {}
 }

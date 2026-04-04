@@ -222,7 +222,7 @@ class DefaultOnboardingComponent(
 
         isSkipped = true
 
-        // Track exit for try_search when skipping via navigation bar
+        // Track exit and skip for try_search when skipping via navigation bar
         if (currentConfig == Config.TrySearch) {
             val currentChild = childStack.value.active.instance
             if (currentChild is OnboardingComponent.Child.TrySearch) {
@@ -233,6 +233,7 @@ class DefaultOnboardingComponent(
                     exitReason = "skip",
                     timeOnStepMs = timeOnStep
                 )
+                AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics, timeOnStep)
             }
         }
 
@@ -360,18 +361,7 @@ class DefaultOnboardingComponent(
                 nextStep()
             }
 
-            is TrySearchStepComponent.Output.SkipClicked -> {
-                AnalyticsEvents.trackOnboardingTrySearchExit(
-                    analytics = analytics,
-                    entryId = output.entryId,
-                    exitReason = "skip",
-                    timeOnStepMs = output.timeOnStepMs
-                )
-                AnalyticsEvents.trackOnboardingTrySearchSkipped(analytics, output.timeOnStepMs)
-                nextStep()
-            }
-
-            TrySearchStepComponent.Output.ContinueClicked -> nextStep()
+            // Note: Skip is handled directly by skipOnboarding() via the navigation bar
         }
     }
 
