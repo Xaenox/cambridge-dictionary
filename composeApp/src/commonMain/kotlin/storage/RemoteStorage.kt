@@ -7,7 +7,9 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import search.api.SearchResponse
+import kotlin.coroutines.coroutineContext
 import utils.Logger
 import word.api.WordDetailsResponse
 
@@ -65,6 +67,8 @@ class RemoteStorage(
                     val delayMs = INITIAL_DELAY_MS * (1 shl attempt)
                     Logger.d("Waiting ${delayMs}ms before retry", tag = TAG)
                     delay(delayMs)
+                    // Check if coroutine is still active after delay
+                    coroutineContext.ensureActive()
                 }
             }
         }

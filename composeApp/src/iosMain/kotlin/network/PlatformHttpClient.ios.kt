@@ -46,7 +46,8 @@ actual fun createPlatformHttpClient(
                     AppLogger.d(message = message, tag = "KtorClient")
                 }
             }
-            level = LogLevel.ALL
+            // iOS: Always NONE in production (no BuildConfig available)
+            level = LogLevel.NONE
         }
 
         install(ContentNegotiation) {

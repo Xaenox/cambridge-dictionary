@@ -1,10 +1,10 @@
 package network
 
-import kotlinx.coroutines.runBlocking
 import okhttp3.Dns
 import utils.Logger
 import java.net.InetAddress
 import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * OkHttp DNS implementation that uses DoH (DNS over HTTPS) as fallback.
@@ -18,11 +18,11 @@ import java.net.UnknownHostException
  * This helps users in tier 3 countries where ISP DNS may be unreliable or blocked.
  */
 class OkHttpDoHDns(
-    private val dohResolver: DoHResolver
+    private val syncDoHResolver: SyncDoHResolver = SyncDoHResolver()
 ) : Dns {
 
-    // Cache for resolved addresses to avoid repeated DoH calls
-    private val cache = mutableMapOf<String, CacheEntry>()
+    // Thread-safe cache for resolved addresses to avoid repeated DoH calls
+    private val cache = ConcurrentHashMap<String, CacheEntry>()
 
     override fun lookup(hostname: String): List<InetAddress> {
         // Check cache first
@@ -48,33 +48,31 @@ class OkHttpDoHDns(
     }
 
     private fun resolveViaDoH(hostname: String, originalException: UnknownHostException): List<InetAddress> {
-        return runBlocking {
-            val ips = dohResolver.resolve(hostname)
+        val ips = syncDoHResolver.resolve(hostname)
 
-            if (ips.isEmpty()) {
-                Logger.e("DoH also failed for $hostname", tag = TAG)
-                throw originalException
-            }
-
-            val addresses = ips.mapNotNull { ip ->
-                try {
-                    InetAddress.getByName(ip)
-                } catch (e: Exception) {
-                    Logger.e("Failed to parse IP: $ip", tag = TAG, throwable = e)
-                    null
-                }
-            }
-
-            if (addresses.isEmpty()) {
-                throw originalException
-            }
-
-            // Cache the result
-            cache[hostname] = CacheEntry(addresses, System.currentTimeMillis() + CACHE_TTL_MS)
-            Logger.d("DoH resolved $hostname to ${addresses.size} addresses, cached", tag = TAG)
-
-            addresses
+        if (ips.isEmpty()) {
+            Logger.e("DoH also failed for $hostname", tag = TAG)
+            throw originalException
         }
+
+        val addresses = ips.mapNotNull { ip ->
+            try {
+                InetAddress.getByName(ip)
+            } catch (e: Exception) {
+                Logger.e("Failed to parse IP: $ip", tag = TAG, throwable = e)
+                null
+            }
+        }
+
+        if (addresses.isEmpty()) {
+            throw originalException
+        }
+
+        // Cache the result
+        cache[hostname] = CacheEntry(addresses, System.currentTimeMillis() + CACHE_TTL_MS)
+        Logger.d("DoH resolved $hostname to ${addresses.size} addresses, cached", tag = TAG)
+
+        return addresses
     }
 
     private data class CacheEntry(

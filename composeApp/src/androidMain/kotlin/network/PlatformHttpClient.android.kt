@@ -12,6 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import dev.xaenox.dictionary.BuildConfig
 import okhttp3.OkHttpClient
 import utils.Logger as AppLogger
 
@@ -25,13 +26,13 @@ actual fun createPlatformHttpClient(
 ): HttpClient {
     return HttpClient(OkHttp) {
         engine {
-            if (dohResolver != null) {
-                val dohDns = OkHttpDoHDns(dohResolver)
-                preconfigured = OkHttpClient.Builder()
-                    .dns(dohDns)
-                    .build()
-                AppLogger.d("OkHttp configured with DoH DNS fallback", tag = "PlatformHttpClient")
-            }
+            // DoH is handled internally by OkHttpDoHDns using SyncDoHResolver
+            // No need to pass dohResolver - it uses synchronous OkHttp calls
+            val dohDns = OkHttpDoHDns()
+            preconfigured = OkHttpClient.Builder()
+                .dns(dohDns)
+                .build()
+            AppLogger.d("OkHttp configured with DoH DNS fallback", tag = "PlatformHttpClient")
         }
 
         install(HttpTimeout) {
@@ -46,7 +47,7 @@ actual fun createPlatformHttpClient(
                     AppLogger.d(message = message, tag = "KtorClient")
                 }
             }
-            level = LogLevel.ALL
+            level = if (BuildConfig.DEBUG) LogLevel.ALL else LogLevel.NONE
         }
 
         install(ContentNegotiation) {

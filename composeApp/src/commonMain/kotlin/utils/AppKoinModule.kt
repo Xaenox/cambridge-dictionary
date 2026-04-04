@@ -6,11 +6,8 @@ import auth.AuthRepository
 import error.di.errorModule
 import io.ktor.client.*
 import message.di.messageModule
-import network.CompositeDoHResolver
-import network.DoHResolver
 import network.HttpClientConfig
 import network.createPlatformHttpClient
-import org.koin.core.qualifier.named
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import purchases.PurchasesRepository
@@ -26,9 +23,6 @@ import storage.LocalStorage
 import storage.RemoteStorage
 import update.updateModule
 
-// Qualifier for the simple HTTP client used by DoH resolver (no DoH to avoid circular dependency)
-val DoHHttpClientQualifier = named("doHHttpClient")
-
 val appKoinModule = module {
     includes(platformModule)
     includes(errorModule())
@@ -43,28 +37,11 @@ val appKoinModule = module {
         )
     }
 
-    // Simple HTTP client for DoH resolver (no DoH, no base URL)
-    single<HttpClient>(qualifier = DoHHttpClientQualifier) {
-        createPlatformHttpClient(
-            config = HttpClientConfig(
-                requestTimeoutMs = 10000,
-                connectTimeoutMs = 5000,
-                socketTimeoutMs = 10000
-            ),
-            dohResolver = null
-        )
-    }
-
-    // DoH resolver using Google and Cloudflare
-    single<DoHResolver> {
-        CompositeDoHResolver(get<HttpClient>(qualifier = DoHHttpClientQualifier))
-    }
-
-    // Main HTTP client with DoH support and base URL
+    // Main HTTP client - DoH is handled internally by platform implementation
     single<HttpClient> {
         createPlatformHttpClient(
             config = HttpClientConfig(baseUrl = getApiBaseUrl()),
-            dohResolver = get<DoHResolver>()
+            dohResolver = null
         )
     }
 
