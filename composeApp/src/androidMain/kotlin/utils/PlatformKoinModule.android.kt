@@ -6,6 +6,7 @@ import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import localization.LocaleProvider
 import org.koin.dsl.module
+import utils.appInfo.AppInfoProvider
 
 actual val platformModule = module {
     single<Settings> { 
@@ -22,4 +23,6 @@ actual val platformModule = module {
 
     // Register platform-specific LocaleProvider for Android
     single<LocaleProvider> { LocaleProvider(get<Context>(), get()) }
+    
+    single<AppInfoProvider> { utils.appInfo.PlatformAppInfoProvider(get(), get()) }
 }

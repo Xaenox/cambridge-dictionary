@@ -24,6 +24,7 @@ import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
 import favorites.FavoritesContent
+import feedback.presentation.FeedbackContent
 import home.HomeContent
 import message.presentation.MessageComponent
 import onboarding.OnboardingContent
@@ -234,6 +235,8 @@ private fun ContentByChild(
                 animatedVisibilityScope = scope0
             )
         }
+
+        is RootComponent.Child.Feedback -> FeedbackContent(component = child.component)
     }
 }
 

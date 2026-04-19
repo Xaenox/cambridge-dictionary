@@ -2,8 +2,11 @@ package utils
 
 import DictionaryRepository
 import analytics.AnonymousIdManager
+import analytics.analyticsModule
 import auth.AuthRepository
 import error.di.errorModule
+import feedback.di.feedbackModule
+import feedback.data.AppInfoProvider as FeedbackAppInfoProvider
 import io.ktor.client.*
 import message.di.messageModule
 import network.HttpClientConfig
@@ -22,6 +25,7 @@ import storage.CacheStorage
 import storage.LocalStorage
 import storage.RemoteStorage
 import update.updateModule
+import utils.appInfo.AppInfoAdapter
 
 val appKoinModule = module {
     includes(platformModule)
@@ -30,6 +34,10 @@ val appKoinModule = module {
     includes(remoteConfigModule)
     includes(updateModule)
     includes(reviewModule)
+    includes(feedbackModule)
+
+    single<FeedbackAppInfoProvider> { AppInfoAdapter(get()) }
+    
     single {
         LocalStorage(
             get(qualifier = PreferencesDataStoreQualifier),

@@ -12,6 +12,7 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.update
 import components.SplashScreenComponent
 import favorites.FavoritesComponent
+import feedback.presentation.FeedbackComponent
 import home.HomeComponent
 import kotlinx.serialization.Serializable
 import message.di.createMessageComponent
@@ -86,6 +87,8 @@ interface RootComponent {
         data class SplashScreen(val component: SplashScreenComponent) : Child()
 
         data class Onboarding(val component: OnboardingComponent) : Child()
+
+        data class Feedback(val component: FeedbackComponent) : Child()
     }
 
 
@@ -299,6 +302,19 @@ class DefaultRootComponent(
                 onOutput = ::onOnboardingOutput
             )
         )
+
+        Config.Feedback -> RootComponent.Child.Feedback(
+                componentFactory.createFeedbackComponent(
+                    componentContext = componentContext,
+                    onOutput = ::onFeedbackOutput
+                )
+            )
+    }
+
+    private fun onFeedbackOutput(output: FeedbackComponent.Output) {
+        when (output) {
+            FeedbackComponent.Output.NavigateBack -> navigation.pop()
+        }
     }
 
     private fun onAuthOutput(output: AuthComponent.Output) {
@@ -315,6 +331,7 @@ class DefaultRootComponent(
             SettingsComponent.Output.NavigateToNotifications -> navigation.pushToFront(Config.Notifications)
             SettingsComponent.Output.OnAuthClicked -> navigation.pushToFront(Config.Auth)
             SettingsComponent.Output.OnNotificationClicked -> navigation.pushToFront(Config.Notifications)
+            SettingsComponent.Output.OnFeedbackClicked -> navigation.pushToFront(Config.Feedback)
         }
     }
 
@@ -457,7 +474,9 @@ class DefaultRootComponent(
 
         @Serializable
         data object Onboarding : Config()
-    }
 
+        @Serializable
+        data object Feedback : Config()
+    }
 }
 

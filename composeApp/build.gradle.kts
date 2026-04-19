@@ -80,6 +80,7 @@ kotlin {
             implementation(libs.androidx.compose.font)
         }
         commonMain.dependencies {
+            implementation(project(":feedback"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material)

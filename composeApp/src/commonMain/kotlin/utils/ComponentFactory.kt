@@ -8,6 +8,8 @@ import auth.DefaultAuthComponent
 import com.arkivanov.decompose.ComponentContext
 import favorites.DefaultFavoritesComponent
 import favorites.FavoritesComponent
+import feedback.presentation.DefaultFeedbackComponent
+import feedback.presentation.FeedbackComponent
 import home.DefaultHomeComponent
 import home.HomeComponent
 import org.koin.core.component.KoinComponent
@@ -238,6 +240,15 @@ class ComponentFactory : KoinComponent {
         dictionaryRepository = get(),
         analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
         errorHandler = get(),
+        onOutput = onOutput
+    )
+
+    fun createFeedbackComponent(
+        componentContext: ComponentContext,
+        onOutput: (FeedbackComponent.Output) -> Unit
+    ): FeedbackComponent = DefaultFeedbackComponent(
+        componentContext = componentContext,
+        sendFeedbackUseCase = get(),
         onOutput = onOutput
     )
 }

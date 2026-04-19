@@ -65,5 +65,6 @@ private fun getComponentFromChild(child: RootComponent.Child): Any? {
         is RootComponent.Child.ManageAccount -> child.component
         is RootComponent.Child.SplashScreen -> child.component
         is RootComponent.Child.Onboarding -> child.component
+        is RootComponent.Child.Feedback -> child.component
     }
 }

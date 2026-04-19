@@ -45,6 +45,7 @@ interface SettingsComponent : AnalyticsScreenProvider {
         data object OnNotificationClicked : Output
         data object OnAuthClicked : Output
         data object NavigateToNotifications : Output
+        data object OnFeedbackClicked : Output
     }
 }
 
@@ -125,7 +126,7 @@ class DefaultSettingsComponent(
 
     override fun onHelpCenterClicked() {
         AnalyticsEvents.trackSettingsHelpCenterClicked(analytics)
-        platformInteractionRepository.openLink("mailto:dictionary-support@xaenox.dev?subject=Dictionary Help")
+        onOutput(SettingsComponent.Output.OnFeedbackClicked)
     }
 
     override fun onSignInClicked() {
