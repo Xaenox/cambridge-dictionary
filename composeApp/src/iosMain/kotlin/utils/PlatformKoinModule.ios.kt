@@ -6,6 +6,7 @@ import com.russhwolf.settings.NSUserDefaultsSettings
 import localization.LocaleProvider
 import org.koin.dsl.module
 import platform.Foundation.NSUserDefaults
+import utils.appInfo.AppInfoProvider
 
 actual val platformModule = module {
     single<Settings> { 
@@ -17,4 +18,6 @@ actual val platformModule = module {
 
     // Register platform-specific LocaleProvider for iOS
     single<LocaleProvider> { LocaleProvider(get()) }
+    
+    single<AppInfoProvider> { utils.appInfo.PlatformAppInfoProvider(get()) }
 }
