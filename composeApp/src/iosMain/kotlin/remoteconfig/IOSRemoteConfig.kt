@@ -12,6 +12,7 @@ class IOSRemoteConfigImpl : RemoteConfig, KoinComponent {
     override fun initialize() {
         val defaults = mapOf<String, Any>(
             RemoteConfig.KEY_AD_MOB_ENABLED to false,
+            RemoteConfig.KEY_HOME_SEARCH_V2_ENABLED to false,
             "force_update_enabled" to false,
             "last_version" to "1.0",
             "min_required_version" to "1.0",

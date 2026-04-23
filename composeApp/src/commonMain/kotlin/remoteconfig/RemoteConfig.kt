@@ -55,10 +55,22 @@ interface RemoteConfig {
      */
     fun isAdMobEnabled(): Boolean
 
+    /**
+     * Check if the Home/Search V2 UI (focused search layout with paste-from-clipboard
+     * and recent-searches chips) is enabled for this user. Used as the A/B toggle
+     * between V1 (control) and V2 (treatment) home/search experiences.
+     */
+    fun isHomeSearchV2Enabled(): Boolean = getBoolean(KEY_HOME_SEARCH_V2_ENABLED, false)
+
     companion object {
         /**
          * Key for the ad_mob_enabled config value.
          */
         const val KEY_AD_MOB_ENABLED = "ad_mob_enabled"
+
+        /**
+         * Key for the Home/Search V2 UI A/B flag.
+         */
+        const val KEY_HOME_SEARCH_V2_ENABLED = "home_search_v2_enabled"
     }
 }

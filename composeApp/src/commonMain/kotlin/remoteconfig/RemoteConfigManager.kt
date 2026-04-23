@@ -41,6 +41,14 @@ class RemoteConfigManager(
     }
 
     /**
+     * Check if the Home/Search V2 UI A/B variant is enabled for this user.
+     * Returns false by default (V1 control) until Remote Config is activated.
+     */
+    fun isHomeSearchV2Enabled(): Boolean {
+        return getBooleanConfigUseCase(RemoteConfig.KEY_HOME_SEARCH_V2_ENABLED, false)
+    }
+
+    /**
      * Get a boolean value from remote config.
      * @param key The key for the config value
      * @param defaultValue The default value to return if the key is not found
