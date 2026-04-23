@@ -81,11 +81,17 @@
     <string name="home_recent_searches">Recent Searches</string>
     <string name="home_recent_searches_empty">Your recent searches will appear here</string>
     <string name="home_try_these_words">Try these words</string>
+    <string name="home_search_focus_title">What are we looking for?</string>
+    <string name="home_search_focus_subtitle">Paste a word or phrase</string>
+    <string name="home_search_focus_recent_label">Recently searched</string>
+    <string name="home_paste_from_clipboard">Paste from clipboard</string>
+    <string name="home_paste_action">Paste</string>
 
     <!-- Search -->
     <string name="search_placeholder">Search</string>
     <string name="search_error_connection">Unable to search at the moment.\nPlease check your connection and try again.</string>
     <string name="search_no_results">No results found</string>
+    <string name="search_recent_label">Recent searches</string>
 
     <!-- Word Details -->
     <string name="word_related_words">Related Words</string>
@@ -171,4 +177,6 @@
     <string name="accessibility_app_logo">App Logo</string>
     <string name="accessibility_google_icon">Google Icon</string>
     <string name="accessibility_apple_icon">Apple Icon</string>
+    <string name="accessibility_play_pronunciation">Play pronunciation</string>
 </resources>
+

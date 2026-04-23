@@ -150,6 +150,7 @@ object AccessibilityStrings {
     val appLogo = StringDesc.resource(Res.string.accessibility_app_logo)
     val googleIcon = StringDesc.resource(Res.string.accessibility_google_icon)
     val appleIcon = StringDesc.resource(Res.string.accessibility_apple_icon)
+    val playPronunciation = StringDesc.resource(Res.string.accessibility_play_pronunciation)
 }
 
 /**
@@ -164,6 +165,11 @@ object HomeStrings {
     val recentSearches = StringDesc.resource(Res.string.home_recent_searches)
     val recentSearchesEmpty = StringDesc.resource(Res.string.home_recent_searches_empty)
     val tryTheseWords = StringDesc.resource(Res.string.home_try_these_words)
+    val searchFocusTitle = StringDesc.resource(Res.string.home_search_focus_title)
+    val searchFocusSubtitle = StringDesc.resource(Res.string.home_search_focus_subtitle)
+    val searchFocusRecentLabel = StringDesc.resource(Res.string.home_search_focus_recent_label)
+    val pasteFromClipboard = StringDesc.resource(Res.string.home_paste_from_clipboard)
+    val pasteAction = StringDesc.resource(Res.string.home_paste_action)
 }
 
 /**
@@ -174,6 +180,7 @@ object SearchStrings {
     val placeholder = StringDesc.resource(Res.string.search_placeholder)
     val errorConnection = StringDesc.resource(Res.string.search_error_connection)
     val noResults = StringDesc.resource(Res.string.search_no_results)
+    val recentLabel = StringDesc.resource(Res.string.search_recent_label)
 }
 
 /**

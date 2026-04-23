@@ -81,11 +81,17 @@
     <string name="home_recent_searches">Последние поиски</string>
     <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
     <string name="home_try_these_words">Попробуйте эти слова</string>
+    <string name="home_search_focus_title">Что ищем?</string>
+    <string name="home_search_focus_subtitle">Вставь слово или фразу</string>
+    <string name="home_search_focus_recent_label">Недавние</string>
+    <string name="home_paste_from_clipboard">Вставить из буфера</string>
+    <string name="home_paste_action">Вставить</string>
 
     <!-- Search -->
     <string name="search_placeholder">Поиск</string>
     <string name="search_error_connection">Невозможно выполнить поиск в данный момент.\nПроверьте соединение и попробуйте снова.</string>
     <string name="search_no_results">Результаты не найдены</string>
+    <string name="search_recent_label">Недавние поиски</string>
 
     <!-- Word Details -->
     <string name="word_related_words">Связанные слова</string>
@@ -171,4 +177,6 @@
     <string name="accessibility_app_logo">Логотип приложения</string>
     <string name="accessibility_google_icon">Иконка Google</string>
     <string name="accessibility_apple_icon">Иконка Apple</string>
+    <string name="accessibility_play_pronunciation">Воспроизвести произношение</string>
 </resources>
+
