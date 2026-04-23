@@ -223,6 +223,7 @@ This allows measuring:
 - `words_count`: Number of suggested words displayed
 - `search_source`: Source of the search/word lookup:
   - `"search_bar"` - Direct search from search screen
+  - `"home_paste_clipboard"` - Search opened via the home "Paste from clipboard" CTA (initial query auto-run)
   - `"home_suggestion"` - Tapped suggested word on home screen
   - `"history"` - Tapped word from recent searches on home screen
   - `"favorites"` - Opened word from favorites list
@@ -241,11 +242,12 @@ This allows measuring:
 
 ### 2. User Properties
 
-| Property Name           | Type     | Description                                      |
-|-------------------------|----------|--------------------------------------------------|
-| `has_favorites`         | Boolean  | Whether the user has any words in favorites      |
-| `words_searched_count`  | Integer  | Total number of words searched by the user       |
-| `app_version`           | String   | Set automatically by Firebase                    |
+| Property Name           | Type     | Description                                                                                      |
+|-------------------------|----------|--------------------------------------------------------------------------------------------------|
+| `has_favorites`         | Boolean  | Whether the user has any words in favorites                                                      |
+| `words_searched_count`  | Integer  | Total number of words searched by the user                                                       |
+| `home_ui_variant`       | String   | A/B variant for the Home/Search UI: `"v1"` (control) or `"v2"` (focused search + paste-from-CB). Set once per session from Remote Config key `home_search_v2_enabled`. |
+| `app_version`           | String   | Set automatically by Firebase                                                                    |
 
 ---
 

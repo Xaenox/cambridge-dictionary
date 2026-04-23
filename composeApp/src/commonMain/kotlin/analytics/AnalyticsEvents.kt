@@ -147,13 +147,14 @@ object AnalyticsEvents {
     // User Property Names
     private const val USER_PROP_HAS_FAVORITES = "has_favorites"
     private const val USER_PROP_WORDS_SEARCHED_COUNT = "words_searched_count"
+    private const val USER_PROP_HOME_UI_VARIANT = "home_ui_variant"
 
     /**
      * Track when a user performs a word search.
      * @param analytics The analytics tracker
      * @param word The word that was searched
      * @param resultFound Whether a result was found for the search
-     * @param searchSource The source of the search (e.g., "search_bar", "home_suggestion", "onboarding_try_search")
+     * @param searchSource The source of the search (e.g., "search_bar", "home_paste_clipboard", "home_suggestion", "onboarding_try_search")
      * @param isFirstSearch Whether this is the user's first search
      */
     fun trackWordSearched(
@@ -316,6 +317,25 @@ object AnalyticsEvents {
             Napier.d("Set user property words_searched_count: $count")
         } catch (e: Exception) {
             Napier.e("Failed to set user property words_searched_count: ${e.message}", e)
+        }
+    }
+
+    const val HOME_UI_VARIANT_V1 = "v1"
+    const val HOME_UI_VARIANT_V2 = "v2"
+
+    /**
+     * Set the Home/Search UI A/B variant assigned to the user.
+     * @param analytics The analytics tracker
+     * @param variant One of [HOME_UI_VARIANT_V1] or [HOME_UI_VARIANT_V2]
+     */
+    fun setHomeUiVariant(analytics: AnalyticsTracker, variant: String) {
+        try {
+            analytics.setUserProperties(mapOf(
+                USER_PROP_HOME_UI_VARIANT to variant
+            ))
+            Napier.d("Set user property home_ui_variant: $variant")
+        } catch (e: Exception) {
+            Napier.e("Failed to set user property home_ui_variant: ${e.message}", e)
         }
     }
 

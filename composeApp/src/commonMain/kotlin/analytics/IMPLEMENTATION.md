@@ -26,11 +26,12 @@ The analytics system uses a facade pattern with multiple providers:
 
 ### User Properties
 
-| Property Name          | Method                  | Type    | Description                                 |
-|------------------------|-------------------------|---------|---------------------------------------------|
-| `has_favorites`        | `setHasFavorites`       | Boolean | Whether the user has any words in favorites |
-| `words_searched_count` | `setWordsSearchedCount` | Integer | Total number of words searched by the user  |
-| `app_version`          | —                       | String  | Set automatically by Firebase               |
+| Property Name          | Method                  | Type    | Description                                               |
+|------------------------|-------------------------|---------|-----------------------------------------------------------|
+| `has_favorites`        | `setHasFavorites`       | Boolean | Whether the user has any words in favorites               |
+| `words_searched_count` | `setWordsSearchedCount` | Integer | Total number of words searched by the user                |
+| `home_ui_variant`      | `setHomeUiVariant`      | String  | A/B variant assigned from Remote Config (`"v1"` or `"v2"`) |
+| `app_version`          | —                       | String  | Set automatically by Firebase                             |
 
 ## User Identification
 
