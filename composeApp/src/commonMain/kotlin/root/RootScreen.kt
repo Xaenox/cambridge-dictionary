@@ -26,11 +26,13 @@ import components.SplashScreenContent
 import favorites.FavoritesContent
 import feedback.presentation.FeedbackContent
 import home.HomeContent
+import home.HomeContentV2
 import message.presentation.MessageComponent
 import onboarding.OnboardingContent
 import purchases.PaywallContent
 import review.ReviewComponent
 import search.SearchContent
+import search.SearchContentV2
 import settings.ManageAccountContent
 import settings.NotificationsScreen
 import settings.SettingsContent
@@ -136,6 +138,7 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
             modifier = Modifier
                 .padding(innerpadding)
         ) {
+            val useV2Home = component.isHomeSearchV2Enabled
             if (component.childStack.active.instance is RootComponent.Child.SplashScreen) {
                 AnalyticsChildStack(
                     stack = component.childStack,
@@ -143,7 +146,7 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                     modifier = Modifier.background(Color(0xFFF9F9F9)),
                     animation = stackAnimation()
                 ) { childElement ->
-                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                    ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
                 }
             } else {
                 AnalyticsChildStack(
@@ -152,7 +155,7 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                     modifier = Modifier.background(Color(0xFFF9F9F9)).navigationBarsPadding(),
                     animation = stackAnimation()
                 ) { childElement ->
-                    ContentByChild(childElement, this@SharedTransitionLayout, this)
+                    ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
                 }
             }
         }
@@ -163,15 +166,24 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
 private fun ContentByChild(
     childElement: Child.Created<Any, RootComponent.Child>,
     scope: SharedTransitionScope,
-    scope0: AnimatedVisibilityScope
+    scope0: AnimatedVisibilityScope,
+    useV2Home: Boolean,
 ) {
     when (val child = childElement.instance) {
         is RootComponent.Child.Home -> {
-            HomeContent(
-                child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
-            )
+            if (useV2Home) {
+                HomeContentV2(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            } else {
+                HomeContent(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            }
         }
 
         is RootComponent.Child.Favorites -> {
@@ -187,11 +199,19 @@ private fun ContentByChild(
         }
 
         is RootComponent.Child.Search -> {
-            SearchContent(
-                child.component,
-                sharedTransitionScope = scope,
-                animatedVisibilityScope = scope0
-            )
+            if (useV2Home) {
+                SearchContentV2(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            } else {
+                SearchContent(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            }
         }
 
         is RootComponent.Child.WordDetails -> {
@@ -239,4 +259,3 @@ private fun ContentByChild(
         is RootComponent.Child.Feedback -> FeedbackContent(component = child.component)
     }
 }
-
