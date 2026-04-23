@@ -18,7 +18,6 @@ import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
-
 interface HomeComponent : AnalyticsScreenProvider {
 
     val wordOfTheDay: Value<WordOfTheDay>
@@ -26,7 +25,13 @@ interface HomeComponent : AnalyticsScreenProvider {
     val dailyQuiz: Value<DailyQuiz>
     val suggestedWords: Value<List<String>>
 
-    fun openSearch()
+    /**
+     * Opens the search screen, optionally prefilled with [query].
+     * [source] is propagated into analytics for the auto-triggered search
+     * (e.g. "search_bar" for a tap on the empty field, "home_paste_clipboard"
+     * for the paste-from-clipboard CTA).
+     */
+    fun openSearch(query: String = "", source: String = SEARCH_SOURCE_SEARCH_BAR)
 
     fun openRecentSearchWord(word: String)
 
@@ -43,11 +48,15 @@ interface HomeComponent : AnalyticsScreenProvider {
     fun onNavigatingAway()
 
     sealed class Output {
-        data object Search : Output()
+        data class Search(val query: String = "", val source: String = SEARCH_SOURCE_SEARCH_BAR) : Output()
         data class WordDetails(val word: String, val searchSource: String) : Output()
         data object ShowPaywall : Output()
     }
 
+    companion object {
+        const val SEARCH_SOURCE_SEARCH_BAR = "search_bar"
+        const val SEARCH_SOURCE_CLIPBOARD = "home_paste_clipboard"
+    }
 }
 
 class DefaultHomeComponent(
@@ -63,8 +72,8 @@ class DefaultHomeComponent(
         if (!subscriptionManager.isPremiumUser()) {
             onOutput(HomeComponent.Output.ShowPaywall)
         }
-        // else handle premium feature
     }
+
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
     override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
@@ -74,34 +83,29 @@ class DefaultHomeComponent(
 
     private var recentSearchUpdateJob: Job? = null
 
-    // Tracking for home_screen_abandoned event
     private var screenStartTime: Long = 0L
     private var hadInteraction: Boolean = false
 
-    override fun openSearch() {
+    override fun openSearch(query: String, source: String) {
         hadInteraction = true
-        onOutput(HomeComponent.Output.Search)
+        onOutput(HomeComponent.Output.Search(query = query, source = source))
     }
 
     override fun openRecentSearchWord(word: String) {
         hadInteraction = true
-        // Track word opened from history list
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
         onOutput(HomeComponent.Output.WordDetails(word, searchSource = "history"))
     }
 
     override fun openWordOfTheDayDetails(word: String) {
         hadInteraction = true
-        // Track word opened from word of the day
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "word_of_day")
         onOutput(HomeComponent.Output.WordDetails(word, searchSource = "word_of_day"))
     }
 
     override fun onSuggestionClicked(word: String, position: Int) {
         hadInteraction = true
-        // Track home suggestion tapped (with position details)
         AnalyticsEvents.trackHomeSuggestionTapped(analytics, word, position)
-        // Track word opened from list (for consistency with other sources)
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "home_suggestion")
         onOutput(HomeComponent.Output.WordDetails(word, searchSource = "home_suggestion"))
     }
@@ -125,14 +129,14 @@ class DefaultHomeComponent(
         lifecycle.doOnCreate {
             componentScope.safeLaunch(errorHandler = errorHandler) {
                 wordOfTheDay.value = dictionaryRepository.getWordOfTheDay()
-                // Track random word viewed event
                 AnalyticsEvents.trackRandomWordViewed(analytics, wordOfTheDay.value.word)
+            }
+            componentScope.safeLaunch(errorHandler = errorHandler) {
                 dailyQuiz.value = dictionaryRepository.getDailyQuiz()
             }
         }
 
         lifecycle.doOnResume {
-            // Reset tracking state on resume
             screenStartTime = Clock.System.now().toEpochMilliseconds()
             hadInteraction = false
 
@@ -143,19 +147,18 @@ class DefaultHomeComponent(
         }
 
         lifecycle.doOnPause {
-            // Track home screen abandoned if user didn't interact
             if (!hadInteraction && screenStartTime > 0) {
                 val sessionDuration = Clock.System.now().toEpochMilliseconds() - screenStartTime
-                // Use suggestionsShownTracked as more accurate indicator of UI state
-                val suggestionsVisible = suggestionsShownTracked
+                // suggestionsShownTracked reflects what the user actually saw, not just
+                // whether the suggestions state held data — avoids false negatives when
+                // recent searches took over before the suggestions composable ran.
                 AnalyticsEvents.trackHomeScreenAbandoned(
                     analytics = analytics,
                     sessionDurationMs = sessionDuration,
-                    suggestionsVisible = suggestionsVisible,
+                    suggestionsVisible = suggestionsShownTracked,
                     anyInteraction = false
                 )
             }
         }
     }
-
 }

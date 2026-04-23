@@ -77,6 +77,8 @@ class ComponentFactory : KoinComponent {
     fun createSearchComponent(
         componentContext: ComponentContext,
         reviewComponent: ReviewComponent,
+        initialQuery: String = "",
+        initialSearchSource: String = HomeComponent.SEARCH_SOURCE_SEARCH_BAR,
         onOutput: OnOutput<SearchComponent.Output>
     ): SearchComponent = DefaultSearchComponent(
         componentContext = componentContext,
@@ -88,6 +90,8 @@ class ComponentFactory : KoinComponent {
         reviewManager = get(),
         reviewComponent = reviewComponent,
         settingsRepository = get(),
+        initialQuery = initialQuery,
+        initialSearchSource = initialSearchSource,
         onOutput = onOutput
     )
 
@@ -164,7 +168,7 @@ class ComponentFactory : KoinComponent {
         authRepository = get(),
         onOutput = onOutput
     )
-    
+
     fun createUpdateComponent(
         componentContext: ComponentContext
     ): UpdateComponent = DefaultUpdateComponent(
@@ -173,7 +177,7 @@ class ComponentFactory : KoinComponent {
         remoteConfigManager = get(),
         analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
     )
-    
+
     fun createReviewComponent(
         componentContext: ComponentContext
     ): ReviewComponent = DefaultReviewComponent(
@@ -181,7 +185,7 @@ class ComponentFactory : KoinComponent {
         appReviewManager = get(),
         analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
     )
-    
+
     fun createSplashScreenComponent(
         componentContext: ComponentContext,
         onOutput: OnOutput<SplashScreenComponent.Output>

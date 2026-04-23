@@ -7,18 +7,19 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import error.domain.ErrorHandler
+import home.HomeComponent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
+import review.AppReviewManager
+import review.ReviewComponent
 import search.FilterList.Companion.toFilterList
+import settings.SettingsRepository
 import utils.AnalyticsScreenProvider
 import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
-import review.AppReviewManager
-import review.ReviewComponent
-import settings.SettingsRepository
 
 interface SearchComponent : AnalyticsScreenProvider {
     val searchQuery: Value<String>
@@ -26,6 +27,7 @@ interface SearchComponent : AnalyticsScreenProvider {
     val filters: Value<FilterList>
     val isLoading: Value<Boolean>
     val hasError: Value<Boolean>
+    val recentSearch: Value<List<String>>
 
     fun onSearchQueryChanged(query: String)
 
@@ -36,6 +38,8 @@ interface SearchComponent : AnalyticsScreenProvider {
     fun onSearchResultClicked(result: SearchResult)
 
     fun onPronounceClicked(pronounceURI: String)
+
+    fun onRecentSearchClicked(word: String)
 
     fun onBackButtonClicked()
 
@@ -56,31 +60,35 @@ class DefaultSearchComponent(
     private val reviewManager: AppReviewManager,
     private val reviewComponent: ReviewComponent,
     private val settingsRepository: SettingsRepository,
-    private val onOutput: OnOutput<SearchComponent.Output>
+    private val initialQuery: String = "",
+    private val initialSearchSource: String = HomeComponent.SEARCH_SOURCE_SEARCH_BAR,
+    private val onOutput: OnOutput<SearchComponent.Output>,
 ) : ComponentContext by componentContext, SearchComponent {
-    override val searchQuery: MutableValue<String> = MutableValue("")
+    override val searchQuery: MutableValue<String> = MutableValue(initialQuery)
     override val searchResults: MutableValue<SearchResultList> =
         MutableValue(SearchResultList.empty())
     override val filters: MutableValue<FilterList> = MutableValue(FilterList.empty())
     override val isLoading: MutableValue<Boolean> = MutableValue(false)
     override val hasError: MutableValue<Boolean> = MutableValue(false)
+    override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
 
     private var searchJob: Job? = null
 
     override fun onSearchResultClicked(result: SearchResult) {
         componentScope.safeLaunch {
             dictionaryRepository.storeToLatestSearch(result.word)
-            // Track word opened from search results
             AnalyticsEvents.trackWordOpenedFromList(analytics, result.word, "search_results")
             onOutput(SearchComponent.Output.OnClickOnSearchResult(result.word))
         }
     }
 
-    override fun onSearchQueryChanged(query: String) {
+    override fun onSearchQueryChanged(query: String) =
+        runSearch(query, HomeComponent.SEARCH_SOURCE_SEARCH_BAR)
+
+    private fun runSearch(query: String, searchSource: String) {
         searchQuery.value = query
         searchJob?.cancel()
 
-        // Block empty search queries - don't execute search or track analytics
         if (query.isBlank()) {
             searchResults.value = SearchResultList.empty()
             hasError.value = false
@@ -90,13 +98,11 @@ class DefaultSearchComponent(
 
         searchJob = componentScope.safeLaunch(
             errorHandler = errorHandler,
-            showError = false, // Don't show toast for search errors
+            showError = false,
             onException = {
-                // Handle search errors by showing placeholder
                 hasError.value = true
             },
             finally = {
-                // Always stop loading regardless of success or error
                 isLoading.value = false
             }
         ) {
@@ -107,25 +113,21 @@ class DefaultSearchComponent(
                 searchResults.value = it
                 hasError.value = false
 
-                // Check if this is the first search before incrementing
                 val currentCount = searchPreferences.searchCount
                 val isFirstSearch = currentCount == 0
 
-                // Track search event with source and first search flag
                 val resultFound = it.list.isNotEmpty()
                 AnalyticsEvents.trackWordSearched(
                     analytics = analytics,
                     word = query,
                     resultFound = resultFound,
-                    searchSource = "search_bar",
+                    searchSource = searchSource,
                     isFirstSearch = isFirstSearch
                 )
 
-                // Update search count and user property
                 val newCount = searchPreferences.incrementSearchCount()
                 AnalyticsEvents.setWordsSearchedCount(analytics, newCount)
 
-                // Track second search for habit formation (P3)
                 if (newCount == 2) {
                     val firstSearchSource = settingsRepository.getFirstSearchSource() ?: "unknown"
                     val firstSearchTime = settingsRepository.getFirstSearchTime()
@@ -135,18 +137,20 @@ class DefaultSearchComponent(
                     }
                 }
 
-                // Record first search info for second search tracking
                 if (isFirstSearch && resultFound) {
                     settingsRepository.setFirstSearchTime(Clock.System.now().toEpochMilliseconds())
-                    settingsRepository.setFirstSearchSource("search_bar")
+                    settingsRepository.setFirstSearchSource(searchSource)
                 }
 
-                // Track for review prompting
                 reviewManager.onWordSearched()
-                // Check if we should show review after multiple searches
                 reviewComponent.checkForReviewOpportunity("after_search")
             }
         }
+    }
+
+    override fun onRecentSearchClicked(word: String) {
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "history")
+        onOutput(SearchComponent.Output.OnClickOnSearchResult(word))
     }
 
     override fun onBackButtonClicked() {
@@ -167,7 +171,6 @@ class DefaultSearchComponent(
             mediaController.stopSound()
             mediaController.playSound(pronounceURI)
         }
-
     }
 
     override fun onSearchCleared() {
@@ -182,6 +185,12 @@ class DefaultSearchComponent(
     init {
         componentScope.safeLaunch {
             filters.value = dictionaryRepository.getListOfFilters().toFilterList()
+        }
+        componentScope.safeLaunch {
+            recentSearch.value = dictionaryRepository.getLatestSearch()
+        }
+        if (initialQuery.isNotBlank()) {
+            runSearch(initialQuery, initialSearchSource)
         }
     }
 

@@ -21,6 +21,7 @@ import onboarding.OnboardingComponent
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import purchases.PaywallComponent
+import remoteconfig.RemoteConfigManager
 import review.ReviewComponent
 import search.SearchComponent
 import settings.ManageAccountComponent
@@ -44,6 +45,13 @@ interface RootComponent {
     val updateComponent: UpdateComponent
     val reviewComponent: ReviewComponent
     val analytics: AnalyticsTracker
+
+    /**
+     * A/B variant toggle for the Home/Search V2 UI. Read once from Remote Config
+     * at app start and kept stable across the session to avoid mid-session
+     * variant swaps. `false` = V1 control, `true` = V2 treatment.
+     */
+    val isHomeSearchV2Enabled: Boolean
 
     fun openHome()
 
@@ -112,10 +120,21 @@ class DefaultRootComponent(
 
     private val navigation = StackNavigation<Config>()
     private val authRepository: AuthRepository by lazy { get() }
+    private val remoteConfigManager: RemoteConfigManager by lazy { get() }
+
+    override val isHomeSearchV2Enabled: Boolean by lazy { remoteConfigManager.isHomeSearchV2Enabled() }
 
     init {
         // Track app open event
         AnalyticsEvents.trackAppOpen(analytics)
+
+        // Latches `isHomeSearchV2Enabled` for the rest of the session so variant
+        // assignment stays stable even if Remote Config activates mid-session.
+        AnalyticsEvents.setHomeUiVariant(
+            analytics = analytics,
+            variant = if (isHomeSearchV2Enabled) AnalyticsEvents.HOME_UI_VARIANT_V2
+            else AnalyticsEvents.HOME_UI_VARIANT_V1,
+        )
 
         reviewComponent.onAppLaunched()
 
@@ -242,10 +261,12 @@ class DefaultRootComponent(
             )
         )
 
-        Config.Search -> RootComponent.Child.Search(
+        is Config.Search -> RootComponent.Child.Search(
             componentFactory.createSearchComponent(
                 componentContext = componentContext,
                 reviewComponent = reviewComponent,
+                initialQuery = config.initialQuery,
+                initialSearchSource = config.initialSearchSource,
                 onOutput = ::onSearchOutput
             )
         )
@@ -304,11 +325,11 @@ class DefaultRootComponent(
         )
 
         Config.Feedback -> RootComponent.Child.Feedback(
-                componentFactory.createFeedbackComponent(
-                    componentContext = componentContext,
-                    onOutput = ::onFeedbackOutput
-                )
+            componentFactory.createFeedbackComponent(
+                componentContext = componentContext,
+                onOutput = ::onFeedbackOutput
             )
+        )
     }
 
     private fun onFeedbackOutput(output: FeedbackComponent.Output) {
@@ -337,10 +358,14 @@ class DefaultRootComponent(
 
     private fun onHomeOutput(output: HomeComponent.Output) {
         when (output) {
-            HomeComponent.Output.Search -> navigation.pushToFront(Config.Search)
+            is HomeComponent.Output.Search -> navigation.pushToFront(
+                Config.Search(initialQuery = output.query, initialSearchSource = output.source)
+            )
+
             is HomeComponent.Output.WordDetails -> navigation.pushToFront(
                 Config.WordDetails(word = output.word, searchSource = output.searchSource)
             )
+
             HomeComponent.Output.ShowPaywall -> navigation.pushToFront(Config.Paywall)
         }
     }
@@ -348,7 +373,10 @@ class DefaultRootComponent(
     private fun onSearchOutput(output: SearchComponent.Output) {
         when (output) {
             is SearchComponent.Output.OnClickOnSearchResult -> navigation.pushToFront(
-                Config.WordDetails(word = output.word, searchSource = "search_bar")
+                Config.WordDetails(
+                    word = output.word,
+                    searchSource = HomeComponent.SEARCH_SOURCE_SEARCH_BAR,
+                )
             )
 
             SearchComponent.Output.OnBackButtonClicked -> navigation.pop()
@@ -357,7 +385,7 @@ class DefaultRootComponent(
 
     private fun onFavouritesOutput(output: FavoritesComponent.Output) {
         when (output) {
-            FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
+            FavoritesComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search())
             is FavoritesComponent.Output.OnWordClicked -> navigation.pushToFront(
                 Config.WordDetails(
                     word = output.word,
@@ -372,7 +400,7 @@ class DefaultRootComponent(
 
     private fun onWordDetailsOutput(output: WordDetailsComponent.Output) {
         when (output) {
-            WordDetailsComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search)
+            WordDetailsComponent.Output.OnSearchClicked -> navigation.pushToFront(Config.Search())
             WordDetailsComponent.Output.OnBackPressed -> navigation.pop()
             is WordDetailsComponent.Output.OnWordClicked -> navigation.pushToFront(
                 Config.WordDetails(
@@ -448,7 +476,10 @@ class DefaultRootComponent(
         data object Settings : Config()
 
         @Serializable
-        data object Search : Config()
+        data class Search(
+            val initialQuery: String = "",
+            val initialSearchSource: String = HomeComponent.SEARCH_SOURCE_SEARCH_BAR,
+        ) : Config()
 
         @Serializable
         data class WordDetails(
@@ -479,4 +510,3 @@ class DefaultRootComponent(
         data object Feedback : Config()
     }
 }
-
