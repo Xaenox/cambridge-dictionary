@@ -185,6 +185,8 @@ This allows measuring:
 | `home_suggestions_shown`             | `words_count: Int`                                            | When suggested words section is displayed              |
 | `home_screen_abandoned`              | `session_duration_ms: Long`, `suggestions_visible: Boolean`, `any_interaction: Boolean` | When user leaves home screen without interaction       |
 
+> **A/B note:** `home_suggestion_tapped` and `home_suggestions_shown` are emitted **only by `home_ui_variant = "v1"`**. The V2 home (focused-search layout) does not render the Suggested Words block, so these events will never fire in the V2 cohort. Do **not** compare absolute counts of these events between cohorts; segment by `home_ui_variant` first. `home_screen_abandoned` fires in both variants.
+
 #### First Search Celebration Events
 
 | Event Name                           | Parameters                                                    | When to Trigger                                        |

@@ -93,7 +93,12 @@ AnalyticsEvents.trackOnboardingTrySearchExit(analytics, entryId = "uuid", exitRe
 // Set user properties
 AnalyticsEvents.setHasFavorites(analytics, true)
 AnalyticsEvents.setWordsSearchedCount(analytics, 10)
+
+// Set Home/Search A/B variant (called once per session in RootComponent.init)
+AnalyticsEvents.setHomeUiVariant(analytics, AnalyticsEvents.HOME_UI_VARIANT_V2)
 ```
+
+The `home_ui_variant` user property segments every event in the session by Home/Search UI cohort (`"v1"` control vs `"v2"` focused-search). Some events are V1-only — see [SPECS.md](./SPECS.md#home-suggestions-events) for the cohort matrix.
 
 ### Predefined Events
 
