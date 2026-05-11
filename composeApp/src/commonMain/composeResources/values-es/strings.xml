@@ -81,11 +81,17 @@
     <string name="home_recent_searches">Búsquedas Recientes</string>
     <string name="home_recent_searches_empty">Tus búsquedas recientes aparecerán aquí</string>
     <string name="home_try_these_words">Prueba estas palabras</string>
+    <string name="home_search_focus_title">¿Qué estamos buscando?</string>
+    <string name="home_search_focus_subtitle">Pega una palabra</string>
+    <string name="home_search_focus_recent_label">Búsquedas recientes</string>
+    <string name="home_paste_from_clipboard">Pegar del portapapeles</string>
+    <string name="home_paste_action">Pegar</string>
 
     <!-- Search -->
     <string name="search_placeholder">Buscar</string>
     <string name="search_error_connection">No se puede buscar en este momento.\nVerifica tu conexión e inténtalo de nuevo.</string>
     <string name="search_no_results">No se encontraron resultados</string>
+    <string name="search_recent_label">Búsquedas recientes</string>
 
     <!-- Word Details -->
     <string name="word_related_words">Palabras Relacionadas</string>
@@ -171,4 +177,5 @@
     <string name="accessibility_app_logo">Logo de la aplicación</string>
     <string name="accessibility_google_icon">Ícono de Google</string>
     <string name="accessibility_apple_icon">Ícono de Apple</string>
+    <string name="accessibility_play_pronunciation">Reproducir pronunciación</string>
 </resources>
