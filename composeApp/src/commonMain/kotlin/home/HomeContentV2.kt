@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,13 +52,15 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import components.VerticallyAnchored
 import dev.xaenox.uilib.components.cardClickable
+import dev.xaenox.uilib.components.icons.IconClipboard
+import dev.xaenox.uilib.components.icons.IconSearch
 import home.HomeComponent.Companion.SEARCH_SOURCE_CLIPBOARD
 import home.HomeComponent.Companion.SEARCH_SOURCE_SEARCH_BAR
 import localization.AppStrings
 import localization.String
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-private val AccentSalmon = Color(0xFF1A2753)
+private val AccentSalmon = Color(0xFFD97B5A)
 private val BackgroundColor = Color(0xFFF9F9F9)
 private val BorderDark = Color(0xFF1A1A1A)
 private val ChipBorderColor = Color(0xFFCCCCCC)
@@ -194,11 +195,11 @@ private fun SearchFieldPlaceholder(
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // TODO: Search icon
-        Box(
-            modifier = Modifier
-                .size(22.dp)
-                .border(1.5.dp, Color.Gray.copy(alpha = 0.55f), CircleShape),
+        Icon(
+            imageVector = IconSearch,
+            contentDescription = null,
+            tint = Color.Gray.copy(alpha = 0.65f),
+            modifier = Modifier.size(22.dp),
         )
         Spacer(modifier = Modifier.width(14.dp))
         Text(
@@ -254,15 +255,12 @@ private fun PasteFromClipboardCard(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.Top,
             ) {
-                // TODO:  clipboard icon
-                Box(
+                Icon(
+                    imageVector = IconClipboard,
+                    contentDescription = null,
+                    tint = Color.Gray.copy(alpha = 0.65f),
                     modifier = Modifier
                         .size(18.dp)
-                        .border(
-                            width = 1.5.dp,
-                            color = Color.Gray.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(3.dp),
-                        )
                         .align(Alignment.CenterVertically),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -330,7 +328,7 @@ private fun RecentSearchChips(
                 SuggestionChip(
                     onClick = { onWordClicked(word) },
                     label = {
-                        Text(text = word, fontSize = 13.sp)
+                        Text(text = word, fontSize = 14.sp)
                     },
                     shape = RoundedCornerShape(20.dp),
                     colors = SuggestionChipDefaults.suggestionChipColors(
