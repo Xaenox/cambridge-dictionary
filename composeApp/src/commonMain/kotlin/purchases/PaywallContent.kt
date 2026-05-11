@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
-import components.icons.IconCross
+import dev.xaenox.uilib.components.icons.IconCross
 import localization.AppStrings
 import localization.String
 

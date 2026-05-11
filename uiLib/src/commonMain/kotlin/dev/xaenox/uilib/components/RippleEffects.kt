@@ -1,4 +1,4 @@
-package components
+package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication

@@ -9,7 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import components.icons.*
+import dev.xaenox.uilib.components.icons.*
 import localization.AppStrings
 import localization.String
 

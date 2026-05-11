@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.sp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import components.cardClickable
-import components.listItemClickable
+import dev.xaenox.uilib.components.SearchTextField
+import dev.xaenox.uilib.components.cardClickable
+import dev.xaenox.uilib.components.listItemClickable
 import localization.AppStrings
 import localization.String
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import search.SearchTextField
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable

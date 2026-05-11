@@ -1,4 +1,4 @@
-package components.icons
+package dev.xaenox.uilib.components.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType.Companion.EvenOdd

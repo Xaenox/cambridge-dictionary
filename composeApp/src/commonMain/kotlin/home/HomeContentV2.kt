@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SuggestionChip
@@ -51,14 +52,14 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import components.VerticallyAnchored
-import components.cardClickable
+import dev.xaenox.uilib.components.cardClickable
 import home.HomeComponent.Companion.SEARCH_SOURCE_CLIPBOARD
 import home.HomeComponent.Companion.SEARCH_SOURCE_SEARCH_BAR
 import localization.AppStrings
 import localization.String
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-private val AccentSalmon = Color(0xFFD97B5A)
+private val AccentSalmon = Color(0xFF1A2753)
 private val BackgroundColor = Color(0xFFF9F9F9)
 private val BorderDark = Color(0xFF1A1A1A)
 private val ChipBorderColor = Color(0xFFCCCCCC)
@@ -193,6 +194,7 @@ private fun SearchFieldPlaceholder(
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // TODO: Search icon
         Box(
             modifier = Modifier
                 .size(22.dp)
@@ -252,6 +254,7 @@ private fun PasteFromClipboardCard(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.Top,
             ) {
+                // TODO:  clipboard icon
                 Box(
                     modifier = Modifier
                         .size(18.dp)

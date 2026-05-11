@@ -82,7 +82,7 @@
     <string name="home_recent_searches_empty">Your recent searches will appear here</string>
     <string name="home_try_these_words">Try these words</string>
     <string name="home_search_focus_title">What are we looking for?</string>
-    <string name="home_search_focus_subtitle">Paste a word or phrase</string>
+    <string name="home_search_focus_subtitle">Paste a word</string>
     <string name="home_search_focus_recent_label">Recently searched</string>
     <string name="home_paste_from_clipboard">Paste from clipboard</string>
     <string name="home_paste_action">Paste</string>

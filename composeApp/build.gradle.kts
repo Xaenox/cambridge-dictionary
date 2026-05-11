@@ -40,6 +40,7 @@ kotlin {
             baseName = xcframeworkName
             xcf.add(this)
             isStatic = true
+            export(project(":uiLib"))
         }
     }
 
@@ -81,6 +82,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(project(":feedback"))
+            api(project(":uiLib"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material)

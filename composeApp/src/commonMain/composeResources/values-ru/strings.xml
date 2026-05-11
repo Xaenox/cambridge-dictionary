@@ -82,7 +82,7 @@
     <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
     <string name="home_try_these_words">Попробуйте эти слова</string>
     <string name="home_search_focus_title">Что ищем?</string>
-    <string name="home_search_focus_subtitle">Вставь слово или фразу</string>
+    <string name="home_search_focus_subtitle">Вставь слово</string>
     <string name="home_search_focus_recent_label">Недавние</string>
     <string name="home_paste_from_clipboard">Вставить из буфера</string>
     <string name="home_paste_action">Вставить</string>

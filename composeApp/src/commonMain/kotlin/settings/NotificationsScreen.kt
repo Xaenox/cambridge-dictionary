@@ -1,6 +1,6 @@
 package settings
 
-import IconBack
+import dev.xaenox.uilib.components.icons.IconBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
