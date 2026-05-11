@@ -32,6 +32,7 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,6 +80,7 @@ fun HomeContentV2(
     clipboardTextOverride: String? = null,
 ) {
     val recentSearches by component.recentSearch.subscribeAsState()
+    val suggestedWords by component.suggestedWords.subscribeAsState()
     val clipboardManager = LocalClipboardManager.current
 
     // Read clipboard once per composition entry. On iOS 14+ each read triggers a
@@ -139,21 +141,37 @@ fun HomeContentV2(
                             .padding(top = 12.dp),
                     )
                 }
-                if (recentSearches.isNotEmpty()) {
-                    with(sharedTransitionScope) {
-                        RecentSearchChips(
-                            label = String(AppStrings.home.searchFocusRecentLabel),
-                            words = recentSearches,
-                            onWordClicked = component::openRecentSearchWord,
+                when {
+                    recentSearches.isNotEmpty() -> {
+                        with(sharedTransitionScope) {
+                            RecentSearchChips(
+                                label = String(AppStrings.home.searchFocusRecentLabel),
+                                words = recentSearches,
+                                onWordClicked = component::openRecentSearchWord,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 24.dp)
+                                    .sharedBounds(
+                                        rememberSharedContentState(key = "recent_searches"),
+                                        animatedVisibilityScope = animatedVisibilityScope,
+                                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+                                    ),
+                            )
+                        }
+                    }
+                    suggestedWords.isNotEmpty() -> {
+                        LaunchedEffect(Unit) {
+                            component.trackSuggestionsShown()
+                        }
+                        SuggestedWordsChips(
+                            label = String(AppStrings.home.tryTheseWords),
+                            words = suggestedWords,
+                            onWordClicked = component::onSuggestionClicked,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 24.dp)
-                                .sharedBounds(
-                                    rememberSharedContentState(key = "recent_searches"),
-                                    animatedVisibilityScope = animatedVisibilityScope,
-                                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
-                                ),
+                                .padding(bottom = 24.dp),
                         )
                     }
                 }
@@ -310,6 +328,38 @@ private fun RecentSearchChips(
     onWordClicked: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    WordChipsSection(
+        label = label,
+        words = words.take(RECENT_CHIPS_LIMIT),
+        onWordClicked = { word, _ -> onWordClicked(word) },
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SuggestedWordsChips(
+    label: String,
+    words: List<String>,
+    onWordClicked: (String, Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WordChipsSection(
+        label = label,
+        words = words,
+        onWordClicked = onWordClicked,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordChipsSection(
+    label: String,
+    words: List<String>,
+    onWordClicked: (word: String, index: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label.uppercase(),
@@ -324,9 +374,9 @@ private fun RecentSearchChips(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            words.take(RECENT_CHIPS_LIMIT).forEach { word ->
+            words.forEachIndexed { index, word ->
                 SuggestionChip(
-                    onClick = { onWordClicked(word) },
+                    onClick = { onWordClicked(word, index) },
                     label = {
                         Text(text = word, fontSize = 14.sp)
                     },
@@ -348,7 +398,9 @@ private fun RecentSearchChips(
 private abstract class PreviewHomeComponent : HomeComponent {
     override val wordOfTheDay: Value<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val dailyQuiz: Value<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
-    override val suggestedWords: Value<List<String>> = MutableValue(emptyList())
+    override val suggestedWords: Value<List<String>> = MutableValue(
+        listOf("hello", "beautiful", "serendipity", "wanderlust", "coffee", "music"),
+    )
 
     override fun openSearch(query: String, source: String) {}
     override fun openRecentSearchWord(word: String) {}
