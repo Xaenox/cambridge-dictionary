@@ -32,6 +32,8 @@ import dev.xaenox.uilib.components.QFormsList
 import dev.xaenox.uilib.components.QRelatedItem
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.components.QSense
+import dev.xaenox.uilib.components.QSenseAccordion
 import dev.xaenox.uilib.components.QWordCard
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
@@ -179,5 +181,39 @@ private fun SectionHeader(text: String) {
             if (idx > 0) HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
             QRelatedItem(word = w, pos = "adj.", onClick = {})
         }
+        SectionHeader("Sense accordion")
+        QSectionDivider("Senses", count = 4)
+        var openSense by rememberSaveable { mutableStateOf<Int?>(0) }
+        val senses = listOf(
+            QSense(
+                pos = "adj.",
+                tag = "literary",
+                short = "transitory, fleeting",
+                full = "Lasting for a very short time; transitory, fleeting; of short duration in feeling, fame, or fashion.",
+                examples = listOf(
+                    "The beauty of cherry blossoms is ephemeral.",
+                    "Fame in the internet age is often ephemeral.",
+                ),
+            ),
+            QSense(
+                pos = "adj.",
+                tag = "biology",
+                short = "plant with short life cycle",
+                full = "Of a plant: completing its life-cycle in a few weeks.",
+                examples = listOf("Desert ephemerals complete their life cycle in six weeks."),
+            ),
+            QSense(
+                pos = "n.",
+                tag = "archival",
+                short = "of printed matter",
+                full = "Printed material not intended to be preserved.",
+                examples = listOf("The museum collects ephemera."),
+            ),
+        )
+        QSenseAccordion(
+            senses = senses,
+            openIndex = openSense,
+            onToggle = { i -> openSense = if (openSense == i) null else i },
+        )
     }
 }
