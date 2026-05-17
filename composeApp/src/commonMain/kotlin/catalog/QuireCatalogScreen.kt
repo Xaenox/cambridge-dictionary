@@ -82,10 +82,7 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
     }
 }
 
-// Stubs — filled in by Tasks 21-23.
-@Composable internal fun CatalogFoundationsTab() {
-    Text("Foundations — pending", style = Quire.typography.body, color = Quire.colors.ink)
-}
+@Composable internal fun CatalogFoundationsTab() = CatalogFoundationsTabContent()
 @Composable internal fun CatalogComponentsTab() {
     Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s6)) {
         SectionHeader("CEFR badge")
