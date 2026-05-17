@@ -18,9 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.components.QContentTag
 import dev.xaenox.uilib.components.QPosTag
+import dev.xaenox.uilib.components.QChip
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -89,6 +91,13 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
         QSectionDivider("Senses")
         QSectionDivider("Senses", count = 4)
         QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
+        SectionHeader("Chips")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            QChip("transient", onClick = {}, selected = true)
+            QChip("fleeting", onClick = {})
+            QChip("momentary", onClick = {})
+            QChip("disabled", onClick = {}, enabled = false)
+        }
     }
 }
 
