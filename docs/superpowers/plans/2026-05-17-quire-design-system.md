@@ -50,10 +50,11 @@ mkdir -p uiLib/src/commonMain/composeResources/font
 cd uiLib/src/commonMain/composeResources/font
 
 # Fraunces — variable upright (SOFT,WONK,opsz,wght axes)
-curl -L -o fraunces_var.ttf "https://github.com/googlefonts/fraunces/raw/refs/heads/main/fonts/variable/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
+# NOTE: upstream moved variable fonts from fonts/variable/ to fonts/ and default branch is master not main
+curl -L -o fraunces_var.ttf "https://github.com/googlefonts/fraunces/raw/refs/heads/master/fonts/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
 
 # Fraunces — variable italic
-curl -L -o fraunces_italic_var.ttf "https://github.com/googlefonts/fraunces/raw/refs/heads/main/fonts/variable/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
+curl -L -o fraunces_italic_var.ttf "https://github.com/googlefonts/fraunces/raw/refs/heads/master/fonts/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
 
 # Inter — variable (opsz,wght)
 curl -L -o inter_var.ttf "https://github.com/rsms/inter/raw/refs/heads/master/docs/font-files/InterVariable.ttf"
