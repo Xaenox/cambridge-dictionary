@@ -3,7 +3,9 @@ package catalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,12 +18,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
 
 @Composable
-fun QuireCatalogScreen(modifier: Modifier = Modifier) {
+fun QuireCatalogScreen(modifier: Modifier = Modifier, onClose: (() -> Unit)? = null) {
     var palette by rememberSaveable { mutableStateOf(QuirePalette.Navy) }
 
     QuireTheme(palette) {
@@ -30,6 +35,22 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .background(Quire.colors.bg),
         ) {
+            if (onClose != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Quire.colors.bg)
+                        .padding(Quire.spacing.s3),
+                ) {
+                    QButton(
+                        onClick = onClose,
+                        variant = QButtonVariant.Icon,
+                        leadingIcon = IconBack,
+                        content = {},
+                    )
+                }
+            }
+
             CatalogPaletteSwitch(
                 selected = palette,
                 onSelect = { palette = it },
