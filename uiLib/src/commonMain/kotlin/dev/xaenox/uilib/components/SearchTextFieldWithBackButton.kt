@@ -20,6 +20,16 @@ import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.components.icons.IconCross
 import dev.xaenox.uilib.components.icons.IconSearch
 
+// The back-button pairing now happens at the call site:
+// use QButton(variant = QButtonVariant.Icon) + QSearchField side by side in a Row.
+@Deprecated(
+    message = "Use QSearchField from Quire DS instead. Pair with QButton(variant = QButtonVariant.Icon) for the back action at the call site.",
+    replaceWith = ReplaceWith(
+        "QSearchField",
+        imports = ["dev.xaenox.uilib.components.QSearchField"],
+    ),
+    level = DeprecationLevel.WARNING,
+)
 @Composable
 fun SearchTextFieldWithBackButton(
     text: String,

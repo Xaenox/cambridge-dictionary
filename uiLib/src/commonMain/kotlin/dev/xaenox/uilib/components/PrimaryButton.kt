@@ -10,6 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+@Deprecated(
+    message = "Use QButton from Quire DS instead.",
+    replaceWith = ReplaceWith(
+        "QButton",
+        imports = ["dev.xaenox.uilib.components.QButton", "dev.xaenox.uilib.components.QButtonVariant"],
+    ),
+    level = DeprecationLevel.WARNING,
+)
 @Composable
 fun PrimaryButton(
     text: String,
@@ -28,6 +36,14 @@ fun PrimaryButton(
     }
 }
 
+@Deprecated(
+    message = "Use QButton from Quire DS instead.",
+    replaceWith = ReplaceWith(
+        "QButton",
+        imports = ["dev.xaenox.uilib.components.QButton", "dev.xaenox.uilib.components.QButtonVariant"],
+    ),
+    level = DeprecationLevel.WARNING,
+)
 @Composable
 fun PrimaryButton(
     isLoading: Boolean,

@@ -20,6 +20,14 @@ import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.components.icons.IconCross
 import dev.xaenox.uilib.components.icons.IconSearch
 
+@Deprecated(
+    message = "Use QSearchField from Quire DS instead.",
+    replaceWith = ReplaceWith(
+        "QSearchField",
+        imports = ["dev.xaenox.uilib.components.QSearchField"],
+    ),
+    level = DeprecationLevel.WARNING,
+)
 @Composable
 fun SearchTextField(
     searchQuery: String,
