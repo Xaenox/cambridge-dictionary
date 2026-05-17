@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun QuireTheme(
@@ -21,54 +22,56 @@ fun QuireTheme(
     val shapes = remember { QuireShapes() }
     val spacing = remember { QuireSpacing() }
 
-    val m3Colors = if (colors.isDark) {
-        darkColorScheme(
-            primary = colors.accent,
-            onPrimary = colors.bg,
-            secondary = colors.accentMuted,
-            onSecondary = colors.bg,
-            background = colors.bg,
-            onBackground = colors.ink,
-            surface = colors.bg,
-            onSurface = colors.ink,
-            surfaceVariant = colors.ruleSoft,
-            onSurfaceVariant = colors.inkSecondary,
-            outline = colors.edge,
-            outlineVariant = colors.rule,
-            surfaceContainerLowest = colors.bg,
-            surfaceContainerLow = colors.bg,
-            surfaceContainer = colors.ruleSoft,
-            surfaceContainerHigh = colors.ruleSoft,
-            surfaceContainerHighest = colors.ruleSoft,
-            inverseSurface = colors.ink,
-            inverseOnSurface = colors.bg,
-            error = Color(0xFFB0681F),
-            onError = colors.bg,
-        )
-    } else {
-        lightColorScheme(
-            primary = colors.accent,
-            onPrimary = colors.bg,
-            secondary = colors.accentMuted,
-            onSecondary = colors.bg,
-            background = colors.bg,
-            onBackground = colors.ink,
-            surface = colors.bg,
-            onSurface = colors.ink,
-            surfaceVariant = colors.ruleSoft,
-            onSurfaceVariant = colors.inkSecondary,
-            outline = colors.edge,
-            outlineVariant = colors.rule,
-            surfaceContainerLowest = colors.bg,
-            surfaceContainerLow = colors.bg,
-            surfaceContainer = colors.ruleSoft,
-            surfaceContainerHigh = colors.ruleSoft,
-            surfaceContainerHighest = colors.ruleSoft,
-            inverseSurface = colors.ink,
-            inverseOnSurface = colors.bg,
-            error = Color(0xFFB0681F),
-            onError = colors.bg,
-        )
+    val m3Colors = remember(colors) {
+        if (colors.isDark) {
+            darkColorScheme(
+                primary = colors.accent,
+                onPrimary = colors.bg,
+                secondary = colors.accentMuted,
+                onSecondary = colors.bg,
+                background = colors.bg,
+                onBackground = colors.ink,
+                surface = colors.bg,
+                onSurface = colors.ink,
+                surfaceVariant = colors.ruleSoft,
+                onSurfaceVariant = colors.inkSecondary,
+                outline = colors.edge,
+                outlineVariant = colors.rule,
+                surfaceContainerLowest = colors.bg,
+                surfaceContainerLow = colors.bg,
+                surfaceContainer = colors.ruleSoft,
+                surfaceContainerHigh = colors.ruleSoft,
+                surfaceContainerHighest = colors.ruleSoft,
+                inverseSurface = colors.ink,
+                inverseOnSurface = colors.bg,
+                error = Color(0xFFB0681F),
+                onError = colors.bg,
+            )
+        } else {
+            lightColorScheme(
+                primary = colors.accent,
+                onPrimary = colors.bg,
+                secondary = colors.accentMuted,
+                onSecondary = colors.bg,
+                background = colors.bg,
+                onBackground = colors.ink,
+                surface = colors.bg,
+                onSurface = colors.ink,
+                surfaceVariant = colors.ruleSoft,
+                onSurfaceVariant = colors.inkSecondary,
+                outline = colors.edge,
+                outlineVariant = colors.rule,
+                surfaceContainerLowest = colors.bg,
+                surfaceContainerLow = colors.bg,
+                surfaceContainer = colors.ruleSoft,
+                surfaceContainerHigh = colors.ruleSoft,
+                surfaceContainerHighest = colors.ruleSoft,
+                inverseSurface = colors.ink,
+                inverseOnSurface = colors.bg,
+                error = Color(0xFFB0681F),
+                onError = colors.bg,
+            )
+        }
     }
 
     val m3Typography = remember(typography) {
@@ -86,8 +89,8 @@ fun QuireTheme(
             bodyMedium = typography.body,
             bodySmall = typography.label,
             labelLarge = typography.label,
-            labelMedium = typography.label,
-            labelSmall = typography.label,
+            labelMedium = typography.label.copy(fontSize = 12.sp),
+            labelSmall = typography.label.copy(fontSize = 11.sp),
         )
     }
 

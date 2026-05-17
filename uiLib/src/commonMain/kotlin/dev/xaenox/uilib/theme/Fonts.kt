@@ -1,6 +1,7 @@
 package dev.xaenox.uilib.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -33,9 +34,10 @@ fun rememberQuireFonts(): QuireFonts {
         Font(Res.font.jetbrains_mono_var, weight = FontWeight.Normal),
         Font(Res.font.jetbrains_mono_var, weight = FontWeight.Medium),
     )
-    return remember(serif, sans, mono) { QuireFonts(serif, sans, mono) }
+    return remember { QuireFonts(serif, sans, mono) }
 }
 
+@Immutable
 data class QuireFonts(
     val serif: FontFamily,
     val sans: FontFamily,
