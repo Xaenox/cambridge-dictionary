@@ -1,8 +1,10 @@
 package catalog
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
@@ -67,7 +70,21 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
     Text("Foundations — pending", style = Quire.typography.body, color = Quire.colors.ink)
 }
 @Composable internal fun CatalogComponentsTab() {
-    Text("Components — pending", style = Quire.typography.body, color = Quire.colors.ink)
+    Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s6)) {
+        SectionHeader("CEFR badge")
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
+            listOf("A1", "A2", "B1", "B2", "C1", "C2").forEach { QCefrBadge(it) }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = Quire.typography.caps,
+        color = Quire.colors.accent,
+    )
 }
 @Composable internal fun CatalogPatternsTab() {
     Text("Patterns — pending", style = Quire.typography.body, color = Quire.colors.ink)
