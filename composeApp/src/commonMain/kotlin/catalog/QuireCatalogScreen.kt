@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.xaenox.uilib.components.QCefrBadge
+import dev.xaenox.uilib.components.QContentTag
+import dev.xaenox.uilib.components.QPosTag
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
@@ -74,6 +76,13 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
         SectionHeader("CEFR badge")
         Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             listOf("A1", "A2", "B1", "B2", "C1", "C2").forEach { QCefrBadge(it) }
+        }
+        SectionHeader("POS & content tags")
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
+            QPosTag("adjective"); QPosTag("noun"); QPosTag("verb")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
+            QContentTag("literary"); QContentTag("biology"); QContentTag("archaic")
         }
     }
 }
