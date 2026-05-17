@@ -22,8 +22,11 @@ import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.components.QContentTag
 import dev.xaenox.uilib.components.QPosTag
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
 import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
@@ -97,6 +100,24 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
             QChip("fleeting", onClick = {})
             QChip("momentary", onClick = {})
             QChip("disabled", onClick = {}, enabled = false)
+        }
+        SectionHeader("Button")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QButton(onClick = {}, variant = QButtonVariant.Primary) {
+                Text("Save", style = Quire.typography.label)
+            }
+            QButton(onClick = {}) {
+                Text("Collection", style = Quire.typography.label)
+            }
+            QButton(onClick = {}, variant = QButtonVariant.Ghost) {
+                Text("Share", style = Quire.typography.label)
+            }
+            QButton(onClick = {}, variant = QButtonVariant.Icon, leadingIcon = QIcons.More) {}
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QButton(onClick = {}, variant = QButtonVariant.Primary, enabled = false) {
+                Text("Disabled", style = Quire.typography.label)
+            }
         }
     }
 }

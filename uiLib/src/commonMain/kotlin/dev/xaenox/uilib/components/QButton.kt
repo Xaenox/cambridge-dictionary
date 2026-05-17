@@ -1,0 +1,130 @@
+package dev.xaenox.uilib.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.theme.Quire
+
+enum class QButtonVariant { Primary, Secondary, Ghost, Icon }
+
+@Composable
+fun QButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: QButtonVariant = QButtonVariant.Secondary,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+
+    val colors = quireButtonColors(variant, enabled, pressed)
+
+    val shape = Quire.shapes.md
+    val base = modifier
+        .clip(shape)
+        .background(colors.bg)
+        .border(0.5.dp, colors.border, shape)
+        .clickable(
+            enabled = enabled,
+            interactionSource = interactionSource,
+            indication = null,
+            onClick = onClick,
+        )
+
+    if (variant == QButtonVariant.Icon) {
+        Box(modifier = base.size(36.dp), contentAlignment = Alignment.Center) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = colors.fg,
+                    modifier = Modifier.size(16.dp),
+                )
+            } else {
+                Row(content = content)
+            }
+        }
+    } else {
+        Row(
+            modifier = base.padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = colors.fg,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            CompositionLocalProvider(
+                LocalContentColor provides colors.fg,
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+private data class QButtonColors(val bg: Color, val fg: Color, val border: Color)
+
+@Composable
+private fun quireButtonColors(
+    variant: QButtonVariant,
+    enabled: Boolean,
+    pressed: Boolean,
+): QButtonColors {
+    val c = Quire.colors
+    if (!enabled) {
+        return when (variant) {
+            QButtonVariant.Primary -> QButtonColors(c.rule, c.inkMuted, c.rule)
+            else -> QButtonColors(Color.Transparent, c.inkMuted, c.ruleSoft)
+        }
+    }
+    return when (variant) {
+        QButtonVariant.Primary -> if (pressed) {
+            QButtonColors(c.ink, c.bg, c.ink)
+        } else {
+            QButtonColors(c.accent, c.bg, c.accent)
+        }
+        QButtonVariant.Secondary -> if (pressed) {
+            QButtonColors(c.rule, c.ink, c.edge)
+        } else {
+            QButtonColors(Color.Transparent, c.ink, c.edge)
+        }
+        QButtonVariant.Ghost -> if (pressed) {
+            QButtonColors(c.rule, c.ink, Color.Transparent)
+        } else {
+            QButtonColors(Color.Transparent, c.ink, Color.Transparent)
+        }
+        QButtonVariant.Icon -> if (pressed) {
+            QButtonColors(c.rule, c.ink, c.edge)
+        } else {
+            QButtonColors(Color.Transparent, c.ink, c.edge)
+        }
+    }
+}
