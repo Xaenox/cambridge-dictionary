@@ -27,6 +27,7 @@ import dev.xaenox.uilib.components.QAudioVariant
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QFormsList
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.icons.QIcons
@@ -147,5 +148,15 @@ private fun SectionHeader(text: String) {
     )
 }
 @Composable internal fun CatalogPatternsTab() {
-    Text("Patterns — pending", style = Quire.typography.body, color = Quire.colors.ink)
+    Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s6)) {
+        SectionHeader("Word forms")
+        QFormsList(
+            items = listOf(
+                "comparative" to "more ephemeral",
+                "superlative" to "most ephemeral",
+                "noun" to "ephemerality",
+                "adverb" to "ephemerally",
+            ),
+        )
+    }
 }
