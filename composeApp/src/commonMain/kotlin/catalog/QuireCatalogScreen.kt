@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.components.QContentTag
 import dev.xaenox.uilib.components.QPosTag
+import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
@@ -84,6 +85,10 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
             QContentTag("literary"); QContentTag("biology"); QContentTag("archaic")
         }
+        SectionHeader("Section divider")
+        QSectionDivider("Senses")
+        QSectionDivider("Senses", count = 4)
+        QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
     }
 }
 
