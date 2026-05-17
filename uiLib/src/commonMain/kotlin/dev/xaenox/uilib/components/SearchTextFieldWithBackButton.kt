@@ -65,7 +65,7 @@ private fun SearchTextField(
     error: String? = null,
     isEnabled: Boolean = true,
     isLoading: Boolean = false,
-    leadingIcon: @Composable ((Modifier) -> Unit)? = ::SearchIcon,
+    leadingIcon: @Composable ((Modifier) -> Unit)? = { SearchIcon(it) },
 ) {
     val isInteractive = isEnabled && !isLoading
 
