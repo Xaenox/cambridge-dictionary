@@ -27,6 +27,7 @@ import dev.xaenox.uilib.components.QAudioVariant
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
@@ -128,6 +129,12 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
             QAudioButton(playing = false, onClick = {})
             QAudioButton(playing = false, onClick = {}, enabled = false)
         }
+        SectionHeader("Search field")
+        var q1 by rememberSaveable { mutableStateOf("") }
+        var q2 by rememberSaveable { mutableStateOf("ephemeral") }
+        QSearchField(q1, { q1 = it }, placeholder = "Find a word")
+        QSearchField(q2, { q2 = it }, placeholder = "Find a word", onClear = { q2 = "" })
+        QSearchField("", {}, placeholder = "Search disabled", enabled = false)
     }
 }
 

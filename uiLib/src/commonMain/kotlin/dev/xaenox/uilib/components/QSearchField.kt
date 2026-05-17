@@ -1,0 +1,126 @@
+package dev.xaenox.uilib.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.xaenox.uilib.components.icons.IconCross
+import dev.xaenox.uilib.components.icons.IconSearch
+import dev.xaenox.uilib.theme.Quire
+
+@Composable
+fun QSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClear: (() -> Unit)? = null,
+    leadingIcon: ImageVector = IconSearch,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val filled = value.isNotEmpty()
+    val c = Quire.colors
+
+    val bg = when {
+        !enabled -> c.ruleSoft
+        focused || filled -> c.bg
+        else -> c.ruleSoft
+    }
+    val borderColor = when {
+        !enabled -> Color.Transparent
+        focused -> c.accent
+        filled -> c.edge
+        else -> Color.Transparent
+    }
+    val textColor = if (enabled) c.ink else c.inkMuted
+    val bodyFontFamily = Quire.typography.body.fontFamily
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Quire.shapes.md)
+            .background(bg)
+            .border(0.5.dp, borderColor, Quire.shapes.md)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .alpha(if (enabled) 1f else 0.6f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            imageVector = leadingIcon,
+            contentDescription = null,
+            tint = if (focused || filled) textColor else c.inkMuted,
+            modifier = Modifier.size(16.dp),
+        )
+
+        Box(modifier = Modifier.weight(1f)) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                enabled = enabled,
+                interactionSource = interactionSource,
+                singleLine = true,
+                cursorBrush = SolidColor(c.accent),
+                textStyle = LocalTextStyle.current.copy(
+                    color = textColor,
+                    fontSize = 15.sp,
+                    fontFamily = bodyFontFamily,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (!filled) {
+                Text(
+                    text = placeholder,
+                    color = c.inkMuted,
+                    style = Quire.typography.body.copy(fontSize = 15.sp),
+                )
+            }
+        }
+
+        if (filled && onClear != null) {
+            val ruleColor = c.rule
+            val bgColor = c.bg
+            Box(
+                modifier = Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(ruleColor)
+                    .clickable(onClick = onClear),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = IconCross,
+                    contentDescription = "clear",
+                    tint = bgColor,
+                    modifier = Modifier.size(10.dp),
+                )
+            }
+        }
+    }
+}
