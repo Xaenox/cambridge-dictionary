@@ -32,6 +32,7 @@ import dev.xaenox.uilib.components.QFormsList
 import dev.xaenox.uilib.components.QRelatedItem
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.components.QWordCard
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -138,6 +139,17 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
         QSearchField(q1, { q1 = it }, placeholder = "Find a word")
         QSearchField(q2, { q2 = it }, placeholder = "Find a word", onClear = { q2 = "" })
         QSearchField("", {}, placeholder = "Search disabled", enabled = false)
+        SectionHeader("Word card")
+        Column {
+            QWordCard("ephemeral", pos = "adj.", cefr = "C1",
+                gloss = "Lasting for a very short time; transitory.", onClick = {})
+            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            QWordCard("transient", pos = "adj.", cefr = "B2",
+                gloss = "Lasting only for a short time; impermanent.", onClick = {})
+            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            QWordCard("evanescent", pos = "adj.", cefr = "C2",
+                gloss = "Soon passing out of sight, memory, or existence.", onClick = {})
+        }
     }
 }
 
