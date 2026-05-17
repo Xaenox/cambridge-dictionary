@@ -27,7 +27,9 @@ import dev.xaenox.uilib.components.QAudioVariant
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
+import androidx.compose.material3.HorizontalDivider
 import dev.xaenox.uilib.components.QFormsList
+import dev.xaenox.uilib.components.QRelatedItem
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.icons.QIcons
@@ -158,5 +160,12 @@ private fun SectionHeader(text: String) {
                 "adverb" to "ephemerally",
             ),
         )
+        SectionHeader("Related words")
+        QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
+        val related = listOf("transient", "fleeting", "evanescent", "ethereal")
+        related.forEachIndexed { idx, w ->
+            if (idx > 0) HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            QRelatedItem(word = w, pos = "adj.", onClick = {})
+        }
     }
 }
