@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.components.QContentTag
 import dev.xaenox.uilib.components.QPosTag
+import dev.xaenox.uilib.components.QAudioButton
+import dev.xaenox.uilib.components.QAudioVariant
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
@@ -118,6 +120,13 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier) {
             QButton(onClick = {}, variant = QButtonVariant.Primary, enabled = false) {
                 Text("Disabled", style = Quire.typography.label)
             }
+        }
+        SectionHeader("Audio button")
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            QAudioButton(playing = false, onClick = {}, variant = QAudioVariant.Primary)
+            QAudioButton(playing = true, onClick = {}, variant = QAudioVariant.Primary)
+            QAudioButton(playing = false, onClick = {})
+            QAudioButton(playing = false, onClick = {}, enabled = false)
         }
     }
 }

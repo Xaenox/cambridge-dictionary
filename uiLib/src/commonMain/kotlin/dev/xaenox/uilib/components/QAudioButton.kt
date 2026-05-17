@@ -1,0 +1,97 @@
+package dev.xaenox.uilib.components
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
+
+enum class QAudioVariant { Primary, Secondary }
+
+@Composable
+fun QAudioButton(
+    playing: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: QAudioVariant = QAudioVariant.Secondary,
+    enabled: Boolean = true,
+) {
+    val c = Quire.colors
+    val bg = if (variant == QAudioVariant.Primary || playing) c.accent else Color.Transparent
+    val borderColor = if (variant == QAudioVariant.Primary || playing) c.accent else c.edge
+    val iconTint = when {
+        !enabled -> c.inkMuted
+        variant == QAudioVariant.Primary || playing -> c.bg
+        else -> c.inkSecondary
+    }
+
+    val infinite = rememberInfiniteTransition(label = "audio-pulse")
+    val pulseRadius by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = if (playing && enabled) 10f else 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "pulse",
+    )
+    val pulseAlpha by infinite.animateFloat(
+        initialValue = if (playing && enabled) 0.4f else 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "pulse-alpha",
+    )
+
+    val accentColor = c.accent
+    Box(
+        modifier = modifier
+            .size((28 + 20).dp)            // hit area + room for pulse halo
+            .drawBehind {
+                if (playing && enabled) {
+                    drawCircle(
+                        color = accentColor.copy(alpha = pulseAlpha),
+                        radius = (14.dp.toPx()) + pulseRadius * density,
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(bg)
+                .border(if (variant == QAudioVariant.Primary || playing) 0.dp else 0.75.dp, borderColor, CircleShape)
+                .clickable(enabled = enabled, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = QIcons.Speaker,
+                contentDescription = if (playing) "pause" else "play",
+                tint = iconTint,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
