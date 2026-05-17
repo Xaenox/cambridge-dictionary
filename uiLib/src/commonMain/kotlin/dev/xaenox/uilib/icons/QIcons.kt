@@ -309,6 +309,35 @@ object QIcons {
         }.build()
     }
 
+    // Search — magnifying glass
+    // SVG: circle cx="11" cy="11" r="7" + M20 20 L16.5 16.5
+    val Search: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.Search",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                fill = null,
+            ) {
+                // circle cx="11" cy="11" r="7": two semi-circle arcs
+                moveTo(4f, 11f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = 18f, y1 = 11f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = 4f, y1 = 11f)
+                close()
+                // line: M20 20 L16.5 16.5
+                moveTo(20f, 20f)
+                lineTo(16.5f, 16.5f)
+            }
+        }.build()
+    }
+
     // Book — dictionary / reading
     // SVG: M4 19.5 A2.5 2.5 0 0 1 6.5 17 H20 + M6.5 2 H20 V22 H6.5 A2.5 2.5 0 0 1 4 19.5 V4.5 A2.5 2.5 0 0 1 6.5 2 Z
     val Book: ImageVector by lazy {

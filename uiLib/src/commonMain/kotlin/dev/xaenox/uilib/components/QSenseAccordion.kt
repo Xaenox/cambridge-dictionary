@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.foundation.QFlatIndication
 import dev.xaenox.uilib.theme.Quire
 
 data class QSense(
@@ -61,10 +64,17 @@ fun QSenseAccordion(
 @Composable
 private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> Unit) {
     val c = Quire.colors
+    val hoverColor = Quire.colors.ruleSoft
+    val pressedColor = Quire.colors.rule
+    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = QFlatIndication(hoverColor = hoverColor, pressedColor = pressedColor),
+                onClick = onClick,
+            )
             .padding(vertical = 14.dp),
     ) {
         Row(

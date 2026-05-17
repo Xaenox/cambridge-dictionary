@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconCross
-import dev.xaenox.uilib.components.icons.IconSearch
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 
 @Composable
@@ -40,7 +40,7 @@ fun QSearchField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onClear: (() -> Unit)? = null,
-    leadingIcon: ImageVector = IconSearch,
+    leadingIcon: ImageVector = QIcons.Search,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()

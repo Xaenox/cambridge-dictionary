@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,8 +40,9 @@ fun QButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
 
-    val colors = quireButtonColors(variant, enabled, pressed)
+    val colors = quireButtonColors(variant, enabled, pressed, hovered)
 
     val shape = Quire.shapes.md
     val base = modifier
@@ -97,6 +99,7 @@ private fun quireButtonColors(
     variant: QButtonVariant,
     enabled: Boolean,
     pressed: Boolean,
+    hovered: Boolean,
 ): QButtonColors {
     val c = Quire.colors
     if (!enabled) {
@@ -106,25 +109,25 @@ private fun quireButtonColors(
         }
     }
     return when (variant) {
-        QButtonVariant.Primary -> if (pressed) {
-            QButtonColors(c.ink, c.bg, c.ink)
-        } else {
-            QButtonColors(c.accent, c.bg, c.accent)
+        QButtonVariant.Primary -> when {
+            pressed -> QButtonColors(c.ink, c.bg, c.ink)
+            hovered -> QButtonColors(c.accentMuted, c.bg, c.accentMuted)
+            else -> QButtonColors(c.accent, c.bg, c.accent)
         }
-        QButtonVariant.Secondary -> if (pressed) {
-            QButtonColors(c.rule, c.ink, c.edge)
-        } else {
-            QButtonColors(Color.Transparent, c.ink, c.edge)
+        QButtonVariant.Secondary -> when {
+            pressed -> QButtonColors(c.rule, c.ink, c.edge)
+            hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
+            else -> QButtonColors(Color.Transparent, c.ink, c.edge)
         }
-        QButtonVariant.Ghost -> if (pressed) {
-            QButtonColors(c.rule, c.ink, Color.Transparent)
-        } else {
-            QButtonColors(Color.Transparent, c.ink, Color.Transparent)
+        QButtonVariant.Ghost -> when {
+            pressed -> QButtonColors(c.rule, c.ink, Color.Transparent)
+            hovered -> QButtonColors(c.ruleSoft, c.ink, Color.Transparent)
+            else -> QButtonColors(Color.Transparent, c.ink, Color.Transparent)
         }
-        QButtonVariant.Icon -> if (pressed) {
-            QButtonColors(c.rule, c.ink, c.edge)
-        } else {
-            QButtonColors(Color.Transparent, c.ink, c.edge)
+        QButtonVariant.Icon -> when {
+            pressed -> QButtonColors(c.rule, c.ink, c.edge)
+            hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
+            else -> QButtonColors(Color.Transparent, c.ink, c.edge)
         }
     }
 }
