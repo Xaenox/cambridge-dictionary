@@ -16,8 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.theme.Quire
@@ -29,8 +32,12 @@ fun CatalogFoundationsTabContent() {
         QSectionDivider("Palette anatomy")
         ColorSwatchGrid()
 
-        // Typography
-        QSectionDivider("Typography")
+        // Type families (Fraunces / Inter / JetBrains Mono cards)
+        QSectionDivider("Type families")
+        TypeFamilies()
+
+        // Typography (11 type roles with role-specific sample text)
+        QSectionDivider("Type scale")
         TypeSpecimens()
 
         // Spacing
@@ -90,36 +97,123 @@ private fun ColorSwatchGrid() {
 @Composable
 private fun TypeSpecimens() {
     val t = Quire.typography
-    val rows = listOf<Pair<String, androidx.compose.ui.text.TextStyle>>(
-        "display" to t.display,
-        "headword" to t.headword,
-        "titleL" to t.titleL,
-        "titleM" to t.titleM,
-        "titleS" to t.titleS,
-        "bodyL" to t.bodyL,
-        "body" to t.body,
-        "bodyItalic" to t.bodyItalic,
-        "label" to t.label,
-        "caps" to t.caps,
-        "mono" to t.mono,
+    val rows = listOf(
+        TypeRow("display", t.display, "ephemeral"),
+        TypeRow("headword", t.headword, "ephemeral"),
+        TypeRow("titleL", t.titleL, "Lasting but a day"),
+        TypeRow("titleM", t.titleM, "Lasting but a day"),
+        TypeRow("titleS", t.titleS, "Lasting but a day"),
+        TypeRow("bodyL", t.bodyL, "Lasting for a very short time; transitory, fleeting; of short duration in feeling, fame, or fashion."),
+        TypeRow("body", t.body, "Save this word to your collection. The card will appear in History under today's entries."),
+        TypeRow("bodyItalic", t.bodyItalic, "— The beauty of cherry blossoms is ephemeral."),
+        TypeRow("label", t.label, "Save · Collection · Share"),
+        TypeRow("caps", t.caps, "Synonyms · Antonyms · Word forms"),
+        TypeRow("mono", t.mono, "/ɪˈfem.ər.əl/ · #0F2547 · --q-accent"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s4)) {
-        rows.forEach { (name, style) ->
+        rows.forEach { row ->
             Column {
                 Text(
-                    name,
+                    row.name,
                     color = Quire.colors.inkMuted,
                     style = Quire.typography.mono.copy(fontSize = 10.5.sp),
                 )
                 Text(
-                    text = "Lasting but a day",
+                    text = row.sample,
                     color = Quire.colors.ink,
-                    style = style,
+                    style = row.style,
                 )
             }
         }
     }
 }
+
+private data class TypeRow(val name: String, val style: TextStyle, val sample: String)
+
+@Composable
+private fun TypeFamilies() {
+    val t = Quire.typography
+    val families = listOf(
+        TypeFamilyCard(
+            capsLabel = "Serif · content",
+            sample = "Fraunces",
+            sampleStyle = t.headword.copy(
+                fontSize = 44.sp,
+                lineHeight = 44.sp,
+                letterSpacing = (-1.0 / 44).em,
+            ),
+            description = "Variable optical-size serif. Used for headwords, definitions, synonyms (italic), section labels (small-caps), and POS abbreviations (italic).",
+            meta = "weights 400, 500, 600, 700  ·  italic 400, 500  ·  features: smcp",
+        ),
+        TypeFamilyCard(
+            capsLabel = "Sans · chrome",
+            sample = "Inter",
+            sampleStyle = t.body.copy(
+                fontSize = 44.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 44.sp,
+                letterSpacing = (-1.4 / 44).em,
+            ),
+            description = "Neutral grotesque. Used for navigation, buttons, status, captions, and any UI text that should stay anonymous to let the content breathe.",
+            meta = "weights 400, 500, 600, 700",
+        ),
+        TypeFamilyCard(
+            capsLabel = "Mono · phonetic",
+            sample = "JetBrains",
+            sampleStyle = t.mono.copy(
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Medium,
+                lineHeight = 30.sp,
+                letterSpacing = (-0.6 / 30).em,
+            ),
+            description = "Monospace for IPA pronunciation, key/value displays, and tokens in this documentation.",
+            meta = "weights 400, 500  ·  IPA-safe glyph set",
+        ),
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
+        families.forEach { fam ->
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(Quire.shapes.md)
+                    .border(0.5.dp, Quire.colors.edge, Quire.shapes.md)
+                    .padding(20.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
+                    Text(
+                        fam.capsLabel.uppercase(),
+                        color = Quire.colors.inkMuted,
+                        style = t.caps,
+                    )
+                    Text(
+                        fam.sample,
+                        color = Quire.colors.ink,
+                        style = fam.sampleStyle,
+                    )
+                    Text(
+                        fam.description,
+                        color = Quire.colors.inkSecondary,
+                        style = t.bodyL.copy(fontSize = 14.sp),
+                    )
+                    Text(
+                        fam.meta,
+                        color = Quire.colors.inkMuted,
+                        style = t.mono.copy(fontSize = 11.sp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private data class TypeFamilyCard(
+    val capsLabel: String,
+    val sample: String,
+    val sampleStyle: TextStyle,
+    val description: String,
+    val meta: String,
+)
 
 @Composable
 private fun SpacingScale() {
