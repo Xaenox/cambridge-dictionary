@@ -341,20 +341,33 @@ private fun IconographyPreview() {
             }
         }
 
-        // Icon grid — 11 QIcons in chunks of 4 per row
+        // Icon grid — 24 QIcons in chunks of 4 per row
         data class IconEntry(val name: String, val image: ImageVector)
         val icons = listOf(
             IconEntry("search", QIcons.Search),
-            IconEntry("speaker", QIcons.Speaker),
-            IconEntry("more", QIcons.More),
-            IconEntry("chevDown", QIcons.ChevDown),
+            IconEntry("x", QIcons.Cross),
+            IconEntry("chevL", QIcons.ChevLeft),
+            IconEntry("chevR", QIcons.ChevRight),
+            IconEntry("chevD", QIcons.ChevDown),
             IconEntry("star", QIcons.Star),
-            IconEntry("starFilled", QIcons.StarFilled),
-            IconEntry("check", QIcons.Check),
-            IconEntry("plus", QIcons.Plus),
-            IconEntry("share", QIcons.Share),
+            IconEntry("starF", QIcons.StarFilled),
+            IconEntry("speaker", QIcons.Speaker),
+            IconEntry("clipboard", QIcons.Clipboard),
             IconEntry("clock", QIcons.Clock),
             IconEntry("book", QIcons.Book),
+            IconEntry("user", QIcons.User),
+            IconEntry("plus", QIcons.Plus),
+            IconEntry("share", QIcons.Share),
+            IconEntry("more", QIcons.More),
+            IconEntry("bell", QIcons.Bell),
+            IconEntry("flame", QIcons.Flame),
+            IconEntry("folder", QIcons.Folder),
+            IconEntry("filter", QIcons.Filter),
+            IconEntry("mic", QIcons.Mic),
+            IconEntry("check", QIcons.Check),
+            IconEntry("menu", QIcons.Menu),
+            IconEntry("home", QIcons.Home),
+            IconEntry("sparkles", QIcons.Sparkles),
         )
         Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             icons.chunked(4).forEach { row ->
