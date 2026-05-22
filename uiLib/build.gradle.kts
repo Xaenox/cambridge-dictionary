@@ -17,6 +17,12 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
+        // Required for Compose Multiplatform resources (composeResources/font, drawable, etc.)
+        // to be packaged into consumer Android APKs via the new android-kotlin-multiplatform-library
+        // plugin. Without this flag, `prepareComposeResourcesTaskForAndroidMain` is NO-SOURCE and
+        // every resource (fonts, drawables) silently falls back to system defaults at runtime.
+        androidResources.enable = true
+
         withHostTestBuilder {
         }
 
