@@ -24,8 +24,6 @@ private fun frauncesVariation(weight: FontWeight, opticalSizeSp: Float): FontVar
     FontVariation.Settings(
         FontVariation.weight(weight.weight),
         FontVariation.Setting("opsz", opticalSizeSp),
-        FontVariation.Setting("SOFT", 50f),  // mid value, default look
-        FontVariation.Setting("WONK", 0f),   // off — no quirky alternates
     )
 
 private fun interVariation(weight: FontWeight, opticalSizeSp: Float): FontVariation.Settings =
