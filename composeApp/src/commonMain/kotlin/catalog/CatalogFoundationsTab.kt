@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,7 +24,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
 import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 
 @Composable
@@ -47,6 +51,10 @@ fun CatalogFoundationsTabContent() {
         // Radii
         QSectionDivider("Radii")
         RadiiPreview()
+
+        // Iconography
+        QSectionDivider("Iconography")
+        IconographyPreview()
     }
 }
 
@@ -250,12 +258,17 @@ private fun SpacingScale() {
 
 @Composable
 private fun RadiiPreview() {
-    val pairs: List<Pair<String, Dp>> = listOf(
-        "xs" to 4.dp, "sm" to 6.dp, "md" to 10.dp, "lg" to 14.dp, "pill" to 999.dp,
+    data class RadiusEntry(val name: String, val sizeLabel: String, val usage: String)
+    val entries = listOf(
+        RadiusEntry("xs", "4dp", "badges"),
+        RadiusEntry("sm", "6dp", "code blocks"),
+        RadiusEntry("md", "10dp", "buttons"),
+        RadiusEntry("lg", "14dp", "sheets"),
+        RadiusEntry("pill", "∞", "chips"),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
-        pairs.forEach { (name, _) ->
-            val shape = when (name) {
+        entries.forEach { entry ->
+            val shape = when (entry.name) {
                 "xs" -> Quire.shapes.xs
                 "sm" -> Quire.shapes.sm
                 "md" -> Quire.shapes.md
@@ -271,12 +284,130 @@ private fun RadiiPreview() {
                         .background(Quire.colors.accent),
                 )
                 Text(
-                    name,
+                    entry.name,
                     color = Quire.colors.ink,
                     style = Quire.typography.mono.copy(fontSize = 11.sp),
                     modifier = Modifier.padding(top = 4.dp),
                 )
+                Text(
+                    entry.sizeLabel,
+                    color = Quire.colors.inkMuted,
+                    style = Quire.typography.mono.copy(fontSize = 10.5.sp),
+                )
+                Text(
+                    entry.usage,
+                    color = Quire.colors.inkMuted,
+                    style = Quire.typography.mono.copy(fontSize = 10.5.sp),
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun IconographyPreview() {
+    // Stroke specification row
+    Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s4)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(Quire.shapes.md)
+                .border(0.5.dp, Quire.colors.edge, Quire.shapes.md)
+                .padding(16.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
+                Text(
+                    "STROKE SPECIFICATION",
+                    color = Quire.colors.inkMuted,
+                    style = Quire.typography.caps,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s6),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = QIcons.Search,
+                        contentDescription = null,
+                        tint = Quire.colors.ink,
+                        modifier = Modifier.size(32.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        StrokeSpecRow("stroke", "1.75")
+                        StrokeSpecRow("linecap", "round")
+                        StrokeSpecRow("linejoin", "round")
+                        StrokeSpecRow("viewBox", "0 0 24 24")
+                    }
+                }
+            }
+        }
+
+        // Icon grid — 11 QIcons in chunks of 4 per row
+        data class IconEntry(val name: String, val image: ImageVector)
+        val icons = listOf(
+            IconEntry("search", QIcons.Search),
+            IconEntry("speaker", QIcons.Speaker),
+            IconEntry("more", QIcons.More),
+            IconEntry("chevDown", QIcons.ChevDown),
+            IconEntry("star", QIcons.Star),
+            IconEntry("starFilled", QIcons.StarFilled),
+            IconEntry("check", QIcons.Check),
+            IconEntry("plus", QIcons.Plus),
+            IconEntry("share", QIcons.Share),
+            IconEntry("clock", QIcons.Clock),
+            IconEntry("book", QIcons.Book),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
+            icons.chunked(4).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
+                    row.forEach { entry ->
+                        IconCell(name = entry.name, image = entry.image, modifier = Modifier.weight(1f))
+                    }
+                    repeat(4 - row.size) {
+                        Box(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StrokeSpecRow(label: String, value: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            label,
+            color = Quire.colors.inkMuted,
+            style = Quire.typography.mono.copy(fontSize = 11.sp),
+            modifier = Modifier.width(72.dp),
+        )
+        Text(
+            value,
+            color = Quire.colors.ink,
+            style = Quire.typography.mono.copy(fontSize = 11.sp),
+        )
+    }
+}
+
+@Composable
+private fun IconCell(name: String, image: ImageVector, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(Quire.shapes.sm)
+            .border(0.5.dp, Quire.colors.ruleSoft, Quire.shapes.sm)
+            .padding(vertical = 14.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = image,
+            contentDescription = name,
+            tint = Quire.colors.ink,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            name,
+            color = Quire.colors.inkMuted,
+            style = Quire.typography.mono.copy(fontSize = 10.5.sp),
+        )
     }
 }
