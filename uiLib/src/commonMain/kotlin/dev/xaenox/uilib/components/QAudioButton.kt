@@ -1,7 +1,10 @@
 package dev.xaenox.uilib.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -16,13 +19,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.foundation.pressScale
 import dev.xaenox.uilib.foundation.qClickable
@@ -43,13 +50,48 @@ fun QAudioButton(
     enabled: Boolean = true,
 ) {
     val c = Quire.colors
+    val motion = Quire.motion
     val interactionSource = remember { MutableInteractionSource() }
-    val bg = if (variant == QAudioVariant.Primary || playing) c.accent else Color.Transparent
-    val borderColor = if (variant == QAudioVariant.Primary || playing) c.accent else c.edge
-    val iconTint = when {
-        !enabled -> c.inkMuted
-        variant == QAudioVariant.Primary || playing -> c.bg
-        else -> c.inkSecondary
+    val active = variant == QAudioVariant.Primary || playing
+
+    // Fill/outline state eases between idle and active instead of snapping.
+    val bg by animateColorAsState(
+        targetValue = if (active) c.accent else Color.Transparent,
+        animationSpec = motion.stateColorSpec,
+        label = "qAudioBg",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (active) c.accent else c.edge,
+        animationSpec = motion.stateColorSpec,
+        label = "qAudioBorder",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = when {
+            !enabled -> c.inkMuted
+            active -> c.bg
+            else -> c.inkSecondary
+        },
+        animationSpec = motion.stateColorSpec,
+        label = "qAudioTint",
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if (active) 0.dp else 0.75.dp,
+        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+        label = "qAudioBorderWidth",
+    )
+
+    // Icon reacts to a play/pause toggle with a quick dip + springy settle.
+    val iconScale = remember { Animatable(1f) }
+    var initialComposition by remember { mutableStateOf(true) }
+    LaunchedEffect(playing) {
+        if (initialComposition) {
+            initialComposition = false
+            return@LaunchedEffect
+        }
+        if (motion.enabled) {
+            iconScale.animateTo(0.82f, motion.pressInSpec)
+            iconScale.animateTo(1f, motion.emphasisSpec)
+        }
     }
 
     val infinite = rememberInfiniteTransition(label = "audio-pulse")
@@ -92,7 +134,7 @@ fun QAudioButton(
                 .pressScale(interactionSource, enabled)
                 .clip(CircleShape)
                 .background(bg)
-                .border(if (variant == QAudioVariant.Primary || playing) 0.dp else 0.75.dp, borderColor, CircleShape)
+                .border(borderWidth, borderColor, CircleShape)
                 .qClickable(
                     onClick = onClick,
                     enabled = enabled,
@@ -105,7 +147,12 @@ fun QAudioButton(
                 imageVector = QIcons.Speaker,
                 contentDescription = if (playing) "pause" else "play",
                 tint = iconTint,
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier
+                    .size(14.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale.value
+                        scaleY = iconScale.value
+                    },
             )
         }
     }
