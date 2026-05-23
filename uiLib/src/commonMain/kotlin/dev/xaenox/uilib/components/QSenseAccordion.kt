@@ -1,6 +1,12 @@
 package dev.xaenox.uilib.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +74,31 @@ fun QSenseAccordion(
 @Composable
 private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> Unit) {
     val c = Quire.colors
+    val motion = Quire.motion
+
+    // Open/close state eases rather than snapping: chevron rotates, the numeral circle
+    // fills, the body crossfades short↔full and the examples fade in.
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (open) 90f else 0f,
+        animationSpec = motion.emphasisSpec,
+        label = "qSenseChevron",
+    )
+    val circleBg by animateColorAsState(
+        targetValue = if (open) c.accent else Color.Transparent,
+        animationSpec = motion.stateColorSpec,
+        label = "qSenseCircleBg",
+    )
+    val circleBorder by animateColorAsState(
+        targetValue = if (open) c.accent else c.rule,
+        animationSpec = motion.stateColorSpec,
+        label = "qSenseCircleBorder",
+    )
+    val circleText by animateColorAsState(
+        targetValue = if (open) c.bg else c.inkSecondary,
+        animationSpec = motion.stateColorSpec,
+        label = "qSenseCircleText",
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -83,13 +114,13 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                 modifier = Modifier
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(if (open) c.accent else Color.Transparent)
-                    .border(0.5.dp, if (open) c.accent else c.rule, CircleShape),
+                    .background(circleBg)
+                    .border(0.5.dp, circleBorder, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "$number",
-                    color = if (open) c.bg else c.inkSecondary,
+                    color = circleText,
                     style = Quire.typography.titleS.copy(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -112,21 +143,27 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                     if (sense.tag != null) QContentTag(sense.tag)
                 }
                 Box(modifier = Modifier.padding(top = 4.dp)) {
-                    if (open) {
-                        Text(
-                            text = sense.full,
-                            color = c.ink,
-                            style = Quire.typography.bodyL.copy(fontSize = 16.sp),
-                        )
-                    } else {
-                        Text(
-                            text = sense.short,
-                            color = c.inkSecondary,
-                            style = Quire.typography.bodyL.copy(
-                                fontSize = 14.5.sp,
-                                fontStyle = FontStyle.Italic,
-                            ),
-                        )
+                    Crossfade(
+                        targetState = open,
+                        animationSpec = motion.revealSpec,
+                        label = "qSenseBody",
+                    ) { isOpen ->
+                        if (isOpen) {
+                            Text(
+                                text = sense.full,
+                                color = c.ink,
+                                style = Quire.typography.bodyL.copy(fontSize = 16.sp),
+                            )
+                        } else {
+                            Text(
+                                text = sense.short,
+                                color = c.inkSecondary,
+                                style = Quire.typography.bodyL.copy(
+                                    fontSize = 14.5.sp,
+                                    fontStyle = FontStyle.Italic,
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -136,10 +173,16 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                 tint = c.inkMuted,
                 modifier = Modifier
                     .size(14.dp)
-                    .rotate(if (open) 90f else 0f),
+                    .rotate(chevronRotation),
             )
         }
-        if (open) {
+        // Height change is handled by the accordion's animateContentSize; this only fades
+        // the examples so they don't pop in at full opacity.
+        AnimatedVisibility(
+            visible = open,
+            enter = fadeIn(motion.revealSpec),
+            exit = fadeOut(motion.revealSpec),
+        ) {
             Column(modifier = Modifier.padding(start = 40.dp, top = 8.dp)) {
                 sense.examples.forEach { ex ->
                     Row(modifier = Modifier.padding(top = 7.dp)) {
