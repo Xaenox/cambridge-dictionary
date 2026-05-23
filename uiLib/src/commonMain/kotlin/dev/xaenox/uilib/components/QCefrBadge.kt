@@ -12,12 +12,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.xaenox.uilib.foundation.qEntrance
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun QCefrBadge(level: String, modifier: Modifier = Modifier) {
+fun QCefrBadge(
+    level: String,
+    modifier: Modifier = Modifier,
+    animateEntrance: Boolean = false,
+) {
     Text(
         text = level,
         color = Quire.colors.accent,
@@ -26,6 +31,7 @@ fun QCefrBadge(level: String, modifier: Modifier = Modifier) {
             letterSpacing = (1.5 / 11).em,
         ),
         modifier = modifier
+            .qEntrance(animateEntrance)
             .clip(RoundedCornerShape(3.dp))
             .border(0.5.dp, Quire.colors.edge, RoundedCornerShape(3.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp),

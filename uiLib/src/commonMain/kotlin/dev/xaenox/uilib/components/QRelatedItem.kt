@@ -1,7 +1,9 @@
 package dev.xaenox.uilib.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,16 +14,19 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconArrowRight
-import dev.xaenox.uilib.foundation.QFlatIndication
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -34,16 +39,27 @@ fun QRelatedItem(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val motion = Quire.motion
+    // Chevron leans toward its destination and brightens while pressed.
+    val nudge by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = motion.emphasisSpec,
+        label = "qRelatedNudge",
+    )
+    val chevronTint by animateColorAsState(
+        targetValue = if (pressed) Quire.colors.inkSecondary else Quire.colors.inkMuted,
+        animationSpec = motion.stateColorSpec,
+        label = "qRelatedChevron",
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = QFlatIndication(
-                    hoverColor = Quire.colors.ruleSoft,
-                    pressedColor = Quire.colors.rule,
-                ),
+            .qClickable(
                 onClick = onClick,
+                haptic = QHapticType.Tap,
+                interactionSource = interactionSource,
             )
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -70,8 +86,10 @@ fun QRelatedItem(
         Icon(
             imageVector = IconArrowRight,
             contentDescription = null,
-            tint = Quire.colors.inkMuted,
-            modifier = Modifier.size(14.dp),
+            tint = chevronTint,
+            modifier = Modifier
+                .size(14.dp)
+                .graphicsLayer { translationX = nudge * 3.dp.toPx() },
         )
     }
 }

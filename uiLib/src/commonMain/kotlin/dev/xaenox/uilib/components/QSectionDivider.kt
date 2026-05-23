@@ -1,7 +1,11 @@
 package dev.xaenox.uilib.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,15 +15,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.foundation.QFlatIndication
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -31,7 +39,27 @@ fun QSectionDivider(
     count: Int? = null,
     action: String? = null,
     onActionClick: (() -> Unit)? = null,
+    animateEntrance: Boolean = false,
 ) {
+    val motion = Quire.motion
+    // Opt-in: the hairline sweeps out from the label on first show. Off by default so
+    // dividers recycled in a scrolling list don't re-sweep on every re-entry.
+    val shouldSweep = animateEntrance && motion.enabled
+    val sweep = remember(shouldSweep) { Animatable(if (shouldSweep) 0f else 1f) }
+    LaunchedEffect(shouldSweep) {
+        if (shouldSweep) {
+            sweep.animateTo(1f, tween(motion.enterDurationMillis, easing = FastOutSlowInEasing))
+        }
+    }
+
+    val actionSource = remember { MutableInteractionSource() }
+    val actionPressed by actionSource.collectIsPressedAsState()
+    val actionNudge by animateFloatAsState(
+        targetValue = if (actionPressed) 1f else 0f,
+        animationSpec = motion.emphasisSpec,
+        label = "qDividerActionNudge",
+    )
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -62,24 +90,23 @@ fun QSectionDivider(
                     drawLine(
                         color = ruleColor,
                         start = Offset(0f, size.height / 2),
-                        end = Offset(size.width, size.height / 2),
+                        end = Offset(size.width * sweep.value, size.height / 2),
                         strokeWidth = 0.5.dp.toPx(),
                     )
                 },
         )
         if (action != null && onActionClick != null) {
-            val hoverColor = Quire.colors.ruleSoft
-            val pressedColor = Quire.colors.rule
-            val interactionSource = remember { MutableInteractionSource() }
             Text(
                 text = action,
                 color = Quire.colors.accent,
                 style = Quire.typography.label.copy(fontSize = 12.sp),
                 modifier = Modifier
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = QFlatIndication(hoverColor = hoverColor, pressedColor = pressedColor),
+                    .graphicsLayer { translationX = actionNudge * 2.dp.toPx() }
+                    .qClickable(
                         onClick = onActionClick,
+                        scaleOnPress = true,
+                        haptic = QHapticType.Press,
+                        interactionSource = actionSource,
                     )
                     .padding(start = 6.dp),
             )

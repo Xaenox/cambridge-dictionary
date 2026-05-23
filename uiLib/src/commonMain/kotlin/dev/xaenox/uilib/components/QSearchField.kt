@@ -1,8 +1,14 @@
 package dev.xaenox.uilib.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +36,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconCross
+import dev.xaenox.uilib.foundation.pressScale
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -50,19 +59,31 @@ fun QSearchField(
     val filled = value.isNotEmpty()
     val c = Quire.colors
 
-    val bg = when {
+    val motion = Quire.motion
+    val textColor = if (enabled) c.ink else c.inkMuted
+    val bodyFontFamily = Quire.typography.body.fontFamily
+
+    val targetBg = when {
         !enabled -> c.ruleSoft
         focused || filled -> c.bg
         else -> c.ruleSoft
     }
-    val borderColor = when {
+    val targetBorder = when {
         !enabled -> Color.Transparent
         focused -> c.accent
         filled -> c.edge
         else -> Color.Transparent
     }
-    val textColor = if (enabled) c.ink else c.inkMuted
-    val bodyFontFamily = Quire.typography.body.fontFamily
+    val targetIconTint = if (focused || filled) textColor else c.inkMuted
+    // Focus/fill transitions ease instead of snapping.
+    val bg by animateColorAsState(targetBg, motion.stateColorSpec, label = "qSearchBg")
+    val borderColor by animateColorAsState(targetBorder, motion.stateColorSpec, label = "qSearchBorder")
+    val iconTint by animateColorAsState(targetIconTint, motion.stateColorSpec, label = "qSearchIcon")
+    val placeholderAlpha by animateFloatAsState(
+        targetValue = if (filled) 0f else 1f,
+        animationSpec = motion.revealSpec,
+        label = "qSearchPlaceholder",
+    )
 
     Row(
         modifier = modifier
@@ -78,7 +99,7 @@ fun QSearchField(
         Icon(
             imageVector = leadingIcon,
             contentDescription = null,
-            tint = if (focused || filled) textColor else c.inkMuted,
+            tint = iconTint,
             modifier = Modifier.size(16.dp),
         )
 
@@ -97,32 +118,47 @@ fun QSearchField(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (!filled) {
-                Text(
-                    text = placeholder,
-                    color = c.inkMuted,
-                    style = Quire.typography.body.copy(fontSize = 15.sp),
-                )
-            }
+            // Placeholder fades out as the first character lands. A plain alpha fade
+            // (not AnimatedVisibility) avoids the outer RowScope receiver leaking into
+            // this Box and hijacking overload resolution.
+            Text(
+                text = placeholder,
+                color = c.inkMuted,
+                style = Quire.typography.body.copy(fontSize = 15.sp),
+                modifier = Modifier.alpha(placeholderAlpha),
+            )
         }
 
-        if (filled && onClear != null) {
+        if (onClear != null) {
             val ruleColor = c.rule
             val bgColor = c.bg
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(ruleColor)
-                    .clickable(onClick = onClear),
-                contentAlignment = Alignment.Center,
+            val clearSource = remember { MutableInteractionSource() }
+            // Clear affordance pops in/out with the filled state.
+            AnimatedVisibility(
+                visible = filled,
+                enter = scaleIn(motion.revealSpec, initialScale = 0.6f) + fadeIn(motion.revealSpec),
+                exit = scaleOut(motion.revealSpec, targetScale = 0.6f) + fadeOut(motion.revealSpec),
             ) {
-                Icon(
-                    imageVector = IconCross,
-                    contentDescription = "clear",
-                    tint = bgColor,
-                    modifier = Modifier.size(10.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .pressScale(clearSource)
+                        .clip(CircleShape)
+                        .background(ruleColor)
+                        .qClickable(
+                            onClick = onClear,
+                            haptic = QHapticType.Press,
+                            interactionSource = clearSource,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = IconCross,
+                        contentDescription = "clear",
+                        tint = bgColor,
+                        modifier = Modifier.size(10.dp),
+                    )
+                }
             }
         }
     }
