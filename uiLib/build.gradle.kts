@@ -71,6 +71,15 @@ kotlin {
                 // Add Android-specific dependencies here. Note that this source set depends on
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
+
+                // Compose preview RENDERER. compose.components.uiToolingPreview (in commonMain)
+                // only provides the @Preview annotation; Android Studio's preview pane needs
+                // androidx.compose.ui.tooling.ComposeViewAdapter at render time, which lives in
+                // compose.uiTooling. The new android-kotlin-multiplatform-library plugin produces
+                // a single variant and exposes no debugImplementation scope, so this is declared
+                // as a plain androidMain implementation. R8/minification in the consuming app's
+                // release build strips the unused tooling classes.
+                implementation(compose.uiTooling)
             }
         }
 
