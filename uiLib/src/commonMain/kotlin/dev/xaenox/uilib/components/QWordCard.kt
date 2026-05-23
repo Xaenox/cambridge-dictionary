@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,9 +68,9 @@ fun QWordCard(
                     Text(
                         text = pos,
                         color = Quire.colors.inkSecondary,
-                        style = Quire.typography.bodyL.copy(
+                        style = Quire.typography.bodyItalic.copy(
                             fontSize = 13.sp,
-                            fontStyle = FontStyle.Italic,
+                            lineHeight = 19.5.sp, // 13 × 1.5
                         ),
                     )
                 }
@@ -83,7 +82,10 @@ fun QWordCard(
                 Text(
                     text = gloss,
                     color = Quire.colors.inkSecondary,
-                    style = Quire.typography.bodyL.copy(fontSize = 14.sp),
+                    style = Quire.typography.bodyL.copy(
+                        fontSize = 14.sp,
+                        lineHeight = 19.6.sp, // 14 × 1.4
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),

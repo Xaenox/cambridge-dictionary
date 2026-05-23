@@ -107,9 +107,9 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                     Text(
                         text = sense.pos,
                         color = c.inkSecondary,
-                        style = Quire.typography.bodyL.copy(
+                        style = Quire.typography.bodyItalic.copy(
                             fontSize = 12.5.sp,
-                            fontStyle = FontStyle.Italic,
+                            lineHeight = 18.75.sp, // 12.5 × 1.5
                         ),
                     )
                     if (sense.tag != null) QContentTag(sense.tag)
@@ -149,10 +149,7 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                         Text(
                             text = "— ",
                             color = c.accentMuted,
-                            style = Quire.typography.bodyItalic.copy(
-                                fontSize = 14.5.sp,
-                                fontStyle = FontStyle.Normal,
-                            ),
+                            style = Quire.typography.bodyItalic.copy(fontSize = 14.5.sp),
                         )
                         Text(
                             text = ex,

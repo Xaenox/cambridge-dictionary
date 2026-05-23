@@ -3,7 +3,6 @@ package dev.xaenox.uilib.components
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.theme.Quire
 
@@ -13,9 +12,9 @@ fun QPosTag(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier,
         color = Quire.colors.inkSecondary,
-        style = Quire.typography.bodyL.copy(
+        style = Quire.typography.bodyItalic.copy(
             fontSize = 14.sp,
-            fontStyle = FontStyle.Italic,
+            lineHeight = 21.sp, // 14 × 1.5
         ),
     )
 }

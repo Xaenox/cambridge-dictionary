@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -41,11 +42,18 @@ fun QButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
+    val focused by interactionSource.collectIsFocusedAsState()
 
     val colors = quireButtonColors(variant, enabled, pressed, hovered)
 
     val shape = Quire.shapes.md
     val base = modifier
+        .border(
+            width = 2.dp,
+            color = if (focused) Quire.colors.accent else Color.Transparent,
+            shape = shape,
+        )
+        .padding(4.dp) // reserve space for ring (2dp) + offset (2dp) always
         .clip(shape)
         .background(colors.bg)
         .border(0.5.dp, colors.border, shape)
