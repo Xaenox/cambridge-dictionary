@@ -1,5 +1,6 @@
 package dev.xaenox.uilib.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -49,20 +50,26 @@ fun QButton(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focused by interactionSource.collectIsFocusedAsState()
 
-    val colors = quireButtonColors(variant, enabled, pressed, hovered)
+    val target = quireButtonColors(variant, enabled, pressed, hovered)
+    val motion = Quire.motion
+    // State colours ease between variants/states instead of snapping.
+    val bg by animateColorAsState(target.bg, motion.stateColorSpec, label = "qButtonBg")
+    val border by animateColorAsState(target.border, motion.stateColorSpec, label = "qButtonBorder")
+    val fg by animateColorAsState(target.fg, motion.stateColorSpec, label = "qButtonFg")
+    val ring by animateColorAsState(
+        targetValue = if (focused) Quire.colors.accent else Color.Transparent,
+        animationSpec = motion.stateColorSpec,
+        label = "qButtonRing",
+    )
 
     val shape = Quire.shapes.md
     val base = modifier
         .pressScale(interactionSource, enabled)
-        .border(
-            width = 2.dp,
-            color = if (focused) Quire.colors.accent else Color.Transparent,
-            shape = shape,
-        )
+        .border(width = 2.dp, color = ring, shape = shape)
         .padding(4.dp) // reserve space for ring (2dp) + offset (2dp) always
         .clip(shape)
-        .background(colors.bg)
-        .border(0.5.dp, colors.border, shape)
+        .background(bg)
+        .border(0.5.dp, border, shape)
         .qClickable(
             onClick = onClick,
             enabled = enabled,
@@ -78,7 +85,7 @@ fun QButton(
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    tint = colors.fg,
+                    tint = fg,
                     modifier = Modifier.size(16.dp),
                 )
             } else {
@@ -95,12 +102,12 @@ fun QButton(
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    tint = colors.fg,
+                    tint = fg,
                     modifier = Modifier.size(16.dp),
                 )
             }
             CompositionLocalProvider(
-                LocalContentColor provides colors.fg,
+                LocalContentColor provides fg,
             ) {
                 content()
             }
