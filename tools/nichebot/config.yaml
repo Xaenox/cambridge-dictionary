@@ -1,0 +1,31 @@
+# Free-first niche research defaults.
+storage:
+  database_path: tools/nichebot/data/nichebot.sqlite
+  reports_dir: reports/nichebot
+
+platforms:
+  ios_enabled: true
+  android_enabled: false
+
+countries: [US, GB, CA, AU]
+
+limits:
+  keywords_per_run: 80
+  top_apps_per_keyword: 20
+  reviews_per_app: 20
+  cache_ttl_days: 7
+  request_timeout_seconds: 20
+
+seed_groups:
+  education: [language learning, vocabulary builder, english grammar, flashcards, exam prep, study planner]
+  productivity: [habit tracker, daily planner, adhd planner, focus timer, time blocking, routine planner]
+  health: [fasting tracker, meal planner, sleep tracker, workout planner, meditation timer, symptom tracker]
+  finance: [budget planner, expense tracker, invoice maker, subscription tracker, savings planner, tax tracker]
+  utilities: [pdf scanner, document organizer, qr code scanner, password organizer, receipt scanner, file converter]
+  lifestyle: [baby sleep tracker, plant care, pet care, travel planner, recipe planner, wedding planner]
+
+scoring:
+  top_opportunities: 20
+  strong_review_threshold: 50000
+  brand_review_threshold: 100000
+  stale_update_days: 365
