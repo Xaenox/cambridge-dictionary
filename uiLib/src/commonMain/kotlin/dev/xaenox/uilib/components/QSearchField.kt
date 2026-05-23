@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconCross
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun QSearchField(
@@ -120,6 +123,34 @@ fun QSearchField(
                     tint = bgColor,
                     modifier = Modifier.size(10.dp),
                 )
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSearchFieldPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("States") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                QSearchField("", onValueChange = {}, placeholder = "Find a word")
+                QSearchField("ephemeral", onValueChange = {}, placeholder = "Find a word", onClear = {})
+                QSearchField("", onValueChange = {}, placeholder = "Search disabled", enabled = false)
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSearchFieldPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("States") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                QSearchField("", onValueChange = {}, placeholder = "Find a word")
+                QSearchField("ephemeral", onValueChange = {}, placeholder = "Find a word", onClear = {})
+                QSearchField("", onValueChange = {}, placeholder = "Search disabled", enabled = false)
             }
         }
     }

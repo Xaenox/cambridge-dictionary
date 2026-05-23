@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.foundation.QFlatIndication
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun QChip(
@@ -65,4 +69,50 @@ fun QChip(
             )
             .padding(horizontal = 11.dp, vertical = 5.dp),
     )
+}
+
+@Preview
+@Composable
+internal fun QChipPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("States") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                QChip("transient", onClick = {})
+                QChip("transient", onClick = {}, selected = true)
+                QChip("transient", onClick = {}, enabled = false)
+            }
+        }
+        PreviewSection("Group") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                QChip("transient", onClick = {}, selected = true)
+                QChip("fleeting", onClick = {})
+                QChip("momentary", onClick = {})
+                QChip("passing", onClick = {})
+                QChip("evanescent", onClick = {})
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QChipPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("States") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                QChip("transient", onClick = {})
+                QChip("transient", onClick = {}, selected = true)
+                QChip("transient", onClick = {}, enabled = false)
+            }
+        }
+        PreviewSection("Group") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                QChip("transient", onClick = {}, selected = true)
+                QChip("fleeting", onClick = {})
+                QChip("momentary", onClick = {})
+                QChip("passing", onClick = {})
+                QChip("evanescent", onClick = {})
+            }
+        }
+    }
 }

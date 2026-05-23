@@ -2,7 +2,9 @@ package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +21,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.foundation.QFlatIndication
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun QSectionDivider(
@@ -79,6 +83,34 @@ fun QSectionDivider(
                     )
                     .padding(start = 6.dp),
             )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSectionDividerPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("Variants") {
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                QSectionDivider("Senses")
+                QSectionDivider("Senses", count = 4)
+                QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSectionDividerPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("Variants") {
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                QSectionDivider("Senses")
+                QSectionDivider("Senses", count = 4)
+                QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
+            }
         }
     }
 }

@@ -9,7 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -23,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 enum class QAudioVariant { Primary, Secondary }
 
@@ -92,6 +96,36 @@ fun QAudioButton(
                 tint = iconTint,
                 modifier = Modifier.size(14.dp),
             )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QAudioButtonPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("States") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QAudioButton(playing = false, onClick = {}, variant = QAudioVariant.Primary)
+                QAudioButton(playing = true, onClick = {}, variant = QAudioVariant.Primary)
+                QAudioButton(playing = false, onClick = {})
+                QAudioButton(playing = false, onClick = {}, enabled = false)
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QAudioButtonPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("States") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QAudioButton(playing = false, onClick = {}, variant = QAudioVariant.Primary)
+                QAudioButton(playing = true, onClick = {}, variant = QAudioVariant.Primary)
+                QAudioButton(playing = false, onClick = {})
+                QAudioButton(playing = false, onClick = {}, enabled = false)
+            }
         }
     }
 }

@@ -15,6 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun QFormsList(
@@ -52,6 +54,40 @@ fun QFormsList(
                     ),
                 )
             }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QFormsListPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("Inflected forms") {
+            QFormsList(
+                items = listOf(
+                    "comparative" to "more ephemeral",
+                    "superlative" to "most ephemeral",
+                    "noun" to "ephemerality",
+                    "adverb" to "ephemerally",
+                ),
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QFormsListPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("Inflected forms") {
+            QFormsList(
+                items = listOf(
+                    "comparative" to "more ephemeral",
+                    "superlative" to "most ephemeral",
+                    "noun" to "ephemerality",
+                    "adverb" to "ephemerally",
+                ),
+            )
         }
     }
 }
