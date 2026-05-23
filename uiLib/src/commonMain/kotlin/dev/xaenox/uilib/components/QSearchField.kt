@@ -2,6 +2,7 @@ package dev.xaenox.uilib.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -78,6 +79,11 @@ fun QSearchField(
     val bg by animateColorAsState(targetBg, motion.stateColorSpec, label = "qSearchBg")
     val borderColor by animateColorAsState(targetBorder, motion.stateColorSpec, label = "qSearchBorder")
     val iconTint by animateColorAsState(targetIconTint, motion.stateColorSpec, label = "qSearchIcon")
+    val placeholderAlpha by animateFloatAsState(
+        targetValue = if (filled) 0f else 1f,
+        animationSpec = motion.revealSpec,
+        label = "qSearchPlaceholder",
+    )
 
     Row(
         modifier = modifier
@@ -112,18 +118,15 @@ fun QSearchField(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            // Placeholder fades out as the first character lands.
-            AnimatedVisibility(
-                visible = !filled,
-                enter = fadeIn(motion.revealSpec),
-                exit = fadeOut(motion.revealSpec),
-            ) {
-                Text(
-                    text = placeholder,
-                    color = c.inkMuted,
-                    style = Quire.typography.body.copy(fontSize = 15.sp),
-                )
-            }
+            // Placeholder fades out as the first character lands. A plain alpha fade
+            // (not AnimatedVisibility) avoids the outer RowScope receiver leaking into
+            // this Box and hijacking overload resolution.
+            Text(
+                text = placeholder,
+                color = c.inkMuted,
+                style = Quire.typography.body.copy(fontSize = 15.sp),
+                modifier = Modifier.alpha(placeholderAlpha),
+            )
         }
 
         if (onClear != null) {
