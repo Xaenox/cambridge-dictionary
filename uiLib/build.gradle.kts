@@ -1,35 +1,19 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
-    alias(libs.plugins.android.lint)
+    alias(libs.plugins.androidLibrary)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlinxSerialization)
 }
 
 kotlin {
-
-    // Target declarations - add or remove as needed below. These define
-    // which platforms this KMP module supports.
-    // See: https://kotlinlang.org/docs/multiplatform-discover-project.html#targets
-    androidLibrary {
-        namespace = "dev.xaenox.uilib"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
-
-        // Required for Compose Multiplatform resources (composeResources/font, drawable, etc.)
-        // to be packaged into consumer Android APKs via the new android-kotlin-multiplatform-library
-        // plugin. Without this flag, `prepareComposeResourcesTaskForAndroidMain` is NO-SOURCE and
-        // every resource (fonts, drawables) silently falls back to system defaults at runtime.
-        androidResources.enable = true
-
-        withHostTestBuilder {
-        }
-
-        withDeviceTestBuilder {
-            sourceSetTreeName = "test"
-        }.configure {
-            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    androidTarget {
+        @OptIn(ExperimentalKotlinGradlePluginApi::class)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
         }
     }
 
@@ -38,9 +22,6 @@ kotlin {
     iosSimulatorArm64()
 
     // Source set declarations.
-    // Declaring a target automatically creates a source set with the same name. By default, the
-    // Kotlin Gradle Plugin creates additional source sets that depend on each other, since it is
-    // common to share sources between related targets.
     // See: https://kotlinlang.org/docs/multiplatform-hierarchy.html
     sourceSets {
         commonMain {
@@ -68,22 +49,13 @@ kotlin {
 
         androidMain {
             dependencies {
-                // Add Android-specific dependencies here. Note that this source set depends on
-                // commonMain by default and will correctly pull the Android artifacts of any KMP
-                // dependencies declared in commonMain.
-
-                // Compose preview RENDERER. compose.components.uiToolingPreview (in commonMain)
-                // only provides the @Preview annotation; Android Studio's preview pane needs
-                // androidx.compose.ui.tooling.ComposeViewAdapter at render time, which lives in
-                // compose.uiTooling. The new android-kotlin-multiplatform-library plugin produces
-                // a single variant and exposes no debugImplementation scope, so this is declared
-                // as a plain androidMain implementation. R8/minification in the consuming app's
-                // release build strips the unused tooling classes.
-                implementation(compose.uiTooling)
+                // Android-specific dependencies. This source set depends on commonMain and
+                // pulls the Android artifacts of any KMP dependency declared there.
             }
         }
 
-        getByName("androidDeviceTest") {
+        // Instrumented (device) tests — classic androidTarget names this androidInstrumentedTest.
+        getByName("androidInstrumentedTest") {
             dependencies {
                 implementation(libs.androidx.runner)
                 implementation(libs.androidx.core)
@@ -93,13 +65,37 @@ kotlin {
 
         iosMain {
             dependencies {
-                // Add iOS-specific dependencies here. This a source set created by Kotlin Gradle
-                // Plugin (KGP) that each specific iOS target (e.g., iosX64) depends on as
-                // part of KMP’s default source set hierarchy. Note that this source set depends
-                // on common by default and will correctly pull the iOS artifacts of any
-                // KMP dependencies declared in commonMain.
+                // iOS-specific dependencies.
             }
         }
     }
+}
 
+android {
+    namespace = "dev.xaenox.uilib"
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+    // KMP keeps Kotlin in src/androidMain; point AGP's main manifest at it.
+    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
+
+    defaultConfig {
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    dependencies {
+        // Compose preview RENDERER (androidx.compose.ui.tooling.ComposeViewAdapter). The classic
+        // com.android.library variant model wires this onto Android Studio's preview render
+        // classpath; debugImplementation keeps it out of release.
+        debugImplementation(compose.uiTooling)
+    }
 }
