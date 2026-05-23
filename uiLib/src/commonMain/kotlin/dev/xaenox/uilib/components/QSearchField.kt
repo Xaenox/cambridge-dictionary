@@ -2,7 +2,6 @@ package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconCross
+import dev.xaenox.uilib.foundation.pressScale
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -109,12 +111,18 @@ fun QSearchField(
         if (filled && onClear != null) {
             val ruleColor = c.rule
             val bgColor = c.bg
+            val clearSource = remember { MutableInteractionSource() }
             Box(
                 modifier = Modifier
                     .size(18.dp)
+                    .pressScale(clearSource)
                     .clip(CircleShape)
                     .background(ruleColor)
-                    .clickable(onClick = onClear),
+                    .qClickable(
+                        onClick = onClear,
+                        haptic = QHapticType.Press,
+                        interactionSource = clearSource,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

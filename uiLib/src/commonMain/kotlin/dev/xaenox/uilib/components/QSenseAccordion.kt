@@ -3,8 +3,6 @@ package dev.xaenox.uilib.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.components.icons.IconArrowRight
-import dev.xaenox.uilib.foundation.QFlatIndication
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -69,17 +68,10 @@ fun QSenseAccordion(
 @Composable
 private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> Unit) {
     val c = Quire.colors
-    val hoverColor = Quire.colors.ruleSoft
-    val pressedColor = Quire.colors.rule
-    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = QFlatIndication(hoverColor = hoverColor, pressedColor = pressedColor),
-                onClick = onClick,
-            )
+            .qClickable(onClick = onClick, haptic = QHapticType.Tap)
             .padding(vertical = 14.dp),
     ) {
         Row(

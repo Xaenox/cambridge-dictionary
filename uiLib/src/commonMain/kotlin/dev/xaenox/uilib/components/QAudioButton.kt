@@ -8,7 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,12 +17,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.foundation.pressScale
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -39,6 +43,7 @@ fun QAudioButton(
     enabled: Boolean = true,
 ) {
     val c = Quire.colors
+    val interactionSource = remember { MutableInteractionSource() }
     val bg = if (variant == QAudioVariant.Primary || playing) c.accent else Color.Transparent
     val borderColor = if (variant == QAudioVariant.Primary || playing) c.accent else c.edge
     val iconTint = when {
@@ -84,10 +89,16 @@ fun QAudioButton(
         Box(
             modifier = Modifier
                 .size(28.dp)
+                .pressScale(interactionSource, enabled)
                 .clip(CircleShape)
                 .background(bg)
                 .border(if (variant == QAudioVariant.Primary || playing) 0.dp else 0.75.dp, borderColor, CircleShape)
-                .clickable(enabled = enabled, onClick = onClick),
+                .qClickable(
+                    onClick = onClick,
+                    enabled = enabled,
+                    haptic = QHapticType.Press,
+                    interactionSource = interactionSource,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

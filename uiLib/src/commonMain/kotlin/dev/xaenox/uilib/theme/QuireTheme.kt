@@ -1,5 +1,8 @@
 package dev.xaenox.uilib.theme
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -9,8 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.sp
+import dev.xaenox.uilib.foundation.QPressIndication
+import dev.xaenox.uilib.haptics.CmpQHaptics
+import dev.xaenox.uilib.haptics.LocalQHaptics
+import dev.xaenox.uilib.haptics.QHaptics
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuireTheme(
     palette: QuirePalette,
@@ -21,6 +30,20 @@ fun QuireTheme(
     val typography = remember(fonts) { QuireTypography.default(fonts) }
     val shapes = remember { QuireShapes() }
     val spacing = remember { QuireSpacing() }
+    val motion = remember { QuireMotion() }
+
+    // Themed press feedback: a global fade overlay replaces Material ripple for every
+    // default clickable; scaling is added per-control via Modifier.pressScale.
+    val pressIndication = remember(colors, motion) {
+        QPressIndication(
+            hoverColor = colors.ruleSoft.copy(alpha = motion.surfaceOverlayAlpha),
+            pressedColor = colors.rule.copy(alpha = motion.surfaceOverlayAlpha),
+            pressInSpec = motion.pressInSpec,
+            releaseSpec = motion.releaseSpec,
+        )
+    }
+    val hapticFeedback = LocalHapticFeedback.current
+    val haptics: QHaptics = remember(hapticFeedback) { CmpQHaptics(hapticFeedback) }
 
     val m3Colors = remember(colors) {
         if (colors.isDark) {
@@ -109,6 +132,10 @@ fun QuireTheme(
         LocalQuireTypography provides typography,
         LocalQuireShapes provides shapes,
         LocalQuireSpacing provides spacing,
+        LocalQuireMotion provides motion,
+        LocalQHaptics provides haptics,
+        LocalIndication provides pressIndication,
+        LocalRippleConfiguration provides null,
     ) {
         MaterialTheme(
             colorScheme = m3Colors,
@@ -129,4 +156,8 @@ object Quire {
         @Composable get() = LocalQuireShapes.current
     val spacing: QuireSpacing
         @Composable get() = LocalQuireSpacing.current
+    val motion: QuireMotion
+        @Composable get() = LocalQuireMotion.current
+    val haptics: QHaptics
+        @Composable get() = LocalQHaptics.current
 }

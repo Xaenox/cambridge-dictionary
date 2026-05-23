@@ -2,7 +2,6 @@ package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -26,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.foundation.pressScale
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -51,6 +53,7 @@ fun QButton(
 
     val shape = Quire.shapes.md
     val base = modifier
+        .pressScale(interactionSource, enabled)
         .border(
             width = 2.dp,
             color = if (focused) Quire.colors.accent else Color.Transparent,
@@ -60,11 +63,13 @@ fun QButton(
         .clip(shape)
         .background(colors.bg)
         .border(0.5.dp, colors.border, shape)
-        .clickable(
-            enabled = enabled,
-            interactionSource = interactionSource,
-            indication = null,
+        .qClickable(
             onClick = onClick,
+            enabled = enabled,
+            // The button conveys press via its own bg/border colours — no fade overlay.
+            fade = false,
+            haptic = QHapticType.Press,
+            interactionSource = interactionSource,
         )
 
     if (variant == QButtonVariant.Icon) {

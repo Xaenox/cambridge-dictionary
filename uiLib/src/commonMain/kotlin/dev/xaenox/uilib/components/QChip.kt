@@ -2,7 +2,6 @@ package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.foundation.QFlatIndication
+import dev.xaenox.uilib.foundation.pressScale
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -44,8 +45,6 @@ fun QChip(
         selected -> Quire.colors.accent
         else -> Quire.colors.edge
     }
-    val hoverColor = Quire.colors.ruleSoft.copy(alpha = 0.6f)
-    val pressedColor = Quire.colors.rule.copy(alpha = 0.6f)
 
     Text(
         text = text,
@@ -55,17 +54,15 @@ fun QChip(
             fontStyle = FontStyle.Italic,
         ),
         modifier = modifier
+            .pressScale(interactionSource, enabled)
             .clip(Quire.shapes.pill)
             .background(bg)
             .border(0.5.dp, border, Quire.shapes.pill)
-            .clickable(
-                enabled = enabled,
-                interactionSource = interactionSource,
-                indication = QFlatIndication(
-                    hoverColor = hoverColor,
-                    pressedColor = pressedColor,
-                ),
+            .qClickable(
                 onClick = onClick,
+                enabled = enabled,
+                haptic = QHapticType.Press,
+                interactionSource = interactionSource,
             )
             .padding(horizontal = 11.dp, vertical = 5.dp),
     )
