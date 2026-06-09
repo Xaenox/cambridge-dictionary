@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -109,7 +110,10 @@ internal fun QChipPreviewLight() {
             }
         }
         PreviewSection("Group") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 QChip("transient", onClick = {}, selected = true)
                 QChip("fleeting", onClick = {})
                 QChip("momentary", onClick = {})
@@ -132,7 +136,10 @@ internal fun QChipPreviewDark() {
             }
         }
         PreviewSection("Group") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 QChip("transient", onClick = {}, selected = true)
                 QChip("fleeting", onClick = {})
                 QChip("momentary", onClick = {})

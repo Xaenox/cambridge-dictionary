@@ -122,7 +122,7 @@ class DefaultRootComponent(
     private val authRepository: AuthRepository by lazy { get() }
     private val remoteConfigManager: RemoteConfigManager by lazy { get() }
 
-    override val isHomeSearchV2Enabled: Boolean by lazy { remoteConfigManager.isHomeSearchV2Enabled() }
+    override val isHomeSearchV2Enabled: Boolean by lazy { true }//remoteConfigManager.isHomeSearchV2Enabled() }
 
     init {
         // Track app open event

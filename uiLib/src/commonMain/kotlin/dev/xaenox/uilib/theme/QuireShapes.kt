@@ -11,6 +11,7 @@ data class QuireShapes(
     val sm: CornerBasedShape = RoundedCornerShape(6),
     val md: CornerBasedShape = RoundedCornerShape(10),
     val lg: CornerBasedShape = RoundedCornerShape(14),
+    val xlg: CornerBasedShape = RoundedCornerShape(24),
     val pill: CornerBasedShape = RoundedCornerShape(50),
 )
 

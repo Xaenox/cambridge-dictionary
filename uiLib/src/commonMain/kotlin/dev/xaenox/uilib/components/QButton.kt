@@ -62,7 +62,7 @@ fun QButton(
         label = "qButtonRing",
     )
 
-    val shape = Quire.shapes.md
+    val shape = Quire.shapes.xlg
     val base = modifier
         .pressScale(interactionSource, enabled)
         .border(width = 2.dp, color = ring, shape = shape)

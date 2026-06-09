@@ -88,9 +88,9 @@ fun QSearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(Quire.shapes.md)
+            .clip(Quire.shapes.xlg)
             .background(bg)
-            .border(0.5.dp, borderColor, Quire.shapes.md)
+            .border(0.5.dp, borderColor, Quire.shapes.xlg)
             .padding(horizontal = 14.dp, vertical = 10.dp)
             .alpha(if (enabled) 1f else 0.6f),
         verticalAlignment = Alignment.CenterVertically,
@@ -119,19 +119,19 @@ fun QSearchField(
                 modifier = Modifier.fillMaxWidth(),
             )
             // Placeholder fades out as the first character lands. A plain alpha fade
-            // (not AnimatedVisibility) avoids the outer RowScope receiver leaking into
-            // this Box and hijacking overload resolution.
+            // (not AnimatedVisibility) keeps the outer RowScope from hijacking overload
+            // resolution; aligned to start.
             Text(
                 text = placeholder,
                 color = c.inkMuted,
                 style = Quire.typography.body.copy(fontSize = 15.sp),
-                modifier = Modifier.alpha(placeholderAlpha),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .alpha(placeholderAlpha),
             )
         }
 
         if (onClear != null) {
-            val ruleColor = c.rule
-            val bgColor = c.bg
             val clearSource = remember { MutableInteractionSource() }
             // Clear affordance pops in/out with the filled state.
             AnimatedVisibility(
@@ -141,10 +141,9 @@ fun QSearchField(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(18.dp)
+                        .size(24.dp)
                         .pressScale(clearSource)
                         .clip(CircleShape)
-                        .background(ruleColor)
                         .qClickable(
                             onClick = onClear,
                             haptic = QHapticType.Press,
@@ -155,8 +154,9 @@ fun QSearchField(
                     Icon(
                         imageVector = IconCross,
                         contentDescription = "clear",
-                        tint = bgColor,
-                        modifier = Modifier.size(10.dp),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(3.dp),
                     )
                 }
             }
@@ -171,8 +171,17 @@ internal fun QSearchFieldPreviewLight() {
         PreviewSection("States") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 QSearchField("", onValueChange = {}, placeholder = "Find a word")
-                QSearchField("ephemeral", onValueChange = {}, placeholder = "Find a word", onClear = {})
-                QSearchField("", onValueChange = {}, placeholder = "Search disabled", enabled = false)
+                QSearchField(
+                    "ephemeral",
+                    onValueChange = {},
+                    placeholder = "Find a word",
+                    onClear = {})
+                QSearchField(
+                    "",
+                    onValueChange = {},
+                    placeholder = "Search disabled",
+                    enabled = false
+                )
             }
         }
     }
@@ -185,8 +194,17 @@ internal fun QSearchFieldPreviewDark() {
         PreviewSection("States") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 QSearchField("", onValueChange = {}, placeholder = "Find a word")
-                QSearchField("ephemeral", onValueChange = {}, placeholder = "Find a word", onClear = {})
-                QSearchField("", onValueChange = {}, placeholder = "Search disabled", enabled = false)
+                QSearchField(
+                    "ephemeral",
+                    onValueChange = {},
+                    placeholder = "Find a word",
+                    onClear = {})
+                QSearchField(
+                    "",
+                    onValueChange = {},
+                    placeholder = "Search disabled",
+                    enabled = false
+                )
             }
         }
     }
