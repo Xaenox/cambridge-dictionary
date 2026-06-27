@@ -1,18 +1,19 @@
 package root
 
 import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.theme.Quire
 import message.presentation.MessageComponent
 
 @Composable
@@ -40,19 +41,18 @@ private fun MessageContent(
 ) {
     when (val msg = messageState) {
         is MessageComponent.State.Showing -> {
-            Surface(
+            Box(
                 modifier = Modifier.Companion
                     .padding(16.dp)
-                    .padding(bottom = if (state.isBottomBarEnabled) 80.dp else 16.dp),
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                tonalElevation = 2.dp
+                    .padding(bottom = if (state.isBottomBarEnabled) 80.dp else 16.dp)
+                    .clip(Quire.shapes.md)
+                    .background(Quire.colors.ink)
             ) {
                 Text(
                     text = msg.message.message,
                     modifier = Modifier.Companion.padding(horizontal = 16.dp, vertical = 12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = Quire.typography.body,
+                    color = Quire.colors.bg
                 )
             }
         }

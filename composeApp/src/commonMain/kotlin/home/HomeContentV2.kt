@@ -7,15 +7,12 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,12 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,33 +31,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import components.VerticallyAnchored
-import dev.xaenox.uilib.components.cardClickable
-import dev.xaenox.uilib.components.icons.IconClipboard
-import dev.xaenox.uilib.components.icons.IconSearch
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QSearchField
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import home.HomeComponent.Companion.SEARCH_SOURCE_CLIPBOARD
 import home.HomeComponent.Companion.SEARCH_SOURCE_SEARCH_BAR
 import localization.AppStrings
 import localization.String
 import org.jetbrains.compose.ui.tooling.preview.Preview
-
-private val AccentSalmon = Color(0xFFD97B5A)
-private val BackgroundColor = Color(0xFFF9F9F9)
-private val BorderDark = Color(0xFF1A1A1A)
-private val ChipBorderColor = Color(0xFFCCCCCC)
-private val TextPrimary = Color(0xFF1A1A1A)
 
 private const val RECENT_CHIPS_LIMIT = 10
 private const val CLIPBOARD_PREVIEW_MAX_LENGTH = 55
@@ -93,7 +82,7 @@ fun HomeContentV2(
     VerticallyAnchored(
         centerFraction = 0.5f,
         selfHeightOffset = -1f,
-        modifier = modifier.fillMaxSize().background(BackgroundColor),
+        modifier = modifier.fillMaxSize().background(Quire.colors.bg),
         header = {
             Column(
                 modifier = Modifier
@@ -103,18 +92,15 @@ fun HomeContentV2(
             ) {
                 Text(
                     text = String(AppStrings.home.searchFocusTitle),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = Quire.typography.titleL,
                     textAlign = TextAlign.Center,
-                    color = TextPrimary,
+                    color = Quire.colors.ink,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = String(AppStrings.home.searchFocusSubtitle),
-                    fontSize = 14.sp,
-                    color = Color.Gray,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = Quire.typography.body,
+                    color = Quire.colors.inkMuted,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(28.dp))
@@ -179,19 +165,19 @@ fun HomeContentV2(
         },
     ) {
         with(sharedTransitionScope) {
-            SearchFieldPlaceholder(
+            QSearchField(
+                value = "",
+                onValueChange = {},
+                enabled = false,
                 placeholder = String(AppStrings.home.searchPlaceholder),
                 modifier = Modifier
-                    .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .sharedBounds(
                         rememberSharedContentState(key = "search"),
                         animatedVisibilityScope = animatedVisibilityScope,
                         resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
                     )
-                    .cardClickable {
-                        component.openSearch(source = SEARCH_SOURCE_SEARCH_BAR)
-                    },
+                    .qClickable(onClick = { component.openSearch(source = SEARCH_SOURCE_SEARCH_BAR) }),
             )
         }
     }
@@ -201,50 +187,21 @@ private fun readClipboardSnippet(clipboardManager: ClipboardManager): String? =
     clipboardManager.getText()?.text?.trim()?.takeIf { it.isNotBlank() }
 
 @Composable
-private fun SearchFieldPlaceholder(
-    placeholder: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(16.dp))
-            .border(1.5.dp, BorderDark, RoundedCornerShape(16.dp))
-            .padding(horizontal = 18.dp, vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = IconSearch,
-            contentDescription = null,
-            tint = Color.Gray.copy(alpha = 0.65f),
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(14.dp))
-        Text(
-            text = placeholder,
-            fontSize = 16.sp,
-            color = Color.Gray.copy(alpha = 0.65f),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
 private fun PasteFromClipboardCard(
     clipboardText: String,
     onPaste: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dashColor = Color.Gray.copy(alpha = 0.38f)
+    val dashColor = Quire.colors.edge
 
     val preview = buildString {
-        append('\u201C')
+        append('“')
         append(
             if (clipboardText.length > CLIPBOARD_PREVIEW_MAX_LENGTH)
-                clipboardText.take(CLIPBOARD_PREVIEW_MAX_LENGTH) + '\u2026'
+                clipboardText.take(CLIPBOARD_PREVIEW_MAX_LENGTH) + '…'
             else clipboardText,
         )
-        append('\u201D')
+        append('”')
     }
 
     Box(
@@ -274,9 +231,9 @@ private fun PasteFromClipboardCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
-                    imageVector = IconClipboard,
+                    imageVector = QIcons.Clipboard,
                     contentDescription = null,
-                    tint = Color.Gray.copy(alpha = 0.65f),
+                    tint = Quire.colors.inkMuted,
                     modifier = Modifier
                         .size(18.dp)
                         .align(Alignment.CenterVertically),
@@ -285,35 +242,27 @@ private fun PasteFromClipboardCard(
                 Column {
                     Text(
                         text = String(AppStrings.home.pasteFromClipboard),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextPrimary,
+                        style = Quire.typography.label,
+                        color = Quire.colors.ink,
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = preview,
-                        fontSize = 12.sp,
-                        color = Color.Gray,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = Quire.typography.body,
+                        color = Quire.colors.inkMuted,
                     )
                 }
             }
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            OutlinedButton(
+            QButton(
                 onClick = onPaste,
-                shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, AccentSalmon),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                modifier = Modifier.height(32.dp),
+                variant = QButtonVariant.Secondary,
             ) {
                 Text(
                     text = String(AppStrings.home.pasteAction),
-                    color = AccentSalmon,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = Quire.typography.label,
                 )
             }
         }
@@ -363,33 +312,16 @@ private fun WordChipsSection(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label.uppercase(),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Gray,
-            letterSpacing = 1.sp,
-            style = MaterialTheme.typography.labelSmall,
+            style = Quire.typography.caps,
+            color = Quire.colors.accent,
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             words.forEachIndexed { index, word ->
-                SuggestionChip(
-                    onClick = { onWordClicked(word, index) },
-                    label = {
-                        Text(text = word, fontSize = 14.sp)
-                    },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = SuggestionChipDefaults.suggestionChipColors(
-                        containerColor = Color.White,
-                    ),
-                    border = SuggestionChipDefaults.suggestionChipBorder(
-                        enabled = true,
-                        borderColor = ChipBorderColor,
-                        borderWidth = 1.dp,
-                    ),
-                )
+                QChip(text = word, onClick = { onWordClicked(word, index) })
             }
         }
     }
@@ -424,7 +356,7 @@ private object PreviewHomeComponentWithHistory : PreviewHomeComponent() {
 @Preview
 @Composable
 private fun HomeV2_EmptyState_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 HomeContentV2(
@@ -440,7 +372,7 @@ private fun HomeV2_EmptyState_Preview() {
 @Preview
 @Composable
 private fun HomeV2_RecentSearches_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 HomeContentV2(
@@ -456,7 +388,7 @@ private fun HomeV2_RecentSearches_Preview() {
 @Preview
 @Composable
 private fun HomeV2_WithClipboard_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 HomeContentV2(
@@ -473,7 +405,7 @@ private fun HomeV2_WithClipboard_Preview() {
 @Preview
 @Composable
 private fun HomeV2_Full_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 HomeContentV2(

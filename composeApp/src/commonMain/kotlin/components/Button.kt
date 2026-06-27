@@ -1,72 +1,50 @@
 package components
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Text
-import androidx.compose.material.contentColorFor
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import localization.AppStrings
 import localization.String
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
-val colorDirtyWhite = Color(240, 242, 245)
-
+/**
+ * Full-width primary call-to-action — a thin wrapper over the Quire DS [QButton]
+ * (Primary variant) so the whole app shares one button implementation.
+ */
 @Composable
 fun DictionaryButton(
     text: String,
-    backgroundColor: Color = colorDirtyWhite,
-    contentColor: Color = Color.Unspecified,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-    Button(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(
-            backgroundColor = backgroundColor,
-            contentColor = contentColor.takeIf { it != Color.Unspecified } ?: contentColorFor(backgroundColor)
-        ),
-        onClick = { if (!isLoading) onClick() },
-        enabled = !isLoading
+    QButton(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        variant = QButtonVariant.Primary,
+        loading = isLoading,
     ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                strokeWidth = 2.dp,
-                color = contentColor.takeIf { it != Color.Unspecified } ?: contentColorFor(backgroundColor)
-            )
-        } else {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-        }
+        Text(text = text, style = Quire.typography.label)
     }
 }
 
 @Preview
 @Composable
 fun DictionaryButtonPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         DictionaryButton(
             text = String(AppStrings.components.searchWord),
-            onClick = { }
+            onClick = { },
         )
     }
 }
@@ -74,10 +52,10 @@ fun DictionaryButtonPreview() {
 @Preview
 @Composable
 fun DictionaryButtonLongTextPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         DictionaryButton(
             text = "This is a very long button text to test wrapping of the button text",
-            onClick = { }
+            onClick = { },
         )
     }
 }
@@ -85,22 +63,22 @@ fun DictionaryButtonLongTextPreview() {
 @Preview
 @Composable
 fun DictionaryButtonMultiplePreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             DictionaryButton(
                 text = String(AppStrings.components.translate),
-                onClick = { }
+                onClick = { },
             )
             DictionaryButton(
                 text = String(AppStrings.components.favorites),
-                onClick = { }
+                onClick = { },
             )
             DictionaryButton(
                 text = String(AppStrings.components.history),
-                onClick = { }
+                onClick = { },
             )
         }
     }
@@ -108,11 +86,12 @@ fun DictionaryButtonMultiplePreview() {
 
 @Preview
 @Composable
-fun DictionaryButtonDarkPreview() {
-    MaterialTheme {
+fun DictionaryButtonLoadingPreview() {
+    QuireTheme(QuirePalette.Navy) {
         DictionaryButton(
             text = String(AppStrings.components.dictionary),
-            onClick = { }
+            isLoading = true,
+            onClick = { },
         )
     }
 }

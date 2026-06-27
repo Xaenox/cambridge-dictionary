@@ -1,17 +1,22 @@
 package components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -33,70 +38,49 @@ fun ReviewPrompt(
                 dismissOnClickOutside = true
             )
         ) {
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                )
+                    .padding(16.dp)
+                    .clip(Quire.shapes.lg)
+                    .background(Quire.colors.bg)
+                    .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Text(
+                    text = title,
+                    style = Quire.typography.titleM,
+                    color = Quire.colors.ink,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = message,
+                    style = Quire.typography.bodyL,
+                    color = Quire.colors.inkSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = title,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+                    DictionaryButton(
+                        text = positiveButtonText,
+                        onClick = onPositiveClicked,
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = message,
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 24.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Column(
+                    QButton(
+                        onClick = onNegativeClicked,
+                        variant = QButtonVariant.Secondary,
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        DictionaryButton(
-                            text = positiveButtonText,
-                            onClick = onPositiveClicked,
-                            backgroundColor = MaterialTheme.colorScheme.secondary,
-                            contentColor = MaterialTheme.colorScheme.onSecondary,
-                            modifier = Modifier,
-                        )
-
-                        OutlinedButton(
-                            onClick = onNegativeClicked,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Text(
-                                text = negativeButtonText,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                        Text(text = negativeButtonText, style = Quire.typography.label)
                     }
                 }
             }
@@ -107,7 +91,7 @@ fun ReviewPrompt(
 @Preview()
 @Composable
 fun ReviewPromptPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         ReviewPrompt(
             isVisible = true,
             onPositiveClicked = { },
@@ -120,7 +104,7 @@ fun ReviewPromptPreview() {
 @Preview()
 @Composable
 fun ReviewPromptCustomTextPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         ReviewPrompt(
             isVisible = true,
             title = "Оцените наше приложение",
@@ -137,7 +121,7 @@ fun ReviewPromptCustomTextPreview() {
 @Preview()
 @Composable
 fun ReviewPromptDarkPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Ink) {
         ReviewPrompt(
             isVisible = true,
             onPositiveClicked = { },

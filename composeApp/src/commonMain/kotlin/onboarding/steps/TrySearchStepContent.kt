@@ -22,29 +22,31 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QLoadingIndicator
+import dev.xaenox.uilib.components.QPosTag
+import dev.xaenox.uilib.components.QSearchField
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -73,8 +75,8 @@ fun TrySearchStepContent(
 
         Text(
             text = String(AppStrings.onboarding.trySearchTitle),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = Quire.typography.titleL,
+            color = Quire.colors.ink,
             textAlign = TextAlign.Center
         )
 
@@ -82,27 +84,19 @@ fun TrySearchStepContent(
 
         Text(
             text = String(AppStrings.onboarding.trySearchSubtitle),
-            style = MaterialTheme.typography.bodyLarge,
+            style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Quire.colors.inkSecondary
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         // Search field
-        OutlinedTextField(
+        QSearchField(
             value = searchQuery,
             onValueChange = { component.onSearchQueryChanged(it) },
+            placeholder = String(AppStrings.onboarding.trySearchPlaceholder),
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(String(AppStrings.onboarding.trySearchPlaceholder)) },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null
-                )
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Search
             ),
@@ -130,8 +124,8 @@ fun TrySearchStepContent(
                     ) {
                         Text(
                             text = String(AppStrings.onboarding.trySearchSuggestionHint),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = Quire.typography.bodyL,
+                            color = Quire.colors.inkSecondary
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -142,17 +136,9 @@ fun TrySearchStepContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             suggestedWords.forEach { word ->
-                                SuggestionChip(
+                                QChip(
+                                    text = word,
                                     onClick = { component.onSuggestionClicked(word) },
-                                    label = {
-                                        Text(
-                                            text = word,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -165,9 +151,7 @@ fun TrySearchStepContent(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(48.dp)
-                        )
+                        QLoadingIndicator(size = 48.dp)
                     }
                 }
 
@@ -176,14 +160,12 @@ fun TrySearchStepContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(48.dp)
-                        )
+                        QLoadingIndicator(size = 48.dp)
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = String(AppStrings.onboarding.trySearchSlow),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = Quire.typography.body,
+                            color = Quire.colors.inkSecondary,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -207,7 +189,7 @@ fun TrySearchStepContent(
 
                         Text(
                             text = errorMessage,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = Quire.typography.body,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
                         )
@@ -216,10 +198,14 @@ fun TrySearchStepContent(
                         if (state.errorType != TrySearchStepComponent.SearchErrorType.NOT_FOUND) {
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            OutlinedButton(
-                                onClick = { component.retrySearch() }
+                            QButton(
+                                onClick = { component.retrySearch() },
+                                variant = QButtonVariant.Secondary,
                             ) {
-                                Text(String(AppStrings.onboarding.trySearchRetry))
+                                Text(
+                                    String(AppStrings.onboarding.trySearchRetry),
+                                    style = Quire.typography.label,
+                                )
                             }
                         }
 
@@ -228,8 +214,8 @@ fun TrySearchStepContent(
                         // Show suggestions again on error
                         Text(
                             text = String(AppStrings.onboarding.trySearchSuggestionHint),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = Quire.typography.bodyL,
+                            color = Quire.colors.inkSecondary
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -240,17 +226,9 @@ fun TrySearchStepContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             suggestedWords.forEach { word ->
-                                SuggestionChip(
+                                QChip(
+                                    text = word,
                                     onClick = { component.onSuggestionClicked(word) },
-                                    label = {
-                                        Text(
-                                            text = word,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                    },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -283,63 +261,58 @@ private fun WordPreviewCard(
     partOfSpeech: String,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Quire.shapes.lg)
+            .background(Quire.colors.ruleSoft)
+            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .padding(16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = String(AppStrings.onboarding.trySearchSuccess),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = word,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+            Icon(
+                imageVector = QIcons.Check,
+                contentDescription = null,
+                tint = Quire.colors.accent,
+                modifier = Modifier.size(24.dp)
             )
-
-            if (partOfSpeech.isNotBlank()) {
-                Text(
-                    text = partOfSpeech,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = definition,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 3
+                text = String(AppStrings.onboarding.trySearchSuccess),
+                style = Quire.typography.label,
+                color = Quire.colors.accent
             )
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = word,
+            style = Quire.typography.titleM,
+            color = Quire.colors.ink,
+        )
+
+        if (partOfSpeech.isNotBlank()) {
+            QPosTag(partOfSpeech)
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = definition,
+            style = Quire.typography.bodyL,
+            color = Quire.colors.inkSecondary,
+            maxLines = 3
+        )
     }
 }
 
 @Preview
 @Composable
 private fun TrySearchStep_Idle_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 TrySearchStepContent(
@@ -356,7 +329,7 @@ private fun TrySearchStep_Idle_Preview() {
 @Preview
 @Composable
 private fun TrySearchStep_Loading_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 TrySearchStepContent(
@@ -373,7 +346,7 @@ private fun TrySearchStep_Loading_Preview() {
 @Preview
 @Composable
 private fun TrySearchStep_SlowSearch_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 TrySearchStepContent(
@@ -390,7 +363,7 @@ private fun TrySearchStep_SlowSearch_Preview() {
 @Preview
 @Composable
 private fun TrySearchStep_Error_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 TrySearchStepContent(

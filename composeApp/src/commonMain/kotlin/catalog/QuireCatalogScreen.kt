@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QTabRow
 import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -57,15 +55,11 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier, onClose: (() -> Unit)? = n
             )
 
             var tab by rememberSaveable { mutableStateOf(0) }
-            TabRow(selectedTabIndex = tab) {
-                listOf("Foundations", "Components", "Patterns").forEachIndexed { i, label ->
-                    Tab(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        text = { Text(label) },
-                    )
-                }
-            }
+            QTabRow(
+                selectedIndex = tab,
+                tabs = listOf("Foundations", "Components", "Patterns"),
+                onSelect = { tab = it },
+            )
 
             Box(
                 modifier = Modifier

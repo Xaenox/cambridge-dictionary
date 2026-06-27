@@ -3,22 +3,26 @@ package onboarding.steps
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
 import notifications.PermissionState
-import onboarding.OnboardingBackground
 import onboarding.PermissionItem
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import localization.AppStrings
@@ -45,17 +49,17 @@ fun PermissionsStepContent(
     ) {
         Text(
             text = String(AppStrings.onboarding.permissionsTitle),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = Quire.typography.titleL,
+            color = Quire.colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
         Text(
             text = String(AppStrings.onboarding.permissionsSubtitle),
-            style = MaterialTheme.typography.bodyLarge,
+            style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Quire.colors.inkSecondary,
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
@@ -83,12 +87,12 @@ private fun PermissionItem(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = OnboardingBackground
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Quire.shapes.lg)
+            .background(Quire.colors.bg)
+            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
     ) {
         Row(
             modifier = Modifier
@@ -102,7 +106,7 @@ private fun PermissionItem(
             ) {
                 Text(
                     text = permission.emoji, // Emoji part
-                    style = MaterialTheme.typography.titleLarge,
+                    style = Quire.typography.titleL,
                     modifier = Modifier.padding(end = 8.dp)
                 )
 
@@ -111,14 +115,14 @@ private fun PermissionItem(
                 ) {
                     Text(
                         text = permission.title.resolve(), // Text without emoji and space
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = Quire.typography.titleS,
+                        color = Quire.colors.ink,
                     )
 
                     Text(
                         text = permission.description.resolve(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = Quire.typography.body,
+                        color = Quire.colors.inkSecondary,
                         modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
                     )
 
@@ -128,15 +132,15 @@ private fun PermissionItem(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = QIcons.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = Quire.colors.accent,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = String(AppStrings.onboarding.permissionAllowed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    style = Quire.typography.label,
+                                    color = Quire.colors.accent,
                                     modifier = Modifier.padding(start = 4.dp)
                                 )
                             }
@@ -145,30 +149,30 @@ private fun PermissionItem(
                             Column {
                                 Text(
                                     text = String(AppStrings.onboarding.permissionDenied),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = Quire.typography.label,
                                     color = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.padding(bottom = 4.dp)
                                 )
-                                Button(
+                                QButton(
                                     onClick = onOpenSettings,
-                                    modifier = Modifier.height(32.dp)
+                                    variant = QButtonVariant.Secondary,
                                 ) {
                                     Text(
                                         text = String(AppStrings.onboarding.permissionOpenSettings),
-                                        style = MaterialTheme.typography.labelMedium
+                                        style = Quire.typography.label
                                     )
                                 }
                             }
                         }
                         // TODO: Handle PermissionState.ShouldExplain separately — show explanation UI before requesting permission
                         else -> {
-                            Button(
+                            QButton(
                                 onClick = onRequestPermission,
-                                modifier = Modifier.height(32.dp)
+                                variant = QButtonVariant.Primary,
                             ) {
                                 Text(
                                     text = String(AppStrings.onboarding.permissionAllow),
-                                    style = MaterialTheme.typography.labelMedium
+                                    style = Quire.typography.label
                                 )
                             }
                         }

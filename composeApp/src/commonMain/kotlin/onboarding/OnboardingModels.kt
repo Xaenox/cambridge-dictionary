@@ -1,10 +1,7 @@
 package onboarding
 
-import androidx.compose.ui.graphics.Color
 import localization.StringDesc
 import notifications.PermissionState
-
-val OnboardingBackground = Color(0xFFF9F9F9)
 
 data class OnboardingProgress(
     val currentStep: Int,

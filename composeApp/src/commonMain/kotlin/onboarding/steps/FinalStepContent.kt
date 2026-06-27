@@ -1,25 +1,25 @@
 package onboarding.steps
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import localization.AppStrings
 import localization.String
-import onboarding.OnboardingBackground
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -49,111 +49,79 @@ fun FinalStepContent(
 
         Text(
             text = String(AppStrings.onboarding.finalTitle),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
+            style = Quire.typography.titleL,
+            color = Quire.colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
         Text(
             text = String(AppStrings.onboarding.finalSubtitle),
-            style = MaterialTheme.typography.bodyLarge,
+            style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Quire.colors.inkSecondary,
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = OnboardingBackground
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "📱",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
+        FinalFeatureCard(
+            emoji = "📱",
+            title = String(AppStrings.onboarding.finalSyncTitle),
+            description = String(AppStrings.onboarding.finalSyncDesc),
+            modifier = Modifier.padding(bottom = 24.dp),
+        )
 
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    ) {
-                        Text(
-                            text = String(AppStrings.onboarding.finalSyncTitle),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    Text(
-                        text = String(AppStrings.onboarding.finalSyncDesc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = OnboardingBackground
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "🚀",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 16.dp)
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = String(AppStrings.onboarding.finalReadyTitle),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-
-                    Text(
-                        text = String(AppStrings.onboarding.finalReadyDesc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
+        FinalFeatureCard(
+            emoji = "🚀",
+            title = String(AppStrings.onboarding.finalReadyTitle),
+            description = String(AppStrings.onboarding.finalReadyDesc),
+            modifier = Modifier.padding(bottom = 32.dp),
+        )
 
         Spacer(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun FinalFeatureCard(
+    emoji: String,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Quire.shapes.lg)
+            .background(Quire.colors.bg)
+            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = emoji,
+            style = Quire.typography.titleL,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = Quire.typography.titleS,
+                color = Quire.colors.ink,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+            Text(
+                text = description,
+                style = Quire.typography.body,
+                color = Quire.colors.inkSecondary
+            )
+        }
     }
 }
 
 @Preview
 @Composable
 private fun FinalStepContentPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         FinalStepContent(
             component = EmptyFinalStepComponent(),
         )

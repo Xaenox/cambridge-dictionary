@@ -1,19 +1,29 @@
 package settings
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
 
@@ -23,7 +33,7 @@ fun ManageAccountContent(
     modifier: Modifier = Modifier
 ) {
     val state by component.state.subscribeAsState()
-    
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -33,16 +43,18 @@ fun ManageAccountContent(
         Box(
             modifier = Modifier.fillMaxWidth()
         ) {
-            IconButton(
+            QButton(
                 onClick = { component.onBackClicked() },
-                modifier = Modifier.align(Alignment.CenterStart)
-            ) {
-                Icon(Icons.Default.ArrowBack, contentDescription = String(AppStrings.accessibility.back))
-            }
+                variant = QButtonVariant.Icon,
+                leadingIcon = IconBack,
+                modifier = Modifier.align(Alignment.CenterStart),
+                content = {},
+            )
             Text(
                 String(AppStrings.settings.manageAccount),
                 modifier = Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.titleLarge
+                style = Quire.typography.titleM,
+                color = Quire.colors.ink,
             )
         }
 
@@ -63,19 +75,19 @@ fun ManageAccountContent(
                             .clip(CircleShape)
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
-                
+
                 Text(
                     text = account.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    style = Quire.typography.titleM,
+                    color = Quire.colors.ink,
                 )
-                
+
                 Text(
                     text = account.email,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = Quire.typography.bodyL,
+                    color = Quire.colors.inkSecondary,
                 )
             }
         }
@@ -83,22 +95,17 @@ fun ManageAccountContent(
         Spacer(modifier = Modifier.weight(1f))
 
         // Delete Account Button
-        Button(
+        QButton(
             onClick = { component.onDeleteAccountClicked() },
+            variant = QButtonVariant.Danger,
+            enabled = !state.isLoading,
+            loading = state.isLoading,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error
-            ),
-            enabled = !state.isLoading
         ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onError
-                )
-            } else {
-                Text(String(AppStrings.settings.deleteAccount))
-            }
+            Text(
+                text = String(AppStrings.settings.deleteAccount),
+                style = Quire.typography.label,
+            )
         }
     }
 }

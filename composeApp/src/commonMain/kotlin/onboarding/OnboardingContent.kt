@@ -5,12 +5,19 @@ package onboarding
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QProgressBar
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
@@ -36,7 +43,7 @@ fun OnboardingContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(OnboardingBackground)
+            .background(Quire.colors.bg)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -58,7 +65,7 @@ fun OnboardingContent(
                 when (val instance = child.instance) {
                     is OnboardingComponent.Child.Welcome -> WelcomeStepContent(
                         component = instance.component,
-                        modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
+                        modifier = Modifier.fillMaxSize().background(Quire.colors.bg),
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope
                     )
@@ -66,21 +73,21 @@ fun OnboardingContent(
 
                     is OnboardingComponent.Child.Permissions -> PermissionsStepContent(
                         component = instance.component,
-                        modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
+                        modifier = Modifier.fillMaxSize().background(Quire.colors.bg),
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope
                     )
 
                     is OnboardingComponent.Child.TrySearch -> TrySearchStepContent(
                         component = instance.component,
-                        modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
+                        modifier = Modifier.fillMaxSize().background(Quire.colors.bg),
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope
                     )
 
                     is OnboardingComponent.Child.Final -> FinalStepContent(
                         component = instance.component,
-                        modifier = Modifier.fillMaxSize().background(Color(0xFFF9F9F9)),
+                        modifier = Modifier.fillMaxSize().background(Quire.colors.bg),
                     )
                 }
             }
@@ -92,10 +99,10 @@ fun OnboardingContent(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    brush = Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            OnboardingBackground
+                            Quire.colors.bg
                         ),
                         startY = 0f,
                         endY = 40f
@@ -119,20 +126,16 @@ private fun OnboardingProgressBar(
         ) {
             Text(
                 text = "${progress.currentStep}/${progress.totalSteps}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = Quire.typography.label,
+                color = Quire.colors.inkMuted
             )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        LinearProgressIndicator(
-            progress = { progress.progressPercentage },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        QProgressBar(
+            progress = progress.progressPercentage,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -158,18 +161,18 @@ private fun OnboardingNavigationButtons(
             exit = fadeOut() + shrinkVertically()
         ) {
             navigation.value.rightButton?.let { button ->
-                Button(
+                QButton(
                     onClick = button.action,
                     enabled = button.isEnabled,
+                    variant = QButtonVariant.Primary,
                     modifier = Modifier
                         .padding(top = 8.dp)
-                        .height(40.dp)
                         .padding(horizontal = 32.dp)
                         .fillMaxWidth()
                 ) {
                     Text(
                         text = String(button.text),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = Quire.typography.label
                     )
                 }
             }
@@ -184,14 +187,14 @@ private fun OnboardingNavigationButtons(
         ) {
             // Left button (Back) - or empty spacer to maintain layout
             if (navigation.value.leftButton != null) {
-                TextButton(
+                QButton(
                     onClick = navigation.value.leftButton!!.action,
                     enabled = navigation.value.leftButton!!.isEnabled,
-                    modifier = Modifier.height(40.dp)
+                    variant = QButtonVariant.Ghost,
                 ) {
                     Text(
                         text = String(navigation.value.leftButton!!.text),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = Quire.typography.label
                     )
                 }
             } else {
@@ -200,14 +203,14 @@ private fun OnboardingNavigationButtons(
 
             // Center/Right button (Skip) - or empty spacer
             if (navigation.value.centerButton != null) {
-                TextButton(
+                QButton(
                     onClick = navigation.value.centerButton!!.action,
                     enabled = navigation.value.centerButton!!.isEnabled,
-                    modifier = Modifier.height(40.dp)
+                    variant = QButtonVariant.Ghost,
                 ) {
                     Text(
                         text = String(navigation.value.centerButton!!.text),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = Quire.typography.label
                     )
                 }
             } else {
@@ -304,7 +307,7 @@ private object PreviewFinalStepComponent : FinalStepComponent {
 @Preview
 @Composable
 private fun Onboarding_Welcome_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 OnboardingContent(
@@ -326,7 +329,7 @@ private fun Onboarding_Welcome_Preview() {
 @Preview
 @Composable
 private fun Onboarding_Permissions_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 OnboardingContent(
@@ -347,7 +350,7 @@ private fun Onboarding_Permissions_Preview() {
 @Preview
 @Composable
 private fun Onboarding_Final_Preview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         SharedTransitionLayout {
             AnimatedVisibility(visible = true) {
                 OnboardingContent(

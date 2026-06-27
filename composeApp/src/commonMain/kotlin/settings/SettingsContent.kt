@@ -1,7 +1,5 @@
 package settings
 
-import dev.xaenox.uilib.components.icons.IconArrowRight
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,15 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import dev.xaenox.uilib.components.listItemClickable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -31,21 +24,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import catalog.QuireCatalogScreen
-import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
-import purchases.SubscriptionState
+import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.components.QSettingsRow
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
-import localization.StringDesc
-import cambridge_dictionary.composeapp.generated.resources.Res
-import cambridge_dictionary.composeapp.generated.resources.settings_language
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
@@ -74,25 +63,6 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
                 component.onManageAccountClicked()
             }
 
-//        Title("Subscription")
-//        when (val subState = settingsState.subscriptionState) {
-//            is SubscriptionState.Premium -> {
-//                ItemWithInfo("Current plan", "Premium")
-//                subState.expirationDate?.let { date ->
-//                    ItemWithInfo("Expires", date)
-//                }
-//            }
-//            is SubscriptionState.Free -> {
-//                ItemWithInfo("Current plan", "Free")
-//                ItemWithAction("Upgrade to premium") {
-//                    component.onUpgradeToPremiumClicked()
-//                }
-//            }
-//            SubscriptionState.Loading -> {
-//                ItemWithInfo("Current plan", "Loading...")
-//            }
-//        }
-
             Title(String(AppStrings.settings.title))
             LanguageSelector(
                 currentLanguage = settingsState.language,
@@ -109,9 +79,6 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             ItemWithAction(String(AppStrings.settings.privacyPolicy)) {
                 component.onPrivacyPolicyClicked()
             }
-//        ItemWithAction("Terms of service") {
-//            component.onTermsOfServiceClicked()
-//        }
             ItemWithAction(String(AppStrings.settings.helpCenter)) {
                 component.onHelpCenterClicked()
             }
@@ -156,41 +123,45 @@ fun LanguageSelector(
 
     if (isBottomSheetVisible) {
         val sheetState = rememberModalBottomSheetState()
-        
+
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
-            sheetState = sheetState
+            sheetState = sheetState,
+            containerColor = Quire.colors.bg,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     String(AppStrings.settings.languageSelect),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = Quire.typography.titleM,
+                    color = Quire.colors.ink,
                     modifier = Modifier.padding(16.dp)
                 )
-                
+
                 Language.values().forEach { language ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .listItemClickable {
+                            .qClickable(onClick = {
                                 onLanguageSelected(language)
                                 onDismissRequest()
-                            }
+                            })
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             language.displayName,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = Quire.typography.bodyL,
+                            color = Quire.colors.ink,
                         )
                         if (language == currentLanguage) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                imageVector = QIcons.Check,
                                 contentDescription = String(AppStrings.settings.languageSelected),
-                                tint = MaterialTheme.colorScheme.primary
+                                tint = Quire.colors.accent,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     }
@@ -210,9 +181,8 @@ private fun Toolbar() {
         Text(
             String(AppStrings.settings.title),
             Modifier.align(Alignment.Center),
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+            style = Quire.typography.titleS,
+            color = Quire.colors.ink,
         )
     }
 }
@@ -222,98 +192,38 @@ fun AccountContent(account: Account) {
     Column(
         Modifier.padding(vertical = 8.dp)
     ) {
-//        account.avatarURL?.let {
-//            SubcomposeAsyncImage(
-//                modifier = Modifier.size(150.dp).clip(CircleShape).padding(bottom = 12.dp),
-//                model = it,
-//                contentDescription = null,
-//            )
-//        } // TODO: Add default avatar
-
         Text(
-            account.name, style = MaterialTheme.typography.bodyMedium,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
+            account.name,
+            style = Quire.typography.titleS,
+            color = Quire.colors.ink,
         )
         Text(
-            account.email, style = MaterialTheme.typography.bodyMedium,
-            fontSize = 14.sp,
+            account.email,
+            style = Quire.typography.body,
+            color = Quire.colors.inkSecondary,
         )
     }
 }
 
 @Composable
 fun Title(text: String) {
-    Text(
-        text,
+    QSectionDivider(
+        label = text,
         modifier = Modifier.padding(vertical = 6.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Bold
     )
 }
 
 @Composable
 fun ItemWithInfo(text: String, info: String) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-        )
-
-        Text(
-            info,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-        )
-    }
+    QSettingsRow(title = text, value = info)
 }
 
 @Composable
 fun ItemWithAction(text: String, onClick: () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().listItemClickable(onClick = onClick).padding(vertical = 12.dp)
-    ) {
-        Text(
-            text, style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-        )
-
-        Icon(
-            imageVector = IconArrowRight,
-            contentDescription = "Arrow right"
-        )
-    }
+    QSettingsRow(title = text, onClick = onClick)
 }
 
 @Composable
 fun ItemWithAction(title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().listItemClickable(onClick = onClick).padding(vertical = 12.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                title, style = MaterialTheme.typography.bodyMedium,
-                fontSize = 16.sp,
-            )
-            Text(
-                subtitle, style = MaterialTheme.typography.bodyMedium,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        Icon(
-            imageVector = IconArrowRight,
-            contentDescription = "Arrow right"
-        )
-    }
+    QSettingsRow(title = title, subtitle = subtitle, onClick = onClick)
 }

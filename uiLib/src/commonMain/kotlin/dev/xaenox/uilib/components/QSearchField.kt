@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -30,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,6 +44,7 @@ import dev.xaenox.uilib.foundation.pressScale
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.utils.thenIfNotNull
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -53,6 +58,9 @@ fun QSearchField(
     enabled: Boolean = true,
     onClear: (() -> Unit)? = null,
     leadingIcon: ImageVector = QIcons.Search,
+    focusRequester: FocusRequester? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -110,13 +118,17 @@ fun QSearchField(
                 enabled = enabled,
                 interactionSource = interactionSource,
                 singleLine = true,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
                 cursorBrush = SolidColor(c.accent),
                 textStyle = LocalTextStyle.current.copy(
                     color = textColor,
                     fontSize = 15.sp,
                     fontFamily = bodyFontFamily,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .thenIfNotNull(focusRequester) { focusRequester(it) },
             )
             // Placeholder fades out as the first character lands. A plain alpha fade
             // (not AnimatedVisibility) keeps the outer RowScope from hijacking overload

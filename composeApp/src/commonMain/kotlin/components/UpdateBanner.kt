@@ -4,23 +4,21 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import utils.Logger
 
@@ -59,45 +57,35 @@ fun UpdateBanner(
         enter = slideInVertically(initialOffsetY = { -it }),
         exit = slideOutVertically(targetOffsetY = { -it })
     ) {
-
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background),
+                .background(Quire.colors.bg)
+                .qClickable(onClick = onUpdateClicked),
         ) {
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onUpdateClicked),
-                shape = RoundedCornerShape(0.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 24.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
-                    )
+                Text(
+                    text = title,
+                    style = Quire.typography.titleS,
+                    color = Quire.colors.ink,
+                    textAlign = TextAlign.Center
+                )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                    Text(
-                        text = message,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                        textAlign = TextAlign.Center,
-                        lineHeight = 16.sp
-                    )
-                }
+                Text(
+                    text = message,
+                    style = Quire.typography.body,
+                    color = Quire.colors.inkSecondary,
+                    textAlign = TextAlign.Center
+                )
             }
+            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.edge)
         }
     }
 }
@@ -105,7 +93,7 @@ fun UpdateBanner(
 @Preview
 @Composable
 fun UpdateRequiredBannerPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         UpdateBanner(
             isVisible = true,
             onUpdateClicked = { },
@@ -116,7 +104,7 @@ fun UpdateRequiredBannerPreview() {
 @Preview
 @Composable
 fun UpdateRequiredBannerCustomTextPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         UpdateBanner(
             isVisible = true,
             title = "Обновление обязательно",
@@ -129,7 +117,7 @@ fun UpdateRequiredBannerCustomTextPreview() {
 @Preview
 @Composable
 fun UpdateRequiredBannerLongMessagePreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Navy) {
         UpdateBanner(
             isVisible = true,
             title = "Critical Update Required",
@@ -142,7 +130,7 @@ fun UpdateRequiredBannerLongMessagePreview() {
 @Preview
 @Composable
 fun UpdateRequiredBannerDarkPreview() {
-    MaterialTheme {
+    QuireTheme(QuirePalette.Ink) {
         UpdateBanner(
             isVisible = true,
             onUpdateClicked = { },

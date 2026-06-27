@@ -1,0 +1,150 @@
+package dev.xaenox.uilib.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.haptics.QHapticType
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.utils.thenIfNotNull
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+/**
+ * A list row for settings-style screens: a [title] (with optional [subtitle]) on the left,
+ * an optional right-aligned [value] or [trailing] slot, and a chevron when the row is
+ * actionable. The chevron leans toward its destination on press, mirroring [QWordCard].
+ *
+ * Pass [onClick] for a tappable row; [showChevron] defaults to whether the row is clickable.
+ */
+@Composable
+fun QSettingsRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    subtitle: String? = null,
+    value: String? = null,
+    showChevron: Boolean = onClick != null,
+    trailing: @Composable (() -> Unit)? = null,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val motion = Quire.motion
+    val nudge by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = motion.emphasisSpec,
+        label = "qSettingsRowNudge",
+    )
+    val chevronTint by animateColorAsState(
+        targetValue = if (pressed) Quire.colors.inkSecondary else Quire.colors.inkMuted,
+        animationSpec = motion.stateColorSpec,
+        label = "qSettingsRowChevron",
+    )
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .thenIfNotNull(onClick) { click ->
+                qClickable(
+                    onClick = click,
+                    haptic = QHapticType.Tap,
+                    interactionSource = interactionSource,
+                )
+            }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = Quire.typography.bodyL,
+                color = Quire.colors.ink,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = Quire.typography.body,
+                    color = Quire.colors.inkMuted,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        if (value != null) {
+            Text(
+                text = value,
+                style = Quire.typography.bodyL,
+                color = Quire.colors.inkSecondary,
+            )
+        }
+        if (trailing != null) trailing()
+        if (showChevron) {
+            Icon(
+                imageVector = IconArrowRight,
+                contentDescription = null,
+                tint = chevronTint,
+                modifier = Modifier
+                    .size(14.dp)
+                    .graphicsLayer { translationX = nudge * 3.dp.toPx() },
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSettingsRowPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("Rows") {
+            Column {
+                QSettingsRow("Manage account", onClick = {})
+                QSettingsRow("Quire Catalog", subtitle = "Design system reference", onClick = {})
+                QSettingsRow("Current plan", value = "Premium")
+                QSettingsRow(
+                    "English",
+                    onClick = {},
+                    showChevron = false,
+                    trailing = {
+                        Icon(
+                            imageVector = QIcons.Check,
+                            contentDescription = null,
+                            tint = Quire.colors.accent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QSettingsRowPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("Rows") {
+            Column {
+                QSettingsRow("Manage account", onClick = {})
+                QSettingsRow("Current plan", value = "Free")
+            }
+        }
+    }
+}

@@ -2,10 +2,13 @@
 
 package search
 
-import dev.xaenox.uilib.components.SearchTextField
-import dev.xaenox.uilib.components.icons.IconArrowRight
-import dev.xaenox.uilib.components.icons.IconSound
-import dev.xaenox.uilib.components.listItemClickable
+import dev.xaenox.uilib.components.QAudioButton
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QLoadingIndicator
+import dev.xaenox.uilib.components.QSearchField
+import dev.xaenox.uilib.components.QWordCard
+import dev.xaenox.uilib.components.icons.IconBack
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -25,11 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,20 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
-
-private val BackgroundColor = Color(0xFFF9F9F9)
-private val LabelColor = Color.Gray
-private val TextPrimary = Color(0xFF1A1A1A)
 
 @Composable
 fun SearchContentV2(
@@ -71,25 +62,37 @@ fun SearchContentV2(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundColor)
+            .background(Quire.colors.bg)
             .padding(horizontal = 16.dp),
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        with(sharedTransitionScope) {
-            SearchTextField(
-                onBackButton = component::onBackButtonClicked,
-                searchQuery = searchQuery,
-                onValueChange = component::onSearchQueryChanged,
-                onSearchCleared = component::onSearchCleared,
-                modifier = Modifier
-                    .focusRequester(focusRequester)
-                    .sharedBounds(
-                        rememberSharedContentState(key = "search"),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
-                    ),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            QButton(
+                onClick = component::onBackButtonClicked,
+                variant = QButtonVariant.Icon,
+                leadingIcon = IconBack,
+                content = {},
             )
+            with(sharedTransitionScope) {
+                QSearchField(
+                    value = searchQuery,
+                    onValueChange = component::onSearchQueryChanged,
+                    placeholder = String(AppStrings.home.searchPlaceholder),
+                    onClear = component::onSearchCleared,
+                    focusRequester = focusRequester,
+                    modifier = Modifier
+                        .weight(1f)
+                        .sharedBounds(
+                            rememberSharedContentState(key = "search"),
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds(),
+                        ),
+                )
+            }
         }
 
         // Only auto-focus when the user arrived with no pre-filled query;
@@ -172,7 +175,7 @@ private fun resolveContentState(
 @Composable
 private fun LoadingState() {
     Box(Modifier.fillMaxSize()) {
-        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        QLoadingIndicator(modifier = Modifier.align(Alignment.Center))
     }
 }
 
@@ -184,8 +187,8 @@ private fun CenteredMessage(
     Box(Modifier.fillMaxSize()) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = LabelColor,
+            style = Quire.typography.bodyL,
+            color = Quire.colors.inkMuted,
             textAlign = textAlign,
             modifier = Modifier
                 .align(Alignment.Center)
@@ -208,7 +211,7 @@ private fun ResultsList(
                 onPronounceClicked = onPronounceClicked,
             )
             HorizontalDivider(
-                color = Color.Gray.copy(alpha = 0.12f),
+                color = Quire.colors.ruleSoft,
                 thickness = 0.5.dp,
             )
         }
@@ -224,44 +227,13 @@ private fun RecentSearchSection(
     Column(modifier = modifier) {
         Text(
             text = String(AppStrings.search.recentLabel).uppercase(),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = LabelColor,
-            letterSpacing = 1.sp,
-            style = MaterialTheme.typography.labelSmall,
+            style = Quire.typography.caps,
+            color = Quire.colors.inkMuted,
         )
         Spacer(modifier = Modifier.height(4.dp))
         searches.forEach { word ->
-            RecentSearchRow(word = word, onClick = { onSearchClicked(word) })
+            QWordCard(word = word, onClick = { onSearchClicked(word) })
         }
-    }
-}
-
-@Composable
-private fun RecentSearchRow(
-    word: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .listItemClickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = word,
-            fontSize = 16.sp,
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            imageVector = IconArrowRight,
-            contentDescription = null,
-            tint = Color.Gray.copy(alpha = 0.35f),
-        )
     }
 }
 
@@ -271,42 +243,20 @@ private fun SearchResultItemV2(
     onClick: () -> Unit,
     onPronounceClicked: (String) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .listItemClickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = result.word,
-                fontSize = 16.sp,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextPrimary,
-            )
-            if (result.explanation.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = result.explanation,
-                    fontSize = 13.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+    QWordCard(
+        word = result.word,
+        gloss = result.explanation.takeIf { it.isNotBlank() },
+        onClick = onClick,
+        showChevron = false,
+        trailing = if (result.pronounceURI?.isNotBlank() == true) {
+            {
+                QAudioButton(
+                    playing = false,
+                    onClick = { onPronounceClicked(result.pronounceURI) },
                 )
             }
-        }
-        if (result.pronounceURI?.isNotBlank() == true) {
-            val playDescription = String(AppStrings.accessibility.playPronunciation)
-            IconButton(onClick = { onPronounceClicked(result.pronounceURI) }) {
-                Icon(
-                    imageVector = IconSound,
-                    contentDescription = playDescription,
-                    tint = LabelColor,
-                )
-            }
-        }
-    }
+        } else {
+            null
+        },
+    )
 }

@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,7 +36,7 @@ import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-enum class QButtonVariant { Primary, Secondary, Ghost, Icon }
+enum class QButtonVariant { Primary, Secondary, Ghost, Icon, Danger }
 
 @Composable
 fun QButton(
@@ -42,6 +44,7 @@ fun QButton(
     modifier: Modifier = Modifier,
     variant: QButtonVariant = QButtonVariant.Secondary,
     enabled: Boolean = true,
+    loading: Boolean = false,
     leadingIcon: ImageVector? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -72,7 +75,8 @@ fun QButton(
         .border(0.5.dp, border, shape)
         .qClickable(
             onClick = onClick,
-            enabled = enabled,
+            // Loading swallows taps without changing the button's colours.
+            enabled = enabled && !loading,
             // The button conveys press via its own bg/border colours — no fade overlay.
             fade = false,
             haptic = QHapticType.Press,
@@ -98,18 +102,26 @@ fun QButton(
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
-                    contentDescription = null,
-                    tint = fg,
+            if (loading) {
+                CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = fg,
                 )
-            }
-            CompositionLocalProvider(
-                LocalContentColor provides fg,
-            ) {
-                content()
+            } else {
+                if (leadingIcon != null) {
+                    Icon(
+                        imageVector = leadingIcon,
+                        contentDescription = null,
+                        tint = fg,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                CompositionLocalProvider(
+                    LocalContentColor provides fg,
+                ) {
+                    content()
+                }
             }
         }
     }
@@ -151,6 +163,17 @@ private fun quireButtonColors(
             pressed -> QButtonColors(c.rule, c.ink, c.edge)
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             else -> QButtonColors(Color.Transparent, c.ink, c.edge)
+        }
+        QButtonVariant.Danger -> {
+            // Destructive actions use the themed Material error colour (Quire has no
+            // dedicated danger token yet).
+            val error = MaterialTheme.colorScheme.error
+            val onError = MaterialTheme.colorScheme.onError
+            when {
+                pressed -> QButtonColors(error.copy(alpha = 0.85f), onError, error)
+                hovered -> QButtonColors(error.copy(alpha = 0.92f), onError, error)
+                else -> QButtonColors(error, onError, error)
+            }
         }
     }
 }

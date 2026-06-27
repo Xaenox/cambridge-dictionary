@@ -7,15 +7,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
+import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
 import org.jetbrains.compose.resources.painterResource
@@ -47,17 +46,17 @@ fun WelcomeStepContent(
 
         Text(
             text = String(AppStrings.onboarding.welcomeTitle),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = Quire.typography.titleL,
+            color = Quire.colors.ink,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
         Text(
             text = String(AppStrings.onboarding.welcomeSubtitle),
-            style = MaterialTheme.typography.bodyLarge,
+            style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Quire.colors.inkSecondary,
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
@@ -102,7 +101,7 @@ private fun ValuePropositionItem(
     ) {
         Text(
             text = emoji,
-            style = MaterialTheme.typography.titleLarge,
+            style = Quire.typography.titleL,
             modifier = Modifier.padding(end = 12.dp)
         )
 
@@ -111,15 +110,15 @@ private fun ValuePropositionItem(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = Quire.typography.titleS,
+                color = Quire.colors.ink,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
 
             Text(
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = Quire.typography.body,
+                color = Quire.colors.inkSecondary
             )
         }
     }

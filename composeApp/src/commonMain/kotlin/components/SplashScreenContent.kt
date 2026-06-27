@@ -1,27 +1,23 @@
 package components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.app_icon
-import cambridge_dictionary.composeapp.generated.resources.splash_version
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import dev.xaenox.uilib.components.QLoadingIndicator
+import dev.xaenox.uilib.theme.Quire
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import update.UpdateInfo
 import localization.AppStrings
 import localization.String
-import localization.StringDesc
 
 @Composable
 fun SplashScreenContent(
@@ -68,10 +64,7 @@ private fun LoadingContent() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        CircularProgressIndicator(
-            modifier = Modifier.size(32.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
+        QLoadingIndicator()
     }
 }
 
@@ -97,9 +90,8 @@ private fun UpdateRequiredContent(
 
         Text(
             text = updateInfo.title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = Quire.typography.titleL,
+            color = Quire.colors.ink,
             textAlign = TextAlign.Center
         )
 
@@ -107,37 +99,25 @@ private fun UpdateRequiredContent(
 
         Text(
             text = updateInfo.message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = Quire.typography.bodyL,
+            color = Quire.colors.inkSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
+        DictionaryButton(
+            text = updateInfo.buttonText,
             onClick = onUpdateClicked,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
-            )
-        ) {
-            Text(
-                text = updateInfo.buttonText,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-        }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = String(AppStrings.splash.version(updateInfo.currentVersion)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+            style = Quire.typography.label,
+            color = Quire.colors.inkMuted
         )
     }
 }

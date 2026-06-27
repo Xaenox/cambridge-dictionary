@@ -1,28 +1,23 @@
 package settings
 
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QSettingsRow
+import dev.xaenox.uilib.components.QSwitch
 import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.theme.Quire
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Colors
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -86,7 +81,6 @@ class DefaultNotificationsComponent(
     override fun getScreenName(): String = "notifications"
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(
     component: NotificationsComponent,
@@ -99,15 +93,22 @@ fun NotificationsScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        TopAppBar(
-            title = { Text(String(AppStrings.settings.notifications)) },
-            navigationIcon = {
-                IconButton(onClick = { component.onBackClicked() }) {
-                    Icon(IconBack, contentDescription = String(AppStrings.accessibility.back))
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = Color.Transparent)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            QButton(
+                onClick = { component.onBackClicked() },
+                variant = QButtonVariant.Icon,
+                leadingIcon = IconBack,
+                content = {},
+            )
+            Text(
+                text = String(AppStrings.settings.notifications),
+                style = Quire.typography.titleM,
+                color = Quire.colors.ink,
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -144,26 +145,13 @@ private fun NotificationSettingItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
+    QSettingsRow(
+        title = title,
+        subtitle = description,
+        modifier = modifier,
+        showChevron = false,
+        trailing = {
+            QSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        },
+    )
 }

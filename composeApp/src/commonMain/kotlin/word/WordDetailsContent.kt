@@ -1,17 +1,8 @@
 package word
 
-import dev.xaenox.uilib.components.SearchTextField
-import dev.xaenox.uilib.components.cardClickable
-import dev.xaenox.uilib.components.icons.IconSound
-import dev.xaenox.uilib.components.listItemClickable
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,15 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,17 +29,22 @@ import androidx.compose.runtime.remember
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.valentinilk.shimmer.shimmer
 import components.DictionaryButton
+import dev.xaenox.uilib.components.QAudioButton
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QLoadingIndicator
+import dev.xaenox.uilib.components.QSearchField
+import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
 
@@ -92,20 +82,32 @@ fun WordDetailsContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            with(sharedTransitionScope) {
-                SearchTextField(
-                    onBackButton = component::onBackPressed,
-                    searchQuery = "",
-                    onValueChange = {},
-                    onSearchCleared = {},
-                    isEnabled = false,
-                    placeholder = wordDetails.value.word,
-                    modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
-                        rememberSharedContentState(key = "search"),
-                        animatedVisibilityScope = animatedVisibilityScope,
-                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                    )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                QButton(
+                    onClick = component::onBackPressed,
+                    variant = QButtonVariant.Icon,
+                    leadingIcon = IconBack,
+                    content = {},
                 )
+                with(sharedTransitionScope) {
+                    QSearchField(
+                        value = "",
+                        onValueChange = {},
+                        enabled = false,
+                        placeholder = wordDetails.value.word,
+                        modifier = Modifier
+                            .weight(1f)
+                            .sharedBounds(
+                                rememberSharedContentState(key = "search"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                                resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                            )
+                            .qClickable(onClick = { component.openSearch() }),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -117,9 +119,8 @@ fun WordDetailsContent(
             ) {
                 Text(
                     text = wordDetails.value.word,
-                    fontSize = 32.sp,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                    style = Quire.typography.headword,
+                    color = Quire.colors.ink,
                 )
 
                 if (wordDetails.value.pronounceURI.isNotBlank()) {
@@ -138,19 +139,16 @@ fun WordDetailsContent(
 
                     Text(
                         text = wordDetails.value.type,
-                        fontSize = 16.sp,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontStyle = FontStyle.Italic,
-                        color = Color.Gray
+                        style = Quire.typography.bodyItalic,
+                        color = Quire.colors.inkSecondary,
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = wordDetails.value.pronounce,
-                        fontSize = 16.sp,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
+                        style = Quire.typography.mono,
+                        color = Quire.colors.inkMuted,
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -188,7 +186,7 @@ fun WordDetailsContent(
             }
         }
 
-        // First search celebration snackbar
+        // First search celebration banner
         if (showFirstSearchCelebration.value) {
             FirstSearchCelebrationBanner(
                 modifier = Modifier
@@ -201,22 +199,20 @@ fun WordDetailsContent(
 
 @Composable
 private fun FirstSearchCelebrationBanner(modifier: Modifier = Modifier) {
-    Snackbar(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(Quire.shapes.md)
+            .background(Quire.colors.accent)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = String(AppStrings.word.firstSearchCelebration),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
-            )
-        }
+        Text(
+            text = String(AppStrings.word.firstSearchCelebration),
+            style = Quire.typography.label,
+            color = Quire.colors.bg,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -224,14 +220,15 @@ private fun FirstSearchCelebrationBanner(modifier: Modifier = Modifier) {
 private fun ExampleSentence(sentence: String, source: String) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
-            text = sentence, fontSize = 16.sp, style = MaterialTheme.typography.bodySmall,
+            text = sentence,
+            style = Quire.typography.bodyItalic,
+            color = Quire.colors.inkSecondary,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = source,
-            fontSize = 12.sp,
-            color = Color.Gray,
-            style = MaterialTheme.typography.bodySmall,
+            style = Quire.typography.label,
+            color = Quire.colors.inkMuted,
         )
     }
 }
@@ -239,78 +236,47 @@ private fun ExampleSentence(sentence: String, source: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RelatedWords(relatedWords: List<String>, onRelatedWordClicked: (String) -> Unit) {
-    Text(
-        text = String(AppStrings.word.relatedWords),
-        fontSize = 24.sp,
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold
-    )
+    QSectionDivider(label = String(AppStrings.word.relatedWords))
 
     Spacer(modifier = Modifier.height(8.dp))
 
     FlowRow(
-        Modifier
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         relatedWords.forEach {
-            RelatedWord(word = it) {
-                onRelatedWordClicked(it)
-            }
+            QChip(text = it, onClick = { onRelatedWordClicked(it) })
         }
-    }
-}
-
-@Composable
-private fun RelatedWord(word: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .padding(end = 8.dp)
-            .padding(vertical = 8.dp)
-            .background(Color.Gray.copy(alpha = 0.1f), shape = RoundedCornerShape(8.dp))
-            .cardClickable(onClick = onClick)
-            .padding(8.dp)
-    ) {
-        Text(text = word, fontSize = 14.sp)
     }
 }
 
 @Composable
 private fun ExplanationWithExample(explanation: WordExplanation) {
     val isUnwrapped = remember { mutableStateOf(false) }
+    val hasMore = explanation.examples.size > 1
     Column(
-        modifier = Modifier.listItemClickable {
+        modifier = Modifier.qClickable(onClick = {
             isUnwrapped.value = isUnwrapped.value.not()
-        }
+        })
     ) {
         Text(
             text = explanation.explanation,
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
+            style = Quire.typography.titleS,
+            color = Quire.colors.ink,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(8.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = String(AppStrings.word.examples),
-                fontSize = 18.sp,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
+        QSectionDivider(
+            label = String(AppStrings.word.examples),
+            action = if (hasMore) (if (isUnwrapped.value) "less" else "more") else null,
+            onActionClick = if (hasMore) {
+                { isUnwrapped.value = isUnwrapped.value.not() }
+            } else {
+                null
+            },
+        )
 
-            if (explanation.examples.size > 1)
-                Text(
-                    text = if (isUnwrapped.value) "less" else "more",
-                    fontSize = 14.sp,
-                    color = Color.Gray,
-                    style = MaterialTheme.typography.labelSmall,
-                )
-        }
-        
-        if(explanation.examples.isNotEmpty()) {
+        if (explanation.examples.isNotEmpty()) {
             ExampleSentence(
                 explanation.examples.first().sentence,
                 explanation.examples.first().source
@@ -325,18 +291,15 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
                     text = String(AppStrings.word.noExamples),
-                    fontSize = 16.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray,
-                    fontStyle = FontStyle.Italic
+                    style = Quire.typography.bodyItalic,
+                    color = Quire.colors.inkMuted,
                 )
             }
         }
 
         Spacer(Modifier.height(24.dp))
-        Divider()
+        HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
         Spacer(Modifier.height(24.dp))
-
     }
 }
 
@@ -346,54 +309,14 @@ private fun PronunciationButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pronunciation_loading")
-
-    val rotationAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing)
-        ),
-        label = "rotation"
-    )
-
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "pulse"
-    )
-
-    IconButton(
-        onClick = { if (!isLoading) onClick() },
-        modifier = modifier
+    Box(
+        modifier = modifier.size(48.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(24.dp)
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .rotate(rotationAngle),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                Icon(
-                    IconSound,
-                    contentDescription = "Pronunciation",
-                    modifier = Modifier
-                        .size(24.dp)
-                        .scale(if (isLoading) pulseScale else 1f)
-                        .alpha(if (isLoading) 0.7f else 1f),
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
+        if (isLoading) {
+            QLoadingIndicator(size = 20.dp, strokeWidth = 2.dp)
+        } else {
+            QAudioButton(playing = false, onClick = onClick)
         }
     }
 }
@@ -501,8 +424,8 @@ private fun SkeletonBox(
             .let { if (width != null) it.width(width) else it.fillMaxWidth() }
             .height(height)
             .background(
-                color = Color.Gray.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(4.dp)
+                color = Quire.colors.ruleSoft,
+                shape = Quire.shapes.xs,
             )
     )
 }

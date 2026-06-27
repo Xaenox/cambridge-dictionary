@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import auth.AuthScreen
 import com.arkivanov.decompose.Child
 import com.arkivanov.decompose.ExperimentalDecomposeApi
@@ -23,6 +22,7 @@ import com.arkivanov.decompose.router.stack.active
 import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
+import dev.xaenox.uilib.theme.Quire
 import favorites.FavoritesContent
 import feedback.presentation.FeedbackContent
 import home.HomeContent
@@ -70,7 +70,7 @@ private fun RootContent(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .background(Color.White)
+            .background(Quire.colors.bg)
     ) {
         MainScaffold(modifier, updateState, component, state)
 
@@ -98,7 +98,7 @@ private fun MainScaffold(
         modifier = modifier
             .fillMaxSize()
             .animateContentSize(animationSpec = tween(durationMillis = 300)),
-        containerColor = Color.White,
+        containerColor = Quire.colors.bg,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             UpdateBanner(
@@ -106,7 +106,7 @@ private fun MainScaffold(
                 component,
                 Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(Quire.colors.bg)
             )
         },
         bottomBar = {
@@ -143,7 +143,7 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                 AnalyticsChildStack(
                     stack = component.childStack,
                     analytics = component.analytics,
-                    modifier = Modifier.background(Color(0xFFF9F9F9)),
+                    modifier = Modifier.background(Quire.colors.bg),
                     animation = stackAnimation()
                 ) { childElement ->
                     ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
@@ -152,7 +152,7 @@ private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootCom
                 AnalyticsChildStack(
                     stack = component.childStack,
                     analytics = component.analytics,
-                    modifier = Modifier.background(Color(0xFFF9F9F9)).navigationBarsPadding(),
+                    modifier = Modifier.background(Quire.colors.bg).navigationBarsPadding(),
                     animation = stackAnimation()
                 ) { childElement ->
                     ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
@@ -241,7 +241,7 @@ private fun ContentByChild(
                 component = child.component,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFFF9F9F9))
+                    .background(Quire.colors.bg)
             )
         }
 
@@ -250,7 +250,7 @@ private fun ContentByChild(
                 component = child.component,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFFF9F9F9)),
+                    .background(Quire.colors.bg),
                 sharedTransitionScope = scope,
                 animatedVisibilityScope = scope0
             )

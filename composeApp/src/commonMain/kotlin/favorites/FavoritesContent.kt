@@ -1,12 +1,14 @@
 package favorites
 
-import dev.xaenox.uilib.components.SearchTextField
-import dev.xaenox.uilib.components.cardClickable
-import dev.xaenox.uilib.components.iconButtonClickable
+import dev.xaenox.uilib.components.QAudioButton
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QSearchField
+import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.components.icons.IconDelete
-import dev.xaenox.uilib.components.icons.IconSound
-import dev.xaenox.uilib.components.listItemClickable
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -31,11 +33,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.launch
 import localization.AppStrings
@@ -78,17 +75,18 @@ fun FavoritesContent(
         }
 
         with(sharedTransitionScope) {
-            SearchTextField(
-                searchQuery = "",
+            QSearchField(
+                value = "",
                 onValueChange = {},
-                onSearchCleared = {},
-                isEnabled = false,
+                enabled = false,
                 placeholder = String(AppStrings.search.placeholder),
-                modifier = Modifier.cardClickable { component.openSearch() }.sharedBounds(
-                    rememberSharedContentState(key = "search"),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
-                )
+                modifier = Modifier
+                    .qClickable(onClick = { component.openSearch() })
+                    .sharedBounds(
+                        rememberSharedContentState(key = "search"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        resizeMode = SharedTransitionScope.ResizeMode.ScaleToBounds()
+                    )
             )
         }
 
@@ -98,11 +96,9 @@ fun FavoritesContent(
             favoritesData.value.symbolToFavourites.let {
                 it.keys.forEach { symbol ->
                     item {
-                        Text(
-                            symbol,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
+                        QSectionDivider(
+                            label = symbol,
+                            modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
                     items(it[symbol]!!) { favoriteWord ->
@@ -157,17 +153,19 @@ private fun FavoriteWord(
         animationSpec = spring(stiffness = Spring.StiffnessLow)
     )
 
-    // Background color changes based on swipe progress
+    // Destructive action surface — themed error colour from the Quire Material scheme.
+    val errorColor = MaterialTheme.colorScheme.error
+    val onErrorColor = MaterialTheme.colorScheme.onError
     val backgroundColor = if (offsetX.value <= swipeThreshold) {
-        Color.Red.copy(alpha = deleteBackgroundAlpha.value)
+        errorColor.copy(alpha = deleteBackgroundAlpha.value)
     } else {
-        Color.Red.copy(alpha = deleteBackgroundAlpha.value * 0.7f)
+        errorColor.copy(alpha = deleteBackgroundAlpha.value * 0.7f)
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(Quire.shapes.md)
     ) {
         // Delete background with icon
         Box(
@@ -184,7 +182,7 @@ private fun FavoriteWord(
                 modifier = Modifier
                     .size(24.dp)
                     .alpha(deleteIconAlpha.value),
-                tint = Color.White
+                tint = onErrorColor
             )
         }
 
@@ -219,9 +217,10 @@ private fun FavoriteWord(
                         }
                     }
                 )
-                .background(Color.White)
-                .listItemClickable(onClick = onWordClicked),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .background(Quire.colors.bg)
+                .qClickable(onClick = onWordClicked),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
                 modifier = Modifier
@@ -229,25 +228,21 @@ private fun FavoriteWord(
             ) {
                 Text(
                     favoriteWord.word,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    style = Quire.typography.titleS,
+                    color = Quire.colors.ink,
                 )
                 Text(
                     favoriteWord.type,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 16.sp,
+                    style = Quire.typography.bodyItalic,
+                    color = Quire.colors.inkSecondary,
                 )
             }
 
-            IconButton(
+            QAudioButton(
+                playing = false,
                 onClick = onPronounceClicked,
-            ) {
-                Icon(
-                    IconSound,
-                    contentDescription = "Play word"
-                )
-            }
+                modifier = Modifier.padding(end = 8.dp),
+            )
         }
     }
 
@@ -260,21 +255,19 @@ private fun Toolbar(onBackPressed: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxWidth()
     ) {
-        Icon(
-            imageVector = IconBack,
-            contentDescription = "Back",
-            modifier = Modifier
-                .iconButtonClickable(onClick = onBackPressed)
-                .padding(16.dp)
-                .align(Alignment.CenterStart)
+        QButton(
+            onClick = onBackPressed,
+            variant = QButtonVariant.Icon,
+            leadingIcon = IconBack,
+            modifier = Modifier.align(Alignment.CenterStart),
+            content = {},
         )
 
         Text(
             "Favorites",
             Modifier.align(Alignment.Center),
-            style = MaterialTheme.typography.bodyMedium,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
+            style = Quire.typography.titleS,
+            color = Quire.colors.ink,
         )
     }
 }
