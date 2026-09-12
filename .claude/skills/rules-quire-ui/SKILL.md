@@ -44,5 +44,5 @@ Superseded by the above and kept only for un-migrated call sites: `PrimaryButton
 
 ## Design specs
 
-- `docs/superpowers/specs/2026-05-17-quire-design-system-design.md` — palette, type scale, component inventory
-- `docs/superpowers/specs/2026-05-23-quire-component-animations-design.md` — motion tokens and per-component animation behaviour
+- `docs/specs/2026-05-17-quire-design-system-design.md` — palette, type scale, component inventory
+- `docs/specs/2026-05-23-quire-component-animations-design.md` — motion tokens and per-component animation behaviour
