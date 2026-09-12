@@ -66,3 +66,16 @@ Multi-platform analytics facade supporting multiple providers:
 ## Development Workflows
 - When adding or changing analytics events, properties, and other things, also update analytics/README.md and analytics/SPECS.md
 - Необходимо всегда обрабатывать ошибки для блоков catch в том или инном виде. Также для обработки ошибок необходимо стараться использовать ErrorHandler, кроме случаев, когда это затруднительно.
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `Xaenox/cambridge-dictionary`, managed via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage labels, used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` at the repo root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
