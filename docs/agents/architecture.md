@@ -5,7 +5,7 @@
 | Module | Holds |
 |---|---|
 | `composeApp` | The app: screens, navigation, repositories, analytics, auth, onboarding, the Quire catalog |
-| `uiLib` | Quire design system — see `docs/agents/ui-quire.md` |
+| `uiLib` | Quire design system — see the `rules-quire-ui` skill |
 | `feedback` | In-app feedback, delivered by email; platform senders via `expect`/`actual` |
 
 Each module splits into `commonMain` (shared) and `androidMain` / `iosMain` (platform). Common code declares an interface or `expect`; each platform supplies the `actual`, wired through that platform's `PlatformKoinModule`.

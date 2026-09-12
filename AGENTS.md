@@ -4,7 +4,7 @@ Kotlin Multiplatform dictionary app over the Cambridge Dictionary API, shipping 
 
 ## Rules
 
-**UI comes from Quire.** Build screens from the `Q*` components and tokens in `uiLib`. A raw Material 3 component, a hardcoded colour, dp or duration is out of the system. → `docs/agents/ui-quire.md`
+**UI comes from Quire.** Build screens from the `Q*` components and tokens in `uiLib`. A raw Material 3 component, a hardcoded colour, dp or duration is out of the system. → the `rules-quire-ui` skill
 
 **Every `catch` acts on what it caught** — report it, map it to a UI state, retry — reaching for `ErrorHandler` to do so.
 
@@ -18,12 +18,25 @@ Kotlin Multiplatform dictionary app over the Cambridge Dictionary API, shipping 
 
 - **Building or verifying a change** — the fast check scripts, the pre-commit hook, Gradle and iOS builds: `docs/agents/checks.md`
 - **Touching navigation, DI, analytics, networking or auth** — module layout, Decompose pairs, Koin wiring, the analytics facade, `expect`/`actual`: `docs/agents/architecture.md`
-- **Building UI** — Quire theme, tokens, components, adding one: `docs/agents/ui-quire.md`
 - **Filing or reading issues**: `docs/agents/issue-tracker.md`
 - **Triaging** — the five label strings: `docs/agents/triage-labels.md`
 - **Naming a domain concept, or recording a decision**: `docs/agents/domain.md`
 
 Secrets live in `local.properties` (start from `local.properties.template`) and `google-services.json`; neither is in git.
+
+## Stack rules
+
+Baseline conventions live in `.claude/skills/`, installed from the `skills-library` registry and invoked at implementation start: `writing-code` on every change, `rules-android-kotlin` and `rules-kmp-compose` for this stack, `rules-quire-ui` for the design system.
+
+Those skills describe the house template. This repo departs from it in five places — where they disagree, this table wins:
+
+| The skills say | Here |
+|---|---|
+| `shared/` + `androidApp/` modules | `composeApp` + `uiLib` + `feedback`; `composeApp` holds shared code and the Android entry point both |
+| SQLDelight for persistence | DataStore only |
+| detekt + ktlint | no linters; `scripts/*.sh` do the checking |
+| JUnit5, MockK, Turbine | `kotlin-test`, five test files |
+| `./gradlew :shared:allTests` | `./gradlew allTests` |
 
 ## Subagents
 

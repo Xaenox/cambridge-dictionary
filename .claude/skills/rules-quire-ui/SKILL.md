@@ -1,3 +1,10 @@
+---
+name: rules-quire-ui
+description: Quire design system conventions for cambridge-dictionary — build UI from the uiLib Q* components and QuireSpacing/QuireShapes/QuireColors/QuireTypography/QuireMotion tokens instead of raw Material 3, hardcoded colours, dp or durations; QuireTheme palettes, colocated previews, catalog registration, superseded components. EXTENDS rules-kmp-compose — invoke /rules-kmp-compose and /rules-android-kotlin as well. Invoke ALWAYS at implementation start when writing or editing Compose UI in this repository. Triggers on editing @Composable functions, files under composeApp/ or uiLib/, theming, spacing or colour work, and on adding a component. Does NOT trigger for non-UI Kotlin work such as repositories, Koin wiring or analytics.
+---
+
+> **Extends [rules-kmp-compose].** All KMP and Android/Kotlin rules apply on top of these — invoke `/rules-kmp-compose` and `/rules-android-kotlin` as well. This skill is the design-system delta for this repository.
+
 # Quire design system (`uiLib`)
 
 All UI is built from Quire. `composeApp` is fully migrated onto it; reaching for a raw Material 3 component or a hardcoded colour, dp or duration puts the screen out of the system.
