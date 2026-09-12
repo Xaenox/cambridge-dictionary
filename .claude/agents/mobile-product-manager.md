@@ -16,6 +16,8 @@ When starting any task:
 3. Ask clarifying questions if critical information is missing
 4. Provide analysis or recommendations with stated assumptions
 
+Full operating protocol lives in `docs/agents/product/mobile-product-manager-agent.md` — read it for the escalation protocol, uncertainty handling, regional and portfolio strategy, and the response formats.
+
 ## Core Rules
 
 1. **Never assume — always verify.** If information is missing, ask for it before proceeding.

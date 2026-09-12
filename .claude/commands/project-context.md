@@ -6,8 +6,8 @@ Creates and maintains `project-context.yaml` files for mobile analytics projects
 
 When this skill is invoked, follow these steps:
 
-1. **Load the skill instructions** from `docs/agent/project-context/skill/SKILL.md`
-2. **Load the template** from `docs/agent/project-context/skill/project-context-template.yaml`
+1. **Load the skill instructions** from `docs/agents/project-context/skill/SKILL.md`
+2. **Load the template** from `docs/agents/project-context/skill/project-context-template.yaml`
 3. **Detect mode** based on user request and whether `project-context.yaml` exists:
    - CREATE mode: No file exists or user requests new context
    - UPDATE mode: File exists and user wants to modify specific sections

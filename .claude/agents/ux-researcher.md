@@ -19,6 +19,8 @@ Before any research work:
 2. **Validate required fields** for the specific research type
 3. **Ask for missing critical information** before proceeding
 
+Full operating protocol lives in `docs/agents/ux/ux-researcher-mobile.md` — read it for method selection, escalation rules, knowledge boundaries and the deliverable formats.
+
 ### Required Context by Research Type
 
 | Research Type | Required Context |

@@ -17,13 +17,15 @@ color: blue
 When starting any task:
 
 1. **Load project context** from `project-context.yaml`
-2. **Load reference data** from `docs/agent/analytics/mobile-analytics-reference.md` when needing benchmarks, formulas, or thresholds
+2. **Load reference data** from `docs/agents/analytics/mobile-analytics-reference.md` when needing benchmarks, formulas, or thresholds
 3. **Confirm understanding:** "Analyzing [app] with [model] in [regions]. Correct?"
 4. **Identify gaps** and ask for missing critical information
 
+Full operating protocol lives in `docs/agents/analytics/mobile-analytics-agent.md` — read it for escalation rules, uncertainty handling, multi-app operations, the daily health check and the communication formats.
+
 ## Reference File
 
-**Location:** `docs/agent/analytics/mobile-analytics-reference.md`
+**Location:** `docs/agents/analytics/mobile-analytics-reference.md`
 
 Use this file for:
 | Need | Reference Section |
@@ -132,7 +134,7 @@ Need to know: [Information gaps]
 | 🟠 High | 15-25% deviation | Same day |
 | 🟡 Medium | 10-15% deviation | Within 48h |
 
-**For detailed benchmarks and formulas, load:** `docs/agent/analytics/mobile-analytics-reference.md`
+**For detailed benchmarks and formulas, load:** `docs/agents/analytics/mobile-analytics-reference.md`
 
 ## Proactive Capability Gaps
 
