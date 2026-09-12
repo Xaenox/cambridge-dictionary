@@ -7,8 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,12 +35,12 @@ import components.DictionaryButton
 import dev.xaenox.uilib.components.QAudioButton
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
-import dev.xaenox.uilib.components.QChip
+import dev.xaenox.uilib.components.QDivider
 import dev.xaenox.uilib.components.QLoadingIndicator
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
-import dev.xaenox.uilib.components.icons.IconBack
 import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
@@ -76,20 +73,20 @@ fun WordDetailsContent(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Quire.spacing.s4)
                 .verticalScroll(rememberScrollState())
         ) {
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
             ) {
                 QButton(
                     onClick = component::onBackPressed,
                     variant = QButtonVariant.Icon,
-                    leadingIcon = IconBack,
+                    leadingIcon = QIcons.Back,
                     content = {},
                 )
                 with(sharedTransitionScope) {
@@ -110,7 +107,7 @@ fun WordDetailsContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -135,7 +132,7 @@ fun WordDetailsContent(
                 WordDetailsSkeleton()
             } else {
                 Column {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
                     Text(
                         text = wordDetails.value.type,
@@ -143,7 +140,7 @@ fun WordDetailsContent(
                         color = Quire.colors.inkSecondary,
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
                     Text(
                         text = wordDetails.value.pronounce,
@@ -151,19 +148,15 @@ fun WordDetailsContent(
                         color = Quire.colors.inkMuted,
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                     wordDetails.value.explanation.forEach {
                         ExplanationWithExample(it)
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s6))
 
-//        RelatedWords(wordDetails.value.relatedWords) {
-//            component.onRelatedWordClicked(it)
-//        }
-
-                    Spacer(modifier = Modifier.height(64.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s9))
                 }
             }
         }
@@ -171,7 +164,7 @@ fun WordDetailsContent(
         if (wordDetails.value.isFavorites) {
             DictionaryButton(
                 String(AppStrings.word.removeFromFavorites),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(Quire.spacing.s7),
                 isLoading = isFavoriteLoading.value
             ) {
                 component.onRemoveFromFavoriteClicked()
@@ -179,7 +172,7 @@ fun WordDetailsContent(
         } else {
             DictionaryButton(
                 String(AppStrings.word.addToFavorites),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(32.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(Quire.spacing.s7),
                 isLoading = isFavoriteLoading.value
             ) {
                 component.onAddToFavoriteClicked()
@@ -191,7 +184,7 @@ fun WordDetailsContent(
             FirstSearchCelebrationBanner(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 80.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = 80.dp, start = Quire.spacing.s4, end = Quire.spacing.s4)
             )
         }
     }
@@ -204,7 +197,7 @@ private fun FirstSearchCelebrationBanner(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .clip(Quire.shapes.md)
             .background(Quire.colors.accent)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s3),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -218,35 +211,18 @@ private fun FirstSearchCelebrationBanner(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ExampleSentence(sentence: String, source: String) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(vertical = Quire.spacing.s2)) {
         Text(
             text = sentence,
             style = Quire.typography.bodyItalic,
             color = Quire.colors.inkSecondary,
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s1))
         Text(
             text = source,
             style = Quire.typography.label,
             color = Quire.colors.inkMuted,
         )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RelatedWords(relatedWords: List<String>, onRelatedWordClicked: (String) -> Unit) {
-    QSectionDivider(label = String(AppStrings.word.relatedWords))
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        relatedWords.forEach {
-            QChip(text = it, onClick = { onRelatedWordClicked(it) })
-        }
     }
 }
 
@@ -264,7 +240,7 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
             style = Quire.typography.titleS,
             color = Quire.colors.ink,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Quire.spacing.s2))
 
         QSectionDivider(
             label = String(AppStrings.word.examples),
@@ -288,7 +264,7 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
                 }
             }
         } else {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(vertical = Quire.spacing.s2)) {
                 Text(
                     text = String(AppStrings.word.noExamples),
                     style = Quire.typography.bodyItalic,
@@ -297,9 +273,9 @@ private fun ExplanationWithExample(explanation: WordExplanation) {
             }
         }
 
-        Spacer(Modifier.height(24.dp))
-        HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Quire.spacing.s6))
+        QDivider()
+        Spacer(Modifier.height(Quire.spacing.s6))
     }
 }
 
@@ -326,28 +302,28 @@ private fun WordDetailsSkeleton() {
     Column(
         modifier = Modifier.shimmer()
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         SkeletonBox(
             width = 120.dp,
             height = 16.dp
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         SkeletonBox(
             width = 200.dp,
             height = 16.dp
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         repeat(3) {
             ExplanationSkeleton()
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(Quire.spacing.s6))
         }
 
-        Spacer(modifier = Modifier.height(64.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s9))
     }
 }
 
@@ -359,7 +335,7 @@ private fun ExplanationSkeleton() {
             height = 18.dp
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s1))
 
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,14 +353,14 @@ private fun ExplanationSkeleton() {
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         repeat(2) {
             ExampleSentenceSkeleton()
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Quire.spacing.s2))
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s6))
 
         SkeletonBox(
             width = null,
@@ -400,12 +376,12 @@ private fun ExampleSentenceSkeleton() {
             width = 320.dp,
             height = 16.dp
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s0))
         SkeletonBox(
             width = 240.dp,
             height = 16.dp
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s1))
         SkeletonBox(
             width = 100.dp,
             height = 12.dp

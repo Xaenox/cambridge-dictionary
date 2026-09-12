@@ -43,14 +43,14 @@ private fun MessageContent(
         is MessageComponent.State.Showing -> {
             Box(
                 modifier = Modifier.Companion
-                    .padding(16.dp)
-                    .padding(bottom = if (state.isBottomBarEnabled) 80.dp else 16.dp)
+                    .padding(Quire.spacing.s4)
+                    .padding(bottom = if (state.isBottomBarEnabled) 80.dp else Quire.spacing.s4)
                     .clip(Quire.shapes.md)
                     .background(Quire.colors.ink)
             ) {
                 Text(
                     text = msg.message.message,
-                    modifier = Modifier.Companion.padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.Companion.padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s3),
                     style = Quire.typography.body,
                     color = Quire.colors.bg
                 )

@@ -3,7 +3,8 @@ package catalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,11 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QAudioButton
 import dev.xaenox.uilib.components.QAudioVariant
+import dev.xaenox.uilib.components.QBottomSheet
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QCefrBadge
 import dev.xaenox.uilib.components.QChip
 import dev.xaenox.uilib.components.QContentTag
+import dev.xaenox.uilib.components.QDivider
 import dev.xaenox.uilib.components.QPosTag
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QWordCard
@@ -47,7 +50,7 @@ fun CatalogComponentsTabContent() {
             QChip("disabled", onClick = {}, enabled = false)
         }
         Section("Button")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             QButton(onClick = {}, variant = QButtonVariant.Primary) {
                 Text("Save", style = Quire.typography.label)
             }
@@ -59,13 +62,16 @@ fun CatalogComponentsTabContent() {
             }
             QButton(onClick = {}, variant = QButtonVariant.Icon, leadingIcon = QIcons.More) {}
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             QButton(onClick = {}, variant = QButtonVariant.Primary, enabled = false) {
                 Text("Disabled", style = Quire.typography.label)
             }
+            QButton(onClick = {}, variant = QButtonVariant.Danger) {
+                Text("Delete", style = Quire.typography.label)
+            }
         }
         Section("Audio button")
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s4)) {
             QAudioButton(playing = false, onClick = {}, variant = QAudioVariant.Primary)
             QAudioButton(playing = true, onClick = {}, variant = QAudioVariant.Primary)
             QAudioButton(playing = false, onClick = {})
@@ -81,12 +87,42 @@ fun CatalogComponentsTabContent() {
         Column {
             QWordCard("ephemeral", pos = "adj.", cefr = "C1",
                 gloss = "Lasting for a very short time; transitory.", onClick = {})
-            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            QDivider()
             QWordCard("transient", pos = "adj.", cefr = "B2",
                 gloss = "Lasting only for a short time; impermanent.", onClick = {})
-            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            QDivider()
             QWordCard("evanescent", pos = "adj.", cefr = "C2",
                 gloss = "Soon passing out of sight, memory, or existence.", onClick = {})
+        }
+        Section("Bottom sheet")
+        var sheetVisible by rememberSaveable { mutableStateOf(false) }
+        QButton(onClick = { sheetVisible = true }) {
+            Text("Show bottom sheet", style = Quire.typography.label)
+        }
+        if (sheetVisible) {
+            QBottomSheet(onDismissRequest = { sheetVisible = false }) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Quire.spacing.s6),
+                    verticalArrangement = Arrangement.spacedBy(Quire.spacing.s3),
+                ) {
+                    Text(
+                        "QBottomSheet",
+                        style = Quire.typography.titleM,
+                        color = Quire.colors.ink,
+                    )
+                    Text(
+                        "The Material sheet behind a Quire alias: palette background, a fixed " +
+                            "20dp top radius, and no Material import at the call site.",
+                        style = Quire.typography.body,
+                        color = Quire.colors.inkSecondary,
+                    )
+                    QButton(onClick = { sheetVisible = false }, variant = QButtonVariant.Primary) {
+                        Text("Close", style = Quire.typography.label)
+                    }
+                }
+            }
         }
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +21,7 @@ import com.arkivanov.decompose.router.stack.active
 import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
+import dev.xaenox.uilib.components.QScaffold
 import dev.xaenox.uilib.theme.Quire
 import favorites.FavoritesContent
 import feedback.presentation.FeedbackContent
@@ -94,12 +94,10 @@ private fun MainScaffold(
     component: RootComponent,
     state: RootComponent.RootState
 ) {
-    Scaffold(
+    QScaffold(
         modifier = modifier
             .fillMaxSize()
             .animateContentSize(animationSpec = tween(durationMillis = 300)),
-        containerColor = Quire.colors.bg,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             UpdateBanner(
                 updateState,

@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import catalog.QuireCatalogScreen
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
+import dev.xaenox.uilib.components.QBottomSheet
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.components.QSettingsRow
 import dev.xaenox.uilib.foundation.qClickable
@@ -45,8 +43,8 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
-                .padding(top = 16.dp)
+                .padding(horizontal = Quire.spacing.s4)
+                .padding(top = Quire.spacing.s4)
                 .verticalScroll(
                     rememberScrollState(),
                 )
@@ -95,7 +93,7 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             } ?: run {
                 DictionaryButton(String(AppStrings.settings.signIn)) { component.onSignInClicked() }
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Quire.spacing.s7))
         }
 
         if (showCatalog) {
@@ -107,7 +105,6 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSelector(
     currentLanguage: Language,
@@ -122,13 +119,7 @@ fun LanguageSelector(
     )
 
     if (isBottomSheetVisible) {
-        val sheetState = rememberModalBottomSheetState()
-
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            sheetState = sheetState,
-            containerColor = Quire.colors.bg,
-        ) {
+        QBottomSheet(onDismissRequest = onDismissRequest) {
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -136,7 +127,7 @@ fun LanguageSelector(
                     String(AppStrings.settings.languageSelect),
                     style = Quire.typography.titleM,
                     color = Quire.colors.ink,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(Quire.spacing.s4)
                 )
 
                 Language.values().forEach { language ->
@@ -147,7 +138,7 @@ fun LanguageSelector(
                                 onLanguageSelected(language)
                                 onDismissRequest()
                             })
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s3),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -167,7 +158,7 @@ fun LanguageSelector(
                     }
                 }
                 // Add some padding at the bottom to account for system navigation
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s7))
             }
         }
     }
@@ -176,7 +167,7 @@ fun LanguageSelector(
 @Composable
 private fun Toolbar() {
     Box(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = Quire.spacing.s4)
     ) {
         Text(
             String(AppStrings.settings.title),
@@ -190,7 +181,7 @@ private fun Toolbar() {
 @Composable
 fun AccountContent(account: Account) {
     Column(
-        Modifier.padding(vertical = 8.dp)
+        Modifier.padding(vertical = Quire.spacing.s2)
     ) {
         Text(
             account.name,

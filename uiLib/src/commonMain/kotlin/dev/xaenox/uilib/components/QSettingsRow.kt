@@ -19,10 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
-import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.utils.thenIfNotNull
@@ -98,7 +97,7 @@ fun QSettingsRow(
         if (trailing != null) trailing()
         if (showChevron) {
             Icon(
-                imageVector = IconArrowRight,
+                imageVector = QIcons.ArrowRight,
                 contentDescription = null,
                 tint = chevronTint,
                 modifier = Modifier

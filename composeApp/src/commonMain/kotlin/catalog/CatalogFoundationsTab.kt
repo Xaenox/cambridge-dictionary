@@ -71,6 +71,8 @@ private fun ColorSwatchGrid() {
         "ink" to c.ink,
         "accentMuted" to c.accentMuted,
         "accent" to c.accent,
+        "danger" to c.danger,
+        "onDanger" to c.onDanger,
     )
     Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s3)) {
         swatches.chunked(3).forEach { row ->
@@ -341,7 +343,7 @@ private fun IconographyPreview() {
             }
         }
 
-        // Icon grid — 24 QIcons in chunks of 4 per row
+        // Icon grid — 34 QIcons in chunks of 4 per row
         data class IconEntry(val name: String, val image: ImageVector)
         val icons = listOf(
             IconEntry("search", QIcons.Search),
@@ -368,6 +370,16 @@ private fun IconographyPreview() {
             IconEntry("menu", QIcons.Menu),
             IconEntry("home", QIcons.Home),
             IconEntry("sparkles", QIcons.Sparkles),
+            IconEntry("mail", QIcons.Mail),
+            IconEntry("settings", QIcons.Settings),
+            IconEntry("settingsF", QIcons.SettingsSelected),
+            IconEntry("back", QIcons.Back),
+            IconEntry("arrowR", QIcons.ArrowRight),
+            IconEntry("delete", QIcons.Delete),
+            IconEntry("xFilled", QIcons.CrossFilled),
+            IconEntry("favorites", QIcons.Favorites),
+            IconEntry("favoritesF", QIcons.FavoritesSelected),
+            IconEntry("homeF", QIcons.HomeSelected),
         )
         Column(verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             icons.chunked(4).forEach { row ->

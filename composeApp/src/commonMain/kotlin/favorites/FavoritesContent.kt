@@ -5,9 +5,8 @@ import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
-import dev.xaenox.uilib.components.icons.IconBack
-import dev.xaenox.uilib.components.icons.IconDelete
 import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -36,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -68,7 +66,7 @@ fun FavoritesContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Toolbar {
             component.onBackPressed()
@@ -90,7 +88,7 @@ fun FavoritesContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         LazyColumn {
             favoritesData.value.symbolToFavourites.let {
@@ -98,7 +96,7 @@ fun FavoritesContent(
                     item {
                         QSectionDivider(
                             label = symbol,
-                            modifier = Modifier.padding(vertical = 8.dp),
+                            modifier = Modifier.padding(vertical = Quire.spacing.s2),
                         )
                     }
                     items(it[symbol]!!) { favoriteWord ->
@@ -154,8 +152,8 @@ private fun FavoriteWord(
     )
 
     // Destructive action surface — themed error colour from the Quire Material scheme.
-    val errorColor = MaterialTheme.colorScheme.error
-    val onErrorColor = MaterialTheme.colorScheme.onError
+    val errorColor = Quire.colors.danger
+    val onErrorColor = Quire.colors.onDanger
     val backgroundColor = if (offsetX.value <= swipeThreshold) {
         errorColor.copy(alpha = deleteBackgroundAlpha.value)
     } else {
@@ -173,11 +171,11 @@ private fun FavoriteWord(
                 .fillMaxWidth()
                 .height(72.dp)
                 .background(backgroundColor)
-                .padding(end = 16.dp),
+                .padding(end = Quire.spacing.s4),
             contentAlignment = Alignment.CenterEnd
         ) {
             Icon(
-                imageVector = IconDelete,
+                imageVector = QIcons.Delete,
                 contentDescription = "Delete",
                 modifier = Modifier
                     .size(24.dp)
@@ -224,7 +222,7 @@ private fun FavoriteWord(
         ) {
             Column(
                 modifier = Modifier
-                    .padding(vertical = 16.dp, horizontal = 16.dp)
+                    .padding(vertical = Quire.spacing.s4, horizontal = Quire.spacing.s4)
             ) {
                 Text(
                     favoriteWord.word,
@@ -241,13 +239,13 @@ private fun FavoriteWord(
             QAudioButton(
                 playing = false,
                 onClick = onPronounceClicked,
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier.padding(end = Quire.spacing.s2),
             )
         }
     }
 
     // Add some spacing between items
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 }
 
 @Composable
@@ -258,7 +256,7 @@ private fun Toolbar(onBackPressed: () -> Unit) {
         QButton(
             onClick = onBackPressed,
             variant = QButtonVariant.Icon,
-            leadingIcon = IconBack,
+            leadingIcon = QIcons.Back,
             modifier = Modifier.align(Alignment.CenterStart),
             content = {},
         )

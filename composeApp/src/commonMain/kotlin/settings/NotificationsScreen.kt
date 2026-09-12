@@ -4,7 +4,7 @@ import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QSettingsRow
 import dev.xaenox.uilib.components.QSwitch
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
@@ -91,16 +90,16 @@ fun NotificationsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
         ) {
             QButton(
                 onClick = { component.onBackClicked() },
                 variant = QButtonVariant.Icon,
-                leadingIcon = IconBack,
+                leadingIcon = QIcons.Back,
                 content = {},
             )
             Text(
@@ -110,7 +109,7 @@ fun NotificationsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         val firstTopic =
             NotificationTopicProvider.topics.first { it.id == NotificationTopicProvider.TOPIC_WORD_OF_THE_WEEK }

@@ -5,10 +5,11 @@ package search
 import dev.xaenox.uilib.components.QAudioButton
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QDivider
 import dev.xaenox.uilib.components.QLoadingIndicator
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QWordCard
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
@@ -63,18 +62,18 @@ fun SearchContentV2(
         modifier = modifier
             .fillMaxSize()
             .background(Quire.colors.bg)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Quire.spacing.s4),
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
         ) {
             QButton(
                 onClick = component::onBackButtonClicked,
                 variant = QButtonVariant.Icon,
-                leadingIcon = IconBack,
+                leadingIcon = QIcons.Back,
                 content = {},
             )
             with(sharedTransitionScope) {
@@ -102,7 +101,7 @@ fun SearchContentV2(
             if (searchQuery.isBlank()) focusRequester.requestFocus()
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         AnimatedContent(
             targetState = resolveContentState(
@@ -192,7 +191,7 @@ private fun CenteredMessage(
             textAlign = textAlign,
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = Quire.spacing.s7),
         )
     }
 }
@@ -210,10 +209,7 @@ private fun ResultsList(
                 onClick = { onResultClicked(result) },
                 onPronounceClicked = onPronounceClicked,
             )
-            HorizontalDivider(
-                color = Quire.colors.ruleSoft,
-                thickness = 0.5.dp,
-            )
+            QDivider()
         }
     }
 }
@@ -230,7 +226,7 @@ private fun RecentSearchSection(
             style = Quire.typography.caps,
             color = Quire.colors.inkMuted,
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s1))
         searches.forEach { word ->
             QWordCard(word = word, onClick = { onSearchClicked(word) })
         }

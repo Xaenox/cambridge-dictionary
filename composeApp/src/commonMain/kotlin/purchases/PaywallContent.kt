@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,13 +29,13 @@ fun PaywallContent(component: PaywallComponent) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         // Header
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 24.dp)
+                .padding(bottom = Quire.spacing.s6)
         ) {
             QButton(
                 onClick = { component.onDismiss() },
@@ -85,7 +84,7 @@ fun PaywallContent(component: PaywallComponent) {
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Quire.spacing.s4)
         ) {
             item {
                 QSectionDivider(label = String(AppStrings.purchases.premiumFeatures))
@@ -101,8 +100,8 @@ fun PaywallContent(component: PaywallComponent) {
             Text(
                 state.error!!,
                 style = Quire.typography.body,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(16.dp)
+                color = Quire.colors.danger,
+                modifier = Modifier.padding(Quire.spacing.s4)
             )
         } else if (state.isLoading) {
             QLoadingIndicator(
@@ -111,7 +110,7 @@ fun PaywallContent(component: PaywallComponent) {
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)
             ) {
                 items(state.packages) { pkg ->
                     PackageItem(
@@ -128,7 +127,7 @@ fun PaywallContent(component: PaywallComponent) {
             variant = QButtonVariant.Ghost,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .padding(vertical = 16.dp)
+                .padding(vertical = Quire.spacing.s4)
         ) {
             Text(String(AppStrings.purchases.restore), style = Quire.typography.label)
         }
@@ -140,7 +139,7 @@ private fun FeatureItem(feature: PremiumFeature) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(vertical = Quire.spacing.s2),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -149,7 +148,7 @@ private fun FeatureItem(feature: PremiumFeature) {
             tint = Quire.colors.accent,
             modifier = Modifier.size(24.dp)
         )
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(Quire.spacing.s4))
         Column {
             Text(
                 feature.title,

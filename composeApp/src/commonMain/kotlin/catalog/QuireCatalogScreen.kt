@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QTabRow
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.theme.QuireTheme
@@ -43,7 +43,7 @@ fun QuireCatalogScreen(modifier: Modifier = Modifier, onClose: (() -> Unit)? = n
                     QButton(
                         onClick = onClose,
                         variant = QButtonVariant.Icon,
-                        leadingIcon = IconBack,
+                        leadingIcon = QIcons.Back,
                         content = {},
                     )
                 }

@@ -77,7 +77,6 @@
     <string name="home_title">Английский словарь</string>
     <string name="home_search_placeholder">Найти слово</string>
     <string name="home_word_of_day">Слово дня</string>
-    <string name="home_daily_quiz">Ежедневная викторина</string>
     <string name="home_recent_searches">Последние поиски</string>
     <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
     <string name="home_try_these_words">Попробуйте эти слова</string>
@@ -94,7 +93,6 @@
     <string name="search_recent_label">Недавние поиски</string>
 
     <!-- Word Details -->
-    <string name="word_related_words">Связанные слова</string>
     <string name="word_examples">Примеры</string>
     <string name="word_no_examples">Примеры для этого значения не найдены.</string>
     <string name="word_add_to_favorites">Добавить в избранное</string>

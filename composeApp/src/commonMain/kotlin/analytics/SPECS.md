@@ -39,7 +39,6 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `"favorites"` - Opened from favorites list
 - `"history"` - Opened from recent searches on home screen
 - `"search_results"` - Opened from search results
-- `"related_word"` - Opened from related words in word details
 - `"word_of_day"` - Opened from word of the day on home screen
 - `"home_suggestion"` - Opened from suggested words on home screen
 

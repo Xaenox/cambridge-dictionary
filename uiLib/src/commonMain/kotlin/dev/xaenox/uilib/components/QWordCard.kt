@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
@@ -113,7 +112,7 @@ fun QWordCard(
         if (trailing != null) trailing()
         if (showChevron) {
             Icon(
-                imageVector = IconArrowRight,
+                imageVector = QIcons.ArrowRight,
                 contentDescription = null,
                 tint = chevronTint,
                 modifier = Modifier
@@ -137,7 +136,7 @@ internal fun QWordCardPreviewLight() {
                     gloss = "Lasting for a very short time; transitory.",
                     onClick = {},
                 )
-                HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                QDivider()
                 QWordCard(
                     "transient",
                     pos = "adj.",
@@ -145,7 +144,7 @@ internal fun QWordCardPreviewLight() {
                     gloss = "Lasting only for a short time; impermanent.",
                     onClick = {},
                 )
-                HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                QDivider()
                 QWordCard(
                     "evanescent",
                     pos = "adj.",
@@ -171,7 +170,7 @@ internal fun QWordCardPreviewDark() {
                     gloss = "Lasting for a very short time; transitory.",
                     onClick = {},
                 )
-                HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                QDivider()
                 QWordCard(
                     "transient",
                     pos = "adj.",
@@ -179,7 +178,7 @@ internal fun QWordCardPreviewDark() {
                     gloss = "Lasting only for a short time; impermanent.",
                     onClick = {},
                 )
-                HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                QDivider()
                 QWordCard(
                     "evanescent",
                     pos = "adj.",
