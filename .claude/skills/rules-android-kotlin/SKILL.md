@@ -1,9 +1,10 @@
 ---
 name: rules-android-kotlin
-description: Android/Kotlin stack conventions — Compose + Clean Architecture + Decompose + Koin + Ktor, Gradle Kotlin DSL, minSdk 26, R8 full mode, no GlobalScope, multi-module feature structure, JUnit5/MockK/Turbine testing, StateFlow/SharedFlow, no !!, plus mobile performance (no main-thread work, LazyColumn/LazyRow, profiling). Invoke ALWAYS at implementation start when the project is an Android/Kotlin project (build.gradle.kts / *.kt, non-multiplatform). Triggers on writing or editing .kt files, Gradle build files, or Compose UI. Does NOT trigger for non-Kotlin projects; for KMP use rules-kmp-compose (which also invokes this).
+description: Android/Kotlin stack conventions — Compose + Clean Architecture + Decompose + Koin + Ktor, Gradle Kotlin DSL, minSdk 26, R8 full mode, no GlobalScope, package-based feature structure, JUnit5/MockK/Turbine testing, StateFlow/SharedFlow, no !!, plus mobile performance (no main-thread work, LazyColumn/LazyRow, profiling). Invoke ALWAYS at implementation start when the project is an Android/Kotlin project (build.gradle.kts / *.kt, non-multiplatform). Triggers on writing or editing .kt files, Gradle build files, or Compose UI. Does NOT trigger for non-Kotlin projects; for KMP use rules-kmp-compose (which also invokes this).
 metadata:
   origin: Xaenox/Agent-template
   upstream: https://github.com/Xaenox/Agent-template/tree/main/skills/rules-android-kotlin
+  local_changes: adjusted for cambridge-dictionary — `install.sh --force` would overwrite these edits
 ---
 
 # Stack: Android / Kotlin
@@ -17,8 +18,8 @@ metadata:
 | Architecture   | Clean Architecture + Decompose    |
 | DI             | Koin                              |
 | Network        | Ktor Client                       |
-| Linter         | detekt + ktlint                   |
-| Formatter      | ktlint                            |
+| Linter         | none — `scripts/*.sh` + `.githooks/pre-commit` |
+| Formatter      | none                              |
 | Test runner    | JUnit5 (android-junit5 plugin)    |
 | Mocking        | MockK                             |
 | UI tests       | Compose Testing API               |
@@ -34,29 +35,7 @@ metadata:
 
 ## Module Structure
 
-Multi-module project: one Gradle module per feature + shared core modules.
-
-```
-app/                        # entry point, DI wiring, navigation root
-core/
-  network/                  # Ktor client setup, interceptors
-  ui/                       # shared Compose components, theme, typography
-  domain/                   # shared domain models and base interfaces (if any)
-  utils/                    # extensions, helpers
-feature/
-  <feature-name>/
-    domain/
-      model/                # domain models (plain Kotlin classes)
-      repository/           # repository interfaces
-      usecase/              # use cases
-    data/
-      repository/           # repository implementations
-      remote/               # Ktor API service, DTOs, mappers
-      local/                # local storage (DataStore, Room if needed)
-    presentation/
-      component/            # Decompose components (interface + implementation)
-      ui/                   # Compose screens and sub-components
-```
+This repository is KMP and package-based, not multi-Gradle-module: layout lives in the `rules-kmp-compose` skill. The naming rules below still apply.
 
 ## File and Module Naming
 
@@ -73,7 +52,7 @@ feature/
 
 - Framework: JUnit5 via `android-junit5` plugin
 - Run all unit tests: `./gradlew test`
-- Run single module tests: `./gradlew :feature:auth:test`
+- Run one module: `./gradlew composeApp:test` or `./gradlew uiLib:test`
 - Unit tests live in `src/test/` mirroring the source package structure
 - UI tests live in `src/androidTest/`
 
@@ -90,6 +69,7 @@ viewModel.state.test {
     assertEquals(expected, item)
 }
 ```
+
 
 ### UI Test Rules
 

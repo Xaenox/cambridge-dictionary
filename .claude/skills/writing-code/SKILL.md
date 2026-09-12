@@ -4,6 +4,7 @@ description: Baseline engineering rules every code change must follow — archit
 metadata:
   origin: Xaenox/Agent-template
   upstream: https://github.com/Xaenox/Agent-template/tree/main/skills/writing-code
+  local_changes: adjusted for cambridge-dictionary — `install.sh --force` would overwrite these edits
 ---
 
 # Writing Code
@@ -268,7 +269,7 @@ A PR must include:
 Rules:
 - PR is atomic: one task — one PR
 - Before merge: all CI checks green, at least one approval
-- Squash merge into `main` — one commit per feature in main history
+- Merge with a merge commit — `main` keeps the branch commits plus a `Merge pull request` marker
 - Delete the branch after merge
 
 ## Code Review
@@ -347,29 +348,23 @@ Minimum sections:
 
 ## Architecture Decision Records (ADR)
 
-Create an ADR when:
-- Choosing between two or more viable approaches
-- Adopting a new library or framework
-- Making a decision that is hard to reverse
+Create an ADR only when all three are true:
+- **Hard to reverse** — changing your mind later costs something
+- **Surprising without context** — a future reader will wonder "why on earth did they do it this way?"
+- **The result of a real trade-off** — there were genuine alternatives and one was picked for specific reasons
 
-Save ADRs to `docs/adr/YYYY-MM-DD-<decision>.md`.
+If any of the three is missing, skip it.
+
+Save ADRs to `docs/adr/NNNN-<slug>.md` with sequential numbering: scan the directory for the highest number and increment. Create `docs/adr/` lazily, on the first ADR.
 
 Minimal ADR structure:
 ```markdown
-# Decision: <title>
+# <Short title of the decision>
 
-**Date:** YYYY-MM-DD
-**Status:** Accepted
-
-## Context
-What problem are we solving and what were the constraints?
-
-## Decision
-What did we decide?
-
-## Consequences
-What becomes easier? What becomes harder?
+<1-3 sentences: what the context was, what was decided, and why.>
 ```
+
+An ADR can be a single paragraph — the value is recording *that* a decision was made and *why*. Add `Status` frontmatter, `Considered Options` or `Consequences` only when they earn their place.
 
 ## Keeping Docs Current
 

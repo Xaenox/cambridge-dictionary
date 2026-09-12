@@ -1,9 +1,10 @@
 ---
 name: rules-kmp-compose
-description: Kotlin Multiplatform + Compose Multiplatform conventions — commonMain purity (no android./platform. imports), expect/actual discipline, SQLDelight for cross-platform persistence, Koin/Ktor multiplatform wiring, Decompose in KMP, iOS deployment target 16.0. EXTENDS rules-android-kotlin — invoke /rules-android-kotlin as well (all its rules and mobile performance apply). Invoke ALWAYS at implementation start when the project is a KMP / Compose-Multiplatform project (shared module / commonMain / iosMain). Triggers on writing or editing commonMain/androidMain/iosMain code, expect/actual declarations, or SQLDelight .sq files. Does NOT trigger for Android-only or non-Kotlin projects.
+description: Kotlin Multiplatform + Compose Multiplatform conventions — commonMain purity (no android./platform. imports), expect/actual discipline, DataStore for persistence (no relational store), Koin/Ktor multiplatform wiring, Decompose in KMP, iOS deployment target 16.0. EXTENDS rules-android-kotlin — invoke /rules-android-kotlin as well (all its rules and mobile performance apply). Invoke ALWAYS at implementation start when the project is a KMP / Compose-Multiplatform project (commonMain / androidMain / iosMain). Triggers on writing or editing commonMain/androidMain/iosMain code, expect/actual declarations. Does NOT trigger for Android-only or non-Kotlin projects.
 metadata:
   origin: Xaenox/Agent-template
   upstream: https://github.com/Xaenox/Agent-template/tree/main/skills/rules-kmp-compose
+  local_changes: adjusted for cambridge-dictionary — `install.sh --force` would overwrite these edits
 ---
 
 > **Extends [rules-android-kotlin].** All Android/Kotlin rules and mobile performance rules apply on top of these. For a KMP project, invoke `/rules-android-kotlin` as well — it is the base, this skill is the multiplatform delta.
@@ -26,54 +27,49 @@ Extends the `rules-android-kotlin` skill. All its rules apply unless explicitly 
 | Architecture   | Clean Architecture + Decompose            |
 | DI             | Koin (koin-compose-multiplatform)         |
 | Network        | Ktor Client (OkHttp on Android, Darwin on iOS) |
-| Linter         | detekt + ktlint                           |
-| Formatter      | ktlint                                    |
+| Linter         | none — `scripts/*.sh` + `.githooks/pre-commit` |
+| Formatter      | none                                      |
 | Test runner    | kotlin.test + JUnit5 (Android)            |
 | Mocking        | MockK (commonTest)                        |
 | UI tests       | Compose Testing API                       |
 | Flow testing   | Turbine                                   |
-| Local DB       | SQLDelight                                |
+| Local DB       | DataStore (no relational store)           |
 | Build tool     | Gradle (Kotlin DSL)                       |
 
 ## Module Structure
 
 ```
-shared/                           # KMP shared module — maximum code lives here
+composeApp/                       # the app: shared code AND the Android entry point
   src/
     commonMain/
       kotlin/
-        core/
-          network/                # Ktor client setup, expect/actual engine
-          ui/                     # shared Compose components, theme, typography
-          utils/                  # extensions, helpers
-        feature/
-          <feature-name>/
-            domain/
-              model/              # plain Kotlin models (no platform deps)
-              repository/         # repository interfaces
-              usecase/            # use cases
-            data/
-              repository/         # repository implementations
-              remote/             # Ktor service, DTOs, mappers
-              local/              # expect declarations for local storage
-            presentation/
-              component/          # Decompose components (interface + DefaultImpl)
-              ui/                 # Compose screens and sub-components
+        <feature>/                # flat feature packages: home, search, worddetails,
+                                  # favorites, onboarding, settings, auth, catalog
+          *Component.kt           # Decompose component — state and logic
+          *Content.kt             # Compose UI driven by the component
+        analytics/                # AnalyticsFacade, trackers, README.md + SPECS.md
+        error/domain/             # ErrorHandler
+        utils/                    # AppKoinModule, PlatformKoinModule, helpers
+        App.kt                    # QuireTheme + root component
     androidMain/
       kotlin/
-        # actual implementations for Android (OkHttp engine, DataStore, etc.)
+        MainActivity.kt           # Android entry point, lives in this module
+        # actual implementations (OkHttp engine, DataStore, Firebase)
     iosMain/
       kotlin/
-        # actual implementations for iOS (Darwin engine, NSUserDefaults, etc.)
+        # actual implementations (Darwin engine, NSUserDefaults, Firebase)
 
-androidApp/                       # Android entry point only
-  src/main/
-    MainActivity.kt               # sets up KoinApplication, calls shared root component
-    AndroidApp.kt                 # Application class
+uiLib/                            # Quire design system — see the rules-quire-ui skill
+  src/commonMain/kotlin/dev/xaenox/uilib/
+    theme/                        # QuireTheme + tokens
+    components/                   # Q* components
+
+feedback/                         # in-app feedback, delivered by email
+  src/{commonMain,androidMain,iosMain}/kotlin/feedback/
 
 iosApp/                           # Xcode project — iOS entry point only
   iosApp/
-    iOSApp.swift                  # calls shared root component via ComposeUIViewController
+    iOSApp.swift                  # Swift Bridge + SPM, no CocoaPods
 ```
 
 ## expect / actual Rules
@@ -100,10 +96,8 @@ class NSUserDefaultsStorage : LocalStorage { ... }
 
 ## Local Storage
 
-- Use **SQLDelight** for cross-platform relational persistence — works on Android and iOS without `expect/actual`
-- Use **DataStore** (via `expect/actual`) for simple key-value settings
-- Do not use Room in `shared` modules — Room is Android-only and does not compile for iOS targets
-- SQLDelight schema files live in `commonMain/sqldelight/`; generated code is available in all source sets
+- Use **DataStore** (via `expect/actual`) for key-value settings and cached payloads — this project has no relational store
+- Do not add SQLDelight or Room without an ADR: the app stores small documents, not tables
 
 ## File and Module Naming
 
@@ -120,16 +114,16 @@ Same as `rules-android-kotlin` with additions:
 - Use `kotlin.test` annotations (`@Test`, `@BeforeTest`) — compatible across all targets
 - MockK supports `commonTest` for pure Kotlin classes
 - Turbine works in `commonTest` for Flow assertions
-- Run: `./gradlew :shared:allTests`
+- Run: `./gradlew allTests`
 
 ### Android Tests (`androidUnitTest`)
 
 - Same as `rules-android-kotlin` — JUnit5, MockK, Turbine
-- Run: `./gradlew :shared:testDebugUnitTest`
+- Run: `./gradlew composeApp:testDebugUnitTest`
 
 ### iOS Tests
 
-- Run via Gradle: `./gradlew :shared:iosSimulatorArm64Test`
+- Run via Gradle: `./gradlew iosSimulatorArm64Test`
 - Or via Xcode for UI tests
 
 ### What to Test Where

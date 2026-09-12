@@ -26,17 +26,11 @@ Secrets live in `local.properties` (start from `local.properties.template`) and 
 
 ## Stack rules
 
-Baseline conventions live in `.claude/skills/`, installed from the `skills-library` registry and invoked at implementation start: `writing-code` on every change, `rules-android-kotlin` and `rules-kmp-compose` for this stack, `rules-quire-ui` for the design system.
+Baseline conventions live in `.claude/skills/`, invoked at implementation start: `writing-code` on every change, `rules-android-kotlin` and `rules-kmp-compose` for this stack, `rules-quire-ui` for the design system.
 
-Those skills describe the house template. This repo departs from it in five places — where they disagree, this table wins:
+They came from the `skills-library` registry and were then adjusted to describe this repo: module layout, DataStore instead of SQLDelight, no linters, ADR numbering, merge strategy. The test stack is deliberately left at the registry's reference — JUnit5, MockK, Turbine, 80% coverage — as the bar to grow into, not a description of today.
 
-| The skills say | Here |
-|---|---|
-| `shared/` + `androidApp/` modules | `composeApp` + `uiLib` + `feedback`; `composeApp` holds shared code and the Android entry point both |
-| SQLDelight for persistence | DataStore only |
-| detekt + ktlint | no linters; `scripts/*.sh` do the checking |
-| JUnit5, MockK, Turbine | `kotlin-test`, five test files |
-| `./gradlew :shared:allTests` | `./gradlew allTests` |
+When a convention changes, edit the skill rather than this file. `install.sh --force` would overwrite those edits.
 
 ## Subagents
 
