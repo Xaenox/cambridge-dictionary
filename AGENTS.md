@@ -18,9 +18,9 @@ Kotlin Multiplatform dictionary app over the Cambridge Dictionary API, shipping 
 
 - **Building or verifying a change** — the fast check scripts, the pre-commit hook, Gradle and iOS builds: `docs/agents/checks.md`
 - **Touching navigation, DI, analytics, networking or auth** — module layout, Decompose pairs, Koin wiring, the analytics facade, `expect`/`actual`: `docs/agents/architecture.md`
-- **Filing or reading issues**: `docs/agents/issue-tracker.md`
-- **Triaging** — the five label strings: `docs/agents/triage-labels.md`
-- **Naming a domain concept, or recording a decision**: `docs/agents/domain.md`
+- **Filing or reading issues** — GitHub Issues on `Xaenox/cambridge-dictionary` via the `gh` CLI; external PRs are not a request surface: `docs/agents/issue-tracker.md`
+- **Triaging** — the five canonical labels, used verbatim: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`: `docs/agents/triage-labels.md`
+- **Naming a domain concept, or recording a decision** — single-context: `CONTEXT.md` at the root, ADRs in `docs/adr/`, both created lazily: `docs/agents/domain.md`
 
 Secrets live in `local.properties` (start from `local.properties.template`) and `google-services.json`; neither is in git.
 
