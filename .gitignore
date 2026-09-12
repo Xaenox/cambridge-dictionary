@@ -57,3 +57,7 @@ reports/nichebot/*.csv
 
 # Android release build artifacts
 composeApp/release/
+
+# devc: обвязка mobile-mcp, зависит от хоста
+/.mcp.json
+/.claude/settings.local.json

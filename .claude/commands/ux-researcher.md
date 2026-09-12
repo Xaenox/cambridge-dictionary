@@ -13,4 +13,4 @@ Use the ux-researcher agent to help with: $ARGUMENTS
 
 Load for research context:
 - @project-context.yaml — Project settings and metrics
-- @docs/agent/ux/ux-researcher-mobile.md — Full research methodology reference
+- @docs/agents/ux/ux-researcher-mobile.md — Full research methodology reference

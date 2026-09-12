@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build Quire editorial design system (Navy + Ink palettes, 12 components, 3 bundled fonts, catalog screen) inside `uiLib` and `composeApp`, per `docs/superpowers/specs/2026-05-17-quire-design-system-design.md`.
+**Goal:** Build Quire editorial design system (Navy + Ink palettes, 12 components, 3 bundled fonts, catalog screen) inside `uiLib` and `composeApp`, per `docs/specs/2026-05-17-quire-design-system-design.md`.
 
 **Architecture:** `QuireTheme(palette, content)` composable wraps `MaterialTheme`. Four `CompositionLocal`s expose the full Quire token set (9 colors, 11 typography roles, 5 shapes, 10 spacings). M3 ColorScheme/Typography/Shapes get a sensible mapping so stock Material components keep working. Components live in `dev.xaenox.uilib.components` with a `Q` prefix and use Quire tokens directly. A standalone catalog screen in `composeApp` showcases everything.
 

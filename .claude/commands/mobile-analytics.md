@@ -13,4 +13,4 @@ Use the mobile-analytics agent to help with: $ARGUMENTS
 
 Load these files for analysis:
 - @project-context.yaml — Project settings and current metrics
-- @docs/agent/analytics/mobile-analytics-reference.md — Benchmarks, formulas, thresholds
+- @docs/agents/analytics/mobile-analytics-reference.md — Benchmarks, formulas, thresholds
