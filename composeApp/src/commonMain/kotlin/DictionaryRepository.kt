@@ -1,6 +1,5 @@
 import favorites.Favorites
 import favorites.Favorites.Companion.toWordDetails
-import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
 import search.Filter
@@ -41,13 +40,6 @@ class DictionaryRepository(
     suspend fun getListOfFilters(): List<Filter> {
         return listOf(
             Filter("Noun"), Filter("Adjectives"), Filter("Verb")
-        )
-    }
-
-    suspend fun getDailyQuiz(): DailyQuiz {
-        return DailyQuiz(
-            question = "What does 'dearth' mean?",
-            answers = listOf("abundance", "scarcity", "quantity", "quality"),
         )
     }
 

@@ -36,7 +36,6 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
 
     fun onBackPressed()
 
-    fun onRelatedWordClicked(word: String)
 
     fun onAddToFavoriteClicked()
 
@@ -85,12 +84,6 @@ class DefaultWordDetailsComponent(
     override val showFirstSearchCelebration: MutableValue<Boolean> = MutableValue(false)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
-    }
-
-    override fun onRelatedWordClicked(word: String) {
-        // Track word opened from related word
-        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "related_word")
-        onOutput(WordDetailsComponent.Output.OnWordClicked(word))
     }
 
     override fun onBackPressed() {

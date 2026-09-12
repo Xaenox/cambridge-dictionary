@@ -21,17 +21,21 @@ Reach through the composition locals, never through literals.
 |---|---|
 | `QuireSpacing` | `s0`…`s9` |
 | `QuireShapes` | `xs`, `sm`, `md`, `lg`, `xlg`, `pill` |
-| `QuireColors` | `bg`, `ink`, `inkSecondary`, `inkMuted`, `accent`, `accentMuted`, `rule`, `ruleSoft`, `edge`, `isDark` |
+| `QuireColors` | `bg`, `ink`, `inkSecondary`, `inkMuted`, `accent`, `accentMuted`, `rule`, `ruleSoft`, `edge`, `danger`, `onDanger`, `isDark` |
 | `QuireTypography` | Fraunces (display/serif), Inter (text), JetBrains Mono (code) |
 | `QuireMotion` | `pressInSpec`, `releaseSpec`, `pressedScale`, `stateColorSpec`, `stateFloatSpec`, `emphasisSpec`, `revealSpec`, `staggerMillis`, `enterDurationMillis` |
 
 ## Components
 
-`QButton` · `QChip` · `QSearchField` · `QTextField` · `QWordCard` · `QRelatedItem` · `QSenseAccordion` · `QFormsList` · `QAudioButton` · `QCefrBadge` · `QPosTag` · `QContentTag` · `QSectionDivider` · `QBottomBar` · `QTabRow` · `QSettingsRow` · `QSwitch` · `QProgressBar` · `QLoadingIndicator` · `QIcons`
+`QButton` · `QChip` · `QSearchField` · `QTextField` · `QWordCard` · `QRelatedItem` · `QSenseAccordion` · `QFormsList` · `QAudioButton` · `QCefrBadge` · `QPosTag` · `QContentTag` · `QSectionDivider` · `QBottomBar` · `QTabRow` · `QSettingsRow` · `QSwitch` · `QProgressBar` · `QLoadingIndicator` · `QScaffold` · `QBottomSheet` · `QDivider` · `QIcons`
+
+`QScaffold`, `QBottomSheet` and `QDivider` are thin aliases over the Material `Scaffold`, `ModalBottomSheet` and `HorizontalDivider` — they exist so a screen never imports Material for structure. All three default to the Quire palette. `QBottomSheet` deliberately takes `skipPartiallyExpanded: Boolean` rather than Material’s `SheetState`, which is experimental and would push the opt-in back onto every call site.
+
+`QIcons` is the single icon set — one object, every glyph 24×24, drawn in black and tinted at the call site. The bottom bar uses the `X` / `XSelected` pairs (`Home`, `Favorites`, `Settings`). There is no second icon package; if a glyph is missing, add it to `QIcons`.
 
 Interaction and motion helpers: `QPressIndication` (flat editorial hover/press), `QHaptics`, `QClickable`, `QEntrance` (opt-in staggered entrance).
 
-Superseded by the above and kept only for un-migrated call sites: `PrimaryButton`, `SearchTextField`, `SearchTextFieldWithBackButton`, `RippleEffects`. Touching one of those call sites is the moment to move it onto the Q\* equivalent.
+The only Material imports a screen may still carry are `Text` and `Icon` — Quire has no text or icon primitive, and both are styled from `Quire.typography` / `Quire.colors` at the call site. Everything else Material is a gap in the system: fill it with a `Q*` component rather than reaching past it.
 
 ## Adding a component
 

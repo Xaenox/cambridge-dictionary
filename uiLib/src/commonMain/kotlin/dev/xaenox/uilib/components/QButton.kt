@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -164,16 +163,10 @@ private fun quireButtonColors(
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             else -> QButtonColors(Color.Transparent, c.ink, c.edge)
         }
-        QButtonVariant.Danger -> {
-            // Destructive actions use the themed Material error colour (Quire has no
-            // dedicated danger token yet).
-            val error = MaterialTheme.colorScheme.error
-            val onError = MaterialTheme.colorScheme.onError
-            when {
-                pressed -> QButtonColors(error.copy(alpha = 0.85f), onError, error)
-                hovered -> QButtonColors(error.copy(alpha = 0.92f), onError, error)
-                else -> QButtonColors(error, onError, error)
-            }
+        QButtonVariant.Danger -> when {
+            pressed -> QButtonColors(c.danger.copy(alpha = 0.85f), c.onDanger, c.danger)
+            hovered -> QButtonColors(c.danger.copy(alpha = 0.92f), c.onDanger, c.danger)
+            else -> QButtonColors(c.danger, c.onDanger, c.danger)
         }
     }
 }

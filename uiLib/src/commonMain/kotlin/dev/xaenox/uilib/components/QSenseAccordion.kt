@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
@@ -59,7 +58,7 @@ fun QSenseAccordion(
     Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
         senses.forEachIndexed { index, sense ->
             if (index > 0) {
-                HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                QDivider()
             }
             QSenseRow(
                 number = index + 1,
@@ -168,7 +167,7 @@ private fun QSenseRow(number: Int, sense: QSense, open: Boolean, onClick: () -> 
                 }
             }
             Icon(
-                imageVector = IconArrowRight,
+                imageVector = QIcons.ArrowRight,
                 contentDescription = null,
                 tint = c.inkMuted,
                 modifier = Modifier

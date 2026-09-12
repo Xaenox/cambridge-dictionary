@@ -27,7 +27,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,10 +67,10 @@ fun TrySearchStepContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         Text(
             text = String(AppStrings.onboarding.trySearchTitle),
@@ -80,7 +79,7 @@ fun TrySearchStepContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s3))
 
         Text(
             text = String(AppStrings.onboarding.trySearchSubtitle),
@@ -89,7 +88,7 @@ fun TrySearchStepContent(
             color = Quire.colors.inkSecondary
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         // Search field
         QSearchField(
@@ -105,7 +104,7 @@ fun TrySearchStepContent(
             )
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         // State-based content with smooth transitions
         AnimatedContent(
@@ -128,10 +127,10 @@ fun TrySearchStepContent(
                             color = Quire.colors.inkSecondary
                         )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -161,7 +160,7 @@ fun TrySearchStepContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         QLoadingIndicator(size = 48.dp)
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Quire.spacing.s3))
                         Text(
                             text = String(AppStrings.onboarding.trySearchSlow),
                             style = Quire.typography.body,
@@ -190,13 +189,13 @@ fun TrySearchStepContent(
                         Text(
                             text = errorMessage,
                             style = Quire.typography.body,
-                            color = MaterialTheme.colorScheme.error,
+                            color = Quire.colors.danger,
                             textAlign = TextAlign.Center
                         )
 
                         // Show Retry button for non-not_found errors
                         if (state.errorType != TrySearchStepComponent.SearchErrorType.NOT_FOUND) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(Quire.spacing.s3))
 
                             QButton(
                                 onClick = { component.retrySearch() },
@@ -209,7 +208,7 @@ fun TrySearchStepContent(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                         // Show suggestions again on error
                         Text(
@@ -218,10 +217,10 @@ fun TrySearchStepContent(
                             color = Quire.colors.inkSecondary
                         )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -267,7 +266,7 @@ private fun WordPreviewCard(
             .clip(Quire.shapes.lg)
             .background(Quire.colors.ruleSoft)
             .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
@@ -278,7 +277,7 @@ private fun WordPreviewCard(
                 tint = Quire.colors.accent,
                 modifier = Modifier.size(24.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Quire.spacing.s2))
             Text(
                 text = String(AppStrings.onboarding.trySearchSuccess),
                 style = Quire.typography.label,
@@ -286,7 +285,7 @@ private fun WordPreviewCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s3))
 
         Text(
             text = word,
@@ -298,7 +297,7 @@ private fun WordPreviewCard(
             QPosTag(partOfSpeech)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         Text(
             text = definition,

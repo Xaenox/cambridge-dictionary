@@ -62,7 +62,7 @@ private fun LoadingContent() {
             modifier = Modifier.size(200.dp)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         QLoadingIndicator()
     }
@@ -76,7 +76,7 @@ private fun UpdateRequiredContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -86,7 +86,7 @@ private fun UpdateRequiredContent(
             modifier = Modifier.size(120.dp)
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s8))
 
         Text(
             text = updateInfo.title,
@@ -95,24 +95,24 @@ private fun UpdateRequiredContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         Text(
             text = updateInfo.message,
             style = Quire.typography.bodyL,
             color = Quire.colors.inkSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = Quire.spacing.s4)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         DictionaryButton(
             text = updateInfo.buttonText,
             onClick = onUpdateClicked,
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         Text(
             text = String(AppStrings.splash.version(updateInfo.currentVersion)),

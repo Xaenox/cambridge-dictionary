@@ -161,7 +161,6 @@ object HomeStrings {
     val title = StringDesc.resource(Res.string.home_title)
     val searchPlaceholder = StringDesc.resource(Res.string.home_search_placeholder)
     val wordOfDay = StringDesc.resource(Res.string.home_word_of_day)
-    val dailyQuiz = StringDesc.resource(Res.string.home_daily_quiz)
     val recentSearches = StringDesc.resource(Res.string.home_recent_searches)
     val recentSearchesEmpty = StringDesc.resource(Res.string.home_recent_searches_empty)
     val tryTheseWords = StringDesc.resource(Res.string.home_try_these_words)
@@ -188,7 +187,6 @@ object SearchStrings {
  */
 @OptIn(ExperimentalResourceApi::class)
 object WordStrings {
-    val relatedWords = StringDesc.resource(Res.string.word_related_words)
     val examples = StringDesc.resource(Res.string.word_examples)
     val noExamples = StringDesc.resource(Res.string.word_no_examples)
     val addToFavorites = StringDesc.resource(Res.string.word_add_to_favorites)

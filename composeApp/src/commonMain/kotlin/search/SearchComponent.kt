@@ -33,7 +33,6 @@ interface SearchComponent : AnalyticsScreenProvider {
 
     fun onSearchCleared()
 
-    fun onFilterClicked(filter: Filter)
 
     fun onSearchResultClicked(result: SearchResult)
 
@@ -155,15 +154,6 @@ class DefaultSearchComponent(
 
     override fun onBackButtonClicked() {
         onOutput(SearchComponent.Output.OnBackButtonClicked)
-    }
-
-    override fun onFilterClicked(filter: Filter) {
-        filters.value = filters.value.list.map {
-            if (it == filter)
-                filter.copy(isActive = !it.isActive)
-            else
-                it
-        }.toFilterList()
     }
 
     override fun onPronounceClicked(pronounceURI: String) {

@@ -34,7 +34,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .padding(Quire.spacing.s6)
     ) {
         QButton(
             onClick = { component.onCloseClicked() },
@@ -42,7 +42,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             leadingIcon = QIcons.Cross,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 8.dp),
+                .padding(top = Quire.spacing.s2),
             content = {},
         )
         Column(
@@ -57,7 +57,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 style = Quire.typography.titleL,
                 color = Quire.colors.ink,
                 modifier = Modifier
-                    .padding(bottom = 24.dp)
+                    .padding(bottom = Quire.spacing.s6)
                     .align(Alignment.CenterHorizontally)
             )
 
@@ -67,7 +67,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 keyboardType = KeyboardType.Email
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Quire.spacing.s4))
 
             AuthValueTextField(
                 textField = state.value.password,
@@ -75,7 +75,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 keyboardType = KeyboardType.Password
             )
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Quire.spacing.s7))
         }
 
         Column(
@@ -89,7 +89,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                 variant = QButtonVariant.Primary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = Quire.spacing.s4),
             )
 
             // Show Google button only if Google auth is available
@@ -101,7 +101,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
                     variant = QButtonVariant.Secondary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                        .padding(bottom = Quire.spacing.s2),
                 ) {
                     Text(
                         String(state.value.googleButton.text),

@@ -6,7 +6,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,6 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.QDivider
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -66,7 +66,7 @@ fun UpdateBanner(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 10.dp),
+                    .padding(horizontal = Quire.spacing.s6, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -76,7 +76,7 @@ fun UpdateBanner(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s1))
 
                 Text(
                     text = message,
@@ -85,7 +85,7 @@ fun UpdateBanner(
                     textAlign = TextAlign.Center
                 )
             }
-            HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.edge)
+            QDivider(color = Quire.colors.edge)
         }
     }
 }

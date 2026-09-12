@@ -87,7 +87,7 @@ fun HomeContentV2(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = Quire.spacing.s6),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -96,7 +96,7 @@ fun HomeContentV2(
                     textAlign = TextAlign.Center,
                     color = Quire.colors.ink,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s2))
                 Text(
                     text = String(AppStrings.home.searchFocusSubtitle),
                     style = Quire.typography.body,
@@ -110,7 +110,7 @@ fun HomeContentV2(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = Quire.spacing.s6),
             ) {
                 if (!clipboardText.isNullOrBlank()) {
                     PasteFromClipboardCard(
@@ -124,7 +124,7 @@ fun HomeContentV2(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.TopCenter)
-                            .padding(top = 12.dp),
+                            .padding(top = Quire.spacing.s3),
                     )
                 }
                 when {
@@ -137,7 +137,7 @@ fun HomeContentV2(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .align(Alignment.BottomCenter)
-                                    .padding(bottom = 24.dp)
+                                    .padding(bottom = Quire.spacing.s6)
                                     .sharedBounds(
                                         rememberSharedContentState(key = "recent_searches"),
                                         animatedVisibilityScope = animatedVisibilityScope,
@@ -157,7 +157,7 @@ fun HomeContentV2(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 24.dp),
+                                .padding(bottom = Quire.spacing.s6),
                         )
                     }
                 }
@@ -171,7 +171,7 @@ fun HomeContentV2(
                 enabled = false,
                 placeholder = String(AppStrings.home.searchPlaceholder),
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = Quire.spacing.s6)
                     .sharedBounds(
                         rememberSharedContentState(key = "search"),
                         animatedVisibilityScope = animatedVisibilityScope,
@@ -219,7 +219,7 @@ private fun PasteFromClipboardCard(
                     style = strokeStyle,
                 )
             }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Quire.spacing.s4, vertical = 14.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -238,14 +238,14 @@ private fun PasteFromClipboardCard(
                         .size(18.dp)
                         .align(Alignment.CenterVertically),
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(Quire.spacing.s3))
                 Column {
                     Text(
                         text = String(AppStrings.home.pasteFromClipboard),
                         style = Quire.typography.label,
                         color = Quire.colors.ink,
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s0))
                     Text(
                         text = preview,
                         style = Quire.typography.body,
@@ -315,10 +315,10 @@ private fun WordChipsSection(
             style = Quire.typography.caps,
             color = Quire.colors.accent,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
+            verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
         ) {
             words.forEachIndexed { index, word ->
                 QChip(text = word, onClick = { onWordClicked(word, index) })
@@ -329,7 +329,6 @@ private fun WordChipsSection(
 
 private abstract class PreviewHomeComponent : HomeComponent {
     override val wordOfTheDay: Value<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
-    override val dailyQuiz: Value<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
     override val suggestedWords: Value<List<String>> = MutableValue(
         listOf("hello", "beautiful", "serendipity", "wanderlust", "coffee", "music"),
     )

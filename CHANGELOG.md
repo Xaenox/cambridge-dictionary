@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Quire design system: screens now read spacing from `QuireSpacing` instead of dp literals.
+- Quire design system: destructive UI reads the new `QuireColors.danger` / `onDanger` tokens
+  instead of the Material error colour. Rendered colour is unchanged.
+
+### Added
+
+- `QScaffold`, `QBottomSheet` and `QDivider` — aliases over the
+  Material `Scaffold`, `ModalBottomSheet` and `HorizontalDivider` so screens carry no Material
+  import for structure.
+- `QIcons.Mail` and `QIcons.Settings`, replacing the last `androidx.compose.material.icons` uses.
+- `QIcons` absorbed the legacy icon package verbatim: `Back`, `ArrowRight`, `Delete`, `CrossFilled`,
+  `Favorites`, `FavoritesSelected`, `HomeSelected`, `SettingsSelected` — 34 glyphs in one set.
+
+### Removed
+
+- Dead code: `PrimaryButton`, `SearchTextField`, `SearchTextFieldWithBackButton` and `RippleEffects`
+  (deprecated, zero call sites), the `dev.xaenox.uilib.components.icons` package, `utils/Font.kt`,
+  and the unreachable `RelatedWords`, `FilterButtons`, `DailyQuiz` and `QuizOptions` composables.
+
 ## [v1.3.0 b9] - 2025-10-03
 
 ### Features

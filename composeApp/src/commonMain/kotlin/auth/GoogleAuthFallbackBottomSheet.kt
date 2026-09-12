@@ -4,16 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,13 +14,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.QBottomSheet
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoogleAuthFallbackBottomSheet(
     onOpenDeviceSettings: () -> Unit,
@@ -35,13 +29,10 @@ fun GoogleAuthFallbackBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state = rememberModalBottomSheetState(true)
-    ModalBottomSheet(
+    QBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        containerColor = Quire.colors.bg,
-        sheetState = state
+        skipPartiallyExpanded = true
     ) {
         val scrollState = rememberScrollState()
         GoogleAuthFallbackContent(
@@ -63,7 +54,7 @@ private fun GoogleAuthFallbackContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -75,7 +66,7 @@ private fun GoogleAuthFallbackContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         // Subtitle
         Text(
@@ -85,7 +76,7 @@ private fun GoogleAuthFallbackContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         Text(
             text = String(AppStrings.auth.googleChooseContinue),
@@ -94,11 +85,11 @@ private fun GoogleAuthFallbackContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         // Option 1: Add Google Account
         FallbackOptionCard(
-            icon = Icons.Default.Settings,
+            icon = QIcons.Settings,
             title = String(AppStrings.auth.googleAddAccount),
             description = String(AppStrings.auth.googleSettingsDesc),
             buttonText = String(AppStrings.auth.googleOpenSettings),
@@ -106,11 +97,11 @@ private fun GoogleAuthFallbackContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         // Option 2: Email Auth
         FallbackOptionCard(
-            icon = Icons.Default.Email,
+            icon = QIcons.Mail,
             title = String(AppStrings.auth.switchEmailTitle),
             description = String(AppStrings.auth.switchEmailDesc),
             buttonText = String(AppStrings.auth.continueEmail),
@@ -118,7 +109,7 @@ private fun GoogleAuthFallbackContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s6))
     }
 }
 
@@ -136,11 +127,11 @@ private fun FallbackOptionCard(
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
             .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s2)
         ) {
             Icon(
                 imageVector = icon,
@@ -148,7 +139,7 @@ private fun FallbackOptionCard(
                 tint = Quire.colors.accent,
                 modifier = Modifier
                     .size(24.dp)
-                    .padding(end = 8.dp)
+                    .padding(end = Quire.spacing.s2)
             )
 
             Text(
@@ -162,7 +153,7 @@ private fun FallbackOptionCard(
             text = description,
             style = Quire.typography.body,
             color = Quire.colors.inkSecondary,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s4)
         )
 
         QButton(

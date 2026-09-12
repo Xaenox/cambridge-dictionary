@@ -77,7 +77,6 @@
     <string name="home_title">Diccionario de Inglés</string>
     <string name="home_search_placeholder">Buscar una palabra</string>
     <string name="home_word_of_day">Palabra del Día</string>
-    <string name="home_daily_quiz">Quiz Diario</string>
     <string name="home_recent_searches">Búsquedas Recientes</string>
     <string name="home_recent_searches_empty">Tus búsquedas recientes aparecerán aquí</string>
     <string name="home_try_these_words">Prueba estas palabras</string>
@@ -94,7 +93,6 @@
     <string name="search_recent_label">Búsquedas recientes</string>
 
     <!-- Word Details -->
-    <string name="word_related_words">Palabras Relacionadas</string>
     <string name="word_examples">Ejemplos</string>
     <string name="word_no_examples">No se encontraron ejemplos para este significado.</string>
     <string name="word_add_to_favorites">Agregar a favoritos</string>

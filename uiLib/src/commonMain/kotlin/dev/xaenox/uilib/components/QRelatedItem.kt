@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.components.icons.IconArrowRight
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
@@ -84,7 +83,7 @@ fun QRelatedItem(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = IconArrowRight,
+            imageVector = QIcons.ArrowRight,
             contentDescription = null,
             tint = chevronTint,
             modifier = Modifier
@@ -102,7 +101,7 @@ internal fun QRelatedItemPreviewLight() {
             val related = listOf("transient", "fleeting", "evanescent", "ethereal")
             Column {
                 related.forEachIndexed { idx, w ->
-                    if (idx > 0) HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                    if (idx > 0) QDivider()
                     QRelatedItem(word = w, pos = "adj.", onClick = {})
                 }
             }
@@ -118,7 +117,7 @@ internal fun QRelatedItemPreviewDark() {
             val related = listOf("transient", "fleeting", "evanescent", "ethereal")
             Column {
                 related.forEachIndexed { idx, w ->
-                    if (idx > 0) HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+                    if (idx > 0) QDivider()
                     QRelatedItem(word = w, pos = "adj.", onClick = {})
                 }
             }

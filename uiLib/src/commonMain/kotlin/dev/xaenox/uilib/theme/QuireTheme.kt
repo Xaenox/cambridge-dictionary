@@ -11,7 +11,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.foundation.QPressIndication
@@ -67,8 +66,8 @@ fun QuireTheme(
                 surfaceContainerHighest = colors.ruleSoft,
                 inverseSurface = colors.ink,
                 inverseOnSurface = colors.bg,
-                error = Color(0xFFB0681F),
-                onError = colors.bg,
+                error = colors.danger,
+                onError = colors.onDanger,
             )
         } else {
             lightColorScheme(
@@ -91,8 +90,8 @@ fun QuireTheme(
                 surfaceContainerHighest = colors.ruleSoft,
                 inverseSurface = colors.ink,
                 inverseOnSurface = colors.bg,
-                error = Color(0xFFB0681F),
-                onError = colors.bg,
+                error = colors.danger,
+                onError = colors.onDanger,
             )
         }
     }

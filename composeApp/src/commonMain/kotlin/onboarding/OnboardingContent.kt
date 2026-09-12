@@ -52,7 +52,7 @@ fun OnboardingContent(
                 progress = progress.value,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s2)
             )
 
             Children(
@@ -108,7 +108,7 @@ fun OnboardingContent(
                         endY = 40f
                     )
                 )
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 24.dp)
+                .padding(start = Quire.spacing.s4, end = Quire.spacing.s4, bottom = Quire.spacing.s4, top = Quire.spacing.s6)
         )
     }
 }
@@ -131,7 +131,7 @@ private fun OnboardingProgressBar(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         QProgressBar(
             progress = progress.progressPercentage,
@@ -150,7 +150,7 @@ private fun OnboardingNavigationButtons(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = Quire.spacing.s2),
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -166,8 +166,8 @@ private fun OnboardingNavigationButtons(
                     enabled = button.isEnabled,
                     variant = QButtonVariant.Primary,
                     modifier = Modifier
-                        .padding(top = 8.dp)
-                        .padding(horizontal = 32.dp)
+                        .padding(top = Quire.spacing.s2)
+                        .padding(horizontal = Quire.spacing.s7)
                         .fillMaxWidth()
                 ) {
                     Text(
@@ -181,7 +181,7 @@ private fun OnboardingNavigationButtons(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = Quire.spacing.s2, vertical = Quire.spacing.s1),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {

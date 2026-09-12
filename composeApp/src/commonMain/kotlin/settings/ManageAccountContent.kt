@@ -22,7 +22,7 @@ import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
@@ -37,7 +37,7 @@ fun ManageAccountContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         // Toolbar
         Box(
@@ -46,7 +46,7 @@ fun ManageAccountContent(
             QButton(
                 onClick = { component.onBackClicked() },
                 variant = QButtonVariant.Icon,
-                leadingIcon = IconBack,
+                leadingIcon = QIcons.Back,
                 modifier = Modifier.align(Alignment.CenterStart),
                 content = {},
             )
@@ -58,7 +58,7 @@ fun ManageAccountContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         // User Info
         state.account?.let { account ->
@@ -76,7 +76,7 @@ fun ManageAccountContent(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                 Text(
                     text = account.name,
