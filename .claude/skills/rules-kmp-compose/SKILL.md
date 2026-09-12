@@ -27,8 +27,8 @@ Extends the `rules-android-kotlin` skill. All its rules apply unless explicitly 
 | Architecture   | Clean Architecture + Decompose            |
 | DI             | Koin (koin-compose-multiplatform)         |
 | Network        | Ktor Client (OkHttp on Android, Darwin on iOS) |
-| Linter         | none — `scripts/*.sh` + `.githooks/pre-commit` |
-| Formatter      | none                                      |
+| Linter         | detekt + ktlint                           |
+| Formatter      | ktlint                                    |
 | Test runner    | kotlin.test + JUnit5 (Android)            |
 | Mocking        | MockK (commonTest)                        |
 | UI tests       | Compose Testing API                       |

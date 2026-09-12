@@ -28,7 +28,7 @@ Secrets live in `local.properties` (start from `local.properties.template`) and 
 
 Baseline conventions live in `.claude/skills/`, invoked at implementation start: `writing-code` on every change, `rules-android-kotlin` and `rules-kmp-compose` for this stack, `rules-quire-ui` for the design system.
 
-They came from the `skills-library` registry and were then adjusted to describe this repo: module layout, DataStore instead of SQLDelight, no linters, ADR numbering, merge strategy. The test stack is deliberately left at the registry's reference — JUnit5, MockK, Turbine, 80% coverage — as the bar to grow into, not a description of today.
+They came from the `skills-library` registry and were then adjusted where they described a different repo: module layout, DataStore instead of SQLDelight, ADR numbering, merge strategy. Two things are deliberately left at the registry's reference — the test stack (JUnit5, MockK, Turbine, 80% coverage) and the linters (detekt + ktlint). Neither is wired up yet; both are the bar to grow into, not a description of today.
 
 When a convention changes, edit the skill rather than this file. `install.sh --force` would overwrite those edits.
 

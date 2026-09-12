@@ -18,8 +18,8 @@ metadata:
 | Architecture   | Clean Architecture + Decompose    |
 | DI             | Koin                              |
 | Network        | Ktor Client                       |
-| Linter         | none — `scripts/*.sh` + `.githooks/pre-commit` |
-| Formatter      | none                              |
+| Linter         | detekt + ktlint                   |
+| Formatter      | ktlint                            |
 | Test runner    | JUnit5 (android-junit5 plugin)    |
 | Mocking        | MockK                             |
 | UI tests       | Compose Testing API               |
