@@ -5,11 +5,12 @@ import auth.UserState
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
+import utils.AnalyticsScreenProvider
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
-interface ManageAccountComponent {
+interface ManageAccountComponent : AnalyticsScreenProvider {
     val state: Value<State>
 
     fun onDeleteAccountClicked()
@@ -68,4 +69,6 @@ class DefaultManageAccountComponent(
     override fun onBackClicked() {
         onOutput(ManageAccountComponent.Output.OnBackClicked)
     }
+
+    override fun getScreenName(): String = "manage_account"
 }

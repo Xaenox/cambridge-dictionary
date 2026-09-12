@@ -1,5 +1,7 @@
 package firebase
 
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
 import com.google.firebase.Firebase
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.GoogleAuthProvider
@@ -10,7 +12,8 @@ import dev.xaenox.dictionary.MainActivity
 import kotlinx.coroutines.tasks.await
 
 actual class FirebaseAuthDataSource(
-    private val activityProvider: ActivityProvider
+    private val activityProvider: ActivityProvider,
+    private val credentialManager: CredentialManager
 ) {
 
     actual suspend fun signInWithGoogle(idToken: String?, accessToken: String?): Result<User> {
@@ -33,11 +36,20 @@ actual class FirebaseAuthDataSource(
     }
 
     actual suspend fun signInWithApple(): Result<User> {
+        val activityResult = activityProvider.getMainActivity()
+        if (activityResult.isFailure) {
+            val exception = activityResult.exceptionOrNull()
+                ?: IllegalStateException("Activity not available")
+            return Result.failure(exception)
+        }
+
         val provider = OAuthProvider.newBuilder("apple.com")
         provider.setScopes(listOf("email", "name"))
 
-        val authResult =
-            Firebase.auth.startActivityForSignInWithProvider(activityProvider.getMainActivity(), provider.build()).await()
+        val authResult = Firebase.auth.startActivityForSignInWithProvider(
+            activityResult.getOrThrow(),
+            provider.build()
+        ).await()
 
         return authResult.getResultOfAuth()
     }
@@ -53,6 +65,8 @@ actual class FirebaseAuthDataSource(
 
     actual suspend fun logout() {
         Firebase.auth.signOut()
+        // Clear Credential Manager state so user sees full account selection on next sign-in
+        credentialManager.clearCredentialState(ClearCredentialStateRequest())
     }
 
     actual suspend fun resetPassword(email: String) {

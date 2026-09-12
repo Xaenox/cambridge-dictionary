@@ -4,6 +4,7 @@ import error.domain.ErrorHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import localization.StringDesc
 import utils.safeLaunch
 
 data class TextField(
@@ -17,7 +18,7 @@ data class TextField(
 }
 
 data class Button(
-    val text: String,
+    val text: StringDesc,
     val isLoading: Boolean = false,
     val isEnabled: Boolean = true,
     val shouldCloseKeyboard: Boolean = false,

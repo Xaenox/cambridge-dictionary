@@ -3,23 +3,24 @@ package purchases
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.MailOutline
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import components.DictionaryButton
-import components.icons.IconCross
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.components.QLoadingIndicator
+import dev.xaenox.uilib.components.QSectionDivider
+import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.theme.Quire
+import localization.AppStrings
+import localization.String
 
 
 @Composable
@@ -37,34 +38,59 @@ fun PaywallContent(component: PaywallComponent) {
                 .fillMaxWidth()
                 .padding(bottom = 24.dp)
         ) {
-            IconButton(
+            QButton(
                 onClick = { component.onDismiss() },
-                modifier = Modifier.align(Alignment.TopEnd)
-            ) {
-                Icon(IconCross, contentDescription = "Close")
-            }
-            
+                variant = QButtonVariant.Icon,
+                leadingIcon = QIcons.Cross,
+                modifier = Modifier.align(Alignment.TopEnd),
+                content = {},
+            )
+
             Text(
-                "Upgrade to Premium",
+                String(AppStrings.purchases.upgradeTitle),
                 modifier = Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                style = Quire.typography.titleM,
+                color = Quire.colors.ink,
             )
         }
 
         // Features list
+        val premiumFeatures = listOf(
+            PremiumFeature(
+                String(AppStrings.purchases.unlimitedSearchesTitle),
+                String(AppStrings.purchases.unlimitedSearchesDesc),
+                QIcons.Search
+            ),
+            PremiumFeature(
+                String(AppStrings.purchases.audioPronunciationTitle),
+                String(AppStrings.purchases.audioPronunciationDesc),
+                QIcons.Speaker
+            ),
+            PremiumFeature(
+                String(AppStrings.purchases.advancedDefinitionsTitle),
+                String(AppStrings.purchases.advancedDefinitionsDesc),
+                QIcons.Book
+            ),
+            PremiumFeature(
+                String(AppStrings.purchases.customWordListsTitle),
+                String(AppStrings.purchases.customWordListsDesc),
+                QIcons.Folder
+            ),
+            PremiumFeature(
+                String(AppStrings.purchases.offlineAccessTitle),
+                String(AppStrings.purchases.offlineAccessDesc),
+                QIcons.Sparkles
+            ),
+        )
+
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Text(
-                    "Premium Features",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                QSectionDivider(label = String(AppStrings.purchases.premiumFeatures))
             }
-            
+
             items(premiumFeatures) { feature ->
                 FeatureItem(feature)
             }
@@ -74,11 +100,12 @@ fun PaywallContent(component: PaywallComponent) {
         if (state.error != null) {
             Text(
                 state.error!!,
+                style = Quire.typography.body,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(16.dp)
             )
         } else if (state.isLoading) {
-            CircularProgressIndicator(
+            QLoadingIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
         } else {
@@ -96,13 +123,14 @@ fun PaywallContent(component: PaywallComponent) {
         }
 
         // Restore purchases button
-        TextButton(
+        QButton(
             onClick = { component.onRestorePurchases() },
+            variant = QButtonVariant.Ghost,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(vertical = 16.dp)
         ) {
-            Text("Restore Purchases")
+            Text(String(AppStrings.purchases.restore), style = Quire.typography.label)
         }
     }
 }
@@ -118,19 +146,20 @@ private fun FeatureItem(feature: PremiumFeature) {
         Icon(
             feature.icon,
             contentDescription = null,
+            tint = Quire.colors.accent,
             modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
                 feature.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium
+                style = Quire.typography.titleS,
+                color = Quire.colors.ink,
             )
             Text(
                 feature.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                style = Quire.typography.body,
+                color = Quire.colors.inkSecondary,
             )
         }
     }
@@ -141,8 +170,9 @@ private fun PackageItem(
     packageInfo: com.revenuecat.purchases.kmp.models.Package,
     onClick: () -> Unit
 ) {
-    Button(
+    QButton(
         onClick = onClick,
+        variant = QButtonVariant.Secondary,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -150,12 +180,11 @@ private fun PackageItem(
         ) {
             Text(
                 packageInfo.storeProduct.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                style = Quire.typography.titleS,
             )
             Text(
                 packageInfo.storeProduct.price.formatted,
-                style = MaterialTheme.typography.bodyLarge
+                style = Quire.typography.body,
             )
         }
     }
@@ -164,38 +193,5 @@ private fun PackageItem(
 private data class PremiumFeature(
     val title: String,
     val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
-private val premiumFeatures = listOf(
-    PremiumFeature(
-        "Unlimited Searches",
-        "Search for any word without daily limits",
-        Icons.Default.Search
-    ),
-    PremiumFeature(
-        "Audio Pronunciation",
-        "Listen to native pronunciations for all words",
-        Icons.Default.PlayArrow
-    ),
-    PremiumFeature(
-        "Advanced Definitions",
-        "Access complete definitions, etymology, and usage examples",
-        Icons.Default.MailOutline
-    ),
-    PremiumFeature(
-        "Custom Word Lists",
-        "Create and organize multiple word lists",
-        Icons.Default.List
-    ),
-    PremiumFeature(
-        "Offline Access",
-        "Access your saved words and definitions without internet",
-        Icons.Default.ArrowDropDown
-    ),
-//    PremiumFeature(
-//        "No Ads",
-//        "Enjoy an ad-free experience",
-//        Icons.Default.Block
-//    )
+    val icon: ImageVector
 )

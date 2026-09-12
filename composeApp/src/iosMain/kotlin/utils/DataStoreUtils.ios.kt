@@ -10,7 +10,7 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 
-fun createDataStore(): DataStore<Preferences> = createDataStore(
+fun createPreferencesDataStore(): DataStore<Preferences> = createDataStore(
     producePath = {
         val documentDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
             directory = NSDocumentDirectory,
@@ -20,5 +20,18 @@ fun createDataStore(): DataStore<Preferences> = createDataStore(
             error = null,
         )
         requireNotNull(documentDirectory).path + "/$dataStorePreferencesFileName"
+    }
+)
+
+fun createCachesDataStore(): DataStore<Preferences> = createDataStore(
+    producePath = {
+        val documentDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
+            directory = NSDocumentDirectory,
+            inDomain = NSUserDomainMask,
+            appropriateForURL = null,
+            create = false,
+            error = null,
+        )
+        requireNotNull(documentDirectory).path + "/$dataStoreCacheFileName"
     }
 )

@@ -26,11 +26,13 @@ class PurchasesRepositoryImpl : PurchasesRepository, RevenueCatRepository {
     }
 
     override suspend fun getOffers(): List<Package> = withContext(Dispatchers.IO) {
+        if (!Purchases.isConfigured) return@withContext emptyList()
         val offerings = Purchases.sharedInstance.awaitOfferings()
         offerings.current?.availablePackages ?: emptyList()
     }
 
     override suspend fun purchasePackage(packageId: String) {
+        if (!Purchases.isConfigured) return
         val offerings = Purchases.sharedInstance.awaitOfferings()
         val packageToPurchase = offerings.current?.availablePackages?.find { it.identifier == packageId }
 
@@ -40,14 +42,17 @@ class PurchasesRepositoryImpl : PurchasesRepository, RevenueCatRepository {
     }
 
     override suspend fun restorePurchases() {
+        if (!Purchases.isConfigured) return
         Purchases.sharedInstance.awaitRestore()
     }
 
     override suspend fun identify(userId: String) {
+        if (!Purchases.isConfigured) return
         Purchases.sharedInstance.awaitLogIn(userId)
     }
 
     override suspend fun logout() {
+        if (!Purchases.isConfigured) return
         Purchases.sharedInstance.awaitLogOut()
     }
 
@@ -57,6 +62,7 @@ class PurchasesRepositoryImpl : PurchasesRepository, RevenueCatRepository {
     }
 
     override suspend fun getCustomerInfo(): CustomerInfo {
+        if (!Purchases.isConfigured) throw IllegalStateException("Purchases not configured")
         return Purchases.sharedInstance.awaitCustomerInfo()
     }
 }

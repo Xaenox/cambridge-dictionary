@@ -2,7 +2,10 @@ package storage
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import favorites.Favorites
@@ -23,7 +26,7 @@ class LocalStorage(
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
                 Json.decodeFromString<MutableList<String>>(encodedQueue)
             } ?: mutableListOf()
-            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeLast()
+            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeAt(queueSearch.lastIndex)
             queueSearch.add(0, word)
             it[searchHistoryKey] = Json.encodeToString(queueSearch)
         }
@@ -39,11 +42,11 @@ class LocalStorage(
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
-        return preferencesDataStore.data.first()[favoriteKey]?.contains(word) ?: false
+        return preferencesDataStore.data.first()[favoriteKey]?.contains(word.lowercase()) ?: false
     }
 
     suspend fun addToFavorites(word: Favorites) {
-        val wordKey = stringPreferencesKey(word.word)
+        val wordKey = stringPreferencesKey(word.word.lowercase())
         preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
@@ -54,7 +57,7 @@ class LocalStorage(
     }
 
     suspend fun removeFromFavorites(word: String) {
-        val wordKey = stringPreferencesKey(word)
+        val wordKey = stringPreferencesKey(word.lowercase())
         preferencesDataStore.edit {
             val setOfFavorites =
                 it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
@@ -73,6 +76,15 @@ class LocalStorage(
                 }
             }
         } ?: emptyList()
+    }
+
+    suspend fun getFavoriteByWord(word: String): Favorites? {
+        val wordKey = stringPreferencesKey(word)
+        return preferencesDataStore.data.first().let { preferences ->
+            preferences[wordKey]?.takeIf { it.isNotEmpty() }?.let { encodedString ->
+                Json.decodeFromString<Favorites>(encodedString)
+            }
+        }
     }
 
     suspend fun storeCacheData(key: String, data: String) {
@@ -96,6 +108,44 @@ class LocalStorage(
     suspend fun clearCache() {
         preferencesDataStore.edit { preferences ->
             preferences.clear()
+        }
+    }
+
+    // Int preferences methods
+    suspend fun getInt(key: String, defaultValue: Int = 0): Int {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[intPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putInt(key: String, value: Int) {
+        preferencesDataStore.edit { preferences ->
+            preferences[intPreferencesKey(key)] = value
+        }
+    }
+
+    // Boolean preferences methods
+    suspend fun getBoolean(key: String, defaultValue: Boolean = false): Boolean {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[booleanPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putBoolean(key: String, value: Boolean) {
+        preferencesDataStore.edit { preferences ->
+            preferences[booleanPreferencesKey(key)] = value
+        }
+    }
+
+    suspend fun getLong(key: String, defaultValue: Long): Long {
+        return preferencesDataStore.data.map { preferences ->
+            preferences[longPreferencesKey(key)] ?: defaultValue
+        }.first()
+    }
+
+    suspend fun putLong(key: String, value: Long) {
+        preferencesDataStore.edit { preferences ->
+            preferences[longPreferencesKey(key)] = value
         }
     }
 

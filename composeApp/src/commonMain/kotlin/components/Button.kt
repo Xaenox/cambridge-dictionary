@@ -1,34 +1,97 @@
 package components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonVariant
+import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuirePalette
+import dev.xaenox.uilib.theme.QuireTheme
+import localization.AppStrings
+import localization.String
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
+/**
+ * Full-width primary call-to-action — a thin wrapper over the Quire DS [QButton]
+ * (Primary variant) so the whole app shares one button implementation.
+ */
 @Composable
-fun DictionaryButton(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.Gray.copy(0.1f), shape = RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+fun DictionaryButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    onClick: () -> Unit,
+) {
+    QButton(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        variant = QButtonVariant.Primary,
+        loading = isLoading,
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            fontSize = 16.sp
+        Text(text = text, style = Quire.typography.label)
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonPreview() {
+    QuireTheme(QuirePalette.Navy) {
+        DictionaryButton(
+            text = String(AppStrings.components.searchWord),
+            onClick = { },
+        )
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonLongTextPreview() {
+    QuireTheme(QuirePalette.Navy) {
+        DictionaryButton(
+            text = "This is a very long button text to test wrapping of the button text",
+            onClick = { },
+        )
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonMultiplePreview() {
+    QuireTheme(QuirePalette.Navy) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DictionaryButton(
+                text = String(AppStrings.components.translate),
+                onClick = { },
+            )
+            DictionaryButton(
+                text = String(AppStrings.components.favorites),
+                onClick = { },
+            )
+            DictionaryButton(
+                text = String(AppStrings.components.history),
+                onClick = { },
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun DictionaryButtonLoadingPreview() {
+    QuireTheme(QuirePalette.Navy) {
+        DictionaryButton(
+            text = String(AppStrings.components.dictionary),
+            isLoading = true,
+            onClick = { },
         )
     }
 }

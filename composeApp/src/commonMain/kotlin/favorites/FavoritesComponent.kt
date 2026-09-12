@@ -1,18 +1,21 @@
 package favorites
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
+import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnResume
 import favorites.FavoritesList.Companion.toFavoritesList
+import utils.AnalyticsScreenProvider
 import utils.MediaController
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 
 
-interface FavoritesComponent {
+interface FavoritesComponent : AnalyticsScreenProvider {
 
     val favoritesWord: Value<FavoritesList>
 
@@ -29,7 +32,7 @@ interface FavoritesComponent {
     sealed interface Output {
         data object OnSearchClicked : Output
 
-        data class OnWordClicked(val word: String) : Output
+        data class OnWordClicked(val word: String, val fromLocal: Boolean = false) : Output
 
         data object OnBackPressed : Output
     }
@@ -39,6 +42,7 @@ class DefaultFavoritesComponent(
     componentContext: ComponentContext,
     private val dictionaryRepository: DictionaryRepository,
     private val mediaController: MediaController,
+    private val analytics: AnalyticsTracker,
     private val onOutput: OnOutput<FavoritesComponent.Output>
 ) : FavoritesComponent, ComponentContext by componentContext {
     override val favoritesWord: MutableValue<FavoritesList> = MutableValue(FavoritesList.empty())
@@ -46,12 +50,18 @@ class DefaultFavoritesComponent(
     override fun onSwipeLeft(word: String) {
         componentScope.safeLaunch {
             dictionaryRepository.removeFromFavorite(word)
+            // Track favorite removed event
+            AnalyticsEvents.trackFavoriteRemoved(analytics, word)
+            // Check if there are any favorites left and update user property
+            val hasFavorites = dictionaryRepository.getFavorites().isNotEmpty()
+            AnalyticsEvents.setHasFavorites(analytics, hasFavorites)
             updateWordList()
         }
     }
 
     override fun onPronounceClicked(word: Favorites) {
         componentScope.safeLaunch {
+            AnalyticsEvents.trackPronunciationPlayed(analytics, word.word)
             mediaController.stopSound()
             mediaController.playSound(word.pronounceURI)
         }
@@ -62,7 +72,9 @@ class DefaultFavoritesComponent(
     }
 
     override fun onWordClicked(word: String) {
-        onOutput(FavoritesComponent.Output.OnWordClicked(word))
+        // Track word opened from favorites list
+        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "favorites")
+        onOutput(FavoritesComponent.Output.OnWordClicked(word ,true))
     }
 
     override fun onBackPressed() {
@@ -77,8 +89,9 @@ class DefaultFavoritesComponent(
         }
     }
 
+    override fun getScreenName(): String = "favorites"
+
     private suspend fun updateWordList() {
         favoritesWord.value = dictionaryRepository.getFavorites().toFavoritesList()
     }
-
 }

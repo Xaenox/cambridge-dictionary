@@ -2,201 +2,260 @@
 
 package root
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import auth.AuthScreen
-import cambridge_dictionary.composeapp.generated.resources.Res
-import cambridge_dictionary.composeapp.generated.resources.settings
+import com.arkivanov.decompose.Child
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.experimental.stack.ChildStack
 import com.arkivanov.decompose.extensions.compose.experimental.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
-import components.icons.Favorites
-import components.icons.FavoritesSelected
-import components.icons.Home
-import components.icons.HomeSelected
-import components.icons.Settings
-import components.icons.SettingsSelected
+import com.arkivanov.decompose.router.stack.active
+import components.AnalyticsChildStack
+import components.ReviewPrompt
+import components.SplashScreenContent
+import dev.xaenox.uilib.theme.Quire
 import favorites.FavoritesContent
+import feedback.presentation.FeedbackContent
 import home.HomeContent
+import home.HomeContentV2
 import message.presentation.MessageComponent
-import org.jetbrains.compose.resources.stringResource
+import onboarding.OnboardingContent
 import purchases.PaywallContent
+import review.ReviewComponent
 import search.SearchContent
+import search.SearchContentV2
 import settings.ManageAccountContent
 import settings.NotificationsScreen
 import settings.SettingsContent
+import update.UpdateComponent
 import word.WordDetailsContent
 
 @ExperimentalDecomposeApi
 @Composable
 fun RootScreen(component: RootComponent, modifier: Modifier = Modifier) {
-    val state = component.rootState.subscribeAsState()
+    val state by component.rootState.subscribeAsState()
     val messageState by component.messageComponent.state.collectAsState()
+    val updateState by component.updateComponent.state.subscribeAsState()
+    val reviewState by component.reviewComponent.state.subscribeAsState()
+    val childStack by component.childStack.subscribeAsState()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            bottomBar = {
-                if (state.value.isBottomBarEnabled)
-                    BottomAppBar(
-                        modifier = Modifier.fillMaxWidth(),
-                        actions = {
-                            state.value.bottomElements.forEachIndexed { index, screensBottom ->
-                                NavigationBarItem(
-                                    icon = {
-                                        when (screensBottom.name) {
-                                            "Home" -> Icon(
-                                                if (screensBottom.isSelected) HomeSelected else Home,
-                                                contentDescription = "Home"
-                                            )
+    // Track child changes properly
+    LaunchedEffect(childStack.active.instance) {
+        component.onChildComponentChanged(childStack.active.instance)
+    }
 
-                                            "Favorites" -> Icon(
-                                                if (screensBottom.isSelected) FavoritesSelected else Favorites,
-                                                contentDescription = "Favorites"
-                                            )
+    RootContent(modifier, updateState, component, state, messageState, reviewState)
+}
 
-                                            "Settings" -> Icon(
-                                                if (screensBottom.isSelected) SettingsSelected else Settings,
-                                                contentDescription = "Settings"
-                                            )
-                                        }
-                                    },
-                                    label = {
-                                        Text(
-                                            text = screensBottom.name,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Light
-                                        )
-                                    },
-                                    selected = screensBottom.isSelected,
-                                    onClick = {
-                                        screensBottom.openScreen()
-                                    },
-                                )
-                            }
-                        }
-                    )
-            },
-            content = { innerpadding ->
-                SharedTransitionLayout {
-                    Column(modifier = Modifier.padding(innerpadding)) {
-                        ChildStack(
-                            stack = component.childStack,
-                            modifier = modifier.background(Color.White),
-                            animation = stackAnimation()
-                        ) { childElement ->
-                            component.onChildComponentChanged(childElement.instance)
-                            when (val child = childElement.instance) {
-                                is RootComponent.Child.Home -> {
-                                    HomeContent(
-                                        child.component,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this
-                                    )
-                                }
+@ExperimentalDecomposeApi
+@Composable
+private fun RootContent(
+    modifier: Modifier,
+    updateState: UpdateComponent.State,
+    component: RootComponent,
+    state: RootComponent.RootState,
+    messageState: MessageComponent.State,
+    reviewState: ReviewComponent.State
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .background(Quire.colors.bg)
+    ) {
+        MainScaffold(modifier, updateState, component, state)
 
-                                is RootComponent.Child.Favorites -> {
-                                    FavoritesContent(
-                                        child.component,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this
-                                    )
-                                }
+        MessageWithAnimation(messageState, state)
 
-                                is RootComponent.Child.Settings -> {
-                                    SettingsContent(child.component)
-                                }
+        // Review Prompt
+        ReviewPrompt(
+            isVisible = reviewState.showReviewPrompt,
+            onPositiveClicked = { component.reviewComponent.onReviewClicked() },
+            onNegativeClicked = { component.reviewComponent.onNotNowClicked() },
+            onDismissed = { component.reviewComponent.dismissReview() }
+        )
+    }
+}
 
-                                is RootComponent.Child.Search -> {
-                                    SearchContent(
-                                        child.component,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this
-                                    )
-                                }
+@Composable
+@ExperimentalDecomposeApi
+private fun MainScaffold(
+    modifier: Modifier,
+    updateState: UpdateComponent.State,
+    component: RootComponent,
+    state: RootComponent.RootState
+) {
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .animateContentSize(animationSpec = tween(durationMillis = 300)),
+        containerColor = Quire.colors.bg,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            UpdateBanner(
+                updateState,
+                component,
+                Modifier
+                    .fillMaxWidth()
+                    .background(Quire.colors.bg)
+            )
+        },
+        bottomBar = {
+            BottomBarWithAnimation(
+                state,
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+            )
+        },
+        content = { innerpadding ->
+            ContentWithAnimation(
+                innerpadding,
+                component,
+                Modifier
+                    .fillMaxSize()
+            )
+        }
+    )
+}
 
-                                is RootComponent.Child.WordDetails -> {
-                                    WordDetailsContent(
-                                        child.component,
-                                        sharedTransitionScope = this@SharedTransitionLayout,
-                                        animatedVisibilityScope = this
-                                    )
-                                }
-
-                                is RootComponent.Child.Auth -> {
-                                    AuthScreen(child.component)
-                                }
-
-                                is RootComponent.Child.Notifications -> NotificationsScreen(
-                                    component = child.component,
-                                    modifier = Modifier
-                                )
-
-                                is RootComponent.Child.Paywall -> PaywallContent(child.component)
-
-                                is RootComponent.Child.ManageAccount -> {
-                                    ManageAccountContent(child.component)
-                                }
-                            }
-                        }
-                    }
-                }
-            })
-
-        AnimatedVisibility(
-            visible = messageState is MessageComponent.State.Showing,
-            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
+@Composable
+@ExperimentalDecomposeApi
+private fun ContentWithAnimation(innerpadding: PaddingValues, component: RootComponent, modifier: Modifier = Modifier) {
+    SharedTransitionLayout(
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(innerpadding)
         ) {
-            when (val msg = messageState) {
-                is MessageComponent.State.Showing -> {
-                    Surface(
-                        modifier = Modifier
-                            .padding(16.dp)
-                            .padding(bottom = if (state.value.isBottomBarEnabled) 80.dp else 16.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        tonalElevation = 2.dp
-                    ) {
-                        Text(
-                            text = msg.message.message,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+            val useV2Home = component.isHomeSearchV2Enabled
+            if (component.childStack.active.instance is RootComponent.Child.SplashScreen) {
+                AnalyticsChildStack(
+                    stack = component.childStack,
+                    analytics = component.analytics,
+                    modifier = Modifier.background(Quire.colors.bg),
+                    animation = stackAnimation()
+                ) { childElement ->
+                    ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
                 }
-
-                is MessageComponent.State.NotShowing -> {}
+            } else {
+                AnalyticsChildStack(
+                    stack = component.childStack,
+                    analytics = component.analytics,
+                    modifier = Modifier.background(Quire.colors.bg).navigationBarsPadding(),
+                    animation = stackAnimation()
+                ) { childElement ->
+                    ContentByChild(childElement, this@SharedTransitionLayout, this, useV2Home)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun ContentByChild(
+    childElement: Child.Created<Any, RootComponent.Child>,
+    scope: SharedTransitionScope,
+    scope0: AnimatedVisibilityScope,
+    useV2Home: Boolean,
+) {
+    when (val child = childElement.instance) {
+        is RootComponent.Child.Home -> {
+            if (useV2Home) {
+                HomeContentV2(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            } else {
+                HomeContent(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            }
+        }
+
+        is RootComponent.Child.Favorites -> {
+            FavoritesContent(
+                child.component,
+                sharedTransitionScope = scope,
+                animatedVisibilityScope = scope0
+            )
+        }
+
+        is RootComponent.Child.Settings -> {
+            SettingsContent(child.component)
+        }
+
+        is RootComponent.Child.Search -> {
+            if (useV2Home) {
+                SearchContentV2(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            } else {
+                SearchContent(
+                    child.component,
+                    sharedTransitionScope = scope,
+                    animatedVisibilityScope = scope0
+                )
+            }
+        }
+
+        is RootComponent.Child.WordDetails -> {
+            WordDetailsContent(
+                child.component,
+                sharedTransitionScope = scope,
+                animatedVisibilityScope = scope0
+            )
+        }
+
+        is RootComponent.Child.Auth -> {
+            AuthScreen(child.component, modifier = Modifier)
+        }
+
+        is RootComponent.Child.Notifications -> NotificationsScreen(
+            component = child.component,
+        )
+
+        is RootComponent.Child.Paywall -> PaywallContent(child.component)
+
+        is RootComponent.Child.ManageAccount -> {
+            ManageAccountContent(child.component)
+        }
+
+        is RootComponent.Child.SplashScreen -> {
+            SplashScreenContent(
+                component = child.component,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Quire.colors.bg)
+            )
+        }
+
+        is RootComponent.Child.Onboarding -> {
+            OnboardingContent(
+                component = child.component,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Quire.colors.bg),
+                sharedTransitionScope = scope,
+                animatedVisibilityScope = scope0
+            )
+        }
+
+        is RootComponent.Child.Feedback -> FeedbackContent(component = child.component)
     }
 }

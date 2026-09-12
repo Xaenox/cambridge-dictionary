@@ -64,7 +64,7 @@ suspend fun safeRun(
 fun CoroutineScope.safeLaunch(
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     errorHandler: ErrorHandler? = null,
-    showError: Boolean = true,
+    showError: Boolean = errorHandler != null,
     finally: suspend () -> Unit = {},
     onException: suspend (e: Exception) -> Unit = {},
     block: suspend () -> Unit

@@ -28,15 +28,8 @@ kotlin {
         }
     }
 
-    val xcframeworkName = "dictionary"
+    val xcframeworkName = "ComposeApp"
     val xcf = XCFramework(xcframeworkName)
-
-//    cocoapods {
-//        pod("PurchasesHybridCommon") {
-//            version = libs.versions.purchases.common.get()
-//            extraOpts += listOf("-compiler-option", "-fmodules")
-//        }
-//    }
 
     listOf(
         iosX64(),
@@ -45,9 +38,9 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = xcframeworkName
-            binaryOption("bundleId", "dev.xaenox.${xcframeworkName}")
             xcf.add(this)
             isStatic = true
+            export(project(":uiLib"))
         }
     }
 
@@ -64,7 +57,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
-            implementation(libs.koin.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.common)
@@ -73,12 +65,24 @@ kotlin {
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             implementation(libs.play.services.auth)
+            implementation(libs.play.services.ads)
+            implementation(libs.play.services.base)
             implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.play.services.auth)
             implementation(libs.googleid)
             implementation(libs.firebase.bom)
-            implementation(libs.firebase.messaging.ktx)
+            implementation(libs.firebase.messaging)
+            implementation(libs.firebase.config)
+            implementation(libs.firebase.installations)
+            implementation(libs.play.services.appset)
+            implementation(libs.play.services.review)
+            implementation(libs.amplitude.android)
+            implementation(libs.appsflyer.android)
+            implementation(libs.androidx.compose.font)
         }
         commonMain.dependencies {
+            implementation(project(":feedback"))
+            api(project(":uiLib"))
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material)
@@ -96,7 +100,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
-            implementation(libs.androidx.compose.font)
+            implementation(libs.koin.compose)
             implementation(libs.purchases.core)
             implementation(libs.purchases.datetime)
             implementation(libs.coil.core)
@@ -114,6 +118,15 @@ kotlin {
     }
 }
 
+// Force billing-client version to fix NPE crash in ProxyBillingActivity.onCreate
+// See: https://issuetracker.google.com/issues/... (billing-client:7.0.0 bug)
+configurations.all {
+    resolutionStrategy {
+        force("com.android.billingclient:billing:7.1.1")
+        force("com.android.billingclient:billing-ktx:7.1.1")
+    }
+}
+
 android {
     namespace = "dev.xaenox.dictionary"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -126,8 +139,8 @@ android {
         applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 13
+        versionName = "1.4.1"
     }
     packaging {
         resources {
@@ -139,12 +152,17 @@ android {
             isMinifyEnabled = false
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
         }
         getByName("debug") {
             buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
             buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

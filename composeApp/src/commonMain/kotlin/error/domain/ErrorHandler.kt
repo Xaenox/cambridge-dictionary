@@ -6,7 +6,8 @@ import utils.Logger
 
 class ErrorHandler(
     private val defaultErrorConvertor: ErrorConvertor,
-    private val messageInteractor: MessageInteractor
+    private val messageInteractor: MessageInteractor,
+    private val errorTracker: ErrorTracker,
 ) {
 
     suspend fun handle(
@@ -16,6 +17,7 @@ class ErrorHandler(
         showError: Boolean = true
     ) {
         logError(tag, throwable)
+        errorTracker.trackError(tag, throwable)
         val error = errorConvertor.convert(throwable)
         if (showError) {
             val message = Message(error.displayMessage)

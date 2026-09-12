@@ -13,6 +13,6 @@ interface NotificationPermissionHandler {
     val permissionState: Value<PermissionState>
     fun areNotificationsPermissionGranted(): Boolean
     suspend fun requestPermission()
-
+    suspend fun openAppSettings()
     suspend fun checkNotificationPermission()
 }

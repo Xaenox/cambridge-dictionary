@@ -46,3 +46,14 @@ xcuserdata
 **/xcshareddata/WorkspaceSettings.xcsettings
 .aider*
 .env
+.venv/
+__pycache__/
+
+# Nichebot generated artifacts
+tools/nichebot/.venv/
+tools/nichebot/data/
+reports/nichebot/*.md
+reports/nichebot/*.csv
+
+# Android release build artifacts
+composeApp/release/

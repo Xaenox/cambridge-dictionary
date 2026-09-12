@@ -1,0 +1,35 @@
+{
+  "resultCount": 2,
+  "results": [
+    {
+      "wrapperType": "software",
+      "trackId": 123,
+      "bundleId": "com.example.adhd",
+      "trackName": "ADHD Daily Planner",
+      "sellerName": "Example Studio",
+      "description": "A simple daily planner with premium routines and reminders.",
+      "averageUserRating": 4.4,
+      "userRatingCount": 2500,
+      "genres": ["Productivity", "Health & Fitness"],
+      "price": 0,
+      "currency": "USD",
+      "currentVersionReleaseDate": "2026-01-01T00:00:00Z",
+      "trackViewUrl": "https://apps.apple.com/app/id123"
+    },
+    {
+      "wrapperType": "software",
+      "trackId": 456,
+      "bundleId": "com.example.focus",
+      "trackName": "Focus Routine Planner",
+      "artistName": "Focus Inc",
+      "description": "Plan routines, habits, and recurring focus sessions.",
+      "averageUserRating": 4.8,
+      "userRatingCount": 150000,
+      "genres": ["Productivity"],
+      "price": 4.99,
+      "currency": "USD",
+      "currentVersionReleaseDate": "2025-01-01T00:00:00Z",
+      "trackViewUrl": "https://apps.apple.com/app/id456"
+    }
+  ]
+}

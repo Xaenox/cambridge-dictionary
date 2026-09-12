@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Info -->
+    <string name="app_name">Словарь</string>
+    <string name="welcome_message">Добро пожаловать в Словарь</string>
+    <string name="search_hint">Поиск слова...</string>
+    <string name="settings">Настройки</string>
+    <string name="language">Язык</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome">Добро пожаловать</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="auth_sign_in_button">Войти</string>
+    <string name="auth_sign_up_button">Регистрация</string>
+    <string name="auth_google_button">Продолжить с Google</string>
+    <string name="auth_apple_button">Продолжить с Apple</string>
+    <string name="auth_switch_to_signin">Уже есть аккаунт? Войти</string>
+    <string name="auth_switch_to_signup">Новый пользователь? Регистрация</string>
+
+    <!-- Authentication Errors -->
+    <string name="auth_error_email_empty">Email не может быть пустым</string>
+    <string name="auth_error_email_invalid">Неверный формат email</string>
+    <string name="auth_error_password_empty">Пароль не может быть пустым</string>
+    <string name="auth_error_password_short">Пароль должен содержать минимум 6 символов</string>
+
+    <!-- Google Auth Fallback -->
+    <string name="auth_google_failed_title">Вход через Google не удался</string>
+    <string name="auth_google_no_account">🔐 Аккаунт Google не найден</string>
+    <string name="auth_google_choose_continue">Выберите способ продолжения:</string>
+    <string name="auth_google_add_account">Добавить аккаунт Google</string>
+    <string name="auth_google_settings_desc">Перейдите в настройки устройства и добавьте аккаунт Google</string>
+    <string name="auth_google_open_settings">Открыть настройки</string>
+    <string name="auth_switch_email_title">Войти через Email</string>
+    <string name="auth_switch_email_desc">Использовать email и пароль вместо аккаунта Google</string>
+    <string name="auth_continue_email">Продолжить с Email</string>
+
+    <!-- Google Auth Errors -->
+    <string name="error_google_configuration">Не удалось войти через Google. Попробуйте позже.</string>
+    <string name="error_google_unsupported">Вход через Google недоступен на этом устройстве. Используйте email.</string>
+    <string name="error_google_interrupted">Вход был прерван. Попробуйте ещё раз.</string>
+    <string name="error_google_unknown">Не удалось войти через Google. Попробуйте email или повторите позже.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Забываете английские слова на следующий день?</string>
+    <string name="onboarding_welcome_subtitle">Английский словарь поможет вам запомнить навсегда</string>
+    <string name="onboarding_feature_definitions_title">Официальные определения</string>
+    <string name="onboarding_feature_definitions_desc">Проверено Кембриджским университетом</string>
+    <string name="onboarding_feature_pronunciation_title">Правильное произношение</string>
+    <string name="onboarding_feature_pronunciation_desc">Подлинный британский или американский акцент</string>
+    <string name="onboarding_feature_collection_title">Персональная коллекция</string>
+    <string name="onboarding_feature_collection_desc">Ваши слова всегда под рукой</string>
+    <string name="onboarding_final_title">Создайте свой личный словарь</string>
+    <string name="onboarding_final_subtitle">История поиска и избранное - ваша личная библиотека слов</string>
+    <string name="onboarding_final_sync_title">Синхронизация между устройствами</string>
+    <string name="onboarding_final_sync_desc">Ваши слова доступны везде</string>
+    <string name="onboarding_skip_button">Пропустить</string>
+    <string name="onboarding_try_button">Попробовать сейчас</string>
+    <string name="onboarding_find_word_button">Найти моё первое слово</string>
+    <string name="onboarding_final_ready_title">Готовы начать?</string>
+    <string name="onboarding_final_ready_desc">Начните с поиска любого слова</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Common -->
+    <string name="common_close">Закрыть</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_next">Далее</string>
+    <string name="common_skip">Пропустить</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Английский словарь</string>
+    <string name="home_search_placeholder">Найти слово</string>
+    <string name="home_word_of_day">Слово дня</string>
+    <string name="home_daily_quiz">Ежедневная викторина</string>
+    <string name="home_recent_searches">Последние поиски</string>
+    <string name="home_recent_searches_empty">Ваши последние поиски появятся здесь</string>
+    <string name="home_try_these_words">Попробуйте эти слова</string>
+    <string name="home_search_focus_title">Что ищем?</string>
+    <string name="home_search_focus_subtitle">Вставь слово</string>
+    <string name="home_search_focus_recent_label">Недавние</string>
+    <string name="home_paste_from_clipboard">Вставить из буфера</string>
+    <string name="home_paste_action">Вставить</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Поиск</string>
+    <string name="search_error_connection">Невозможно выполнить поиск в данный момент.\nПроверьте соединение и попробуйте снова.</string>
+    <string name="search_no_results">Результаты не найдены</string>
+    <string name="search_recent_label">Недавние поиски</string>
+
+    <!-- Word Details -->
+    <string name="word_related_words">Связанные слова</string>
+    <string name="word_examples">Примеры</string>
+    <string name="word_no_examples">Примеры для этого значения не найдены.</string>
+    <string name="word_add_to_favorites">Добавить в избранное</string>
+    <string name="word_remove_from_favorites">Удалить из избранного</string>
+    <string name="word_first_search_celebration">🎉 Первое слово найдено! Продолжайте исследовать.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_account">Аккаунт</string>
+    <string name="settings_language">Язык (%1$s)</string>
+    <string name="settings_language_select">Выберите язык</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_privacy_policy">Политика конфиденциальности</string>
+    <string name="settings_help_center">Центр помощи</string>
+    <string name="settings_manage_account">Управление аккаунтом</string>
+    <string name="settings_sign_in">Войти</string>
+    <string name="settings_log_out">Выйти</string>
+    <string name="settings_delete_account">Удалить аккаунт</string>
+    <string name="settings_language_selected">Выбрано</string>
+
+    <!-- Onboarding Features -->
+    <string name="onboarding_features_title">Возможности приложения</string>
+    <string name="onboarding_features_subtitle">Познакомьтесь с основными функциями</string>
+    <string name="onboarding_permissions_title">Настройка для лучших результатов</string>
+    <string name="onboarding_permissions_subtitle">Эти разрешения помогут вам последовательно изучать язык</string>
+    <string name="onboarding_permission_allow">Разрешить</string>
+    <string name="onboarding_permission_allowed">Разрешено</string>
+    <string name="onboarding_permission_denied">Отклонено</string>
+    <string name="onboarding_permission_open_settings">Открыть Настройки</string>
+    <string name="onboarding_permission_notifications_title">Уведомления</string>
+    <string name="onboarding_permission_notifications_desc">Мы будем напоминать вам повторять слова</string>
+    <string name="onboarding_permission_internet_title">Интернет</string>
+    <string name="onboarding_permission_internet_desc">Доступ к полной базе данных Cambridge</string>
+
+    <!-- Onboarding Try Search -->
+    <string name="onboarding_try_search_title">Найдём ваше первое слово</string>
+    <string name="onboarding_try_search_subtitle">Попробуйте найти слово — это займёт секунду</string>
+    <string name="onboarding_try_search_placeholder">Введите слово...</string>
+    <string name="onboarding_try_search_suggestion_hint">или выберите из предложенных:</string>
+    <string name="onboarding_try_search_skip">Пропустить</string>
+    <string name="onboarding_try_search_success">Отлично! Вы нашли:</string>
+    <string name="onboarding_try_search_error">Слово не найдено. Попробуйте другое!</string>
+    <string name="onboarding_try_search_error_not_found">Слово не найдено. Попробуйте другое!</string>
+    <string name="onboarding_try_search_error_network">Нет подключения к интернету. Проверьте соединение и попробуйте снова.</string>
+    <string name="onboarding_try_search_error_timeout">Время поиска истекло. Попробуйте ещё раз.</string>
+    <string name="onboarding_try_search_error_server">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="onboarding_try_search_slow">Поиск занимает больше времени, чем обычно...</string>
+    <string name="onboarding_try_search_retry">Повторить</string>
+
+    <!-- Purchases -->
+    <string name="purchases_restore">Восстановить покупки</string>
+    <string name="purchases_upgrade_title">Обновить до Premium</string>
+    <string name="purchases_premium_features">Премиум функции</string>
+    <string name="purchases_unlimited_searches_title">Безлимитный поиск</string>
+    <string name="purchases_unlimited_searches_desc">Ищите любые слова без ежедневных ограничений</string>
+    <string name="purchases_audio_pronunciation_title">Аудио произношение</string>
+    <string name="purchases_audio_pronunciation_desc">Слушайте правильное произношение всех слов</string>
+    <string name="purchases_advanced_definitions_title">Расширенные определения</string>
+    <string name="purchases_advanced_definitions_desc">Доступ к полным определениям, этимологии и примерам использования</string>
+    <string name="purchases_custom_word_lists_title">Пользовательские списки слов</string>
+    <string name="purchases_custom_word_lists_desc">Создавайте и организуйте несколько списков слов</string>
+    <string name="purchases_offline_access_title">Оффлайн доступ</string>
+    <string name="purchases_offline_access_desc">Доступ к сохраненным словам и определениям без интернета</string>
+
+    <!-- Splash -->
+    <string name="splash_version">Текущая версия: %1$s</string>
+
+    <!-- Components -->
+    <string name="button_search_word">Найти слово</string>
+    <string name="button_translate">Перевести</string>
+    <string name="button_favorites">Избранное</string>
+    <string name="button_history">История</string>
+    <string name="button_dictionary">Кнопка словаря</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_close">Закрыть</string>
+    <string name="accessibility_back">Назад</string>
+    <string name="accessibility_profile_picture">Фото профиля</string>
+    <string name="accessibility_app_logo">Логотип приложения</string>
+    <string name="accessibility_google_icon">Иконка Google</string>
+    <string name="accessibility_apple_icon">Иконка Apple</string>
+    <string name="accessibility_play_pronunciation">Воспроизвести произношение</string>
+</resources>
+

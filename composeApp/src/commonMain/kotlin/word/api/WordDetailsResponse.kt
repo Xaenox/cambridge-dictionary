@@ -3,14 +3,17 @@ package word.api
 import kotlinx.datetime.Clock
 import kotlinx.serialization.Serializable
 import word.WordDetails
+import word.WordExplanation
 import word.WordUsageExamples
+import word.VerbForm
 
 @Serializable
 data class WordDetailsResponse(
     val word: String,
     val pos: List<String>,
     val pronunciation: List<Pronunciation>,
-    val definition: List<Definition>
+    val definition: List<Definition>,
+    val verbs: List<Verb>? = null
 )
 
 @Serializable
@@ -40,21 +43,35 @@ data class Example(
     val text: String
 )
 
+@Serializable
+data class Verb(
+    val id: Int,
+    val type: String,
+    val type_name: String,
+    val text: String
+)
+
 fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails(
     word = word,
     type = pos.joinToString { "$it, " },
     pronounce = pronunciation.map { it.pron }.first(),
     pronounceURI = pronunciation.map { it.url }.first(),
-    explanation = definition.map { it.meaning.text }.joinToString { "$it" },
-    examples = definition.flatMap { definition ->
-        definition.example?.map {
+    explanation = definition.map { definition ->
+        WordExplanation(definition.meaning.text, definition.example?.map {
             WordUsageExamples(
                 sentence = it.text,
                 source = definition.source,
-                date = Clock.System.now()
             )
-        } ?: emptyList()
+        } ?: emptyList())
     },
     relatedWords = listOf("No related words in API"),
-    isFavorites = isFavorites
+    isFavorites = isFavorites,
+    verbs = verbs?.map { verb ->
+        VerbForm(
+            id = verb.id,
+            type = verb.type,
+            type_name = verb.type_name,
+            text = verb.text
+        )
+    } ?: emptyList()
 )

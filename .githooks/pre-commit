@@ -1,0 +1,33 @@
+#!/bin/bash
+# Pre-commit hook для проверки Kotlin файлов
+# Установка: git config core.hooksPath .githooks
+
+echo "🔍 Pre-commit: проверка Kotlin файлов..."
+
+# Быстрая проверка staged файлов
+STAGED_KT=$(git diff --cached --name-only | grep "\.kt$" || true)
+
+if [[ -z "$STAGED_KT" ]]; then
+    exit 0
+fi
+
+# Проверка на println/print (часто забывают убрать debug)
+PRINT_FOUND=false
+for file in $STAGED_KT; do
+    if git show ":$file" 2>/dev/null | grep -q "println\|System.out.print"; then
+        if [[ "$PRINT_FOUND" == false ]]; then
+            echo "⚠️  Найдены println/print в staged файлах:"
+            PRINT_FOUND=true
+        fi
+        echo "   $file"
+    fi
+done
+
+if [[ "$PRINT_FOUND" == true ]]; then
+    echo ""
+    echo "Продолжить коммит? (используйте git commit --no-verify для пропуска)"
+    # Не блокируем, только предупреждаем
+fi
+
+echo "✅ Pre-commit проверка завершена"
+exit 0
