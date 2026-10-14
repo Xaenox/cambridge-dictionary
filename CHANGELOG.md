@@ -33,6 +33,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Google sign-in no longer flashes dark grey while its transparent background animates.
+- Quick taps on list rows show a brief press before navigation; arrows move smoothly without fighting the row scale.
+
 - Example expansion is animated and only its header toggles the additional examples; sources align to the right.
 - Short taps retain brief visual feedback. Scrolling and cancelled taps no longer trigger click haptics.
 - Google sign-in keeps its label and normal colours while loading, without an extra press overlay.

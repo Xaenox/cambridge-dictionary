@@ -33,6 +33,7 @@ import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
+import dev.xaenox.uilib.theme.QuireColors
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -57,7 +58,7 @@ fun QButton(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focused by interactionSource.collectIsFocusedAsState()
 
-    val target = quireButtonColors(variant, enabled, pressed && !loading, hovered && !loading)
+    val target = quireButtonColors(Quire.colors, variant, enabled, pressed && !loading, hovered && !loading)
     val motion = Quire.motion
     // State colours ease between variants/states instead of snapping.
     val bg by animateColorAsState(target.bg, motion.stateColorSpec, label = "qButtonBg")
@@ -126,20 +127,22 @@ fun QButton(
     }
 }
 
-private data class QButtonColors(val bg: Color, val fg: Color, val border: Color)
+internal data class QButtonColors(val bg: Color, val fg: Color, val border: Color)
 
-@Composable
-private fun quireButtonColors(
+internal fun quireButtonColors(
+    c: QuireColors,
     variant: QButtonVariant,
     enabled: Boolean,
     pressed: Boolean,
     hovered: Boolean,
 ): QButtonColors {
-    val c = Quire.colors
     if (!enabled) {
-        return when (variant) {
+
+    // Transparent black interpolates through dark grey in Oklab. Keep the tint's
+    // RGB at zero alpha so a press fades in/out without a darker intermediate fill.
+    return when (variant) {
             QButtonVariant.Primary -> QButtonColors(c.rule, c.inkMuted, c.rule)
-            else -> QButtonColors(Color.Transparent, c.inkMuted, c.ruleSoft)
+            else -> QButtonColors(c.ruleSoft.copy(alpha = 0f), c.inkMuted, c.ruleSoft)
         }
     }
     return when (variant) {
@@ -151,17 +154,17 @@ private fun quireButtonColors(
         QButtonVariant.Secondary -> when {
             pressed -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
-            else -> QButtonColors(Color.Transparent, c.ink, c.edge)
+            else -> QButtonColors(c.ruleSoft.copy(alpha = 0f), c.ink, c.edge)
         }
         QButtonVariant.Ghost -> when {
             pressed -> QButtonColors(c.rule, c.ink, Color.Transparent)
             hovered -> QButtonColors(c.ruleSoft, c.ink, Color.Transparent)
-            else -> QButtonColors(Color.Transparent, c.ink, Color.Transparent)
+            else -> QButtonColors(c.rule.copy(alpha = 0f), c.ink, Color.Transparent)
         }
         QButtonVariant.Icon -> when {
             pressed -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
-            else -> QButtonColors(Color.Transparent, c.ink, c.edge)
+            else -> QButtonColors(c.ruleSoft.copy(alpha = 0f), c.ink, c.edge)
         }
         QButtonVariant.Danger -> when {
             pressed -> QButtonColors(c.danger.copy(alpha = 0.85f), c.onDanger, c.danger)

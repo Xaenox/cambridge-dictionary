@@ -1,7 +1,6 @@
 package dev.xaenox.uilib.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.foundation.rememberQRowPressProgress
+import dev.xaenox.uilib.foundation.rowPressScale
 import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -47,26 +48,23 @@ fun QSettingsRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by rememberQPressed(interactionSource)
     val motion = Quire.motion
-    val nudge by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = motion.emphasisSpec,
-        label = "qSettingsRowNudge",
-    )
+    val nudge by rememberQRowPressProgress(interactionSource)
     val chevronTint by animateColorAsState(
         targetValue = if (pressed) Quire.colors.inkSecondary else Quire.colors.inkMuted,
         animationSpec = motion.stateColorSpec,
         label = "qSettingsRowChevron",
     )
 
+    val chevronTravel = Quire.dimensions.rowChevronTravel
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .rowPressScale(nudge)
             .thenIfNotNull(onClick) { click ->
                 qClickable(
                     onClick = click,
                     haptic = QHapticType.Tap,
-                    scaleOnPress = true,
-                    pressedScale = motion.pressedRowScale,
+                    clickFeedbackMillis = motion.rowClickFeedbackMillis,
                     interactionSource = interactionSource,
                 )
             }
@@ -104,7 +102,7 @@ fun QSettingsRow(
                 tint = chevronTint,
                 modifier = Modifier
                     .size(14.dp)
-                    .graphicsLayer { translationX = nudge * 3.dp.toPx() },
+                    .graphicsLayer { translationX = nudge * chevronTravel.toPx() },
             )
         }
     }

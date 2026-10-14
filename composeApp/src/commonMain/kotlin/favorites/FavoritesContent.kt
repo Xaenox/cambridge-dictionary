@@ -6,6 +6,10 @@ import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.foundation.rememberQRowPressProgress
+import dev.xaenox.uilib.foundation.rowPressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.getValue
 import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -117,6 +121,9 @@ private fun FavoriteWord(
     onWordClicked: () -> Unit,
     onSwipeLeft: (String) -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressProgress by rememberQRowPressProgress(interactionSource)
+
     // Coroutine scope for animations
     val coroutineScope = rememberCoroutineScope()
 
@@ -209,11 +216,12 @@ private fun FavoriteWord(
                         }
                     }
                 )
+                .rowPressScale(pressProgress)
                 .background(Quire.colors.bg)
                 .qClickable(
                     onClick = onWordClicked,
-                    scaleOnPress = true,
-                    pressedScale = motion.pressedRowScale,
+                    interactionSource = interactionSource,
+                    clickFeedbackMillis = motion.rowClickFeedbackMillis,
                 ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,

@@ -16,6 +16,7 @@ data class QuireMotion(
     val pressedRowScale: Float = 0.985f,
     val surfaceOverlayAlpha: Float = 0.6f,
     val minimumPressMillis: Long = 90,
+    val rowClickFeedbackMillis: Long = 120,
     val enterDurationMillis: Int = 260,
     val staggerMillis: Int = 45,
     val audioPulseMillis: Int = 1400,
@@ -24,6 +25,10 @@ data class QuireMotion(
         get() = if (enabled) tween(90, easing = LinearEasing) else snap()
     val releaseSpec: AnimationSpec<Float>
         get() = if (enabled) spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium) else snap()
+    val rowPressSpec: AnimationSpec<Float>
+        get() = if (enabled) tween(90, easing = FastOutSlowInEasing) else snap()
+    val rowReleaseSpec: AnimationSpec<Float>
+        get() = if (enabled) tween(150, easing = FastOutSlowInEasing) else snap()
     val stateColorSpec: AnimationSpec<Color>
         get() = if (enabled) tween(150, easing = FastOutSlowInEasing) else snap()
     val stateFloatSpec: AnimationSpec<Float>

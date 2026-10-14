@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 /** Semantic dimensions shared by screens; spacing between elements uses QuireSpacing. */
 @Immutable
 data class QuireDimensions(
+    val rowChevronTravel: Dp = 3.dp,
     val hairline: Dp = 0.5.dp,
     val rule: Dp = 1.dp,
     val cardStroke: Dp = 1.5.dp,
