@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
@@ -40,7 +39,7 @@ fun WelcomeStepContent(
             painter = painterResource(Res.drawable.worldoftheday),
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
+                .size(Quire.dimensions.illustration)
                 .padding(bottom = Quire.spacing.s7)
         )
 

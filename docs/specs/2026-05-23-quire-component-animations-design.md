@@ -62,3 +62,12 @@ All gated by the existing `enabled` flag (reduce-motion hook).
 - Shared-element / navigation transitions between screens.
 - Skeleton/shimmer loading states.
 - iOS-specific richer haptics (the CMP haptic backend is sufficient for v1).
+
+## Уточнения после проверки на устройстве — 2026-10-14
+
+- Лёгкое вдавливание строк: масштаб 0.985; кнопки сохраняют 0.96.
+- Завершённый короткий тап удерживает pressed минимум 90 мс, пока элемент существует. Действие не задерживается; отменённые жесты не вызывают действие или haptic.
+- Haptic выполняется по завершённому клику. Обычные Tap/Press используют лёгкий системный TextHandleMove; Confirm остаётся отдельным сигналом.
+- Loading кнопки сохраняет нормальные цвета и подпись со спиннером; отключает повторный клик. Это отдельное состояние от disabled.
+- Дополнительные примеры раскрываются только по заголовку блока. Высота/прозрачность — 180 мс по токенам.
+- Finite motion specs вычисляются из enabled (включая copy); disabled даёт snap. Это пока ручной параметр темы, без подключения системной reduce-motion.

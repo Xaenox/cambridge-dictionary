@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
@@ -146,7 +145,7 @@ private fun FeatureItem(feature: PremiumFeature) {
             feature.icon,
             contentDescription = null,
             tint = Quire.colors.accent,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(Quire.spacing.s6)
         )
         Spacer(modifier = Modifier.width(Quire.spacing.s4))
         Column {

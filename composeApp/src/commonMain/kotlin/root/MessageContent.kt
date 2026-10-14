@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.theme.Quire
 import message.presentation.MessageComponent
 
@@ -23,8 +22,8 @@ fun BoxScope.MessageWithAnimation(
 ) {
     AnimatedVisibility(
         visible = messageState is MessageComponent.State.Showing,
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        enter = slideInVertically(animationSpec = Quire.motion.offsetSpec, initialOffsetY = { it }) + fadeIn(Quire.motion.revealSpec),
+        exit = slideOutVertically(animationSpec = Quire.motion.offsetSpec, targetOffsetY = { it }) + fadeOut(Quire.motion.revealSpec),
         modifier = Modifier.Companion
             .align(Alignment.Companion.BottomCenter)
             .imePadding()
@@ -44,7 +43,7 @@ private fun MessageContent(
             Box(
                 modifier = Modifier.Companion
                     .padding(Quire.spacing.s4)
-                    .padding(bottom = if (state.isBottomBarEnabled) 80.dp else Quire.spacing.s4)
+                    .padding(bottom = if (state.isBottomBarEnabled) Quire.dimensions.bottomBarClearance else Quire.spacing.s4)
                     .clip(Quire.shapes.md)
                     .background(Quire.colors.ink)
             ) {

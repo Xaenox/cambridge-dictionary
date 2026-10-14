@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -130,7 +129,7 @@ private fun WordOfTheDayComposable(
             Image(
                 painter = painterResource(resource = Res.drawable.worldoftheday),
                 contentDescription = "Word of the Day Image",
-                modifier = Modifier.size(70.dp)
+                modifier = Modifier.size(Quire.dimensions.loadingHero)
             )
             Spacer(modifier = Modifier.width(Quire.spacing.s2))
             Column {

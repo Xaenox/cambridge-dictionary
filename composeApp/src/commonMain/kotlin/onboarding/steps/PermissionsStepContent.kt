@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
@@ -91,7 +90,7 @@ private fun PermissionItem(
             .fillMaxWidth()
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
     ) {
         Row(
             modifier = Modifier
@@ -134,7 +133,7 @@ private fun PermissionItem(
                                     imageVector = QIcons.Check,
                                     contentDescription = null,
                                     tint = Quire.colors.accent,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(Quire.spacing.s4)
                                 )
                                 Text(
                                     text = String(AppStrings.onboarding.permissionAllowed),

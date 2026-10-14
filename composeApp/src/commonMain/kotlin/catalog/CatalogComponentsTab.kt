@@ -12,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
+import dev.xaenox.uilib.components.QScaffold
+import dev.xaenox.uilib.components.QButtonSize
 import dev.xaenox.uilib.components.QAudioButton
 import dev.xaenox.uilib.components.QAudioVariant
 import dev.xaenox.uilib.components.QBottomSheet
@@ -43,7 +45,7 @@ fun CatalogComponentsTabContent() {
             QContentTag("literary"); QContentTag("biology"); QContentTag("archaic")
         }
         Section("Chips")
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2)) {
             QChip("transient", onClick = {}, selected = true)
             QChip("fleeting", onClick = {})
             QChip("momentary", onClick = {})
@@ -69,6 +71,17 @@ fun CatalogComponentsTabContent() {
             QButton(onClick = {}, variant = QButtonVariant.Danger) {
                 Text("Delete", style = Quire.typography.label)
             }
+        }
+        Section("Large buttons")
+        QButton(onClick = {}, size = QButtonSize.Large, modifier = Modifier.fillMaxWidth()) {
+            Text("Continue with Google", style = Quire.typography.label)
+        }
+        QButton(onClick = {}, loading = true, size = QButtonSize.Large, modifier = Modifier.fillMaxWidth()) {
+            Text("Continue with Google", style = Quire.typography.label)
+        }
+        Section("Scaffold")
+        QScaffold(modifier = Modifier.fillMaxWidth().height(Quire.dimensions.feedbackFieldHeight)) { padding ->
+            Text("A screen built with Quire", modifier = Modifier.padding(padding).padding(Quire.spacing.s4), style = Quire.typography.body)
         }
         Section("Audio button")
         Row(horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s4)) {
@@ -113,8 +126,7 @@ fun CatalogComponentsTabContent() {
                         color = Quire.colors.ink,
                     )
                     Text(
-                        "The Material sheet behind a Quire alias: palette background, a fixed " +
-                            "20dp top radius, and no Material import at the call site.",
+                        "A calm surface for a focused task.",
                         style = Quire.typography.body,
                         color = Quire.colors.inkSecondary,
                     )

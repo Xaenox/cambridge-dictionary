@@ -1,25 +1,19 @@
 package dev.xaenox.uilib.components
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.padding
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.theme.Quire
 
-object QBottomSheetDefaults {
-    /**
-     * Top corners only, in dp. The [dev.xaenox.uilib.theme.QuireShapes] scale is percent
-     * based, which would make the radius track the sheet height instead of staying fixed.
-     */
-    val shape: Shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-}
 
 /**
  * Quire modal bottom sheet — a thin alias over Material 3 [ModalBottomSheet] carrying the
@@ -38,7 +32,7 @@ fun QBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     skipPartiallyExpanded: Boolean = false,
-    shape: Shape = QBottomSheetDefaults.shape,
+    shape: Shape = Quire.shapes.sheet,
     containerColor: Color = Quire.colors.bg,
     contentColor: Color = Quire.colors.ink,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
@@ -54,4 +48,32 @@ fun QBottomSheet(
         dragHandle = dragHandle,
         content = content,
     )
+}
+
+@Preview
+@Composable
+internal fun QBottomSheetPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        QBottomSheet(onDismissRequest = {}, skipPartiallyExpanded = true) {
+            androidx.compose.material3.Text(
+                "A Quire sheet",
+                modifier = Modifier.padding(Quire.spacing.s6),
+                style = Quire.typography.titleM,
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QBottomSheetPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        QBottomSheet(onDismissRequest = {}, skipPartiallyExpanded = true) {
+            androidx.compose.material3.Text(
+                "A Quire sheet",
+                modifier = Modifier.padding(Quire.spacing.s6),
+                style = Quire.typography.titleM,
+            )
+        }
+    }
 }

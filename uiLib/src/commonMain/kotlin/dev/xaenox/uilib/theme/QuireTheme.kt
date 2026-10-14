@@ -22,6 +22,7 @@ import dev.xaenox.uilib.haptics.QHaptics
 @Composable
 fun QuireTheme(
     palette: QuirePalette,
+    motion: QuireMotion = QuireMotion(),
     content: @Composable () -> Unit,
 ) {
     val colors = palette.colors
@@ -29,7 +30,7 @@ fun QuireTheme(
     val typography = remember(fonts) { QuireTypography.default(fonts) }
     val shapes = remember { QuireShapes() }
     val spacing = remember { QuireSpacing() }
-    val motion = remember { QuireMotion() }
+    val dimensions = remember { QuireDimensions() }
 
     // Themed press feedback: a global fade overlay replaces Material ripple for every
     // default clickable; scaling is added per-control via Modifier.pressScale.
@@ -131,6 +132,7 @@ fun QuireTheme(
         LocalQuireTypography provides typography,
         LocalQuireShapes provides shapes,
         LocalQuireSpacing provides spacing,
+        LocalQuireDimensions provides dimensions,
         LocalQuireMotion provides motion,
         LocalQHaptics provides haptics,
         LocalIndication provides pressIndication,
@@ -147,6 +149,8 @@ fun QuireTheme(
 
 /** Top-level accessor for Quire tokens inside a `QuireTheme` scope. */
 object Quire {
+    val dimensions: QuireDimensions
+        @Composable get() = LocalQuireDimensions.current
     val colors: QuireColors
         @Composable get() = LocalQuireColors.current
     val typography: QuireTypography

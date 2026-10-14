@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -43,7 +42,7 @@ fun FinalStepContent(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
+                .size(Quire.dimensions.illustration)
                 .padding(bottom = Quire.spacing.s7)
         )
 
@@ -93,7 +92,7 @@ private fun FinalFeatureCard(
             .fillMaxWidth()
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
             .padding(Quire.spacing.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {

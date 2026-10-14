@@ -1,5 +1,6 @@
 package root
 
+import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -25,8 +26,8 @@ fun BottomBarWithAnimation(
 
     AnimatedVisibility(
         visible = state.isBottomBarEnabled,
-        enter = slideInVertically(initialOffsetY = { it }),
-        exit = slideOutVertically(targetOffsetY = { it })
+        enter = slideInVertically(animationSpec = Quire.motion.offsetSpec, initialOffsetY = { it }),
+        exit = slideOutVertically(animationSpec = Quire.motion.offsetSpec, targetOffsetY = { it })
     ) {
         QBottomBar(
             modifier = modifier,

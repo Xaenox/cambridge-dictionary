@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.app_icon
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -59,7 +58,7 @@ private fun LoadingContent() {
         Image(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = String(AppStrings.accessibility.appLogo),
-            modifier = Modifier.size(200.dp)
+            modifier = Modifier.size(Quire.dimensions.splashIllustration)
         )
 
         Spacer(modifier = Modifier.height(Quire.spacing.s7))
@@ -83,7 +82,7 @@ private fun UpdateRequiredContent(
         Image(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = String(AppStrings.accessibility.appLogo),
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(Quire.dimensions.illustration)
         )
 
         Spacer(modifier = Modifier.height(Quire.spacing.s8))

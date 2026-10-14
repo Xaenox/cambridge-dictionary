@@ -76,18 +76,19 @@ fun QAudioButton(
     )
     val borderWidth by animateDpAsState(
         targetValue = if (active) 0.dp else 0.75.dp,
-        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+        animationSpec = motion.stateDpSpec,
         label = "qAudioBorderWidth",
     )
 
     // Icon reacts to a play/pause toggle with a quick dip + springy settle.
     val iconScale = remember { Animatable(1f) }
     var initialComposition by remember { mutableStateOf(true) }
-    LaunchedEffect(playing) {
+    LaunchedEffect(playing, motion.enabled) {
         if (initialComposition) {
             initialComposition = false
             return@LaunchedEffect
         }
+        if (!motion.enabled) iconScale.snapTo(1f)
         if (motion.enabled) {
             iconScale.animateTo(0.82f, motion.pressInSpec)
             iconScale.animateTo(1f, motion.emphasisSpec)
@@ -97,18 +98,18 @@ fun QAudioButton(
     val infinite = rememberInfiniteTransition(label = "audio-pulse")
     val pulseRadius by infinite.animateFloat(
         initialValue = 0f,
-        targetValue = if (playing && enabled) 10f else 0f,
+        targetValue = if (playing && enabled && motion.enabled) 10f else 0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
+            animation = tween(motion.audioPulseMillis, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "pulse",
     )
     val pulseAlpha by infinite.animateFloat(
-        initialValue = if (playing && enabled) 0.4f else 0f,
+        initialValue = if (playing && enabled && motion.enabled) 0.4f else 0f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
+            animation = tween(motion.audioPulseMillis, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "pulse-alpha",
@@ -119,7 +120,7 @@ fun QAudioButton(
         modifier = modifier
             .size((28 + 20).dp)            // hit area + room for pulse halo
             .drawBehind {
-                if (playing && enabled) {
+                if (playing && enabled && motion.enabled) {
                     drawCircle(
                         color = accentColor.copy(alpha = pulseAlpha),
                         radius = (14.dp.toPx()) + pulseRadius * density,

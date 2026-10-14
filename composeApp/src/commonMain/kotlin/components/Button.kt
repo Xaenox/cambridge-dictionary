@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonSize
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -32,6 +33,7 @@ fun DictionaryButton(
         modifier = modifier.fillMaxWidth(),
         variant = QButtonVariant.Primary,
         loading = isLoading,
+        size = QButtonSize.Large,
     ) {
         Text(text = text, style = Quire.typography.label)
     }

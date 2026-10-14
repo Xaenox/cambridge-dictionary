@@ -9,7 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.xaenox.uilib.components.QButton
@@ -44,7 +43,7 @@ fun ReviewPrompt(
                     .padding(Quire.spacing.s4)
                     .clip(Quire.shapes.lg)
                     .background(Quire.colors.bg)
-                    .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+                    .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
                     .padding(Quire.spacing.s6),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

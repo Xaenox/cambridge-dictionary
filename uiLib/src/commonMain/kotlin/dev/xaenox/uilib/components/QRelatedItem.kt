@@ -3,7 +3,7 @@ package dev.xaenox.uilib.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +38,7 @@ fun QRelatedItem(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressed by rememberQPressed(interactionSource)
     val motion = Quire.motion
     // Chevron leans toward its destination and brightens while pressed.
     val nudge by animateFloatAsState(
@@ -58,6 +58,8 @@ fun QRelatedItem(
             .qClickable(
                 onClick = onClick,
                 haptic = QHapticType.Tap,
+                    scaleOnPress = true,
+                    pressedScale = motion.pressedRowScale,
                 interactionSource = interactionSource,
             )
             .padding(vertical = 12.dp),

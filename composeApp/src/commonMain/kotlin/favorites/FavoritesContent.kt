@@ -13,10 +13,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -44,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.launch
 import localization.AppStrings
@@ -134,21 +130,19 @@ private fun FavoriteWord(
     val maxSwipeDistance = -160f
 
     // Animation specs for smooth spring animations
-    val animationSpec: AnimationSpec<Float> = SpringSpec(
-        dampingRatio = Spring.DampingRatioMediumBouncy,
-        stiffness = Spring.StiffnessLow
-    )
+    val motion = Quire.motion
+    val animationSpec: AnimationSpec<Float> = motion.releaseSpec
 
     // Calculate background alpha based on swipe progress
     val deleteBackgroundAlpha = animateFloatAsState(
         targetValue = min(1f, abs(offsetX.value / swipeThreshold)),
-        animationSpec = spring(stiffness = Spring.StiffnessLow)
+        animationSpec = motion.stateFloatSpec
     )
 
     // Calculate delete icon alpha based on swipe progress
     val deleteIconAlpha = animateFloatAsState(
         targetValue = min(1f, abs(offsetX.value / swipeThreshold) * 1.5f),
-        animationSpec = spring(stiffness = Spring.StiffnessLow)
+        animationSpec = motion.stateFloatSpec
     )
 
     // Destructive action surface — themed error colour from the Quire Material scheme.
@@ -169,7 +163,7 @@ private fun FavoriteWord(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(72.dp)
+                .height(Quire.dimensions.favoriteDeleteHeight)
                 .background(backgroundColor)
                 .padding(end = Quire.spacing.s4),
             contentAlignment = Alignment.CenterEnd
@@ -178,7 +172,7 @@ private fun FavoriteWord(
                 imageVector = QIcons.Delete,
                 contentDescription = "Delete",
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(Quire.spacing.s6)
                     .alpha(deleteIconAlpha.value),
                 tint = onErrorColor
             )
@@ -216,7 +210,11 @@ private fun FavoriteWord(
                     }
                 )
                 .background(Quire.colors.bg)
-                .qClickable(onClick = onWordClicked),
+                .qClickable(
+                    onClick = onWordClicked,
+                    scaleOnPress = true,
+                    pressedScale = motion.pressedRowScale,
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

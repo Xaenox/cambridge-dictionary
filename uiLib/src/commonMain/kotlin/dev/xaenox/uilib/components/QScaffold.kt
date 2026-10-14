@@ -3,6 +3,9 @@ package dev.xaenox.uilib.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.padding
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,4 +43,32 @@ fun QScaffold(
         contentWindowInsets = contentWindowInsets,
         content = content,
     )
+}
+
+@Preview
+@Composable
+internal fun QScaffoldPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        QScaffold { padding ->
+            androidx.compose.material3.Text(
+                "Screen content",
+                modifier = Modifier.padding(padding).padding(Quire.spacing.s6),
+                style = Quire.typography.body,
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun QScaffoldPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        QScaffold { padding ->
+            androidx.compose.material3.Text(
+                "Screen content",
+                modifier = Modifier.padding(padding).padding(Quire.spacing.s6),
+                style = Quire.typography.body,
+            )
+        }
+    }
 }

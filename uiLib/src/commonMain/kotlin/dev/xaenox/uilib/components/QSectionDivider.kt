@@ -5,7 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +40,7 @@ fun QSectionDivider(
     action: String? = null,
     onActionClick: (() -> Unit)? = null,
     animateEntrance: Boolean = false,
+    wholeRowClickable: Boolean = false,
 ) {
     val motion = Quire.motion
     // Opt-in: the hairline sweeps out from the label on first show. Off by default so
@@ -53,7 +54,7 @@ fun QSectionDivider(
     }
 
     val actionSource = remember { MutableInteractionSource() }
-    val actionPressed by actionSource.collectIsPressedAsState()
+    val actionPressed by rememberQPressed(actionSource)
     val actionNudge by animateFloatAsState(
         targetValue = if (actionPressed) 1f else 0f,
         animationSpec = motion.emphasisSpec,
@@ -61,7 +62,15 @@ fun QSectionDivider(
     )
 
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(
+            if (wholeRowClickable && onActionClick != null) {
+                Modifier.qClickable(
+                    onClick = onActionClick,
+                    haptic = QHapticType.Tap,
+                    interactionSource = actionSource,
+                ).padding(vertical = Quire.spacing.s3)
+            } else Modifier
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -102,11 +111,13 @@ fun QSectionDivider(
                 style = Quire.typography.label.copy(fontSize = 12.sp),
                 modifier = Modifier
                     .graphicsLayer { translationX = actionNudge * 2.dp.toPx() }
-                    .qClickable(
-                        onClick = onActionClick,
-                        scaleOnPress = true,
-                        haptic = QHapticType.Press,
-                        interactionSource = actionSource,
+                    .then(
+                        if (!wholeRowClickable) Modifier.qClickable(
+                            onClick = onActionClick,
+                            scaleOnPress = true,
+                            haptic = QHapticType.Tap,
+                            interactionSource = actionSource,
+                        ) else Modifier
                     )
                     .padding(start = 6.dp),
             )

@@ -3,7 +3,6 @@
 package root
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -97,7 +96,7 @@ private fun MainScaffold(
     QScaffold(
         modifier = modifier
             .fillMaxSize()
-            .animateContentSize(animationSpec = tween(durationMillis = 300)),
+            .animateContentSize(animationSpec = Quire.motion.contentSizeSpec),
         topBar = {
             UpdateBanner(
                 updateState,

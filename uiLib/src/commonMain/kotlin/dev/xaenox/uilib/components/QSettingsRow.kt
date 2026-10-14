@@ -3,7 +3,7 @@ package dev.xaenox.uilib.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,7 +45,7 @@ fun QSettingsRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressed by rememberQPressed(interactionSource)
     val motion = Quire.motion
     val nudge by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
@@ -65,6 +65,8 @@ fun QSettingsRow(
                 qClickable(
                     onClick = click,
                     haptic = QHapticType.Tap,
+                    scaleOnPress = true,
+                    pressedScale = motion.pressedRowScale,
                     interactionSource = interactionSource,
                 )
             }

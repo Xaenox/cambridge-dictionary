@@ -103,6 +103,8 @@ fun SearchContentV2(
 
         Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
+        val motion = Quire.motion
+
         AnimatedContent(
             targetState = resolveContentState(
                 query = searchQuery,
@@ -111,7 +113,7 @@ fun SearchContentV2(
                 hasResults = searchResult.list.isNotEmpty(),
                 hasRecent = recentSearch.isNotEmpty(),
             ),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { fadeIn(motion.revealSpec) togetherWith fadeOut(motion.revealSpec) },
             modifier = Modifier.fillMaxSize(),
             label = "search_content_v2",
         ) { state ->

@@ -1,6 +1,9 @@
 package dev.xaenox.uilib.components
 
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.padding
+import dev.xaenox.uilib.theme.QuirePalette
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,4 +33,20 @@ fun QDivider(
         thickness = thickness,
         color = color,
     )
+}
+
+@Preview
+@Composable
+internal fun QDividerPreviewLight() {
+    PreviewScaffold(QuirePalette.Navy) {
+        PreviewSection("Hairline rule") { QDivider() }
+    }
+}
+
+@Preview
+@Composable
+internal fun QDividerPreviewDark() {
+    PreviewScaffold(QuirePalette.Ink) {
+        PreviewSection("Hairline rule") { QDivider() }
+    }
 }

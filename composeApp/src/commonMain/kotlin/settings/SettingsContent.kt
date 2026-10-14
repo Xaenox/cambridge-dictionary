@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import catalog.QuireCatalogScreen
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
@@ -152,7 +151,7 @@ fun LanguageSelector(
                                 imageVector = QIcons.Check,
                                 contentDescription = String(AppStrings.settings.languageSelected),
                                 tint = Quire.colors.accent,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(Quire.spacing.s5),
                             )
                         }
                     }
@@ -200,7 +199,7 @@ fun AccountContent(account: Account) {
 fun Title(text: String) {
     QSectionDivider(
         label = text,
-        modifier = Modifier.padding(vertical = 6.dp),
+        modifier = Modifier.padding(vertical = (Quire.spacing.s1 + Quire.spacing.s0)),
     )
 }
 

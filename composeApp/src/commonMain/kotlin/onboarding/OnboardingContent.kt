@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QProgressBar
@@ -157,8 +156,8 @@ private fun OnboardingNavigationButtons(
 
         AnimatedVisibility(
             visible = navigation.value.rightButton != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(Quire.motion.revealSpec) + expandVertically(Quire.motion.contentSizeSpec),
+            exit = fadeOut(Quire.motion.revealSpec) + shrinkVertically(Quire.motion.contentSizeSpec)
         ) {
             navigation.value.rightButton?.let { button ->
                 QButton(
@@ -198,7 +197,7 @@ private fun OnboardingNavigationButtons(
                     )
                 }
             } else {
-                Spacer(modifier = Modifier.width(1.dp))
+                Spacer(modifier = Modifier.width(Quire.dimensions.rule))
             }
 
             // Center/Right button (Skip) - or empty spacer
@@ -214,7 +213,7 @@ private fun OnboardingNavigationButtons(
                     )
                 }
             } else {
-                Spacer(modifier = Modifier.width(1.dp))
+                Spacer(modifier = Modifier.width(Quire.dimensions.rule))
             }
         }
     }

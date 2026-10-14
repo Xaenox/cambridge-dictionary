@@ -28,6 +28,9 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
     val isLoading: Value<Boolean>
     val isPronunciationLoading: Value<Boolean>
     val isFavoriteLoading: Value<Boolean>
+    val expandedExamples: Value<Set<Int>>
+    fun onExamplesToggle(index: Int)
+
     val showFirstSearchCelebration: Value<Boolean>
 
     fun openSearch()
@@ -74,6 +77,17 @@ class DefaultWordDetailsComponent(
     fun onPremiumFeatureClicked() {
         if (!subscriptionManager.isPremiumUser()) {
             onOutput(WordDetailsComponent.Output.ShowPaywall)
+        }
+    }
+
+    override val expandedExamples = MutableValue<Set<Int>>(emptySet())
+
+    override fun onExamplesToggle(index: Int) {
+        if ((wordDetails.value.explanation.getOrNull(index)?.examples?.size ?: 0) <= 1) return
+        expandedExamples.value = if (index in expandedExamples.value) {
+            expandedExamples.value - index
+        } else {
+            expandedExamples.value + index
         }
     }
 

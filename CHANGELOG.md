@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Larger primary action buttons and more readable definitions and examples.
+- Favorites now use Quire stars; settings use matching gear icons.
+- List rows respond with a subtle press, and taps use a lighter haptic after the click completes.
+- Feedback form and its loading, error and success states now use Quire.
+
+
 - Quire design system: screens now read spacing from `QuireSpacing` instead of dp literals.
 - Quire design system: destructive UI reads the new `QuireColors.danger` / `onDanger` tokens
   instead of the Material error colour. Rendered colour is unchanged.
@@ -24,6 +30,13 @@ All notable changes to this project will be documented in this file.
 - Dead code: `PrimaryButton`, `SearchTextField`, `SearchTextFieldWithBackButton` and `RippleEffects`
   (deprecated, zero call sites), the `dev.xaenox.uilib.components.icons` package, `utils/Font.kt`,
   and the unreachable `RelatedWords`, `FilterButtons`, `DailyQuiz` and `QuizOptions` composables.
+
+### Fixed
+
+- Example expansion is animated and only its header toggles the additional examples; sources align to the right.
+- Short taps retain brief visual feedback. Scrolling and cancelled taps no longer trigger click haptics.
+- Google sign-in keeps its label and normal colours while loading, without an extra press overlay.
+- Quire corner radii stay fixed as surfaces grow; motion settings also govern accordions and audio feedback.
 
 ## [v1.3.0 b9] - 2025-10-03
 

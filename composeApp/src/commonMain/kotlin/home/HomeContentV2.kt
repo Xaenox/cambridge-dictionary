@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -103,7 +102,7 @@ fun HomeContentV2(
                     color = Quire.colors.inkMuted,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height((Quire.spacing.s6 + Quire.spacing.s1)))
             }
         },
         footer = {
@@ -193,6 +192,9 @@ private fun PasteFromClipboardCard(
     modifier: Modifier = Modifier,
 ) {
     val dashColor = Quire.colors.edge
+    val cardStroke = Quire.dimensions.cardStroke
+    val cardShape = Quire.shapes.md
+    val spacing = Quire.spacing
 
     val preview = buildString {
         append('“')
@@ -209,17 +211,17 @@ private fun PasteFromClipboardCard(
             .fillMaxWidth()
             .drawBehind {
                 val strokeStyle = Stroke(
-                    width = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 8f), 0f),
+                    width = cardStroke.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(spacing.s3.toPx(), spacing.s2.toPx()), 0f),
                 )
                 drawRoundRect(
                     color = dashColor,
                     size = size,
-                    cornerRadius = CornerRadius(12.dp.toPx()),
+                    cornerRadius = CornerRadius(cardShape.topStart.toPx(size, this)),
                     style = strokeStyle,
                 )
             }
-            .padding(horizontal = Quire.spacing.s4, vertical = 14.dp),
+            .padding(horizontal = Quire.spacing.s4, vertical = (Quire.spacing.s3 + Quire.spacing.s0)),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -235,7 +237,7 @@ private fun PasteFromClipboardCard(
                     contentDescription = null,
                     tint = Quire.colors.inkMuted,
                     modifier = Modifier
-                        .size(18.dp)
+                        .size((Quire.spacing.s4 + Quire.spacing.s0))
                         .align(Alignment.CenterVertically),
                 )
                 Spacer(modifier = Modifier.width(Quire.spacing.s3))
@@ -254,7 +256,7 @@ private fun PasteFromClipboardCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width((Quire.spacing.s2 + Quire.spacing.s0)))
 
             QButton(
                 onClick = onPaste,

@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QChip
@@ -107,10 +106,11 @@ fun TrySearchStepContent(
         Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         // State-based content with smooth transitions
+        val motion = Quire.motion
         AnimatedContent(
             targetState = searchState,
             transitionSpec = {
-                fadeIn() togetherWith fadeOut()
+                fadeIn(motion.revealSpec) togetherWith fadeOut(motion.revealSpec)
             },
             label = "search_state_content"
         ) { state ->
@@ -150,7 +150,7 @@ fun TrySearchStepContent(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        QLoadingIndicator(size = 48.dp)
+                        QLoadingIndicator(size = Quire.spacing.s8)
                     }
                 }
 
@@ -159,7 +159,7 @@ fun TrySearchStepContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        QLoadingIndicator(size = 48.dp)
+                        QLoadingIndicator(size = Quire.spacing.s8)
                         Spacer(modifier = Modifier.height(Quire.spacing.s3))
                         Text(
                             text = String(AppStrings.onboarding.trySearchSlow),
@@ -249,7 +249,7 @@ fun TrySearchStepContent(
         Spacer(modifier = Modifier.weight(1f))
 
         // Reserve space for navigation buttons at bottom
-        Spacer(modifier = Modifier.height(80.dp))
+        Spacer(modifier = Modifier.height(Quire.dimensions.bottomBarClearance))
     }
 }
 
@@ -265,7 +265,7 @@ private fun WordPreviewCard(
             .fillMaxWidth()
             .clip(Quire.shapes.lg)
             .background(Quire.colors.ruleSoft)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
             .padding(Quire.spacing.s4)
     ) {
         Row(
@@ -275,7 +275,7 @@ private fun WordPreviewCard(
                 imageVector = QIcons.Check,
                 contentDescription = null,
                 tint = Quire.colors.accent,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(Quire.spacing.s6)
             )
             Spacer(modifier = Modifier.width(Quire.spacing.s2))
             Text(

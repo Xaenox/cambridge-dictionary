@@ -15,11 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.Button
 import components.TextField
 import dev.xaenox.uilib.components.QButton
+import dev.xaenox.uilib.components.QButtonSize
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QTextField
 import dev.xaenox.uilib.icons.QIcons
@@ -50,7 +50,7 @@ fun AuthScreen(component: AuthComponent, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Spacer(Modifier.height(60.dp))
+            Spacer(Modifier.height((Quire.spacing.s9 - Quire.spacing.s1)))
 
             Text(
                 text = String(AppStrings.auth.welcome),
@@ -146,6 +146,7 @@ private fun AuthButton(
         variant = variant,
         enabled = button.isEnabled,
         loading = button.isLoading,
+        size = QButtonSize.Large,
     ) {
         if (content != null) {
             content()

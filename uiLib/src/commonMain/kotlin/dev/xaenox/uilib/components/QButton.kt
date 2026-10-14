@@ -6,14 +6,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -22,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -35,6 +36,8 @@ import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+enum class QButtonSize { Regular, Large }
+
 enum class QButtonVariant { Primary, Secondary, Ghost, Icon, Danger }
 
 @Composable
@@ -44,15 +47,17 @@ fun QButton(
     variant: QButtonVariant = QButtonVariant.Secondary,
     enabled: Boolean = true,
     loading: Boolean = false,
+    size: QButtonSize = QButtonSize.Regular,
     leadingIcon: ImageVector? = null,
+    iconDescription: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressed by rememberQPressed(interactionSource, enabled && !loading)
     val hovered by interactionSource.collectIsHoveredAsState()
     val focused by interactionSource.collectIsFocusedAsState()
 
-    val target = quireButtonColors(variant, enabled, pressed, hovered)
+    val target = quireButtonColors(variant, enabled, pressed && !loading, hovered && !loading)
     val motion = Quire.motion
     // State colours ease between variants/states instead of snapping.
     val bg by animateColorAsState(target.bg, motion.stateColorSpec, label = "qButtonBg")
@@ -74,6 +79,7 @@ fun QButton(
         .border(0.5.dp, border, shape)
         .qClickable(
             onClick = onClick,
+            role = Role.Button,
             // Loading swallows taps without changing the button's colours.
             enabled = enabled && !loading,
             // The button conveys press via its own bg/border colours — no fade overlay.
@@ -87,7 +93,7 @@ fun QButton(
             if (leadingIcon != null) {
                 Icon(
                     imageVector = leadingIcon,
-                    contentDescription = null,
+                    contentDescription = iconDescription,
                     tint = fg,
                     modifier = Modifier.size(16.dp),
                 )
@@ -97,30 +103,24 @@ fun QButton(
         }
     } else {
         Row(
-            modifier = base.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = base
+                .heightIn(min = if (size == QButtonSize.Large) Quire.dimensions.largeButtonHeight else Quire.dimensions.buttonHeight)
+                .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s2),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = fg,
+                QLoadingIndicator(size = Quire.spacing.s4, strokeWidth = Quire.spacing.s0, color = fg)
+            } else if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = iconDescription,
+                    tint = fg,
+                    modifier = Modifier.size(Quire.spacing.s4),
                 )
-            } else {
-                if (leadingIcon != null) {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                        tint = fg,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-                CompositionLocalProvider(
-                    LocalContentColor provides fg,
-                ) {
-                    content()
-                }
+            }
+            CompositionLocalProvider(LocalContentColor provides fg) {
+                content()
             }
         }
     }
@@ -149,7 +149,7 @@ private fun quireButtonColors(
             else -> QButtonColors(c.accent, c.bg, c.accent)
         }
         QButtonVariant.Secondary -> when {
-            pressed -> QButtonColors(c.rule, c.ink, c.edge)
+            pressed -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             else -> QButtonColors(Color.Transparent, c.ink, c.edge)
         }
@@ -159,7 +159,7 @@ private fun quireButtonColors(
             else -> QButtonColors(Color.Transparent, c.ink, Color.Transparent)
         }
         QButtonVariant.Icon -> when {
-            pressed -> QButtonColors(c.rule, c.ink, c.edge)
+            pressed -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             hovered -> QButtonColors(c.ruleSoft, c.ink, c.edge)
             else -> QButtonColors(Color.Transparent, c.ink, c.edge)
         }

@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QBottomSheet
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
@@ -126,7 +125,7 @@ private fun FallbackOptionCard(
         modifier = modifier
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
             .padding(Quire.spacing.s4)
     ) {
         Row(
@@ -138,7 +137,7 @@ private fun FallbackOptionCard(
                 contentDescription = null,
                 tint = Quire.colors.accent,
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(Quire.spacing.s6)
                     .padding(end = Quire.spacing.s2)
             )
 

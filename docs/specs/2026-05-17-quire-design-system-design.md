@@ -432,3 +432,11 @@ composeApp/src/commonMain/kotlin/dev/xaenox/cambridge/dictionary/catalog/
 - **Compose font feature settings:** `fontFeatureSettings = "smcp"` для small-caps — поддерживается в Compose 1.5+; нужно убедиться, что текущая версия (CMP 1.7+) рендерит. План B: использовать обычный uppercase с tracking.
 - **Variable fonts на iOS:** Compose Multiplatform на iOS использует Skia — variable fonts поддерживаются. Если проблема — fallback на static weights (несколько отдельных TTF на каждый вес).
 - **Pulse-анимация audio button:** `InfiniteTransition` на iOS работает корректно; визуальная сверка нужна.
+
+## Уточнения после проверки на устройстве — 2026-10-14
+
+- Крупные CTA: `QButtonSize.Large`, высота видимой поверхности не меньше 52 dp; Regular — 40 dp.
+- Типографика статьи: `definition` — 20/30 sp, `example` — 16/25 sp. Источник сохраняет caption, выравнивается по End.
+- Избранное в таббаре — Star / StarFilled. Настройки — шестерёнка с одним контуром в обоих состояниях.
+- Радиусы xs/sm/md/lg/xlg — 4/6/10/14/24 dp, pill — 50%; sheet имеет только верхние углы 14 dp.
+- Размеры экранов вне spacing используют семантический `QuireDimensions`.

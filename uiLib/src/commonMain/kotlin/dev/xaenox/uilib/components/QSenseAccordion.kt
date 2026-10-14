@@ -55,7 +55,7 @@ fun QSenseAccordion(
     onToggle: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
+    Column(modifier = modifier.fillMaxWidth().animateContentSize(Quire.motion.contentSizeSpec)) {
         senses.forEachIndexed { index, sense ->
             if (index > 0) {
                 QDivider()

@@ -34,7 +34,7 @@ internal class CmpQHaptics(private val haptic: HapticFeedback) : QHaptics {
 }
 
 private fun QHapticType.toCompose(): HapticFeedbackType = when (this) {
-    QHapticType.Press -> HapticFeedbackType.LongPress
+    QHapticType.Press -> HapticFeedbackType.TextHandleMove
     QHapticType.Tap -> HapticFeedbackType.TextHandleMove
     QHapticType.Confirm -> HapticFeedbackType.LongPress
 }
