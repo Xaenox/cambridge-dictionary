@@ -8,15 +8,18 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import error.domain.ErrorHandler
 import favorites.Favorites
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class LocalStorage(
     private val preferencesDataStore: DataStore<Preferences>,
-    private val cachesDataStore: DataStore<Preferences>
+    private val cachesDataStore: DataStore<Preferences>,
+    private val errorHandler: ErrorHandler
 ) {
     private val favoriteKey = stringSetPreferencesKey("DictionaryAppListOfFavorites")
     private val searchHistoryKey = stringPreferencesKey("DictionaryAppListOfSearches")
@@ -42,48 +45,59 @@ class LocalStorage(
     }
 
     suspend fun checkIsInFavorites(word: String): Boolean {
-        return preferencesDataStore.data.first()[favoriteKey]?.contains(word.lowercase()) ?: false
+        return preferencesDataStore.data.first()[favoriteKey]
+            ?.any { it.equals(word, ignoreCase = true) } ?: false
     }
 
     suspend fun addToFavorites(word: Favorites) {
-        val wordKey = stringPreferencesKey(word.word.lowercase())
-        preferencesDataStore.edit {
-            val setOfFavorites =
-                it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
-            setOfFavorites.add(word.word)
-            it[favoriteKey] = setOfFavorites.toSet()
-            it[wordKey] = Json.encodeToString(word)
+        val normalizedWord = word.word.lowercase()
+        preferencesDataStore.edit { preferences ->
+            val favorites = preferences[favoriteKey].orEmpty()
+                .filterNot { it.equals(normalizedWord, ignoreCase = true) }.toSet()
+            preferences[favoriteKey] = favorites + normalizedWord
+            preferences[stringPreferencesKey(normalizedWord)] = Json.encodeToString(word)
         }
     }
 
     suspend fun removeFromFavorites(word: String) {
-        val wordKey = stringPreferencesKey(word.lowercase())
-        preferencesDataStore.edit {
-            val setOfFavorites =
-                it[favoriteKey]?.toMutableSet() ?: mutableSetOf()
-            setOfFavorites.remove(word)
-            it[favoriteKey] = setOfFavorites
-            it[wordKey] = ""
+        preferencesDataStore.edit { preferences ->
+            val favorites = preferences[favoriteKey].orEmpty()
+            val matchingWords = favorites.filter { it.equals(word, ignoreCase = true) }
+            preferences[favoriteKey] = favorites - matchingWords.toSet()
+            (matchingWords + word + word.lowercase()).forEach { key ->
+                preferences.remove(stringPreferencesKey(key))
+            }
         }
     }
 
     suspend fun getAllFavorites(): List<Favorites> {
-        return preferencesDataStore.data.first().let {
-            it[favoriteKey]?.mapNotNull { word ->
-                val wordKey = stringPreferencesKey(word)
-                it[wordKey]?.takeIf { str -> str.isNotEmpty() }?.let { encodedString ->
-                    Json.decodeFromString<Favorites>(encodedString)
-                }
-            }
-        } ?: emptyList()
+        val preferences = preferencesDataStore.data.first()
+        return preferences[favoriteKey].orEmpty()
+            .distinctBy { it.lowercase() }
+            .mapNotNull { word -> readFavorite(preferences, word) }
     }
 
     suspend fun getFavoriteByWord(word: String): Favorites? {
-        val wordKey = stringPreferencesKey(word)
-        return preferencesDataStore.data.first().let { preferences ->
-            preferences[wordKey]?.takeIf { it.isNotEmpty() }?.let { encodedString ->
-                Json.decodeFromString<Favorites>(encodedString)
-            }
+        val preferences = preferencesDataStore.data.first()
+        val storedWord = preferences[favoriteKey]
+            ?.firstOrNull { it.equals(word, ignoreCase = true) } ?: word
+        return readFavorite(preferences, storedWord)
+    }
+
+    private suspend fun readFavorite(preferences: Preferences, word: String): Favorites? {
+        val encoded = preferences[stringPreferencesKey(word.lowercase())]
+            ?: preferences[stringPreferencesKey(word)]
+        if (encoded.isNullOrEmpty()) return null
+        return try {
+            Json.decodeFromString<Favorites>(encoded)
+        } catch (error: SerializationException) {
+            // Report without attaching the saved word or JSON payload to crash reports.
+            errorHandler.handle(
+                IllegalStateException("Cannot decode a saved favorite (${error::class.simpleName})"),
+                tag = "LocalStorage",
+                showError = false,
+            )
+            null
         }
     }
 

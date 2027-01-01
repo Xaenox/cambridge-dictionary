@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -35,7 +34,7 @@ fun FinalStepContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -43,8 +42,8 @@ fun FinalStepContent(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
-                .padding(bottom = 32.dp)
+                .size(Quire.dimensions.illustration)
+                .padding(bottom = Quire.spacing.s7)
         )
 
         Text(
@@ -52,7 +51,7 @@ fun FinalStepContent(
             style = Quire.typography.titleL,
             color = Quire.colors.ink,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s4)
         )
 
         Text(
@@ -60,21 +59,21 @@ fun FinalStepContent(
             style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
             color = Quire.colors.inkSecondary,
-            modifier = Modifier.padding(bottom = 24.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s6)
         )
 
         FinalFeatureCard(
             emoji = "📱",
             title = String(AppStrings.onboarding.finalSyncTitle),
             description = String(AppStrings.onboarding.finalSyncDesc),
-            modifier = Modifier.padding(bottom = 24.dp),
+            modifier = Modifier.padding(bottom = Quire.spacing.s6),
         )
 
         FinalFeatureCard(
             emoji = "🚀",
             title = String(AppStrings.onboarding.finalReadyTitle),
             description = String(AppStrings.onboarding.finalReadyDesc),
-            modifier = Modifier.padding(bottom = 32.dp),
+            modifier = Modifier.padding(bottom = Quire.spacing.s7),
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -93,21 +92,21 @@ private fun FinalFeatureCard(
             .fillMaxWidth()
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
-            .padding(16.dp),
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
+            .padding(Quire.spacing.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = emoji,
             style = Quire.typography.titleL,
-            modifier = Modifier.padding(end = 12.dp)
+            modifier = Modifier.padding(end = Quire.spacing.s3)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = Quire.typography.titleS,
                 color = Quire.colors.ink,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = Quire.spacing.s1)
             )
             Text(
                 text = description,

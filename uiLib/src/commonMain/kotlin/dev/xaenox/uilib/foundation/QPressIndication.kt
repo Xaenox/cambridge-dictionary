@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -59,18 +60,30 @@ private class QPressIndicationNode(
     private val releaseSpec: AnimationSpec<Float>,
 ) : Modifier.Node(), DrawModifierNode {
 
+    private var pressJob: Job? = null
     private val press = Animatable(0f)
     private val hover = Animatable(0f)
 
     override fun onAttach() {
         coroutineScope.launch {
             interactionSource.interactions.collect { interaction ->
-                // Launch each animation independently so press and hover can run
-                // concurrently; Animatable.animateTo cancels its own in-flight animation.
+                // Finish the brief press feedback before fading; cancelled gestures reset.
                 when (interaction) {
-                    is PressInteraction.Press -> coroutineScope.launch { press.animateTo(1f, pressInSpec) }
-                    is PressInteraction.Release -> coroutineScope.launch { press.animateTo(0f, releaseSpec) }
-                    is PressInteraction.Cancel -> coroutineScope.launch { press.animateTo(0f, releaseSpec) }
+                    is PressInteraction.Press -> {
+                        pressJob?.cancel()
+                        pressJob = coroutineScope.launch { press.animateTo(1f, pressInSpec) }
+                    }
+                    is PressInteraction.Release -> {
+                        val entering = pressJob
+                        pressJob = coroutineScope.launch {
+                            entering?.join()
+                            press.animateTo(0f, releaseSpec)
+                        }
+                    }
+                    is PressInteraction.Cancel -> {
+                        pressJob?.cancel()
+                        pressJob = coroutineScope.launch { press.animateTo(0f, releaseSpec) }
+                    }
                     is HoverInteraction.Enter -> coroutineScope.launch { hover.animateTo(1f, pressInSpec) }
                     is HoverInteraction.Exit -> coroutineScope.launch { hover.animateTo(0f, releaseSpec) }
                 }

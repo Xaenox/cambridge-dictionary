@@ -1,5 +1,6 @@
 package dev.xaenox.uilib.components
 
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,14 @@ fun QLoadingIndicator(
     strokeWidth: Dp = 3.dp,
     color: Color = Quire.colors.accent,
 ) {
+    if (!Quire.motion.enabled) {
+        // Keep an indeterminate semantic state without continuous movement.
+        androidx.compose.foundation.Canvas(modifier = modifier.size(size).progressSemantics()) {
+            drawArc(color, startAngle = -90f, sweepAngle = 270f, useCenter = false,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(strokeWidth.toPx()))
+        }
+        return
+    }
     CircularProgressIndicator(
         modifier = modifier.size(size),
         strokeWidth = strokeWidth,

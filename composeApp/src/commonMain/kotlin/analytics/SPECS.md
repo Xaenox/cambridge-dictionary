@@ -39,7 +39,6 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 - `"favorites"` - Opened from favorites list
 - `"history"` - Opened from recent searches on home screen
 - `"search_results"` - Opened from search results
-- `"related_word"` - Opened from related words in word details
 - `"word_of_day"` - Opened from word of the day on home screen
 - `"home_suggestion"` - Opened from suggested words on home screen
 
@@ -185,7 +184,7 @@ This allows measuring:
 | `home_suggestions_shown`             | `words_count: Int`                                            | When suggested words section is displayed              |
 | `home_screen_abandoned`              | `session_duration_ms: Long`, `suggestions_visible: Boolean`, `any_interaction: Boolean` | When user leaves home screen without interaction       |
 
-> **Emission condition:** `home_suggestion_tapped` and `home_suggestions_shown` fire **only when recent searches are empty** in both `v1` and `v2` cohorts (the Suggested Words block renders in place of recent searches, not alongside them). Treat the count of these events as a proxy for "users without history on the home screen" rather than a measure of the suggestions UI itself. `home_screen_abandoned` fires in both variants regardless of which footer block was shown.
+> **Emission condition:** `home_suggestion_tapped` and `home_suggestions_shown` fire **only when recent searches are empty** in the current `v2` UI (and the historical `v1` implementation). The Suggested Words block renders in place of recent searches, not alongside them. Treat the count of these events as a proxy for "users without history on the home screen" rather than a measure of the suggestions UI itself. `home_screen_abandoned` fires regardless of which footer block was shown. Android 1.4.1 ships V2 to everyone; there is no concurrent V1 control cohort.
 
 #### First Search Celebration Events
 
@@ -248,7 +247,7 @@ This allows measuring:
 |-------------------------|----------|--------------------------------------------------------------------------------------------------|
 | `has_favorites`         | Boolean  | Whether the user has any words in favorites                                                      |
 | `words_searched_count`  | Integer  | Total number of words searched by the user                                                       |
-| `home_ui_variant`       | String   | A/B variant for the Home/Search UI: `"v1"` (control) or `"v2"` (focused search + paste-from-CB). Set once per session from Remote Config key `home_search_v2_enabled`. |
+| `home_ui_variant`       | String   | Home/Search UI version, set in `RootComponent.init`. Always `"v2"` for Android 1.4.1, which ships V2 to every user; `"v1"` is historical. Not a Remote Config A/B assignment. |
 | `app_version`           | String   | Set automatically by Firebase                                                                    |
 
 ---

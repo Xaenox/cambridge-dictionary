@@ -21,7 +21,6 @@ import onboarding.OnboardingComponent
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import purchases.PaywallComponent
-import remoteconfig.RemoteConfigManager
 import review.ReviewComponent
 import search.SearchComponent
 import settings.ManageAccountComponent
@@ -46,11 +45,7 @@ interface RootComponent {
     val reviewComponent: ReviewComponent
     val analytics: AnalyticsTracker
 
-    /**
-     * A/B variant toggle for the Home/Search V2 UI. Read once from Remote Config
-     * at app start and kept stable across the session to avoid mid-session
-     * variant swaps. `false` = V1 control, `true` = V2 treatment.
-     */
+    /** V2 ships to every user in 1.4.1; this is not a Remote Config experiment. */
     val isHomeSearchV2Enabled: Boolean
 
     fun openHome()
@@ -120,20 +115,17 @@ class DefaultRootComponent(
 
     private val navigation = StackNavigation<Config>()
     private val authRepository: AuthRepository by lazy { get() }
-    private val remoteConfigManager: RemoteConfigManager by lazy { get() }
 
-    override val isHomeSearchV2Enabled: Boolean by lazy { true }//remoteConfigManager.isHomeSearchV2Enabled() }
+    override val isHomeSearchV2Enabled: Boolean = true
 
     init {
         // Track app open event
         AnalyticsEvents.trackAppOpen(analytics)
 
-        // Latches `isHomeSearchV2Enabled` for the rest of the session so variant
-        // assignment stays stable even if Remote Config activates mid-session.
+        // Keep the property for comparisons with older versions, not A/B assignment.
         AnalyticsEvents.setHomeUiVariant(
             analytics = analytics,
-            variant = if (isHomeSearchV2Enabled) AnalyticsEvents.HOME_UI_VARIANT_V2
-            else AnalyticsEvents.HOME_UI_VARIANT_V1,
+            variant = AnalyticsEvents.HOME_UI_VARIANT_V2,
         )
 
         reviewComponent.onAppLaunched()

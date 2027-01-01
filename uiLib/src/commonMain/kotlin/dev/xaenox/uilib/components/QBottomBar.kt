@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +52,7 @@ fun QBottomBar(
             .fillMaxWidth()
             .background(Quire.colors.bg),
     ) {
-        HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.edge)
+        QDivider(color = Quire.colors.edge)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

@@ -9,9 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QProgressBar
@@ -40,19 +37,21 @@ fun OnboardingContent(
 ) {
     val progress = component.progress.subscribeAsState()
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(Quire.colors.bg)
+            .navigationBarsPadding()
+            .imePadding()
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
             OnboardingProgressBar(
                 progress = progress.value,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s2)
             )
 
             Children(
@@ -96,19 +95,9 @@ fun OnboardingContent(
         OnboardingNavigationButtons(
             component = component,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Quire.colors.bg
-                        ),
-                        startY = 0f,
-                        endY = 40f
-                    )
-                )
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 24.dp)
+                .background(Quire.colors.bg)
+                .padding(start = Quire.spacing.s4, end = Quire.spacing.s4, bottom = Quire.spacing.s4, top = Quire.spacing.s6)
         )
     }
 }
@@ -131,7 +120,7 @@ private fun OnboardingProgressBar(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         QProgressBar(
             progress = progress.progressPercentage,
@@ -150,15 +139,15 @@ private fun OnboardingNavigationButtons(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = Quire.spacing.s2),
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
         AnimatedVisibility(
             visible = navigation.value.rightButton != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(Quire.motion.revealSpec) + expandVertically(Quire.motion.contentSizeSpec),
+            exit = fadeOut(Quire.motion.revealSpec) + shrinkVertically(Quire.motion.contentSizeSpec)
         ) {
             navigation.value.rightButton?.let { button ->
                 QButton(
@@ -166,8 +155,8 @@ private fun OnboardingNavigationButtons(
                     enabled = button.isEnabled,
                     variant = QButtonVariant.Primary,
                     modifier = Modifier
-                        .padding(top = 8.dp)
-                        .padding(horizontal = 32.dp)
+                        .padding(top = Quire.spacing.s2)
+                        .padding(horizontal = Quire.spacing.s7)
                         .fillMaxWidth()
                 ) {
                     Text(
@@ -181,7 +170,7 @@ private fun OnboardingNavigationButtons(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = Quire.spacing.s2, vertical = Quire.spacing.s1),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -198,7 +187,7 @@ private fun OnboardingNavigationButtons(
                     )
                 }
             } else {
-                Spacer(modifier = Modifier.width(1.dp))
+                Spacer(modifier = Modifier.width(Quire.dimensions.rule))
             }
 
             // Center/Right button (Skip) - or empty spacer
@@ -214,7 +203,7 @@ private fun OnboardingNavigationButtons(
                     )
                 }
             } else {
-                Spacer(modifier = Modifier.width(1.dp))
+                Spacer(modifier = Modifier.width(Quire.dimensions.rule))
             }
         }
     }

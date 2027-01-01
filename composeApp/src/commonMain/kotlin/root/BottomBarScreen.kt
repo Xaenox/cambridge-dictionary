@@ -1,5 +1,6 @@
 package root
 
+import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -8,12 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.xaenox.uilib.components.QBottomBar
 import dev.xaenox.uilib.components.QBottomBarItem
-import dev.xaenox.uilib.components.icons.Favorites
-import dev.xaenox.uilib.components.icons.FavoritesSelected
-import dev.xaenox.uilib.components.icons.Home
-import dev.xaenox.uilib.components.icons.HomeSelected
-import dev.xaenox.uilib.components.icons.Settings
-import dev.xaenox.uilib.components.icons.SettingsSelected
+import dev.xaenox.uilib.icons.QIcons
 import localization.AppStrings
 import localization.String
 
@@ -30,8 +26,8 @@ fun BottomBarWithAnimation(
 
     AnimatedVisibility(
         visible = state.isBottomBarEnabled,
-        enter = slideInVertically(initialOffsetY = { it }),
-        exit = slideOutVertically(targetOffsetY = { it })
+        enter = slideInVertically(animationSpec = Quire.motion.offsetSpec, initialOffsetY = { it }),
+        exit = slideOutVertically(animationSpec = Quire.motion.offsetSpec, targetOffsetY = { it })
     ) {
         QBottomBar(
             modifier = modifier,
@@ -56,8 +52,8 @@ fun BottomBarWithAnimation(
 }
 
 private fun bottomBarIcons(name: String): Pair<ImageVector, ImageVector> = when (name) {
-    "Home" -> Home to HomeSelected
-    "Favorites" -> Favorites to FavoritesSelected
-    "Settings" -> Settings to SettingsSelected
-    else -> Home to HomeSelected
+    "Home" -> QIcons.Home to QIcons.HomeSelected
+    "Favorites" -> QIcons.Favorites to QIcons.FavoritesSelected
+    "Settings" -> QIcons.Settings to QIcons.SettingsSelected
+    else -> QIcons.Home to QIcons.HomeSelected
 }

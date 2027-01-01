@@ -5,11 +5,11 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
@@ -33,12 +33,13 @@ import dev.xaenox.uilib.utils.thenIfNotNull
 fun Modifier.pressScale(
     interactionSource: InteractionSource,
     enabled: Boolean = true,
+    pressedScale: Float? = null,
 ): Modifier = composed {
     val motion = Quire.motion
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressed by rememberQPressed(interactionSource, enabled)
     val active = enabled && motion.enabled && pressed
     val scale by animateFloatAsState(
-        targetValue = if (active) motion.pressedScale else 1f,
+        targetValue = if (active) (pressedScale ?: motion.pressedScale) else 1f,
         animationSpec = if (active) motion.pressInSpec else motion.releaseSpec,
         label = "qPressScale",
     )
@@ -51,7 +52,7 @@ fun Modifier.pressScale(
 /**
  * Canonical clickable for the design system: clips an optional [shape], applies the
  * themed fade indication ([fade]) and/or a press [scaleOnPress], fires a [haptic] on
- * press-down, and wires the click.
+ * a completed click, and wires the click.
  *
  * - [fade] = true uses the theme default ([LocalIndication], a [QPressIndication]).
  *   Set false for components that already convey press via their own colour changes.
@@ -59,6 +60,8 @@ fun Modifier.pressScale(
  *   element. Components that apply their own `background`/`border` outside `qClickable`
  *   should instead call [pressScale] at their root and leave this false.
  * - [haptic] = null disables haptic feedback.
+ * - [clickFeedbackMillis] replays a confirmed row press before its action. It is opt-in,
+ *   cancels with the UI owner or disabled state, and becomes zero when motion is disabled.
  */
 fun Modifier.qClickable(
     onClick: () -> Unit,
@@ -67,29 +70,34 @@ fun Modifier.qClickable(
     role: Role? = null,
     scaleOnPress: Boolean = false,
     fade: Boolean = true,
-    haptic: QHapticType? = QHapticType.Press,
+    haptic: QHapticType? = QHapticType.Tap,
+    pressedScale: Float? = null,
     interactionSource: MutableInteractionSource? = null,
+    clickFeedbackMillis: Long = 0,
 ): Modifier = composed {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val haptics = LocalQHaptics.current
     val indication = if (fade) LocalIndication.current else null
-
-    if (haptic != null && enabled) {
-        LaunchedEffect(source, haptic) {
-            source.interactions.collect { interaction ->
-                if (interaction is PressInteraction.Press) haptics.perform(haptic)
-            }
-        }
-    }
+    val scope = rememberCoroutineScope()
+    val feedback = remember(source, scope) { QClickFeedback(scope, source) }
+    val latestEnabled by rememberUpdatedState(enabled)
+    val feedbackMillis = if (Quire.motion.enabled) clickFeedbackMillis else 0
+    LaunchedEffect(enabled) { if (!enabled) feedback.cancel() }
 
     this
-        .thenIf(scaleOnPress) { pressScale(source, enabled) }
+        .thenIf(scaleOnPress) { pressScale(source, enabled, pressedScale) }
         .thenIfNotNull(shape) { clip(it) }
         .clickable(
             interactionSource = source,
             indication = indication,
             enabled = enabled,
             role = role,
-            onClick = onClick,
+            onClick = {
+                if (!feedback.isPending) {
+                    if (haptic != null) haptics.perform(haptic)
+                    val confirmedClick = onClick
+                    feedback.click(feedbackMillis) { if (latestEnabled) confirmedClick() }
+                }
+            },
         )
 }

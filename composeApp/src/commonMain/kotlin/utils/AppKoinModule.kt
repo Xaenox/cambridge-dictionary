@@ -41,7 +41,8 @@ val appKoinModule = module {
     single {
         LocalStorage(
             get(qualifier = PreferencesDataStoreQualifier),
-            get(qualifier = CachesDataStoreQualifier)
+            get(qualifier = CachesDataStoreQualifier),
+            errorHandler = get()
         )
     }
 

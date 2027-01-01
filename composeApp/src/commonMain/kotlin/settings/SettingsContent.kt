@@ -12,22 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import catalog.QuireCatalogScreen
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import components.DictionaryButton
+import dev.xaenox.uilib.components.QBottomSheet
 import dev.xaenox.uilib.components.QSectionDivider
 import dev.xaenox.uilib.components.QSettingsRow
 import dev.xaenox.uilib.foundation.qClickable
@@ -39,14 +33,14 @@ import localization.String
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
     val settingsState = component.settings.subscribeAsState().value
-    var showCatalog by rememberSaveable { mutableStateOf(false) }
+    val showCatalog by component.isCatalogVisible.subscribeAsState()
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp)
-                .padding(top = 16.dp)
+                .padding(horizontal = Quire.spacing.s4)
+                .padding(top = Quire.spacing.s4)
                 .verticalScroll(
                     rememberScrollState(),
                 )
@@ -83,31 +77,32 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
                 component.onHelpCenterClicked()
             }
 
-            Title("Developer")
-            ItemWithAction(
-                title = "Quire Catalog",
-                subtitle = "Design system reference",
-                onClick = { showCatalog = true },
-            )
+            if (component.isDeveloperSectionVisible) {
+                Title("Developer")
+                ItemWithAction(
+                    title = "Quire Catalog",
+                    subtitle = "Design system reference",
+                    onClick = component::onCatalogClicked,
+                )
+            }
 
             settingsState.account?.let {
                 DictionaryButton(String(AppStrings.settings.logOut)) { component.onLogoutClicked() }
             } ?: run {
                 DictionaryButton(String(AppStrings.settings.signIn)) { component.onSignInClicked() }
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Quire.spacing.s7))
         }
 
-        if (showCatalog) {
+        if (component.isDeveloperSectionVisible && showCatalog) {
             QuireCatalogScreen(
                 modifier = Modifier.fillMaxSize(),
-                onClose = { showCatalog = false },
+                onClose = component::onCatalogClosed,
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSelector(
     currentLanguage: Language,
@@ -122,13 +117,7 @@ fun LanguageSelector(
     )
 
     if (isBottomSheetVisible) {
-        val sheetState = rememberModalBottomSheetState()
-
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            sheetState = sheetState,
-            containerColor = Quire.colors.bg,
-        ) {
+        QBottomSheet(onDismissRequest = onDismissRequest) {
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -136,7 +125,7 @@ fun LanguageSelector(
                     String(AppStrings.settings.languageSelect),
                     style = Quire.typography.titleM,
                     color = Quire.colors.ink,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(Quire.spacing.s4)
                 )
 
                 Language.values().forEach { language ->
@@ -147,7 +136,7 @@ fun LanguageSelector(
                                 onLanguageSelected(language)
                                 onDismissRequest()
                             })
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = Quire.spacing.s4, vertical = Quire.spacing.s3),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -161,13 +150,13 @@ fun LanguageSelector(
                                 imageVector = QIcons.Check,
                                 contentDescription = String(AppStrings.settings.languageSelected),
                                 tint = Quire.colors.accent,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(Quire.spacing.s5),
                             )
                         }
                     }
                 }
                 // Add some padding at the bottom to account for system navigation
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s7))
             }
         }
     }
@@ -176,7 +165,7 @@ fun LanguageSelector(
 @Composable
 private fun Toolbar() {
     Box(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = Quire.spacing.s4)
     ) {
         Text(
             String(AppStrings.settings.title),
@@ -190,7 +179,7 @@ private fun Toolbar() {
 @Composable
 fun AccountContent(account: Account) {
     Column(
-        Modifier.padding(vertical = 8.dp)
+        Modifier.padding(vertical = Quire.spacing.s2)
     ) {
         Text(
             account.name,
@@ -209,7 +198,7 @@ fun AccountContent(account: Account) {
 fun Title(text: String) {
     QSectionDivider(
         label = text,
-        modifier = Modifier.padding(vertical = 6.dp),
+        modifier = Modifier.padding(vertical = (Quire.spacing.s1 + Quire.spacing.s0)),
     )
 }
 

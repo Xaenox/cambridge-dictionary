@@ -3,10 +3,8 @@
 package root
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +20,8 @@ import com.arkivanov.decompose.router.stack.active
 import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
+import components.UpdateRequiredContent
+import dev.xaenox.uilib.components.QScaffold
 import dev.xaenox.uilib.theme.Quire
 import favorites.FavoritesContent
 import feedback.presentation.FeedbackContent
@@ -66,6 +66,13 @@ private fun RootContent(
     messageState: MessageComponent.State,
     reviewState: ReviewComponent.State
 ) {
+    val requiredUpdate = updateState.updateInfo
+    if (updateState.isBlocking && requiredUpdate != null) {
+        Box(modifier.fillMaxSize().background(Quire.colors.bg).systemBarsPadding()) {
+            UpdateRequiredContent(requiredUpdate, component.updateComponent::onUpdateClicked)
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -94,12 +101,10 @@ private fun MainScaffold(
     component: RootComponent,
     state: RootComponent.RootState
 ) {
-    Scaffold(
+    QScaffold(
         modifier = modifier
             .fillMaxSize()
-            .animateContentSize(animationSpec = tween(durationMillis = 300)),
-        containerColor = Quire.colors.bg,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            .animateContentSize(animationSpec = Quire.motion.contentSizeSpec),
         topBar = {
             UpdateBanner(
                 updateState,

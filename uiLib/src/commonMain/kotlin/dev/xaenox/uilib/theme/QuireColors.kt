@@ -15,6 +15,10 @@ data class QuireColors(
     val edge: Color,
     val accent: Color,
     val accentMuted: Color,
+    /** Destructive / error state — the only non-editorial hue in the palette. */
+    val danger: Color,
+    /** Foreground drawn on top of [danger]. */
+    val onDanger: Color,
     val isDark: Boolean,
 ) {
     companion object {
@@ -28,6 +32,8 @@ data class QuireColors(
             edge = Color(0xFFBAC2CE),
             accent = Color(0xFF0F2547),
             accentMuted = Color(0xFF1C3963),
+            danger = Color(0xFFB0681F),
+            onDanger = Color(0xFFF7F8FA),
             isDark = false,
         )
 
@@ -41,6 +47,8 @@ data class QuireColors(
             edge = Color(0xFF3A3528),
             accent = Color(0xFFD6A370),
             accentMuted = Color(0xFFE8BC8A),
+            danger = Color(0xFFB0681F),
+            onDanger = Color(0xFF1A1814),
             isDark = true,
         )
     }

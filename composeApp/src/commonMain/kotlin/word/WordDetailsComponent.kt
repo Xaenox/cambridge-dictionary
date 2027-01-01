@@ -28,6 +28,9 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
     val isLoading: Value<Boolean>
     val isPronunciationLoading: Value<Boolean>
     val isFavoriteLoading: Value<Boolean>
+    val expandedExamples: Value<Set<Int>>
+    fun onExamplesToggle(index: Int)
+
     val showFirstSearchCelebration: Value<Boolean>
 
     fun openSearch()
@@ -36,7 +39,6 @@ interface WordDetailsComponent : AnalyticsScreenProvider {
 
     fun onBackPressed()
 
-    fun onRelatedWordClicked(word: String)
 
     fun onAddToFavoriteClicked()
 
@@ -78,6 +80,17 @@ class DefaultWordDetailsComponent(
         }
     }
 
+    override val expandedExamples = MutableValue<Set<Int>>(emptySet())
+
+    override fun onExamplesToggle(index: Int) {
+        if ((wordDetails.value.explanation.getOrNull(index)?.examples?.size ?: 0) <= 1) return
+        expandedExamples.value = if (index in expandedExamples.value) {
+            expandedExamples.value - index
+        } else {
+            expandedExamples.value + index
+        }
+    }
+
     override val wordDetails: MutableValue<WordDetails> = MutableValue(WordDetails.base(word))
     override val isLoading: MutableValue<Boolean> = MutableValue(true)
     override val isPronunciationLoading: MutableValue<Boolean> = MutableValue(false)
@@ -85,12 +98,6 @@ class DefaultWordDetailsComponent(
     override val showFirstSearchCelebration: MutableValue<Boolean> = MutableValue(false)
     override fun openSearch() {
         onOutput(WordDetailsComponent.Output.OnSearchClicked)
-    }
-
-    override fun onRelatedWordClicked(word: String) {
-        // Track word opened from related word
-        AnalyticsEvents.trackWordOpenedFromList(analytics, word, "related_word")
-        onOutput(WordDetailsComponent.Output.OnWordClicked(word))
     }
 
     override fun onBackPressed() {

@@ -3,11 +3,10 @@ package search
 import dev.xaenox.uilib.components.QAudioButton
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
-import dev.xaenox.uilib.components.QChip
 import dev.xaenox.uilib.components.QLoadingIndicator
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QWordCard
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -17,11 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
@@ -54,17 +50,17 @@ fun SearchContent(
     val focusRequester = remember { FocusRequester() }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp)
+        modifier = modifier.fillMaxSize().padding(Quire.spacing.s4)
     ) {
         // Search field (with back button) wrapped in the shared-element transition.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
         ) {
             QButton(
                 onClick = component::onBackButtonClicked,
                 variant = QButtonVariant.Icon,
-                leadingIcon = IconBack,
+                leadingIcon = QIcons.Back,
                 content = {},
             )
             with(sharedTransitionScope) {
@@ -89,7 +85,7 @@ fun SearchContent(
             focusRequester.requestFocus()
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         Box(modifier = Modifier.fillMaxSize()) {
             // Show results only when not loading
@@ -145,26 +141,6 @@ private fun SearchResult(
                     SearchResultItem(result, component)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun FilterButtons(
-    filterList: State<FilterList>,
-    component: SearchComponent
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-    ) {
-        items(filterList.value.list) { filter ->
-            QChip(
-                text = filter.type,
-                onClick = { component.onFilterClicked(filter) },
-                modifier = Modifier.padding(end = 8.dp),
-            )
         }
     }
 }

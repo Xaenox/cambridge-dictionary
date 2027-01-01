@@ -21,9 +21,23 @@ data class QuireTypography(
     val label: TextStyle,
     val caps: TextStyle,
     val mono: TextStyle,
+    val definition: TextStyle,
+    val example: TextStyle,
 ) {
     companion object {
         fun default(fonts: QuireFonts): QuireTypography = QuireTypography(
+            definition = TextStyle(
+                fontFamily = fonts.serif,
+                fontWeight = FontWeight.Medium,
+                fontSize = 20.sp,
+                lineHeight = 30.sp,
+            ),
+            example = TextStyle(
+                fontFamily = fonts.serif,
+                fontStyle = FontStyle.Italic,
+                fontSize = 16.sp,
+                lineHeight = 25.sp,
+            ),
             display = TextStyle(
                 fontFamily = fonts.serif,
                 fontWeight = FontWeight.SemiBold,

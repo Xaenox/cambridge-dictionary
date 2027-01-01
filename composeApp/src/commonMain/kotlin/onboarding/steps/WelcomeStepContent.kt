@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.*
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
@@ -32,7 +31,7 @@ fun WelcomeStepContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -40,8 +39,8 @@ fun WelcomeStepContent(
             painter = painterResource(Res.drawable.worldoftheday),
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
-                .padding(bottom = 32.dp)
+                .size(Quire.dimensions.illustration)
+                .padding(bottom = Quire.spacing.s7)
         )
 
         Text(
@@ -49,7 +48,7 @@ fun WelcomeStepContent(
             style = Quire.typography.titleL,
             color = Quire.colors.ink,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s4)
         )
 
         Text(
@@ -57,13 +56,13 @@ fun WelcomeStepContent(
             style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
             color = Quire.colors.inkSecondary,
-            modifier = Modifier.padding(bottom = 32.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s7)
         )
 
         // Key value propositions
         Column(
-            modifier = Modifier.padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s7),
+            verticalArrangement = Arrangement.spacedBy(Quire.spacing.s4)
         ) {
             ValuePropositionItem(
                 emoji = "\uD83C\uDFAF",
@@ -102,7 +101,7 @@ private fun ValuePropositionItem(
         Text(
             text = emoji,
             style = Quire.typography.titleL,
-            modifier = Modifier.padding(end = 12.dp)
+            modifier = Modifier.padding(end = Quire.spacing.s3)
         )
 
         Column(
@@ -112,7 +111,7 @@ private fun ValuePropositionItem(
                 text = title,
                 style = Quire.typography.titleS,
                 color = Quire.colors.ink,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = Quire.spacing.s1)
             )
 
             Text(

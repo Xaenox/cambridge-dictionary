@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
@@ -44,7 +42,7 @@ fun PermissionsStepContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -52,7 +50,7 @@ fun PermissionsStepContent(
             style = Quire.typography.titleL,
             color = Quire.colors.ink,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s4)
         )
 
         Text(
@@ -60,12 +58,12 @@ fun PermissionsStepContent(
             style = Quire.typography.bodyL,
             textAlign = TextAlign.Center,
             color = Quire.colors.inkSecondary,
-            modifier = Modifier.padding(bottom = 32.dp)
+            modifier = Modifier.padding(bottom = Quire.spacing.s7)
         )
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Quire.spacing.s4)
         ) {
             permissions.value.forEach { permission ->
                 PermissionItem(
@@ -76,7 +74,7 @@ fun PermissionsStepContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s6))
     }
 }
 
@@ -92,12 +90,12 @@ private fun PermissionItem(
             .fillMaxWidth()
             .clip(Quire.shapes.lg)
             .background(Quire.colors.bg)
-            .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
+            .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Quire.spacing.s4),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -107,7 +105,7 @@ private fun PermissionItem(
                 Text(
                     text = permission.emoji, // Emoji part
                     style = Quire.typography.titleL,
-                    modifier = Modifier.padding(end = 8.dp)
+                    modifier = Modifier.padding(end = Quire.spacing.s2)
                 )
 
                 Column(
@@ -123,7 +121,7 @@ private fun PermissionItem(
                         text = permission.description.resolve(),
                         style = Quire.typography.body,
                         color = Quire.colors.inkSecondary,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                        modifier = Modifier.padding(top = Quire.spacing.s1, bottom = Quire.spacing.s2)
                     )
 
                     when {
@@ -135,13 +133,13 @@ private fun PermissionItem(
                                     imageVector = QIcons.Check,
                                     contentDescription = null,
                                     tint = Quire.colors.accent,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(Quire.spacing.s4)
                                 )
                                 Text(
                                     text = String(AppStrings.onboarding.permissionAllowed),
                                     style = Quire.typography.label,
                                     color = Quire.colors.accent,
-                                    modifier = Modifier.padding(start = 4.dp)
+                                    modifier = Modifier.padding(start = Quire.spacing.s1)
                                 )
                             }
                         }
@@ -150,8 +148,8 @@ private fun PermissionItem(
                                 Text(
                                     text = String(AppStrings.onboarding.permissionDenied),
                                     style = Quire.typography.label,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(bottom = 4.dp)
+                                    color = Quire.colors.danger,
+                                    modifier = Modifier.padding(bottom = Quire.spacing.s1)
                                 )
                                 QButton(
                                     onClick = onOpenSettings,

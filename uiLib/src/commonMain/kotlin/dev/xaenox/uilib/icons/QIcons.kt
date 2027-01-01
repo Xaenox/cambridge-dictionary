@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
@@ -820,4 +821,365 @@ object QIcons {
             }
         }.build()
     }
+
+    // Mail — envelope, outline
+    // SVG: rounded rect 2,4 → 22,20 + flap polyline 22,6 → 12,13 → 2,6
+    val Mail: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.Mail",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                fill = null,
+            ) {
+                // envelope body
+                moveTo(4f, 4f)
+                horizontalLineTo(20f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, 2f)
+                verticalLineTo(18f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, 2f)
+                horizontalLineTo(4f)
+                arcToRelative(2f, 2f, 0f, false, true, -2f, -2f)
+                verticalLineTo(6f)
+                arcToRelative(2f, 2f, 0f, false, true, 2f, -2f)
+                close()
+                // flap
+                moveTo(22f, 6f)
+                lineTo(12f, 13f)
+                lineTo(2f, 6f)
+            }
+        }.build()
+    }
+
+    // Settings — outline gear with a matching filled selected state.
+    // Pairs with SettingsSelected in the bottom bar.
+    val Settings: ImageVector by lazy { settingsGlyph(filled = false) }
+
+    // Back — filled left arrow. Heavier than the outline ChevLeft; used as a screen back affordance.
+    val Back: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.Back",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            group {
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(21f, 12f)
+                    curveTo(21f, 12.4142f, 20.6642f, 12.75f, 20.25f, 12.75f)
+                    horizontalLineTo(5.56031f)
+                    lineTo(11.0306f, 18.2194f)
+                    curveTo(11.3237f, 18.5124f, 11.3237f, 18.9876f, 11.0306f, 19.2806f)
+                    curveTo(10.7376f, 19.5737f, 10.2624f, 19.5737f, 9.9694f, 19.2806f)
+                    lineTo(3.21937f, 12.5306f)
+                    curveTo(3.0785f, 12.3899f, 2.9994f, 12.1991f, 2.9994f, 12f)
+                    curveTo(2.9994f, 11.8009f, 3.0785f, 11.6101f, 3.2194f, 11.4694f)
+                    lineTo(9.96937f, 4.71938f)
+                    curveTo(10.2624f, 4.4263f, 10.7376f, 4.4263f, 11.0306f, 4.7194f)
+                    curveTo(11.3237f, 5.0124f, 11.3237f, 5.4876f, 11.0306f, 5.7806f)
+                    lineTo(5.56031f, 11.25f)
+                    horizontalLineTo(20.25f)
+                    curveTo(20.6642f, 11.25f, 21f, 11.5858f, 21f, 12f)
+                    close()
+                }
+            }
+        }.build()
+    }
+
+    // Arrow right — filled. Heavier than ChevRight; used as a row affordance.
+    val ArrowRight: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.ArrowRight",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            group {
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(20.7806f, 12.5306f)
+                    lineTo(14.0306f, 19.2806f)
+                    curveTo(13.7376f, 19.5737f, 13.2624f, 19.5737f, 12.9694f, 19.2806f)
+                    curveTo(12.6763f, 18.9876f, 12.6763f, 18.5124f, 12.9694f, 18.2194f)
+                    lineTo(18.4397f, 12.75f)
+                    horizontalLineTo(3.75f)
+                    curveTo(3.3358f, 12.75f, 3f, 12.4142f, 3f, 12f)
+                    curveTo(3f, 11.5858f, 3.3358f, 11.25f, 3.75f, 11.25f)
+                    horizontalLineTo(18.4397f)
+                    lineTo(12.9694f, 5.78062f)
+                    curveTo(12.6763f, 5.4876f, 12.6763f, 5.0124f, 12.9694f, 4.7194f)
+                    curveTo(13.2624f, 4.4263f, 13.7376f, 4.4263f, 14.0306f, 4.7194f)
+                    lineTo(20.7806f, 11.4694f)
+                    curveTo(20.9215f, 11.6101f, 21.0006f, 11.8009f, 21.0006f, 12f)
+                    curveTo(21.0006f, 12.1991f, 20.9215f, 12.3899f, 20.7806f, 12.5306f)
+                    close()
+                }
+            }
+        }.build()
+    }
+
+    // Delete — trash can.
+    val Delete: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.Delete",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            group {
+                // Trash can body
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(6f, 19f)
+                    curveTo(6f, 20.1f, 6.9f, 21f, 8f, 21f)
+                    horizontalLineTo(16f)
+                    curveTo(17.1f, 21f, 18f, 20.1f, 18f, 19f)
+                    verticalLineTo(7f)
+                    horizontalLineTo(6f)
+                    verticalLineTo(19f)
+                    close()
+                    moveTo(8f, 9f)
+                    horizontalLineTo(16f)
+                    verticalLineTo(19f)
+                    horizontalLineTo(8f)
+                    verticalLineTo(9f)
+                    close()
+                }
+                
+                // Trash can lid
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(15f, 3f)
+                    horizontalLineTo(9f)
+                    curveTo(8.45f, 3f, 8f, 3.45f, 8f, 4f)
+                    verticalLineTo(5f)
+                    horizontalLineTo(16f)
+                    verticalLineTo(4f)
+                    curveTo(16f, 3.45f, 15.55f, 3f, 15f, 3f)
+                    close()
+                }
+                
+                // Delete lines
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(19f, 5f)
+                    horizontalLineTo(5f)
+                    verticalLineTo(7f)
+                    horizontalLineTo(19f)
+                    verticalLineTo(5f)
+                    close()
+                }
+                
+                // Vertical line 1
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(10f, 10f)
+                    verticalLineTo(18f)
+                    horizontalLineTo(11f)
+                    verticalLineTo(10f)
+                    horizontalLineTo(10f)
+                    close()
+                }
+                
+                // Vertical line 2
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(13f, 10f)
+                    verticalLineTo(18f)
+                    horizontalLineTo(14f)
+                    verticalLineTo(10f)
+                    horizontalLineTo(13f)
+                    close()
+                }
+            }
+        }.build()
+    }
+
+    // Cross, filled — the search-field clear affordance. See also the outline Cross.
+    val CrossFilled: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "QIcons.CrossFilled",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            group {
+                path(
+                    fill = SolidColor(Color.Black),
+                    fillAlpha = 1.0f,
+                    stroke = null,
+                    strokeAlpha = 1.0f,
+                    strokeLineWidth = 1.0f,
+                    strokeLineCap = StrokeCap.Butt,
+                    strokeLineJoin = StrokeJoin.Miter,
+                    strokeLineMiter = 1.0f,
+                    pathFillType = PathFillType.EvenOdd
+                ) {
+                    moveTo(15.5306f, 9.53063f)
+                    lineTo(13.0603f, 12f)
+                    lineTo(15.5306f, 14.4694f)
+                    curveTo(15.8237f, 14.7624f, 15.8237f, 15.2376f, 15.5306f, 15.5306f)
+                    curveTo(15.2376f, 15.8237f, 14.7624f, 15.8237f, 14.4694f, 15.5306f)
+                    lineTo(12f, 13.0603f)
+                    lineTo(9.53063f, 15.5306f)
+                    curveTo(9.2376f, 15.8237f, 8.7624f, 15.8237f, 8.4694f, 15.5306f)
+                    curveTo(8.1763f, 15.2376f, 8.1763f, 14.7624f, 8.4694f, 14.4694f)
+                    lineTo(10.9397f, 12f)
+                    lineTo(8.46937f, 9.53063f)
+                    curveTo(8.1763f, 9.2376f, 8.1763f, 8.7624f, 8.4694f, 8.4694f)
+                    curveTo(8.7624f, 8.1763f, 9.2376f, 8.1763f, 9.5306f, 8.4694f)
+                    lineTo(12f, 10.9397f)
+                    lineTo(14.4694f, 8.46937f)
+                    curveTo(14.7624f, 8.1763f, 15.2376f, 8.1763f, 15.5306f, 8.4694f)
+                    curveTo(15.8237f, 8.7624f, 15.8237f, 9.2376f, 15.5306f, 9.5306f)
+                    close()
+                    moveTo(21.75f, 12f)
+                    curveTo(21.75f, 17.3848f, 17.3848f, 21.75f, 12f, 21.75f)
+                    curveTo(6.6152f, 21.75f, 2.25f, 17.3848f, 2.25f, 12f)
+                    curveTo(2.25f, 6.6152f, 6.6152f, 2.25f, 12f, 2.25f)
+                    curveTo(17.3824f, 2.2557f, 21.7443f, 6.6176f, 21.75f, 12f)
+                    close()
+                    moveTo(20.25f, 12f)
+                    curveTo(20.25f, 7.4436f, 16.5563f, 3.75f, 12f, 3.75f)
+                    curveTo(7.4436f, 3.75f, 3.75f, 7.4436f, 3.75f, 12f)
+                    curveTo(3.75f, 16.5563f, 7.4436f, 20.25f, 12f, 20.25f)
+                    curveTo(16.5542f, 20.2448f, 20.2448f, 16.5542f, 20.25f, 12f)
+                    close()
+                }
+            }
+        }.build()
+    }
+
+    // Favorites — bottom-bar glyph, unselected.
+    val Favorites: ImageVector get() = Star
+
+    // Favorites — bottom-bar glyph, selected.
+    val FavoritesSelected: ImageVector get() = StarFilled
+
+    // Home — bottom-bar glyph, selected. Pairs with the outline Home.
+    val HomeSelected: ImageVector by lazy {
+        ImageVector.Builder("QIcons.HomeSelected", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(3f, 10f)
+                lineTo(10.7f, 2.5f)
+                curveTo(11.4f, 1.8f, 12.6f, 1.8f, 13.3f, 2.5f)
+                lineTo(21f, 10f)
+                verticalLineTo(19f)
+                curveTo(21f, 20.1f, 20.1f, 21f, 19f, 21f)
+                horizontalLineTo(15f)
+                verticalLineTo(13f)
+                curveTo(15f, 12.4f, 14.6f, 12f, 14f, 12f)
+                horizontalLineTo(10f)
+                curveTo(9.4f, 12f, 9f, 12.4f, 9f, 13f)
+                verticalLineTo(21f)
+                horizontalLineTo(5f)
+                curveTo(3.9f, 21f, 3f, 20.1f, 3f, 19f)
+                close()
+            }
+        }.build()
+    }
+
+
+    // Settings — bottom-bar glyph, selected. Pairs with Settings.
+    val SettingsSelected: ImageVector by lazy { settingsGlyph(filled = true) }
+
+    private fun settingsGlyph(filled: Boolean): ImageVector =
+        ImageVector.Builder("QIcons.Settings", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = if (filled) SolidColor(Color.Black) else null,
+                stroke = if (filled) null else SolidColor(Color.Black),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                pathFillType = PathFillType.EvenOdd,
+            ) {
+                repeat(32) { index ->
+                    val angle = index * kotlin.math.PI / 16 - kotlin.math.PI / 2
+                    val radius = if (index % 4 < 2) 9f else 7.2f
+                    val x = 12f + radius * kotlin.math.cos(angle).toFloat()
+                    val y = 12f + radius * kotlin.math.sin(angle).toFloat()
+                    if (index == 0) moveTo(x, y) else lineTo(x, y)
+                }
+                close()
+                moveTo(15f, 12f)
+                arcTo(3f, 3f, 0f, false, true, 9f, 12f)
+                arcTo(3f, 3f, 0f, false, true, 15f, 12f)
+                close()
+            }
+        }.build()
 }

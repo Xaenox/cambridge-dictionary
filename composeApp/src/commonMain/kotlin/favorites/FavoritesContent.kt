@@ -5,19 +5,19 @@ import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QSearchField
 import dev.xaenox.uilib.components.QSectionDivider
-import dev.xaenox.uilib.components.icons.IconBack
-import dev.xaenox.uilib.components.icons.IconDelete
 import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.foundation.rememberQRowPressProgress
+import dev.xaenox.uilib.foundation.rowPressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.getValue
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -46,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.launch
 import localization.AppStrings
@@ -68,7 +66,7 @@ fun FavoritesContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Toolbar {
             component.onBackPressed()
@@ -90,7 +88,7 @@ fun FavoritesContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         LazyColumn {
             favoritesData.value.symbolToFavourites.let {
@@ -98,7 +96,7 @@ fun FavoritesContent(
                     item {
                         QSectionDivider(
                             label = symbol,
-                            modifier = Modifier.padding(vertical = 8.dp),
+                            modifier = Modifier.padding(vertical = Quire.spacing.s2),
                         )
                     }
                     items(it[symbol]!!) { favoriteWord ->
@@ -123,6 +121,9 @@ private fun FavoriteWord(
     onWordClicked: () -> Unit,
     onSwipeLeft: (String) -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressProgress by rememberQRowPressProgress(interactionSource)
+
     // Coroutine scope for animations
     val coroutineScope = rememberCoroutineScope()
 
@@ -136,26 +137,24 @@ private fun FavoriteWord(
     val maxSwipeDistance = -160f
 
     // Animation specs for smooth spring animations
-    val animationSpec: AnimationSpec<Float> = SpringSpec(
-        dampingRatio = Spring.DampingRatioMediumBouncy,
-        stiffness = Spring.StiffnessLow
-    )
+    val motion = Quire.motion
+    val animationSpec: AnimationSpec<Float> = motion.releaseSpec
 
     // Calculate background alpha based on swipe progress
     val deleteBackgroundAlpha = animateFloatAsState(
         targetValue = min(1f, abs(offsetX.value / swipeThreshold)),
-        animationSpec = spring(stiffness = Spring.StiffnessLow)
+        animationSpec = motion.stateFloatSpec
     )
 
     // Calculate delete icon alpha based on swipe progress
     val deleteIconAlpha = animateFloatAsState(
         targetValue = min(1f, abs(offsetX.value / swipeThreshold) * 1.5f),
-        animationSpec = spring(stiffness = Spring.StiffnessLow)
+        animationSpec = motion.stateFloatSpec
     )
 
     // Destructive action surface — themed error colour from the Quire Material scheme.
-    val errorColor = MaterialTheme.colorScheme.error
-    val onErrorColor = MaterialTheme.colorScheme.onError
+    val errorColor = Quire.colors.danger
+    val onErrorColor = Quire.colors.onDanger
     val backgroundColor = if (offsetX.value <= swipeThreshold) {
         errorColor.copy(alpha = deleteBackgroundAlpha.value)
     } else {
@@ -171,16 +170,16 @@ private fun FavoriteWord(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(72.dp)
+                .height(Quire.dimensions.favoriteDeleteHeight)
                 .background(backgroundColor)
-                .padding(end = 16.dp),
+                .padding(end = Quire.spacing.s4),
             contentAlignment = Alignment.CenterEnd
         ) {
             Icon(
-                imageVector = IconDelete,
+                imageVector = QIcons.Delete,
                 contentDescription = "Delete",
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(Quire.spacing.s6)
                     .alpha(deleteIconAlpha.value),
                 tint = onErrorColor
             )
@@ -217,14 +216,19 @@ private fun FavoriteWord(
                         }
                     }
                 )
+                .rowPressScale(pressProgress)
                 .background(Quire.colors.bg)
-                .qClickable(onClick = onWordClicked),
+                .qClickable(
+                    onClick = onWordClicked,
+                    interactionSource = interactionSource,
+                    clickFeedbackMillis = motion.rowClickFeedbackMillis,
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
                 modifier = Modifier
-                    .padding(vertical = 16.dp, horizontal = 16.dp)
+                    .padding(vertical = Quire.spacing.s4, horizontal = Quire.spacing.s4)
             ) {
                 Text(
                     favoriteWord.word,
@@ -241,13 +245,13 @@ private fun FavoriteWord(
             QAudioButton(
                 playing = false,
                 onClick = onPronounceClicked,
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier.padding(end = Quire.spacing.s2),
             )
         }
     }
 
     // Add some spacing between items
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 }
 
 @Composable
@@ -258,7 +262,7 @@ private fun Toolbar(onBackPressed: () -> Unit) {
         QButton(
             onClick = onBackPressed,
             variant = QButtonVariant.Icon,
-            leadingIcon = IconBack,
+            leadingIcon = QIcons.Back,
             modifier = Modifier.align(Alignment.CenterStart),
             content = {},
         )

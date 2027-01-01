@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -87,7 +86,7 @@ fun HomeContentV2(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = Quire.spacing.s6),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -96,21 +95,21 @@ fun HomeContentV2(
                     textAlign = TextAlign.Center,
                     color = Quire.colors.ink,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s2))
                 Text(
                     text = String(AppStrings.home.searchFocusSubtitle),
                     style = Quire.typography.body,
                     color = Quire.colors.inkMuted,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height((Quire.spacing.s6 + Quire.spacing.s1)))
             }
         },
         footer = {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = Quire.spacing.s6),
             ) {
                 if (!clipboardText.isNullOrBlank()) {
                     PasteFromClipboardCard(
@@ -124,7 +123,7 @@ fun HomeContentV2(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.TopCenter)
-                            .padding(top = 12.dp),
+                            .padding(top = Quire.spacing.s3),
                     )
                 }
                 when {
@@ -137,7 +136,7 @@ fun HomeContentV2(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .align(Alignment.BottomCenter)
-                                    .padding(bottom = 24.dp)
+                                    .padding(bottom = Quire.spacing.s6)
                                     .sharedBounds(
                                         rememberSharedContentState(key = "recent_searches"),
                                         animatedVisibilityScope = animatedVisibilityScope,
@@ -157,7 +156,7 @@ fun HomeContentV2(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 24.dp),
+                                .padding(bottom = Quire.spacing.s6),
                         )
                     }
                 }
@@ -171,7 +170,7 @@ fun HomeContentV2(
                 enabled = false,
                 placeholder = String(AppStrings.home.searchPlaceholder),
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = Quire.spacing.s6)
                     .sharedBounds(
                         rememberSharedContentState(key = "search"),
                         animatedVisibilityScope = animatedVisibilityScope,
@@ -193,6 +192,9 @@ private fun PasteFromClipboardCard(
     modifier: Modifier = Modifier,
 ) {
     val dashColor = Quire.colors.edge
+    val cardStroke = Quire.dimensions.cardStroke
+    val cardShape = Quire.shapes.md
+    val spacing = Quire.spacing
 
     val preview = buildString {
         append('“')
@@ -209,17 +211,17 @@ private fun PasteFromClipboardCard(
             .fillMaxWidth()
             .drawBehind {
                 val strokeStyle = Stroke(
-                    width = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 8f), 0f),
+                    width = cardStroke.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(spacing.s3.toPx(), spacing.s2.toPx()), 0f),
                 )
                 drawRoundRect(
                     color = dashColor,
                     size = size,
-                    cornerRadius = CornerRadius(12.dp.toPx()),
+                    cornerRadius = CornerRadius(cardShape.topStart.toPx(size, this)),
                     style = strokeStyle,
                 )
             }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Quire.spacing.s4, vertical = (Quire.spacing.s3 + Quire.spacing.s0)),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -235,17 +237,17 @@ private fun PasteFromClipboardCard(
                     contentDescription = null,
                     tint = Quire.colors.inkMuted,
                     modifier = Modifier
-                        .size(18.dp)
+                        .size((Quire.spacing.s4 + Quire.spacing.s0))
                         .align(Alignment.CenterVertically),
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(Quire.spacing.s3))
                 Column {
                     Text(
                         text = String(AppStrings.home.pasteFromClipboard),
                         style = Quire.typography.label,
                         color = Quire.colors.ink,
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(Quire.spacing.s0))
                     Text(
                         text = preview,
                         style = Quire.typography.body,
@@ -254,7 +256,7 @@ private fun PasteFromClipboardCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width((Quire.spacing.s2 + Quire.spacing.s0)))
 
             QButton(
                 onClick = onPaste,
@@ -315,10 +317,10 @@ private fun WordChipsSection(
             style = Quire.typography.caps,
             color = Quire.colors.accent,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
+            verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
         ) {
             words.forEachIndexed { index, word ->
                 QChip(text = word, onClick = { onWordClicked(word, index) })
@@ -329,7 +331,6 @@ private fun WordChipsSection(
 
 private abstract class PreviewHomeComponent : HomeComponent {
     override val wordOfTheDay: Value<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
-    override val dailyQuiz: Value<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
     override val suggestedWords: Value<List<String>> = MutableValue(
         listOf("hello", "beautiful", "serendipity", "wanderlust", "coffee", "music"),
     )

@@ -9,7 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.xaenox.uilib.components.QButton
@@ -41,11 +40,11 @@ fun ReviewPrompt(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(Quire.spacing.s4)
                     .clip(Quire.shapes.lg)
                     .background(Quire.colors.bg)
-                    .border(0.5.dp, Quire.colors.edge, Quire.shapes.lg)
-                    .padding(24.dp),
+                    .border(Quire.dimensions.hairline, Quire.colors.edge, Quire.shapes.lg)
+                    .padding(Quire.spacing.s6),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -55,7 +54,7 @@ fun ReviewPrompt(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                 Text(
                     text = message,
@@ -64,11 +63,11 @@ fun ReviewPrompt(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s6))
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(Quire.spacing.s3)
                 ) {
                     DictionaryButton(
                         text = positiveButtonText,

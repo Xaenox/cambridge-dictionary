@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.app_icon
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -59,34 +58,34 @@ private fun LoadingContent() {
         Image(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = String(AppStrings.accessibility.appLogo),
-            modifier = Modifier.size(200.dp)
+            modifier = Modifier.size(Quire.dimensions.splashIllustration)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         QLoadingIndicator()
     }
 }
 
 @Composable
-private fun UpdateRequiredContent(
+fun UpdateRequiredContent(
     updateInfo: UpdateInfo,
     onUpdateClicked: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(Quire.spacing.s6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Image(
             painter = painterResource(Res.drawable.app_icon),
             contentDescription = String(AppStrings.accessibility.appLogo),
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier.size(Quire.dimensions.illustration)
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s8))
 
         Text(
             text = updateInfo.title,
@@ -95,24 +94,24 @@ private fun UpdateRequiredContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         Text(
             text = updateInfo.message,
             style = Quire.typography.bodyL,
             color = Quire.colors.inkSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = Quire.spacing.s4)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         DictionaryButton(
             text = updateInfo.buttonText,
             onClick = onUpdateClicked,
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         Text(
             text = String(AppStrings.splash.version(updateInfo.currentVersion)),

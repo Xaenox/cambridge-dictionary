@@ -2,14 +2,13 @@ package catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
+import dev.xaenox.uilib.components.QDivider
 import dev.xaenox.uilib.components.QFormsList
 import dev.xaenox.uilib.components.QRelatedItem
 import dev.xaenox.uilib.components.QSectionDivider
@@ -37,7 +36,7 @@ fun CatalogPatternsTabContent() {
         QSectionDivider("Related", count = 12, action = "All 12 →", onActionClick = {})
         val related = listOf("transient", "fleeting", "evanescent", "ethereal")
         related.forEachIndexed { idx, w ->
-            if (idx > 0) HorizontalDivider(thickness = 0.5.dp, color = Quire.colors.ruleSoft)
+            if (idx > 0) QDivider()
             QRelatedItem(word = w, pos = "adj.", onClick = {})
         }
         Section("Sense accordion")

@@ -9,6 +9,9 @@ data class AppInfo(
 )
 
 interface AppInfoProvider {
+    /** Developer tools are disabled unless the platform explicitly identifies a debug build. */
+    val isDebugBuild: Boolean get() = false
+
     suspend fun provide(): AppInfo
 }
 

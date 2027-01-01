@@ -6,15 +6,12 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cambridge_dictionary.composeapp.generated.resources.Res
 import cambridge_dictionary.composeapp.generated.resources.worldoftheday
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -46,7 +43,7 @@ fun HomeContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         Text(
             text = String(AppStrings.home.title),
@@ -54,7 +51,7 @@ fun HomeContent(
             color = Quire.colors.ink,
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         with(sharedTransitionScope) {
             QSearchField(
@@ -72,7 +69,7 @@ fun HomeContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         with(worldOfTheDay.value) {
             WordOfTheDayComposable(
@@ -85,7 +82,7 @@ fun HomeContent(
         }
 
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
         val suggestedWords = component.suggestedWords.subscribeAsState()
 
@@ -106,10 +103,7 @@ fun HomeContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Not the part of MVP
-        // DailyQuiz(dailyQuiz)
+        Spacer(modifier = Modifier.height(Quire.spacing.s4))
     }
 }
 
@@ -124,20 +118,20 @@ private fun WordOfTheDayComposable(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp)
+            .padding(vertical = Quire.spacing.s4)
             .qClickable(onClick = { onClick(word) })
     ) {
         QSectionDivider(label = String(AppStrings.home.wordOfDay))
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
         Row(verticalAlignment = Alignment.Top) {
             Image(
                 painter = painterResource(resource = Res.drawable.worldoftheday),
                 contentDescription = "Word of the Day Image",
-                modifier = Modifier.size(70.dp)
+                modifier = Modifier.size(Quire.dimensions.loadingHero)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Quire.spacing.s2))
             Column {
                 Text(
                     text = word,
@@ -155,23 +149,6 @@ private fun WordOfTheDayComposable(
     }
 }
 
-@Composable
-private fun DailyQuiz(dailyQuiz: State<DailyQuiz>) {
-    QSectionDivider(label = String(AppStrings.home.dailyQuiz))
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Text(
-        text = dailyQuiz.value.question,
-        style = Quire.typography.titleS,
-        color = Quire.colors.ink,
-    )
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    QuizOptions(options = dailyQuiz.value.answers)
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuggestedWords(
@@ -180,11 +157,11 @@ private fun SuggestedWords(
 ) {
     QSectionDivider(label = String(AppStrings.home.tryTheseWords))
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Quire.spacing.s2),
+        verticalArrangement = Arrangement.spacedBy(Quire.spacing.s2)
     ) {
         words.forEachIndexed { index, word ->
             QChip(text = word, onClick = { onWordClicked(word, index) })
@@ -196,27 +173,13 @@ private fun SuggestedWords(
 private fun RecentSearches(recentSearches: List<String>, onClick: (String) -> Unit) {
     QSectionDivider(label = String(AppStrings.home.recentSearches))
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(Quire.spacing.s2))
 
     LazyColumn {
         items(recentSearches) { searchQuery ->
             QWordCard(
                 word = searchQuery,
                 onClick = { onClick(searchQuery) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuizOptions(options: List<String>) {
-    LazyRow {
-        items(options) { option ->
-            Text(
-                text = option,
-                style = Quire.typography.body,
-                color = Quire.colors.inkMuted,
-                modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
     }

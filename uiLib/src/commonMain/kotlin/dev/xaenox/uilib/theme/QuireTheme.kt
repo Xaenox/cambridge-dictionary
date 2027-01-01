@@ -11,7 +11,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.sp
 import dev.xaenox.uilib.foundation.QPressIndication
@@ -23,6 +22,7 @@ import dev.xaenox.uilib.haptics.QHaptics
 @Composable
 fun QuireTheme(
     palette: QuirePalette,
+    motion: QuireMotion = QuireMotion(),
     content: @Composable () -> Unit,
 ) {
     val colors = palette.colors
@@ -30,7 +30,7 @@ fun QuireTheme(
     val typography = remember(fonts) { QuireTypography.default(fonts) }
     val shapes = remember { QuireShapes() }
     val spacing = remember { QuireSpacing() }
-    val motion = remember { QuireMotion() }
+    val dimensions = remember { QuireDimensions() }
 
     // Themed press feedback: a global fade overlay replaces Material ripple for every
     // default clickable; scaling is added per-control via Modifier.pressScale.
@@ -67,8 +67,8 @@ fun QuireTheme(
                 surfaceContainerHighest = colors.ruleSoft,
                 inverseSurface = colors.ink,
                 inverseOnSurface = colors.bg,
-                error = Color(0xFFB0681F),
-                onError = colors.bg,
+                error = colors.danger,
+                onError = colors.onDanger,
             )
         } else {
             lightColorScheme(
@@ -91,8 +91,8 @@ fun QuireTheme(
                 surfaceContainerHighest = colors.ruleSoft,
                 inverseSurface = colors.ink,
                 inverseOnSurface = colors.bg,
-                error = Color(0xFFB0681F),
-                onError = colors.bg,
+                error = colors.danger,
+                onError = colors.onDanger,
             )
         }
     }
@@ -132,6 +132,7 @@ fun QuireTheme(
         LocalQuireTypography provides typography,
         LocalQuireShapes provides shapes,
         LocalQuireSpacing provides spacing,
+        LocalQuireDimensions provides dimensions,
         LocalQuireMotion provides motion,
         LocalQHaptics provides haptics,
         LocalIndication provides pressIndication,
@@ -148,6 +149,8 @@ fun QuireTheme(
 
 /** Top-level accessor for Quire tokens inside a `QuireTheme` scope. */
 object Quire {
+    val dimensions: QuireDimensions
+        @Composable get() = LocalQuireDimensions.current
     val colors: QuireColors
         @Composable get() = LocalQuireColors.current
     val typography: QuireTypography

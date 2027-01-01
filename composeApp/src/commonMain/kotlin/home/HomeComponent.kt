@@ -22,7 +22,6 @@ interface HomeComponent : AnalyticsScreenProvider {
 
     val wordOfTheDay: Value<WordOfTheDay>
     val recentSearch: Value<List<String>>
-    val dailyQuiz: Value<DailyQuiz>
     val suggestedWords: Value<List<String>>
 
     /**
@@ -76,7 +75,6 @@ class DefaultHomeComponent(
 
     override val wordOfTheDay: MutableValue<WordOfTheDay> = MutableValue(WordOfTheDay.emptyWord())
     override val recentSearch: MutableValue<List<String>> = MutableValue(emptyList())
-    override val dailyQuiz: MutableValue<DailyQuiz> = MutableValue(DailyQuiz.emptyQuiz())
     override val suggestedWords: Value<List<String>> = MutableValue(
         listOf("hello", "beautiful", "serendipity", "wanderlust", "coffee", "music")
     )
@@ -130,9 +128,6 @@ class DefaultHomeComponent(
             componentScope.safeLaunch(errorHandler = errorHandler) {
                 wordOfTheDay.value = dictionaryRepository.getWordOfTheDay()
                 AnalyticsEvents.trackRandomWordViewed(analytics, wordOfTheDay.value.word)
-            }
-            componentScope.safeLaunch(errorHandler = errorHandler) {
-                dailyQuiz.value = dictionaryRepository.getDailyQuiz()
             }
         }
 

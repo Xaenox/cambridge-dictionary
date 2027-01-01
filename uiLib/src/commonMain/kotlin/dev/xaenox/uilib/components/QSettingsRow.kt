@@ -1,9 +1,8 @@
 package dev.xaenox.uilib.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import dev.xaenox.uilib.foundation.rememberQPressed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,10 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import dev.xaenox.uilib.components.icons.IconArrowRight
-import dev.xaenox.uilib.foundation.qClickable
-import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.icons.QIcons
+import dev.xaenox.uilib.foundation.qClickable
+import dev.xaenox.uilib.foundation.rememberQRowPressProgress
+import dev.xaenox.uilib.foundation.rowPressScale
+import dev.xaenox.uilib.haptics.QHapticType
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
 import dev.xaenox.uilib.utils.thenIfNotNull
@@ -46,26 +46,25 @@ fun QSettingsRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressed by rememberQPressed(interactionSource)
     val motion = Quire.motion
-    val nudge by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = motion.emphasisSpec,
-        label = "qSettingsRowNudge",
-    )
+    val nudge by rememberQRowPressProgress(interactionSource)
     val chevronTint by animateColorAsState(
         targetValue = if (pressed) Quire.colors.inkSecondary else Quire.colors.inkMuted,
         animationSpec = motion.stateColorSpec,
         label = "qSettingsRowChevron",
     )
 
+    val chevronTravel = Quire.dimensions.rowChevronTravel
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .rowPressScale(nudge)
             .thenIfNotNull(onClick) { click ->
                 qClickable(
                     onClick = click,
                     haptic = QHapticType.Tap,
+                    clickFeedbackMillis = motion.rowClickFeedbackMillis,
                     interactionSource = interactionSource,
                 )
             }
@@ -98,12 +97,12 @@ fun QSettingsRow(
         if (trailing != null) trailing()
         if (showChevron) {
             Icon(
-                imageVector = IconArrowRight,
+                imageVector = QIcons.ArrowRight,
                 contentDescription = null,
                 tint = chevronTint,
                 modifier = Modifier
                     .size(14.dp)
-                    .graphicsLayer { translationX = nudge * 3.dp.toPx() },
+                    .graphicsLayer { translationX = nudge * chevronTravel.toPx() },
             )
         }
     }

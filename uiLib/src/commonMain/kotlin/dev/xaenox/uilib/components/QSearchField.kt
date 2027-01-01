@@ -39,11 +39,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.xaenox.uilib.components.icons.IconCross
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.foundation.pressScale
 import dev.xaenox.uilib.foundation.qClickable
 import dev.xaenox.uilib.haptics.QHapticType
-import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.utils.thenIfNotNull
 import dev.xaenox.uilib.theme.Quire
 import dev.xaenox.uilib.theme.QuirePalette
@@ -164,7 +163,7 @@ fun QSearchField(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = IconCross,
+                        imageVector = QIcons.CrossFilled,
                         contentDescription = "clear",
                         modifier = Modifier
                             .align(Alignment.Center)

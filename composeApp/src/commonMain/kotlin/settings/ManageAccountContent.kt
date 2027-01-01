@@ -17,12 +17,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
-import dev.xaenox.uilib.components.icons.IconBack
+import dev.xaenox.uilib.icons.QIcons
 import dev.xaenox.uilib.theme.Quire
 import localization.AppStrings
 import localization.String
@@ -37,7 +36,7 @@ fun ManageAccountContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Quire.spacing.s4)
     ) {
         // Toolbar
         Box(
@@ -46,7 +45,7 @@ fun ManageAccountContent(
             QButton(
                 onClick = { component.onBackClicked() },
                 variant = QButtonVariant.Icon,
-                leadingIcon = IconBack,
+                leadingIcon = QIcons.Back,
                 modifier = Modifier.align(Alignment.CenterStart),
                 content = {},
             )
@@ -58,7 +57,7 @@ fun ManageAccountContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Quire.spacing.s7))
 
         // User Info
         state.account?.let { account ->
@@ -71,12 +70,12 @@ fun ManageAccountContent(
                         model = it,
                         contentDescription = String(AppStrings.accessibility.profilePicture),
                         modifier = Modifier
-                            .size(120.dp)
+                            .size(Quire.dimensions.illustration)
                             .clip(CircleShape)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Quire.spacing.s4))
 
                 Text(
                     text = account.name,
