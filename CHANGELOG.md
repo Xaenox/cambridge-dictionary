@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.4.2 b14] - 2027-01-01
+
+Android hotfix on top of the 1.4.1 (build 13) production release.
+
+### Fixed
+
+- Ordinary words are found even when the suggestion service leaves them out (for example "love"); the exact word is shown first.
+- Letter case and surrounding spaces no longer change search results ("Beautiful", " beautiful " and "BEAUTIFUL" match "beautiful").
+- An empty search field shows nothing instead of "No results found".
+- Connection and server problems show an error with a "Try again" button instead of "No results found", in search and in the onboarding Try Search step.
+- The keyboard search key searches at once.
+- Recent searches include every word you open, newest first, without repeats pushing older words out.
+- Saved favorites from older versions load again; one damaged entry no longer hides the rest of the list. Favorites can be found and removed regardless of letter case.
+- Startup waits briefly for update requirements and uses saved configuration when offline; a mandatory update received later also blocks the app and cannot be dismissed.
+- Failed sign-in or registration now reaches the authentication error flow instead of being treated as success.
+
+### Analytics
+
+- `word_searched` is sent once per completed search instead of for intermediate input, with new `result_status` (found, not_found, error), `trigger`, `query_length` and `error_type`. `result_found` is kept. Word details load failures are reported as `word_details_load_failed` instead of `word_searched`. See `analytics/SPECS.md`; do not compare search metrics across 1.4.1 and 1.4.2.
+
 ## [v1.3.0 b9] - 2025-10-03
 
 ### Features

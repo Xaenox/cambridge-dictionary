@@ -151,8 +151,8 @@ android {
         applicationId = "dev.xaenox.dictionary"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 13
-        versionName = "1.4.1"
+        versionCode = 14
+        versionName = "1.4.2"
     }
     packaging {
         resources {
