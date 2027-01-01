@@ -72,6 +72,17 @@ class LocalStorageTest {
         assertTrue(storage.checkIsInFavorites("HELLO"))
     }
 
+    @Test
+    fun shouldKeepRecentWordsUniqueNewestFirstAcrossRestarts() = runTest {
+        val preferences = InMemoryPreferences()
+        val storage = LocalStorage(preferences, InMemoryPreferences(), errors)
+
+        listOf("hello", "coffee", "music", "Hello", "  ").forEach { storage.storeToLatestSearch(it) }
+
+        val restarted = LocalStorage(preferences, InMemoryPreferences(), errors)
+        assertEquals(listOf("Hello", "music", "coffee"), restarted.getLatestWords())
+    }
+
     private fun storageWith(vararg records: Pair<String, String>): LocalStorage {
         val preferences = preferencesOf(FAVORITES_KEY to records.map { it.first }.toSet())
             .toMutablePreferences()

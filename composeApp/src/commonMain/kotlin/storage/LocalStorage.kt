@@ -24,14 +24,19 @@ class LocalStorage(
     private val favoriteKey = stringSetPreferencesKey("DictionaryAppListOfFavorites")
     private val searchHistoryKey = stringPreferencesKey("DictionaryAppListOfSearches")
 
+    /**
+     * Moves [word] to the top of the recent list. Repeats of the same word (any
+     * letter case) are removed, so they no longer push older words out of the list.
+     */
     suspend fun storeToLatestSearch(word: String) {
+        if (word.isBlank()) return
         preferencesDataStore.edit {
             val queueSearch = it[searchHistoryKey]?.let { encodedQueue ->
-                Json.decodeFromString<MutableList<String>>(encodedQueue)
-            } ?: mutableListOf()
-            if (queueSearch.size > MAX_HISTORY_SIZE) queueSearch.removeAt(queueSearch.lastIndex)
-            queueSearch.add(0, word)
-            it[searchHistoryKey] = Json.encodeToString(queueSearch)
+                Json.decodeFromString<List<String>>(encodedQueue)
+            }.orEmpty()
+            val updated = listOf(word) +
+                queueSearch.filterNot { saved -> saved.equals(word, ignoreCase = true) }
+            it[searchHistoryKey] = Json.encodeToString(updated.take(MAX_HISTORY_SIZE))
         }
     }
 

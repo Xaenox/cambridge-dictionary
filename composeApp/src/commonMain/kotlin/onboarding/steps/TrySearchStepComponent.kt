@@ -1,6 +1,7 @@
 package onboarding.steps
 
 import DictionaryRepository
+import analytics.AnalyticsEvents
 import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
@@ -8,7 +9,14 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
 import com.arkivanov.decompose.value.update
 import error.domain.ErrorHandler
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.datetime.Clock
+import search.LookupFailure
+import search.SearchErrorType
+import search.SearchResultStatus
+import search.SearchTrigger
+import search.normalizeSearchQuery
+import search.toLookupFailure
 import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
@@ -30,7 +38,8 @@ interface TrySearchStepComponent {
         data object Idle : SearchState()
         data object Loading : SearchState()
         data class Success(val wordDetails: WordDetails) : SearchState()
-        data class Error(val message: String) : SearchState()
+        /** [isConnectionError]: network or server failure, not a missing word. */
+        data class Error(val message: String, val isConnectionError: Boolean = false) : SearchState()
     }
 
     sealed class Output {
@@ -83,14 +92,14 @@ class DefaultTrySearchStepComponent(
 
         searchMethod = "typed"
         suggestionPosition = null
-        performSearch(query)
+        performSearch(query, SearchTrigger.SUBMIT)
     }
 
     override fun onSuggestionClicked(word: String) {
         _searchQuery.update { word }
         searchMethod = "suggestion_tap"
         suggestionPosition = _suggestedWords.value.indexOf(word).takeIf { it >= 0 }
-        performSearch(word)
+        performSearch(word, SearchTrigger.SUGGESTION_TAP)
     }
 
     override fun onSkipClicked() {
@@ -113,7 +122,9 @@ class DefaultTrySearchStepComponent(
 
     private var lastSearchedWord: String = ""
 
-    private fun performSearch(query: String) {
+    private fun performSearch(rawQuery: String, trigger: SearchTrigger) {
+        val query = normalizeSearchQuery(rawQuery)
+        if (query.isEmpty()) return
         _searchState.update { TrySearchStepComponent.SearchState.Loading }
 
         componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
@@ -122,12 +133,41 @@ class DefaultTrySearchStepComponent(
                 _searchState.update { TrySearchStepComponent.SearchState.Success(wordDetails) }
                 hasCompletedSearch = true
                 lastSearchedWord = query
+                trackSearch(query, SearchResultStatus.FOUND, trigger, errorType = null)
                 // Don't auto-advance - wait for user to click Continue after seeing the result
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                errorHandler.handle(e, TAG, showError = false)
+                val failure = e.toLookupFailure()
                 _searchState.update {
-                    TrySearchStepComponent.SearchState.Error("Word not found. Try another one!")
+                    TrySearchStepComponent.SearchState.Error(
+                        message = NOT_FOUND_MESSAGE,
+                        isConnectionError = failure is LookupFailure.Error,
+                    )
                 }
+                trackSearch(query, failure.resultStatus, trigger, failure.errorType)
             }
         }
+    }
+
+    private fun trackSearch(
+        query: String,
+        status: SearchResultStatus,
+        trigger: SearchTrigger,
+        errorType: SearchErrorType?,
+    ) = AnalyticsEvents.trackWordSearched(
+        analytics = analytics,
+        word = query,
+        resultStatus = status,
+        trigger = trigger,
+        searchSource = SEARCH_SOURCE_ONBOARDING,
+        errorType = errorType,
+    )
+
+    private companion object {
+        const val TAG = "TrySearchStepComponent"
+        const val SEARCH_SOURCE_ONBOARDING = "onboarding_try_search"
+        const val NOT_FOUND_MESSAGE = "Word not found. Try another one!"
     }
 }

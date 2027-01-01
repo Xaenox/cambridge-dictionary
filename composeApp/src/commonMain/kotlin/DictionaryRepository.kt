@@ -3,12 +3,16 @@ import favorites.Favorites.Companion.toWordDetails
 import home.DailyQuiz
 import home.WordOfTheDay
 import home.api.convertToWordOfTheDay
+import kotlin.coroutines.cancellation.CancellationException
 import search.Filter
+import search.SearchResult
 import search.SearchResultList
 import search.api.convertToSearchResults
+import search.normalizeSearchQuery
 import storage.CacheStorage
 import storage.LocalStorage
 import storage.RemoteStorage
+import utils.Logger
 import word.WordDetails
 import word.api.convertToWordDetails
 
@@ -18,16 +22,45 @@ class DictionaryRepository(
     private val cacheStorage: CacheStorage
 ) {
 
+    /**
+     * Suggestions for a trimmed, lowercased [query]. The autocomplete API can omit
+     * the exact word (for example "love" or "the"), so when no suggestion matches
+     * the query exactly, the dictionary entry for the query itself is looked up and
+     * put first. Empty suggestion lists are not cached, so a transient empty answer
+     * is not replayed for a week.
+     */
     suspend fun search(query: String, filter: List<Filter>): SearchResultList {
-        // Try to get from cache first
-        cacheStorage.getCachedSearch(query)?.let {
-            return it.convertToSearchResults()
-        }
+        val normalizedQuery = normalizeSearchQuery(query)
+        val suggestions = cacheStorage.getCachedSearch(normalizedQuery)?.convertToSearchResults()
+            ?: fetchSuggestions(normalizedQuery)
+        return withExactMatch(normalizedQuery, suggestions)
+    }
 
-        // If not in cache, fetch from remote
+    private suspend fun fetchSuggestions(query: String): SearchResultList {
         val response = remoteStorage.search(query)
-        cacheStorage.cacheSearch(query, response)
-        return response.convertToSearchResults()
+        val results = response.convertToSearchResults()
+        if (results.list.isNotEmpty()) cacheStorage.cacheSearch(query, response)
+        return results
+    }
+
+    private suspend fun withExactMatch(query: String, suggestions: SearchResultList): SearchResultList {
+        if (suggestions.list.any { it.word.equals(query, ignoreCase = true) }) return suggestions
+        val exactMatch = try {
+            getWordDetails(query)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Expected for partial input and unknown words; the suggestions decide the result.
+            Logger.d("No exact dictionary entry for the query (${e::class.simpleName})", tag = TAG)
+            return suggestions
+        }
+        val exactResult = SearchResult(
+            word = exactMatch.word,
+            explanation = exactMatch.explanation.firstOrNull()?.explanation.orEmpty(),
+            type = exactMatch.type,
+            pronounceURI = exactMatch.pronounceURI,
+        )
+        return SearchResultList(listOf(exactResult) + suggestions.list)
     }
 
     suspend fun storeToLatestSearch(word: String) {
@@ -99,5 +132,9 @@ class DictionaryRepository(
 
     suspend fun clearCache() {
         cacheStorage.clearCache()
+    }
+
+    private companion object {
+        const val TAG = "DictionaryRepository"
     }
 }

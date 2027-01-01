@@ -42,6 +42,9 @@ interface HomeComponent : AnalyticsScreenProvider {
         data object ShowPaywall : Output()
     }
 
+    companion object {
+        const val SEARCH_SOURCE_HOME_SUGGESTION = "home_suggestion"
+    }
 }
 
 class DefaultHomeComponent(
@@ -85,6 +88,8 @@ class DefaultHomeComponent(
     }
 
     override fun openWordOfTheDayDetails(word: String) {
+        // The card is tappable before the word of the day has loaded (or when it failed).
+        if (word.isBlank()) return
         hadInteraction = true
         // Track word opened from word of the day
         AnalyticsEvents.trackWordOpenedFromList(analytics, word, "word_of_day")
@@ -95,7 +100,7 @@ class DefaultHomeComponent(
         hadInteraction = true
         // Track home suggestion tapped
         AnalyticsEvents.trackHomeSuggestionTapped(analytics, word, position)
-        onOutput(HomeComponent.Output.WordDetails(word, searchSource = "home_suggestion"))
+        onOutput(HomeComponent.Output.WordDetails(word, searchSource = HomeComponent.SEARCH_SOURCE_HOME_SUGGESTION))
     }
 
     private var suggestionsShownTracked = false

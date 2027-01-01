@@ -86,6 +86,7 @@
     <string name="search_placeholder">Search</string>
     <string name="search_error_connection">Unable to search at the moment.\nPlease check your connection and try again.</string>
     <string name="search_no_results">No results found</string>
+    <string name="search_retry">Try again</string>
 
     <!-- Word Details -->
     <string name="word_related_words">Related Words</string>

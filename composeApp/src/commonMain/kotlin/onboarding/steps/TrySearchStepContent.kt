@@ -153,7 +153,11 @@ fun TrySearchStepContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = state.message,
+                            text = if (state.isConnectionError) {
+                                String(AppStrings.search.errorConnection)
+                            } else {
+                                state.message
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center

@@ -15,7 +15,8 @@ The analytics system uses a facade pattern with multiple providers:
 
 | Event Name              | Method                     | Parameters                              | When to Trigger                             |
 |-------------------------|----------------------------|-----------------------------------------|---------------------------------------------|
-| `word_searched`         | `trackWordSearched`        | `word: String`, `result_found: Boolean` | When a user performs a word search          |
+| `word_searched`         | `trackWordSearched`        | `word`, `result_status`, `result_found`, `trigger`, `query_length`, `search_source`, `is_first_search`, `error_type?` | Once per completed search (SPECS.md) |
+| `word_details_load_failed` | `trackWordDetailsLoadFailed` | `word`, `search_source`, `result_status`, `error_type?` | Word details could not load |
 | `word_opened_from_list` | `trackWordOpenedFromList`  | `word: String`, `source: String`        | When a user opens a word from a saved list  |
 | `favorite_added`        | `trackFavoriteAdded`       | `word: String`                          | When a user adds a word to favorites        |
 | `favorite_removed`      | `trackFavoriteRemoved`     | `word: String`                          | When a user removes a word from favorites   |
@@ -63,7 +64,7 @@ Privacy-compliant device identification with fallback chain:
 
 Events should be triggered at these application points:
 
-1. **word_searched**: Search submission in search functionality
+1. **word_searched**: `CompletedSearchReporter` (search screen), `WordDetailsComponent` (Home suggestion chips), `TrySearchStepComponent` (onboarding)
 2. **word_opened_from_list**: Word tap in favorites/history lists
 3. **favorite_added/removed**: Favorite toggle actions
 4. **pronunciation_played**: Audio playback button tap

@@ -170,6 +170,7 @@ object SearchStrings {
     val placeholder = StringDesc.resource(Res.string.search_placeholder)
     val errorConnection = StringDesc.resource(Res.string.search_error_connection)
     val noResults = StringDesc.resource(Res.string.search_no_results)
+    val retry = StringDesc.resource(Res.string.search_retry)
 }
 
 /**

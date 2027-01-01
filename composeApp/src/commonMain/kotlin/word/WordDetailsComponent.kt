@@ -7,6 +7,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import error.domain.ErrorHandler
+import home.HomeComponent
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.Clock
@@ -19,6 +20,11 @@ import utils.OnOutput
 import utils.componentScope
 import utils.safeLaunch
 import review.AppReviewManager
+import search.SearchErrorType
+import search.SearchResultStatus
+import search.SearchTrigger
+import search.normalizeSearchQuery
+import search.toLookupFailure
 import review.ReviewComponent
 import settings.SettingsRepository
 
@@ -179,15 +185,47 @@ class DefaultWordDetailsComponent(
     private suspend fun DefaultWordDetailsComponent.tryLoadWordDetails() {
         try {
             wordDetails.value = dictionaryRepository.getWordDetails(word)
+            onWordLoaded()
             // Check if this is the first successful search and show celebration
             checkAndShowFirstSearchCelebration()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Napier.e { "Error getting word details: ${e.message}" }
-            AnalyticsEvents.trackWordSearched(analytics, word, false)
+            errorHandler.handle(e, TAG, showError = false)
+            val failure = e.toLookupFailure()
+            AnalyticsEvents.trackWordDetailsLoadFailed(analytics, word, searchSource, failure)
+            trackSuggestionSearch(failure.resultStatus, failure.errorType)
 //            tryToLoadFromFavorites()
         }
+    }
+
+    /** Opened words go to the recent list; failed loads do not. */
+    private suspend fun onWordLoaded() {
+        trackSuggestionSearch(SearchResultStatus.FOUND, errorType = null)
+        try {
+            dictionaryRepository.storeToLatestSearch(word)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            errorHandler.handle(e, TAG, showError = false)
+        }
+    }
+
+    /**
+     * A Home suggestion chip opens this screen directly, so this is where that
+     * search completes. Other sources are not searches (search results were
+     * already reported by the search screen).
+     */
+    private fun trackSuggestionSearch(status: SearchResultStatus, errorType: SearchErrorType?) {
+        if (searchSource != HomeComponent.SEARCH_SOURCE_HOME_SUGGESTION) return
+        AnalyticsEvents.trackWordSearched(
+            analytics = analytics,
+            word = normalizeSearchQuery(word),
+            resultStatus = status,
+            trigger = SearchTrigger.SUGGESTION_TAP,
+            searchSource = searchSource,
+            errorType = errorType,
+        )
     }
 
     private suspend fun checkAndShowFirstSearchCelebration() {
@@ -230,4 +268,8 @@ class DefaultWordDetailsComponent(
     }
 
     override fun getScreenName(): String = "word_details"
+
+    private companion object {
+        const val TAG = "WordDetailsComponent"
+    }
 }
