@@ -16,9 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import catalog.QuireCatalogScreen
@@ -36,7 +33,7 @@ import localization.String
 @Composable
 fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier) {
     val settingsState = component.settings.subscribeAsState().value
-    var showCatalog by rememberSaveable { mutableStateOf(false) }
+    val showCatalog by component.isCatalogVisible.subscribeAsState()
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -80,12 +77,14 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
                 component.onHelpCenterClicked()
             }
 
-            Title("Developer")
-            ItemWithAction(
-                title = "Quire Catalog",
-                subtitle = "Design system reference",
-                onClick = { showCatalog = true },
-            )
+            if (component.isDeveloperSectionVisible) {
+                Title("Developer")
+                ItemWithAction(
+                    title = "Quire Catalog",
+                    subtitle = "Design system reference",
+                    onClick = component::onCatalogClicked,
+                )
+            }
 
             settingsState.account?.let {
                 DictionaryButton(String(AppStrings.settings.logOut)) { component.onLogoutClicked() }
@@ -95,10 +94,10 @@ fun SettingsContent(component: SettingsComponent, modifier: Modifier = Modifier)
             Spacer(Modifier.height(Quire.spacing.s7))
         }
 
-        if (showCatalog) {
+        if (component.isDeveloperSectionVisible && showCatalog) {
             QuireCatalogScreen(
                 modifier = Modifier.fillMaxSize(),
-                onClose = { showCatalog = false },
+                onClose = component::onCatalogClosed,
             )
         }
     }

@@ -324,7 +324,7 @@ object AnalyticsEvents {
     const val HOME_UI_VARIANT_V2 = "v2"
 
     /**
-     * Set the Home/Search UI A/B variant assigned to the user.
+     * Set the Home/Search UI version. Release 1.4.1 always reports V2; V1 is historical.
      * @param analytics The analytics tracker
      * @param variant One of [HOME_UI_VARIANT_V1] or [HOME_UI_VARIANT_V2]
      */

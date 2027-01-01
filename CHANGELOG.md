@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Home/Search V2 is enabled for every user in the Android 1.4.1 release.
 - Larger primary action buttons and more readable definitions and examples.
 - Favorites now use Quire stars; settings use matching gear icons.
 - List rows respond with a subtle press, and taps use a lighter haptic after the click completes.
@@ -33,6 +34,14 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Developer settings and the Quire Catalog are available only in debug builds.
+
+- Saved favorites from older versions remain readable after updating; one damaged entry no longer hides the rest of the list.
+- Favorites can be found and removed regardless of letter case, including older saved entries.
+- Startup waits briefly for update requirements and uses saved configuration when offline; a mandatory update received later also blocks access to the app and cannot be dismissed.
+- Failed sign-in or registration results now reach the authentication error flow instead of being treated as successful completion.
+- Google sign-in provider failures now show the appropriate error or fallback instead of only being logged; cancelling sign-in remains silent.
+- Onboarding controls stay above the Android navigation bar and keyboard, with scrollable content kept clear of the bottom actions. Try Search content can scroll on smaller available screens.
 - Google sign-in no longer flashes dark grey while its transparent background animates.
 - Quick taps on list rows show a brief press before navigation; arrows move smoothly without fighting the row scale.
 

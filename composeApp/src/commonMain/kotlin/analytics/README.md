@@ -94,11 +94,11 @@ AnalyticsEvents.trackOnboardingTrySearchExit(analytics, entryId = "uuid", exitRe
 AnalyticsEvents.setHasFavorites(analytics, true)
 AnalyticsEvents.setWordsSearchedCount(analytics, 10)
 
-// Set Home/Search A/B variant (called once per session in RootComponent.init)
+// Record the shipped Home/Search UI (called in RootComponent.init)
 AnalyticsEvents.setHomeUiVariant(analytics, AnalyticsEvents.HOME_UI_VARIANT_V2)
 ```
 
-The `home_ui_variant` user property segments every event in the session by Home/Search UI cohort (`"v1"` control vs `"v2"` focused-search). Some events are V1-only — see [SPECS.md](./SPECS.md#home-suggestions-events) for the cohort matrix.
+For the Android 1.4.1 release, `home_ui_variant` is always `"v2"`: Home/Search V2 ships to all users and is not assigned by Remote Config. `"v1"` remains a historical value for comparisons with older versions, not a current control group. See [SPECS.md](./SPECS.md#home-suggestions-events) for suggestion event conditions.
 
 ### Predefined Events
 

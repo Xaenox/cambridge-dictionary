@@ -20,6 +20,7 @@ import com.arkivanov.decompose.router.stack.active
 import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
+import components.UpdateRequiredContent
 import dev.xaenox.uilib.components.QScaffold
 import dev.xaenox.uilib.theme.Quire
 import favorites.FavoritesContent
@@ -65,6 +66,13 @@ private fun RootContent(
     messageState: MessageComponent.State,
     reviewState: ReviewComponent.State
 ) {
+    val requiredUpdate = updateState.updateInfo
+    if (updateState.isBlocking && requiredUpdate != null) {
+        Box(modifier.fillMaxSize().background(Quire.colors.bg).systemBarsPadding()) {
+            UpdateRequiredContent(requiredUpdate, component.updateComponent::onUpdateClicked)
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()

@@ -44,9 +44,10 @@ Providers register with the facade during Koin startup. The event catalogue and 
 - Cambridge Dictionary API: `https://cambridge-dictionary-api-mauve.vercel.app/api/dictionary/en/{word}`
 - Ktor client, with DNS-over-HTTPS resolution and retry with exponential backoff
 - `DictionaryRepository` — repository pattern with caching
-- Platform DataStore implementations for local storage
-- Firebase Auth with Google and Apple Sign-In; user state in `AuthRepository`
-- Firebase Remote Config gates features, e.g. `home_search_v2_enabled` for the Home/Search V2 A/B
+- Platform DataStore implementations for local storage. Favorites supply defaults for fields absent in older records; invalid records are skipped individually and reported through `ErrorHandler` without their stored JSON. Favorite lookup and removal are case-insensitive.
+- Firebase Auth with Google and Apple Sign-In; user state in `AuthRepository`. Sign-in and registration `Result.failure` values propagate to the caller; `AuthError` extends `Exception` so existing error handlers can process them.
+- Firebase Remote Config supplies update requirements and feature settings such as `ad_mob_enabled`. Splash waits up to five seconds for the initial fetch, then checks activated/cached values or defaults. A late mandatory-update result blocks the root content and cannot be dismissed.
+- Android 1.4.1 ships Home/Search V2 to every user. `home_search_v2_enabled` is no longer read; `home_ui_variant` is always `v2`, with `v1` retained only for historical analytics comparisons.
 
 ## Errors
 

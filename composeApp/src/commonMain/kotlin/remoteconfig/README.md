@@ -9,6 +9,18 @@ This module provides a cross-platform implementation of Firebase Remote Config f
 - Cross-platform implementation (Android and iOS)
 - Easy integration with Koin for dependency injection
 
+## Android 1.4.1 behavior
+
+Home/Search V2 ships to every user. The app no longer reads `home_search_v2_enabled`, and changing that Firebase parameter does not select the old interface. Analytics records `home_ui_variant = "v2"`; `"v1"` is a historical value, not an active experiment cohort. The separate `ad_mob_enabled` setting remains available.
+
+Startup coordinates update checks through `RemoteConfigManager.awaitInitialFetch()`:
+
+- Wait at most five seconds for the initial fetch; splash also has a one-second minimum display time, running concurrently with the fetch wait.
+- On fetch failure or timeout, evaluate the already activated/cached values or built-in defaults. A fresh offline install cannot enforce a server requirement it has never received.
+- Keep the fetch callback active after the wait times out. If a successful late fetch requires an update, `UpdateComponent` blocks the entire root content, including onboarding and authentication. Mandatory updates cannot be dismissed; optional updates remain dismissible.
+
+Update settings are `force_update_enabled`, `min_required_version`, `last_version`, `update_title`, `update_message`, and `update_button_text`. An update is mandatory only when force updates are enabled and the installed version is below `min_required_version`.
+
 ## Usage
 
 ### Initialization

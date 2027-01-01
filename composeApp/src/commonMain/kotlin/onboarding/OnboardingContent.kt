@@ -9,8 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import dev.xaenox.uilib.components.QButton
 import dev.xaenox.uilib.components.QButtonVariant
 import dev.xaenox.uilib.components.QProgressBar
@@ -39,13 +37,15 @@ fun OnboardingContent(
 ) {
     val progress = component.progress.subscribeAsState()
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(Quire.colors.bg)
+            .navigationBarsPadding()
+            .imePadding()
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
             OnboardingProgressBar(
                 progress = progress.value,
@@ -95,18 +95,8 @@ fun OnboardingContent(
         OnboardingNavigationButtons(
             component = component,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Quire.colors.bg
-                        ),
-                        startY = 0f,
-                        endY = 40f
-                    )
-                )
+                .background(Quire.colors.bg)
                 .padding(start = Quire.spacing.s4, end = Quire.spacing.s4, bottom = Quire.spacing.s4, top = Quire.spacing.s6)
         )
     }

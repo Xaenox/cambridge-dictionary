@@ -60,6 +60,7 @@ class ComponentFactory : KoinComponent {
         authRepository = get(),
         subscriptionManager = get(),
         analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
+        appInfoProvider = get(),
         onOutput = onOutput
     )
 
@@ -175,7 +176,8 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         updateManager = get(),
         remoteConfigManager = get(),
-        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
+        errorHandler = get()
     )
 
     fun createReviewComponent(

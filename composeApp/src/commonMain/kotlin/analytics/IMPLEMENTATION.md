@@ -30,7 +30,7 @@ The analytics system uses a facade pattern with multiple providers:
 |------------------------|-------------------------|---------|-----------------------------------------------------------|
 | `has_favorites`        | `setHasFavorites`       | Boolean | Whether the user has any words in favorites               |
 | `words_searched_count` | `setWordsSearchedCount` | Integer | Total number of words searched by the user                |
-| `home_ui_variant`      | `setHomeUiVariant`      | String  | A/B variant assigned from Remote Config (`"v1"` or `"v2"`) |
+| `home_ui_variant`      | `setHomeUiVariant`      | String  | UI version set in `RootComponent.init`: always `"v2"` in Android 1.4.1; `"v1"` is historical, not a current A/B cohort |
 | `app_version`          | —                       | String  | Set automatically by Firebase                             |
 
 ## User Identification

@@ -11,4 +11,4 @@ data class User(
     }
 }
 
-class AuthError(message: String) : Throwable()
+class AuthError(message: String) : Exception(message)

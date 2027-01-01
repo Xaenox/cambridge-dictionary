@@ -9,6 +9,7 @@ import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
 import purchases.SubscriptionManager
 import utils.AnalyticsScreenProvider
+import utils.appInfo.AppInfoProvider
 import utils.OnOutput
 import utils.PlatformInteractionRepository
 import utils.componentScope
@@ -17,6 +18,10 @@ import utils.safeLaunch
 interface SettingsComponent : AnalyticsScreenProvider {
 
     val settings: Value<Settings>
+    val isDeveloperSectionVisible: Boolean
+    val isCatalogVisible: Value<Boolean>
+    fun onCatalogClicked()
+    fun onCatalogClosed()
 
     fun onManageAccountClicked()
 
@@ -56,9 +61,13 @@ class DefaultSettingsComponent(
     private val authRepository: AuthRepository,
     private val subscriptionManager: SubscriptionManager,
     private val analytics: AnalyticsTracker,
+    appInfoProvider: AppInfoProvider,
     private val onOutput: OnOutput<SettingsComponent.Output>
 ) : ComponentContext by componentContext, SettingsComponent {
     override val settings: MutableValue<Settings> = MutableValue(Settings.mock())
+    override val isDeveloperSectionVisible = appInfoProvider.isDebugBuild
+    private val _isCatalogVisible = MutableValue(false)
+    override val isCatalogVisible: Value<Boolean> = _isCatalogVisible
 
     private val authState = authRepository.userState
     private val _isLanguageBottomSheetVisible = MutableValue(false)
@@ -92,6 +101,14 @@ class DefaultSettingsComponent(
                 )
             }
         }
+    }
+
+    override fun onCatalogClicked() {
+        if (isDeveloperSectionVisible) _isCatalogVisible.value = true
+    }
+
+    override fun onCatalogClosed() {
+        _isCatalogVisible.value = false
     }
 
     override fun onManageAccountClicked() {

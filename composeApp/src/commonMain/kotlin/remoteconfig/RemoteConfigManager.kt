@@ -1,6 +1,8 @@
 package remoteconfig
 
 import remoteconfig.domain.usecase.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Manager class for accessing remote config values.
@@ -16,6 +18,9 @@ class RemoteConfigManager(
     private val getLongConfigUseCase: GetLongConfigUseCase,
     private val getDoubleConfigUseCase: GetDoubleConfigUseCase
 ) {
+    private val initialFetch = CompletableDeferred<Boolean>()
+    private var isInitialFetchStarted = false
+
     /**
      * Initialize the remote config system.
      * This should be called early in the app lifecycle.
@@ -29,8 +34,18 @@ class RemoteConfigManager(
      * @param callback Called when fetch is complete with success status
      */
     fun fetchAndActivate(callback: (Boolean) -> Unit = {}) {
-        fetchAndActivateRemoteConfigUseCase(callback)
+        isInitialFetchStarted = true
+        fetchAndActivateRemoteConfigUseCase { success ->
+            initialFetch.complete(success)
+            callback(success)
+        }
     }
+
+    /** Wait at most five seconds at startup, then use activated/cached defaults offline. */
+    suspend fun awaitInitialFetch(): Boolean = withTimeoutOrNull(INITIAL_FETCH_TIMEOUT_MILLIS) {
+        if (!isInitialFetchStarted) fetchAndActivate()
+        initialFetch.await()
+    } ?: false
 
     /**
      * Check if ad mob is enabled based on A/B testing.
@@ -38,14 +53,6 @@ class RemoteConfigManager(
      */
     fun isAdMobEnabled(): Boolean {
         return isAdMobEnabledUseCase()
-    }
-
-    /**
-     * Check if the Home/Search V2 UI A/B variant is enabled for this user.
-     * Returns false by default (V1 control) until Remote Config is activated.
-     */
-    fun isHomeSearchV2Enabled(): Boolean {
-        return getBooleanConfigUseCase(RemoteConfig.KEY_HOME_SEARCH_V2_ENABLED, false)
     }
 
     /**
@@ -86,5 +93,8 @@ class RemoteConfigManager(
      */
     fun getDouble(key: String, defaultValue: Double): Double {
         return getDoubleConfigUseCase(key, defaultValue)
+    }
+    companion object {
+        private const val INITIAL_FETCH_TIMEOUT_MILLIS = 5_000L
     }
 }
