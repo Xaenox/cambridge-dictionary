@@ -117,6 +117,13 @@ kotlin {
             implementation(libs.multiplatform.settings)
             implementation(libs.napier)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+        }
+        androidUnitTest.dependencies {
+            implementation("io.mockk:mockk:1.13.13")
+        }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }

@@ -219,23 +219,11 @@ class DefaultAuthComponent(
         
         componentScope.safeLaunchWithLoading(googleButtonState, errorHandler) {
             try {
-                val signInResult = googleAuthUiProvider.signIn()
-                if (signInResult.isSuccess) {
-                    val googleSignInData = signInResult.getOrNull() ?: error("Google sign in data is null")
-                    Logger.d("Google sign in successful, proceeding with Firebase auth")
-                    authRepository.signInWithGoogle(googleSignInData.idToken, null)
-                    AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
-                    withContext(Dispatchers.Main) {
-                        onOutput(AuthComponent.Output.OnLoginFinished)
-                    }
-                    Logger.i("Google authentication completed")
-                } else {
-                    val error = signInResult.exceptionOrNull() ?: error("Google sign in failed with null error")
-                    val wasHandled = handleGoogleAuthError(error)
-                    if (!wasHandled) {
-                        Logger.w("Google sign in returned null data")
-                        AnalyticsEvents.trackAuthGoogleLoginFailed(analytics, "null_data", error)
-                    }
+                val googleSignInData = googleAuthUiProvider.signIn().getOrThrow()
+                authRepository.signInWithGoogle(googleSignInData.idToken, null)
+                AnalyticsEvents.trackAuthGoogleLoginSuccess(analytics)
+                withContext(Dispatchers.Main) {
+                    onOutput(AuthComponent.Output.OnLoginFinished)
                 }
             } catch (e: Exception) {
                 val wasHandled = handleGoogleAuthError(e)

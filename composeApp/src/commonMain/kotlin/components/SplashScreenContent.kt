@@ -76,7 +76,7 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun UpdateRequiredContent(
+fun UpdateRequiredContent(
     updateInfo: UpdateInfo,
     onUpdateClicked: () -> Unit
 ) {

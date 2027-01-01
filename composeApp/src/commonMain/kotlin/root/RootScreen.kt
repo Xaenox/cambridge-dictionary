@@ -23,6 +23,7 @@ import com.arkivanov.decompose.router.stack.active
 import components.AnalyticsChildStack
 import components.ReviewPrompt
 import components.SplashScreenContent
+import components.UpdateRequiredContent
 import favorites.FavoritesContent
 import home.HomeContent
 import message.presentation.MessageComponent
@@ -63,6 +64,13 @@ private fun RootContent(
     messageState: MessageComponent.State,
     reviewState: ReviewComponent.State
 ) {
+    val requiredUpdate = updateState.updateInfo
+    if (updateState.isBlocking && requiredUpdate != null) {
+        Box(modifier.fillMaxSize().background(Color.White).systemBarsPadding()) {
+            UpdateRequiredContent(requiredUpdate, component.updateComponent::onUpdateClicked)
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()

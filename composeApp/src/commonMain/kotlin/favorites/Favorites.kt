@@ -9,10 +9,10 @@ import word.VerbForm
 data class Favorites(
     val word: String,
     val type: String,
-    val pronounce: String,
+    val pronounce: String = "",
     val pronounceURI: String,
-    val explanation: List<WordExplanation>,
-    val relatedWords: List<String>,
+    val explanation: List<WordExplanation> = emptyList(),
+    val relatedWords: List<String> = emptyList(),
     val verbs: List<VerbForm> = emptyList()
 ) {
     companion object {
