@@ -121,7 +121,11 @@ class DefaultSearchComponent(
     override fun onRetryClicked() {
         val query = normalizeSearchQuery(searchQuery.value)
         if (query.isEmpty()) return
+        // The failed attempt on screen was seen and acted on: report it before replacing it.
+        completedSearches.complete(SearchTrigger.RETRY)
         completedSearches.discard()
+        // The retry is an explicit new search, reported as `submit` once it settles.
+        isSubmitPending = true
         startSearch(query, debounce = false)
     }
 

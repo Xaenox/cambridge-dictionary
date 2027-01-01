@@ -5,7 +5,14 @@ import error.domain.HttpStatusError
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
 import search.api.Mean
 import search.api.Result
 import search.api.SearchResponse
@@ -25,6 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DictionaryRepositorySearchTest {
     private val remote = mockk<RemoteStorage>()
     private val cache = mockk<CacheStorage>(relaxed = true)
@@ -59,14 +67,117 @@ class DictionaryRepositorySearchTest {
     }
 
     @Test
-    fun shouldNotCacheEmptySuggestionsAndIgnoreFailedExactLookup() = runTest {
+    fun shouldReturnNotFoundWhenNoSuggestionsAndExactLookupIs404() = runTest {
         coEvery { remote.search("qwzxqv") } returns SearchResponse(emptyList())
-        coEvery { remote.getWordDetails("qwzxqv", any()) } throws HttpStatusError(500)
+        coEvery { remote.getWordDetails("qwzxqv", any()) } throws HttpStatusError(404)
 
         val results = repository.search("qwzxqv", emptyList())
 
         assertTrue(results.list.isEmpty())
         coVerify(exactly = 0) { cache.cacheSearch(any(), any()) }
+    }
+
+    @Test
+    fun shouldPropagateServerNetworkAndMalformedFailuresWhenThereAreNoSuggestions() = runTest {
+        coEvery { remote.search(any()) } returns SearchResponse(emptyList())
+        coEvery { remote.getWordDetails("went", any()) } throws HttpStatusError(500)
+        coEvery { remote.getWordDetails("the", any()) } throws HttpStatusError(503)
+        coEvery { remote.getWordDetails("love", any()) } throws UnknownHostException("offline")
+        coEvery { remote.getWordDetails("go", any()) } throws SerializationException("bad json")
+
+        val failures = listOf("went", "the", "love", "go").map { word ->
+            assertFailsWith<Exception> { repository.search(word, emptyList()) }.toLookupFailure()
+        }
+
+        assertEquals(
+            listOf(
+                LookupFailure.Error(SearchErrorType.SERVER),
+                LookupFailure.Error(SearchErrorType.SERVER),
+                LookupFailure.Error(SearchErrorType.NETWORK),
+                LookupFailure.Error(SearchErrorType.UNKNOWN),
+            ),
+            failures,
+        )
+    }
+
+    @Test
+    fun shouldKeepSuggestionsWhenSupplementalExactLookupFails() = runTest {
+        coEvery { remote.search("bea") } returns suggestions("beautiful", "beast")
+        coEvery { remote.getWordDetails("bea", any()) } throws HttpStatusError(500)
+
+        val results = repository.search("bea", emptyList())
+
+        assertEquals(listOf("beautiful", "beast"), results.list.map { it.word })
+    }
+
+    @Test
+    fun shouldReturnSuggestionsWhenSupplementalExactLookupHangs() = runTest {
+        coEvery { remote.search("bea") } returns suggestions("beautiful", "beast")
+        coEvery { remote.getWordDetails("bea", any()) } coAnswers { awaitCancellation() }
+
+        val results = repository.search("bea", emptyList())
+
+        assertEquals(listOf("beautiful", "beast"), results.list.map { it.word })
+        assertEquals(EXACT_LOOKUP_TIMEOUT_MS, testScheduler.currentTime)
+    }
+
+    @Test
+    fun shouldCancelCleanlyDuringSupplementalExactLookup() = runTest {
+        coEvery { remote.search("bea") } returns suggestions("beautiful", "beast")
+        coEvery { remote.getWordDetails("bea", any()) } coAnswers { awaitCancellation() }
+
+        val search = async { repository.search("bea", emptyList()) }
+        advanceTimeBy(EXACT_LOOKUP_TIMEOUT_MS / 2)
+        search.cancel()
+        advanceUntilIdle()
+
+        assertTrue(search.isCancelled)
+        assertFailsWith<CancellationException> { search.await() }
+    }
+
+    @Test
+    fun shouldTreatEmptyCachedSuggestionsFrom141AsCacheMiss() = runTest {
+        coEvery { cache.getCachedSearch("bea") } returns SearchResponse(emptyList())
+        coEvery { remote.search("bea") } returns suggestions("beautiful", "beast")
+        coEvery { remote.getWordDetails("bea", any()) } throws HttpStatusError(404)
+
+        val results = repository.search("bea", emptyList())
+
+        assertEquals(listOf("beautiful", "beast"), results.list.map { it.word })
+        coVerify { cache.cacheSearch("bea", any()) }
+    }
+
+    @Test
+    fun shouldMoveExactMatchFirstInCachedSuggestionsWithoutRequests() = runTest {
+        coEvery { cache.getCachedSearch("beautiful") } returns suggestions("beautifully", "Beautiful", "beauty")
+
+        val results = repository.search("beautiful", emptyList())
+
+        assertEquals(listOf("Beautiful", "beautifully", "beauty"), results.list.map { it.word })
+        coVerify(exactly = 0) { remote.search(any()) }
+        coVerify(exactly = 0) { remote.getWordDetails(any(), any()) }
+    }
+
+    @Test
+    fun shouldNormalizeDirectDetailsLookups() = runTest {
+        coEvery { remote.getWordDetails("reverie", any()) } returns details("reverie")
+
+        listOf("Reverie", "REVERIE", " reverie ").forEach { repository.getWordDetails(it) }
+
+        coVerify(exactly = 3) { remote.getWordDetails("reverie", any()) }
+        coVerify(exactly = 3) { cache.cacheWordDetails("reverie", any()) }
+        coVerify(exactly = 0) { remote.getWordDetails(neq("reverie"), any()) }
+    }
+
+    @Test
+    fun shouldServeNormalizedAndLegacyCacheKeysOffline() = runTest {
+        coEvery { remote.getWordDetails(any(), any()) } throws UnknownHostException("offline")
+        coEvery { cache.getCachedWordDetails("reverie") } returns details("reverie")
+        coEvery { cache.getCachedWordDetails("Serendipity") } returns details("serendipity")
+
+        assertEquals("reverie", repository.getWordDetails("REVERIE").word)
+        assertEquals("serendipity", repository.getWordDetails("Serendipity").word)
+        coVerify(exactly = 0) { remote.getWordDetails(any(), any()) }
     }
 
     @Test
@@ -100,6 +211,10 @@ class DictionaryRepositorySearchTest {
     private fun suggestions(vararg words: String) = SearchResponse(
         words.map { Result(WordWithMean(Word(it), Mean("meaning")), emptyList()) }
     )
+
+    private companion object {
+        const val EXACT_LOOKUP_TIMEOUT_MS = 3_000L
+    }
 
     private fun details(word: String) = WordDetailsResponse(
         word = word,

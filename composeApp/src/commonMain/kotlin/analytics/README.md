@@ -93,7 +93,7 @@ AnalyticsEvents.setWordsSearchedCount(analytics, 10)
 All events follow `snake_case` naming:
 
 **Core App Events:**
-- `word_searched` - Once per completed search (since 1.4.2): `result_status` found/not_found/error, `trigger` submit/result_tap/typing_pause/suggestion_tap. Intermediate input is not tracked; see SPECS.md
+- `word_searched` - Once per completed search (since 1.4.2): `result_status` found/not_found/error, `trigger` submit/result_tap/typing_pause/retry/suggestion_tap. Intermediate input is not tracked; see SPECS.md
 - `word_details_load_failed` - A word details screen could not load its entry (`result_status` not_found/error, `error_type`)
 - `word_opened_from_list` - When user opens word from favorites/history
 - `favorite_added` / `favorite_removed` - Favorite management

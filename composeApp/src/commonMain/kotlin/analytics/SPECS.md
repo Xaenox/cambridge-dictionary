@@ -42,22 +42,23 @@ From 1.4.2 exactly one `word_searched` is sent per **completed search**:
   - `submit`: keyboard search action (if the search is still running, it is sent when it settles);
   - `result_tap`: the user opens a result;
   - `typing_pause`: the user ends the search with the settled result on screen: clears the field, or leaves the screen (back, or the app goes to the background).
+  - `retry`: the user taps "Try again" on the error state. Only the failed attempt on screen is sent this way, and only if it was not sent already (for example by `submit`).
 - Editing the query to a different normalized query discards an unreported settled search (it was intermediate input). Changing only case or surrounding spaces keeps it.
-- A retry after an error starts a new search, which is reported on its own.
+- "Try again" starts a new search that counts as a keyboard search action: it is sent with `trigger = submit` when it settles. So an unsubmitted failure followed by a successful retry gives two events: `error` / `retry`, then `found` / `submit`. Each failed retry is sent once as `error` / `submit`.
 - Home suggestion chips open the word directly: that search completes on the details screen with `trigger = suggestion_tap`, `search_source = "home_suggestion"`.
 - Onboarding Try Search sends one event per lookup, with `trigger = submit` or `suggestion_tap`, `search_source = "onboarding_try_search"`.
 
 **Parameters:**
-- `result_status`: `found` (at least one result), `not_found` (no results, or HTTP 404), `error` (network failure, timeout, HTTP 5xx or another non-404 status, unreadable response). An error is never reported as `not_found`.
+- `result_status`: `found` (at least one result), `not_found` (no results: no suggestions, and the dictionary has no entry for the word, HTTP 404), `error` (network failure, timeout, HTTP 5xx or another non-404 status, unreadable response). An error is never reported as `not_found`.
 - `result_found`: kept for continuity, always equal to `result_status == "found"`.
-- `trigger`: `submit`, `result_tap`, `typing_pause`, `suggestion_tap`. `history` is reserved: recent words open the details screen directly, which is not a search.
+- `trigger`: `submit`, `result_tap`, `typing_pause`, `retry`, `suggestion_tap`. `history` is reserved: recent words open the details screen directly, which is not a search.
 - `query_length`: length of the normalized `word`.
 - `error_type`: only when `result_status = error`: `network`, `server` or `unknown`.
 - `is_first_search`: computed for search-bar searches; `false` for chips and onboarding.
 
 Search-bar searches with `result_status = error` do not increase `words_searched_count` and do not trigger the review prompt.
 
-`word_details_load_failed` replaces the old `word_searched` with `result_found = false` from the details screen. `result_status` is `not_found` for HTTP 404 and `error` otherwise, with `error_type`. As of January 2027 the API answers HTTP 500 for unknown words and for some real words (for example "the"), so those show up as `error` / `server` until the API returns 404.
+`word_details_load_failed` replaces the old `word_searched` with `result_found = false` from the details screen. `result_status` is `not_found` for HTTP 404 and `error` otherwise, with `error_type`. As of January 2027 the API answers HTTP 500 for unknown words and for some real words (for example "the"), so those show up as `error` / `server` until the API returns 404. The same applies to search-bar and onboarding searches for words without suggestions.
   - `"auth"` - Authentication screen
   - `"onboarding"` - Onboarding flow
   - `"splash_screen"` - Initial splash screen

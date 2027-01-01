@@ -20,6 +20,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import search.api.SearchResponse
+import storage.CacheStorage
+import storage.RemoteStorage
 import java.net.UnknownHostException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -178,9 +181,72 @@ class SearchComponentTest {
         assertTrue(component.searchResults.value.list.isEmpty())
     }
 
-    private fun component() = DefaultSearchComponent(
+    @Test
+    fun shouldReportUnsubmittedFailureOnRetryThenTheSuccessfulRetryOnce() = runTest(dispatcher) {
+        coEvery { repository.search("beautiful", any()) } throws UnknownHostException("offline") andThen
+            results("beautiful")
+        val component = component()
+        component.onSearchQueryChanged("beautiful")
+        advanceUntilIdle()
+        assertTrue(searches.isEmpty())
+
+        component.onRetryClicked()
+        advanceUntilIdle()
+        component.onSearchResultClicked(component.searchResults.value.list.first())
+        lifecycle.stop()
+
+        assertEquals(listOf("error", "found"), searches.map { it["result_status"] })
+        assertEquals(listOf("retry", "submit"), searches.map { it["trigger"] })
+    }
+
+    @Test
+    fun shouldReportEachFailedRetryExactlyOnce() = runTest(dispatcher) {
+        coEvery { repository.search("beautiful", any()) } throws HttpStatusError(503)
+        val component = component()
+        component.onSearchQueryChanged("beautiful")
+        advanceUntilIdle()
+
+        repeat(2) {
+            component.onRetryClicked()
+            advanceUntilIdle()
+        }
+        lifecycle.stop()
+        component.onSearchCleared()
+
+        assertEquals(listOf("error", "error", "error"), searches.map { it["result_status"] })
+        assertEquals(listOf("retry", "submit", "submit"), searches.map { it["trigger"] })
+        assertFalse(component.hasError.value)
+    }
+
+    @Test
+    fun shouldShowAndReportErrorWhenNoSuggestionsAndDictionaryFailsThroughRealRepository() =
+        runTest(dispatcher) {
+            val remote = mockk<RemoteStorage>()
+            val cache = mockk<CacheStorage>(relaxed = true)
+            coEvery { cache.getCachedSearch(any()) } returns null
+            coEvery { cache.getCachedWordDetails(any()) } returns null
+            coEvery { remote.search(any()) } returns SearchResponse(emptyList())
+            coEvery { remote.getWordDetails("went", any()) } throws HttpStatusError(500)
+            coEvery { remote.getWordDetails("qwzxqv", any()) } throws HttpStatusError(404)
+            val component = component(DictionaryRepository(mockk(relaxed = true), remote, cache))
+
+            component.onSearchQueryChanged("went")
+            component.onSearchSubmitted()
+            advanceUntilIdle()
+            assertTrue(component.hasError.value, "A 500 shows the retry state, not \"No results\"")
+
+            component.onSearchQueryChanged("qwzxqv")
+            component.onSearchSubmitted()
+            advanceUntilIdle()
+            assertFalse(component.hasError.value)
+
+            assertEquals(listOf("error", "not_found"), searches.map { it["result_status"] })
+            assertEquals("server", searches.first()["error_type"])
+        }
+
+    private fun component(dictionaryRepository: DictionaryRepository = repository) = DefaultSearchComponent(
         componentContext = DefaultComponentContext(lifecycle),
-        dictionaryRepository = repository,
+        dictionaryRepository = dictionaryRepository,
         mediaController = mockk(relaxed = true),
         errorHandler = mockk(relaxed = true),
         analytics = analytics,

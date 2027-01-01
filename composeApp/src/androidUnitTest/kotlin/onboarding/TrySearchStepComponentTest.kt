@@ -64,6 +64,7 @@ class TrySearchStepComponentTest {
         assertEquals("submit", event["trigger"])
         assertEquals("onboarding_try_search", event["search_source"])
         coVerify { repository.getWordDetails("hello") }
+        coVerify(exactly = 0) { repository.storeToLatestSearch(any()) }
     }
 
     @Test
@@ -77,6 +78,21 @@ class TrySearchStepComponentTest {
         assertFalse(assertIs<SearchState.Error>(component.searchState.value).isConnectionError)
         assertEquals("not_found", searches.single()["result_status"])
         assertEquals("suggestion_tap", searches.single()["trigger"])
+    }
+
+    @Test
+    fun shouldSaveFoundWordToRecentAndReportOneSearchEvenIfSavingFails() = runTest(dispatcher) {
+        coEvery { repository.getWordDetails("hello") } returns mockk(relaxed = true)
+        coEvery { repository.storeToLatestSearch("hello") } throws IllegalStateException("disk full")
+        val component = component()
+
+        component.onSearchQueryChanged(" Hello ")
+        component.onSearchSubmit()
+        advanceUntilIdle()
+
+        assertIs<SearchState.Success>(component.searchState.value)
+        coVerify(exactly = 1) { repository.storeToLatestSearch("hello") }
+        assertEquals(listOf("found"), searches.map { it["result_status"] })
     }
 
     private fun component() = DefaultTrySearchStepComponent(

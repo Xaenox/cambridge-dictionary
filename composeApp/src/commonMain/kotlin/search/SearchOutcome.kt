@@ -24,6 +24,9 @@ enum class SearchTrigger(val analyticsValue: String) {
     RESULT_TAP("result_tap"),
     SUGGESTION_TAP("suggestion_tap"),
     HISTORY("history"),
+
+    /** "Try again" tapped: completes the failed attempt the user retried. */
+    RETRY("retry"),
 }
 
 /** Why a dictionary lookup produced no entry. */

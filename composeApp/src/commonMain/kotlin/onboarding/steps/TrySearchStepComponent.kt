@@ -134,6 +134,7 @@ class DefaultTrySearchStepComponent(
                 hasCompletedSearch = true
                 lastSearchedWord = query
                 trackSearch(query, SearchResultStatus.FOUND, trigger, errorType = null)
+                rememberSearchedWord(query)
                 // Don't auto-advance - wait for user to click Continue after seeing the result
             } catch (e: CancellationException) {
                 throw e
@@ -148,6 +149,17 @@ class DefaultTrySearchStepComponent(
                 }
                 trackSearch(query, failure.resultStatus, trigger, failure.errorType)
             }
+        }
+    }
+
+    /** Adds a found word to Recent. A storage failure must not turn into a failed search. */
+    private suspend fun rememberSearchedWord(word: String) {
+        try {
+            dictionaryRepository.storeToLatestSearch(word)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            errorHandler.handle(e, TAG, showError = false)
         }
     }
 
