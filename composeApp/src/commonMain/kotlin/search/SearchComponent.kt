@@ -27,6 +27,9 @@ interface SearchComponent : AnalyticsScreenProvider {
     val isLoading: Value<Boolean>
     val hasError: Value<Boolean>
 
+    /** Why the search failed: network (offline) or server. Only meaningful while [hasError] is true. */
+    val errorType: Value<SearchErrorType>
+
     fun onSearchQueryChanged(query: String)
 
     /** Keyboard search action: searches at once, skipping the typing debounce. */
@@ -69,6 +72,7 @@ class DefaultSearchComponent(
     override val filters: MutableValue<FilterList> = MutableValue(FilterList.empty())
     override val isLoading: MutableValue<Boolean> = MutableValue(false)
     override val hasError: MutableValue<Boolean> = MutableValue(false)
+    override val errorType: MutableValue<SearchErrorType> = MutableValue(SearchErrorType.UNKNOWN)
 
     private var searchJob: Job? = null
     private var searchGeneration = 0
@@ -164,6 +168,7 @@ class DefaultSearchComponent(
         isSubmitPending = false
         searchResults.value = SearchResultList.empty()
         hasError.value = false
+        errorType.value = SearchErrorType.UNKNOWN
         isLoading.value = false
     }
 
@@ -173,6 +178,7 @@ class DefaultSearchComponent(
         activeQuery = query
         isLoading.value = true
         hasError.value = false
+        errorType.value = SearchErrorType.UNKNOWN
 
         searchJob = componentScope.safeLaunch(
             errorHandler = errorHandler,
@@ -201,6 +207,7 @@ class DefaultSearchComponent(
         val failure = error.toLookupFailure()
         searchResults.value = SearchResultList.empty()
         hasError.value = failure is LookupFailure.Error
+        errorType.value = failure.errorType ?: SearchErrorType.UNKNOWN
         onSearchSettled(query, failure.resultStatus, failure.errorType)
     }
 

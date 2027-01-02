@@ -168,7 +168,10 @@ object HomeStrings {
 @OptIn(ExperimentalResourceApi::class)
 object SearchStrings {
     val placeholder = StringDesc.resource(Res.string.search_placeholder)
+    /** Offline: the request never reached the dictionary service. */
     val errorConnection = StringDesc.resource(Res.string.search_error_connection)
+    /** HTTP 5xx or an unreadable answer: the service failed, the connection is fine. */
+    val errorServer = StringDesc.resource(Res.string.search_error_server)
     val noResults = StringDesc.resource(Res.string.search_no_results)
     val retry = StringDesc.resource(Res.string.search_retry)
 }

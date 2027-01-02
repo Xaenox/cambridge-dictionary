@@ -136,7 +136,9 @@ class SearchComponentTest {
         advanceUntilIdle()
 
         assertTrue(component.hasError.value)
+        assertEquals(SearchErrorType.NETWORK, component.errorType.value)
         component.onSearchCleared()
+        assertFalse(component.hasError.value)
 
         val event = searches.single()
         assertEquals("error", event["result_status"])
@@ -160,6 +162,7 @@ class SearchComponentTest {
         component.onSearchSubmitted()
         advanceUntilIdle()
         assertTrue(component.hasError.value)
+        assertEquals(SearchErrorType.SERVER, component.errorType.value, "HTTP 500 is a server error, not offline")
 
         assertEquals(listOf("not_found", "error"), searches.map { it["result_status"] })
         assertEquals("server", searches.last()["error_type"])

@@ -62,6 +62,7 @@ fun SearchContent(
     val isLoading = component.isLoading.subscribeAsState()
     val searchResult = component.searchResults.subscribeAsState()
     val hasError = component.hasError.subscribeAsState()
+    val errorType = component.errorType.subscribeAsState()
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -101,7 +102,7 @@ fun SearchContent(
         Box(modifier = Modifier.fillMaxSize()) {
             // Show results only when not loading
             if (!isLoading.value) {
-                SearchResult(searchQuery, searchResult, hasError, component)
+                SearchResult(searchQuery, searchResult, hasError, errorType, component)
             }
             
             // Show loader in center when loading
@@ -121,6 +122,7 @@ private fun SearchResult(
     searchQuery: State<String>,
     searchResult: State<SearchResultList>,
     hasError: State<Boolean>,
+    errorType: State<SearchErrorType>,
     component: SearchComponent
 ) {
     when {
@@ -133,7 +135,7 @@ private fun SearchResult(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = String(AppStrings.search.errorConnection),
+                    text = String(errorType.value.toErrorMessage()),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray,
                     textAlign = TextAlign.Center

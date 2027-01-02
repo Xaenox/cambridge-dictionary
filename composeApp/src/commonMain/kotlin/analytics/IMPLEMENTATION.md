@@ -20,7 +20,7 @@ The analytics system uses a facade pattern with multiple providers:
 | `word_opened_from_list` | `trackWordOpenedFromList`  | `word: String`, `source: String`        | When a user opens a word from a saved list  |
 | `favorite_added`        | `trackFavoriteAdded`       | `word: String`                          | When a user adds a word to favorites        |
 | `favorite_removed`      | `trackFavoriteRemoved`     | `word: String`                          | When a user removes a word from favorites   |
-| `pronunciation_played`  | `trackPronunciationPlayed` | `word: String`                          | When a user taps the pronunciation button   |
+| `pronunciation_played`  | `trackPronunciationPlayed` | `word: String`                          | When a user taps the pronunciation button of a word with audio   |
 | `random_word_viewed`    | `trackRandomWordViewed`    | `word: String`                          | When the "word of the day" is viewed        |
 | `app_open`              | `trackAppOpen`             | —                                       | Automatically tracked when the app launches |
 | `screen_view`           | `trackScreenView`          | `screen_name: String`                   | When a user opens any major screen          |
