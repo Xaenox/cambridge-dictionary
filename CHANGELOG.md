@@ -12,7 +12,7 @@ Android hotfix on top of the 1.4.1 (build 13) production release.
 - Empty suggestion lists saved by 1.4.1 are ignored, so a prefix that once returned nothing is asked again.
 - Letter case and surrounding spaces no longer change search results ("Beautiful", " beautiful " and "BEAUTIFUL" match "beautiful"). This also applies to words opened from Home, favorites, history and related words.
 - An empty search field shows nothing instead of "No results found".
-- Connection and server problems show an error with a "Try again" button instead of "No results found", in search and in the onboarding Try Search step. This includes words without suggestions when the dictionary service fails.
+- Connection and server problems show an error with a "Try again" button instead of "No results found", in search and in the onboarding Try Search step. Only a real connection problem asks you to check your connection; when the dictionary service fails (for example HTTP 500) a separate "service is not responding" message is shown. This includes words without suggestions.
 - The keyboard search key searches at once, on the on-screen keyboard and with a hardware keyboard Enter, and keeps you on the search screen.
 - Recent searches include every word you open, newest first, without repeats pushing older words out. Words found in the onboarding Try Search step are added too.
 - Saved favorites from older versions load again; one damaged entry no longer hides the rest of the list. Favorites can be found and removed regardless of letter case.

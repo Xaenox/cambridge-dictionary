@@ -66,6 +66,7 @@ class SearchContentKeyboardTest {
         // Loading shows only the progress indicator, so no string resources are needed.
         override val isLoading = MutableValue(true)
         override val hasError = MutableValue(false)
+        override val errorType = MutableValue(SearchErrorType.UNKNOWN)
         var submitCount = 0
         var backCount = 0
 

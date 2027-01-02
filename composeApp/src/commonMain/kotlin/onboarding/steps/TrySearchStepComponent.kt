@@ -11,7 +11,6 @@ import com.arkivanov.decompose.value.update
 import error.domain.ErrorHandler
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.datetime.Clock
-import search.LookupFailure
 import search.SearchErrorType
 import search.SearchResultStatus
 import search.SearchTrigger
@@ -31,6 +30,9 @@ interface TrySearchStepComponent {
     fun onSearchQueryChanged(query: String)
     fun onSearchSubmit()
     fun onSuggestionClicked(word: String)
+
+    /** Repeats the last lookup after a network or server error. */
+    fun onRetryClicked()
     fun onSkipClicked()
     fun onContinueClicked()
 
@@ -38,8 +40,8 @@ interface TrySearchStepComponent {
         data object Idle : SearchState()
         data object Loading : SearchState()
         data class Success(val wordDetails: WordDetails) : SearchState()
-        /** [isConnectionError]: network or server failure, not a missing word. */
-        data class Error(val message: String, val isConnectionError: Boolean = false) : SearchState()
+        /** [errorType]: network or server failure; null when the word was not found. */
+        data class Error(val message: String, val errorType: SearchErrorType? = null) : SearchState()
     }
 
     sealed class Output {
@@ -102,6 +104,12 @@ class DefaultTrySearchStepComponent(
         performSearch(word, SearchTrigger.SUGGESTION_TAP)
     }
 
+    override fun onRetryClicked() {
+        val query = lastQuery ?: return
+        // A retry is an explicit new search, reported like the search screen does.
+        performSearch(query, SearchTrigger.SUBMIT)
+    }
+
     override fun onSkipClicked() {
         val timeOnStep = Clock.System.now().toEpochMilliseconds() - stepStartTime
         onOutput(TrySearchStepComponent.Output.SkipClicked(timeOnStep))
@@ -121,10 +129,12 @@ class DefaultTrySearchStepComponent(
     }
 
     private var lastSearchedWord: String = ""
+    private var lastQuery: String? = null
 
     private fun performSearch(rawQuery: String, trigger: SearchTrigger) {
         val query = normalizeSearchQuery(rawQuery)
         if (query.isEmpty()) return
+        lastQuery = query
         _searchState.update { TrySearchStepComponent.SearchState.Loading }
 
         componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
@@ -144,7 +154,7 @@ class DefaultTrySearchStepComponent(
                 _searchState.update {
                     TrySearchStepComponent.SearchState.Error(
                         message = NOT_FOUND_MESSAGE,
-                        isConnectionError = failure is LookupFailure.Error,
+                        errorType = failure.errorType,
                     )
                 }
                 trackSearch(query, failure.resultStatus, trigger, failure.errorType)

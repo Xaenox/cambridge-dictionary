@@ -19,14 +19,15 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import onboarding.steps.DefaultTrySearchStepComponent
 import onboarding.steps.TrySearchStepComponent.SearchState
+import search.SearchErrorType
+import word.WordDetails
 import java.net.UnknownHostException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrySearchStepComponentTest {
@@ -57,7 +58,7 @@ class TrySearchStepComponentTest {
         component.onSearchSubmit()
         advanceUntilIdle()
 
-        assertTrue(assertIs<SearchState.Error>(component.searchState.value).isConnectionError)
+        assertEquals(SearchErrorType.NETWORK, assertIs<SearchState.Error>(component.searchState.value).errorType)
         val event = searches.single()
         assertEquals("hello", event["word"])
         assertEquals("error", event["result_status"])
@@ -75,7 +76,7 @@ class TrySearchStepComponentTest {
         component.onSuggestionClicked("ubiquitous")
         advanceUntilIdle()
 
-        assertFalse(assertIs<SearchState.Error>(component.searchState.value).isConnectionError)
+        assertNull(assertIs<SearchState.Error>(component.searchState.value).errorType, "404 is not found, not an error")
         assertEquals("not_found", searches.single()["result_status"])
         assertEquals("suggestion_tap", searches.single()["trigger"])
     }
@@ -93,6 +94,25 @@ class TrySearchStepComponentTest {
         assertIs<SearchState.Success>(component.searchState.value)
         coVerify(exactly = 1) { repository.storeToLatestSearch("hello") }
         assertEquals(listOf("found"), searches.map { it["result_status"] })
+    }
+
+    @Test
+    fun shouldShowServerErrorForHttp500AndRetryAsANewSubmittedSearch() = runTest(dispatcher) {
+        coEvery { repository.getWordDetails("went") } throws HttpStatusError(500) andThen mockk<WordDetails>(relaxed = true)
+        coEvery { repository.storeToLatestSearch(any()) } returns Unit
+        val component = component()
+
+        component.onSuggestionClicked("went")
+        advanceUntilIdle()
+        assertEquals(SearchErrorType.SERVER, assertIs<SearchState.Error>(component.searchState.value).errorType)
+
+        component.onRetryClicked()
+        advanceUntilIdle()
+
+        assertIs<SearchState.Success>(component.searchState.value)
+        assertEquals(listOf("error", "found"), searches.map { it["result_status"] })
+        assertEquals(listOf("suggestion_tap", "submit"), searches.map { it["trigger"] })
+        assertEquals("server", searches.first()["error_type"])
     }
 
     private fun component() = DefaultTrySearchStepComponent(

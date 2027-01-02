@@ -85,6 +85,7 @@
     <!-- Search -->
     <string name="search_placeholder">Поиск</string>
     <string name="search_error_connection">Невозможно выполнить поиск в данный момент.\nПроверьте соединение и попробуйте снова.</string>
+    <string name="search_error_server">Сервис словаря сейчас не отвечает.\nПопробуйте ещё раз чуть позже.</string>
     <string name="search_no_results">Результаты не найдены</string>
     <string name="search_retry">Повторить</string>
 
