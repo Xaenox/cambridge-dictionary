@@ -97,7 +97,7 @@ All events follow `snake_case` naming:
 - `word_details_load_failed` - A word details screen could not load its entry (`result_status` not_found/error, `error_type`)
 - `word_opened_from_list` - When user opens word from favorites/history
 - `favorite_added` / `favorite_removed` - Favorite management
-- `pronunciation_played` - Audio pronunciation played
+- `pronunciation_played` - Pronunciation button tapped for a word with audio. Since 1.4.2 Favorites no longer sends it for words without audio (the API currently has none), so counts drop
 - `random_word_viewed` - Word of the day viewed
 - `app_open` - App launch
 - `screen_view` - Screen navigation

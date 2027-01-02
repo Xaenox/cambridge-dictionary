@@ -60,6 +60,8 @@ class DefaultFavoritesComponent(
     }
 
     override fun onPronounceClicked(word: Favorites) {
+        // No audio for this word (the API sends none today): nothing to play or count.
+        if (word.pronounceURI.isBlank()) return
         componentScope.safeLaunch {
             AnalyticsEvents.trackPronunciationPlayed(analytics, word.word)
             mediaController.stopSound()

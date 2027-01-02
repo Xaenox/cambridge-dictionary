@@ -14,6 +14,7 @@ Android hotfix on top of the 1.4.1 (build 13) production release.
 - An empty search field shows nothing instead of "No results found".
 - Connection and server problems show an error with a "Try again" button instead of "No results found", in search and in the onboarding Try Search step. Only a real connection problem asks you to check your connection; when the dictionary service fails (for example HTTP 500) a separate "service is not responding" message is shown. This includes words without suggestions.
 - The keyboard search key searches at once, on the on-screen keyboard and with a hardware keyboard Enter, and keeps you on the search screen.
+- Favorites no longer show a speaker button for words without audio (tapping it did nothing).
 - Recent searches include every word you open, newest first, without repeats pushing older words out. Words found in the onboarding Try Search step are added too.
 - Saved favorites from older versions load again; one damaged entry no longer hides the rest of the list. Favorites can be found and removed regardless of letter case.
 - Startup waits briefly for update requirements and uses saved configuration when offline; a mandatory update received later also blocks the app and cannot be dismissed.
@@ -21,7 +22,7 @@ Android hotfix on top of the 1.4.1 (build 13) production release.
 
 ### Analytics
 
-- `word_searched` is sent once per completed search instead of for intermediate input, with new `result_status` (found, not_found, error), `trigger`, `query_length` and `error_type`. `result_found` is kept. Tapping "Try again" reports the failed attempt with `trigger = retry`. Word details load failures are reported as `word_details_load_failed` instead of `word_searched`. See `analytics/SPECS.md`; do not compare search metrics across 1.4.1 and 1.4.2.
+- `word_searched` is sent once per completed search instead of for intermediate input, with new `result_status` (found, not_found, error), `trigger`, `query_length` and `error_type`. `result_found` is kept. Tapping "Try again" reports the failed attempt with `trigger = retry`. Word details load failures are reported as `word_details_load_failed` instead of `word_searched`. `pronunciation_played` is no longer sent from Favorites for words without audio. See `analytics/SPECS.md`; do not compare search metrics across 1.4.1 and 1.4.2.
 
 ## [v1.3.0 b9] - 2025-10-03
 

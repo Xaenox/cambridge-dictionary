@@ -17,7 +17,7 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 | `word_opened_from_list` | `word: String`, `source: String` | When a user opens a word from a saved list  |
 | `favorite_added`        | `word: String`                                              | When a user adds a word to favorites        |
 | `favorite_removed`      | `word: String`                                              | When a user removes a word from favorites   |
-| `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button   |
+| `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button of a word that has audio (since 1.4.2 the Favorites list shows no button and sends nothing for words without audio) |
 | `random_word_viewed`    | `word: String`                                              | When the "word of the day" is viewed        |
 | `app_open`              | —                                                           | Automatically tracked when the app launches |
 | `screen_view`           | `screen_name: String`                                       | When a user opens any major screen          |
