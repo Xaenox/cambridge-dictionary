@@ -85,7 +85,9 @@
     <!-- Search -->
     <string name="search_placeholder">Buscar</string>
     <string name="search_error_connection">No se puede buscar en este momento.\nVerifica tu conexión e inténtalo de nuevo.</string>
+    <string name="search_error_server">El servicio de diccionario no responde en este momento.\nInténtalo de nuevo en unos instantes.</string>
     <string name="search_no_results">No se encontraron resultados</string>
+    <string name="search_retry">Reintentar</string>
 
     <!-- Word Details -->
     <string name="word_related_words">Palabras Relacionadas</string>

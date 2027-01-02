@@ -8,6 +8,11 @@ class UpdateManager(
     private val platformUpdateHandler: PlatformUpdateHandler
 ) {
     
+    /** Wait for startup configuration before deciding whether navigation is allowed. */
+    suspend fun awaitInitialConfig() {
+        remoteConfigManager.awaitInitialFetch()
+    }
+
     fun checkForUpdate(): UpdateInfo {
         val isForceUpdateEnabled = remoteConfigManager.getBoolean("force_update_enabled", false)
         val lastVersion = remoteConfigManager.getString("last_version", "1.0")

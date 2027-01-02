@@ -2,6 +2,10 @@ package analytics
 
 import error.domain.toAnalyticsInfo
 import io.github.aakira.napier.Napier
+import search.LookupFailure
+import search.SearchErrorType
+import search.SearchResultStatus
+import search.SearchTrigger
 
 /**
  * Constants and methods for tracking analytics events.
@@ -11,6 +15,7 @@ object AnalyticsEvents {
     // Event Names
     private const val EVENT_WORD_SEARCHED = "word_searched"
     private const val EVENT_WORD_OPENED_FROM_LIST = "word_opened_from_list"
+    private const val EVENT_WORD_DETAILS_LOAD_FAILED = "word_details_load_failed"
     private const val EVENT_FAVORITE_ADDED = "favorite_added"
     private const val EVENT_FAVORITE_REMOVED = "favorite_removed"
     private const val EVENT_PRONUNCIATION_PLAYED = "pronunciation_played"
@@ -82,6 +87,9 @@ object AnalyticsEvents {
     // Parameter Names
     private const val PARAM_WORD = "word"
     private const val PARAM_RESULT_FOUND = "result_found"
+    private const val PARAM_RESULT_STATUS = "result_status"
+    private const val PARAM_TRIGGER = "trigger"
+    private const val PARAM_QUERY_LENGTH = "query_length"
     private const val PARAM_SOURCE = "source"
     private const val PARAM_SCREEN_NAME = "screen_name"
     private const val PARAM_LAUNCH_COUNT = "launch_count"
@@ -137,30 +145,74 @@ object AnalyticsEvents {
     private const val USER_PROP_WORDS_SEARCHED_COUNT = "words_searched_count"
 
     /**
-     * Track when a user performs a word search.
+     * Track one completed search (since 1.4.2, versionCode 14). Intermediate input is
+     * never tracked. A blank [word] is not sent.
      * @param analytics The analytics tracker
-     * @param word The word that was searched
-     * @param resultFound Whether a result was found for the search
+     * @param word The normalized (trimmed, lowercased) query
+     * @param resultStatus found, not_found or error; `result_found` is kept as `status == found`
+     * @param trigger The user action that completed the search
      * @param searchSource The source of the search (e.g., "search_bar", "home_suggestion", "onboarding_try_search")
-     * @param isFirstSearch Whether this is the user's first search
+     * @param isFirstSearch Whether this is the user's first search-bar search
+     * @param errorType network, server or unknown; sent only when [resultStatus] is error
      */
     fun trackWordSearched(
         analytics: AnalyticsTracker,
         word: String,
-        resultFound: Boolean,
+        resultStatus: SearchResultStatus,
+        trigger: SearchTrigger,
         searchSource: String = "search_bar",
-        isFirstSearch: Boolean = false
+        isFirstSearch: Boolean = false,
+        errorType: SearchErrorType? = null,
     ) {
+        if (word.isBlank()) {
+            Napier.w("Skipped word_searched event with a blank query")
+            return
+        }
         try {
-            analytics.logEvent(EVENT_WORD_SEARCHED, mapOf(
-                PARAM_WORD to word,
-                PARAM_RESULT_FOUND to resultFound,
-                PARAM_SEARCH_SOURCE to searchSource,
-                PARAM_IS_FIRST_SEARCH to isFirstSearch
-            ))
-            Napier.d("Tracked word_searched event: $word, result found: $resultFound, source: $searchSource, first: $isFirstSearch")
+            val properties = buildMap<String, Any> {
+                put(PARAM_WORD, word)
+                put(PARAM_RESULT_FOUND, resultStatus == SearchResultStatus.FOUND)
+                put(PARAM_RESULT_STATUS, resultStatus.analyticsValue)
+                put(PARAM_TRIGGER, trigger.analyticsValue)
+                put(PARAM_QUERY_LENGTH, word.length)
+                put(PARAM_SEARCH_SOURCE, searchSource)
+                put(PARAM_IS_FIRST_SEARCH, isFirstSearch)
+                if (resultStatus == SearchResultStatus.ERROR && errorType != null) {
+                    put(PARAM_ERROR_TYPE, errorType.analyticsValue)
+                }
+            }
+            analytics.logEvent(EVENT_WORD_SEARCHED, properties)
+            Napier.d("Tracked word_searched event: status: ${resultStatus.analyticsValue}, trigger: ${trigger.analyticsValue}, source: $searchSource, first: $isFirstSearch")
         } catch (e: Exception) {
             Napier.e("Failed to track word_searched event: ${e.message}", e)
+        }
+    }
+
+    /**
+     * Track a word details screen that could not load its entry. This replaces the old
+     * `word_searched` with `result_found = false` that opening any word used to send.
+     * @param analytics The analytics tracker
+     * @param word The word that was opened
+     * @param searchSource Where the word was opened from (e.g., "search_bar", "home_suggestion", "history")
+     * @param failure not_found (HTTP 404) or error with its type
+     */
+    fun trackWordDetailsLoadFailed(
+        analytics: AnalyticsTracker,
+        word: String,
+        searchSource: String,
+        failure: LookupFailure,
+    ) {
+        try {
+            val properties = buildMap<String, Any> {
+                put(PARAM_WORD, word)
+                put(PARAM_SEARCH_SOURCE, searchSource)
+                put(PARAM_RESULT_STATUS, failure.resultStatus.analyticsValue)
+                failure.errorType?.let { put(PARAM_ERROR_TYPE, it.analyticsValue) }
+            }
+            analytics.logEvent(EVENT_WORD_DETAILS_LOAD_FAILED, properties)
+            Napier.d("Tracked word_details_load_failed event: source: $searchSource, status: ${failure.resultStatus.analyticsValue}")
+        } catch (e: Exception) {
+            Napier.e("Failed to track word_details_load_failed event: ${e.message}", e)
         }
     }
 

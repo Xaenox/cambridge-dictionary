@@ -169,7 +169,8 @@ class ComponentFactory : KoinComponent {
         componentContext = componentContext,
         updateManager = get(),
         remoteConfigManager = get(),
-        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier)
+        analytics = get(qualifier = ComposedAnalyticsTrackerQualifier),
+        errorHandler = get()
     )
     
     fun createReviewComponent(

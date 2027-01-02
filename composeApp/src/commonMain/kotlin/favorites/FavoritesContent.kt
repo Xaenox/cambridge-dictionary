@@ -246,13 +246,16 @@ private fun FavoriteWord(
                 )
             }
 
-            IconButton(
-                onClick = onPronounceClicked,
-            ) {
-                Icon(
-                    IconSound,
-                    contentDescription = "Play word"
-                )
+            // Same rule as the word card: no speaker when the word has no audio.
+            if (favoriteWord.pronounceURI.isNotBlank()) {
+                IconButton(
+                    onClick = onPronounceClicked,
+                ) {
+                    Icon(
+                        IconSound,
+                        contentDescription = "Play word"
+                    )
+                }
             }
         }
     }

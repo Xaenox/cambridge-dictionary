@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import localization.AppStrings
 import localization.String
+import search.toErrorMessage
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -152,12 +153,18 @@ fun TrySearchStepContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        val errorType = state.errorType
                         Text(
-                            text = state.message,
+                            text = if (errorType != null) String(errorType.toErrorMessage()) else state.message,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
                         )
+                        if (errorType != null) {
+                            TextButton(onClick = component::onRetryClicked) {
+                                Text(text = String(AppStrings.search.retry))
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(16.dp))
 

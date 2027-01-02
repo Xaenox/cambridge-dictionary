@@ -75,7 +75,7 @@ fun getHttpClient() = HttpClient {
                             "message" to error.error.message
                         )
                     )
-                    throw ErrorException(error.error.code, error.error.message)
+                    throw ErrorException(error.error.code, error.error.message, response.status.value)
                 } catch (ignore: JsonConvertException) {
                     Logger.d("Ignored JSON conversion exception", tag = "KtorClient")
                 }
@@ -97,5 +97,6 @@ data class ErrorDetails(
 
 class ErrorException(
     val code: String,
-    val customErrorMessage: String
+    val customErrorMessage: String,
+    val httpStatus: Int? = null,
 ) : Exception(customErrorMessage)

@@ -42,22 +42,26 @@ class AuthRepository(
 
     suspend fun signInWithGoogle(idToken: String, accessToken: String?) {
         firebaseAuthDataSource.signInWithGoogle(idToken, accessToken)
-            .onSuccess { handleSuccessfulAuth(it) }
+            .getOrThrow()
+            .let { handleSuccessfulAuth(it) }
     }
 
     suspend fun signInWithApple() {
         firebaseAuthDataSource.signInWithApple()
-            .onSuccess { handleSuccessfulAuth(it) }
+            .getOrThrow()
+            .let { handleSuccessfulAuth(it) }
     }
 
     suspend fun signInWithLoginPassword(email: String, password: String) {
         firebaseAuthDataSource.signInWithLoginPassword(email, password)
-            .onSuccess { handleSuccessfulAuth(it) }
+            .getOrThrow()
+            .let { handleSuccessfulAuth(it) }
     }
 
     suspend fun signUpWithLoginPassword(email: String, password: String) {
         firebaseAuthDataSource.signUpWithLoginPassword(email, password)
-            .onSuccess { handleSuccessfulAuth(it) }
+            .getOrThrow()
+            .let { handleSuccessfulAuth(it) }
     }
 
     suspend fun passwordReset(email: String) {

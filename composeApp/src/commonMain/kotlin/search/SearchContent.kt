@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -38,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,8 +62,10 @@ fun SearchContent(
     val isLoading = component.isLoading.subscribeAsState()
     val searchResult = component.searchResults.subscribeAsState()
     val hasError = component.hasError.subscribeAsState()
+    val errorType = component.errorType.subscribeAsState()
 
     val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp)
@@ -70,6 +77,14 @@ fun SearchContent(
                 searchQuery = searchQuery.value,
                 onValueChange = component::onSearchQueryChanged,
                 onSearchCleared = component::onSearchCleared,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    // Hide the keyboard but keep focus in the field. Clearing focus here lets
+                    // Android refocus the back arrow between a hardware Enter key down and key
+                    // up, and the key up then clicks it and closes the screen.
+                    keyboardController?.hide()
+                    component.onSearchSubmitted()
+                }),
                 modifier = Modifier.focusRequester(focusRequester).sharedBounds(
                     rememberSharedContentState(key = "search"),
                     animatedVisibilityScope = animatedVisibilityScope,
@@ -87,7 +102,7 @@ fun SearchContent(
         Box(modifier = Modifier.fillMaxSize()) {
             // Show results only when not loading
             if (!isLoading.value) {
-                SearchResult(searchResult, hasError, component)
+                SearchResult(searchQuery, searchResult, hasError, errorType, component)
             }
             
             // Show loader in center when loading
@@ -104,22 +119,30 @@ fun SearchContent(
 
 @Composable
 private fun SearchResult(
+    searchQuery: State<String>,
     searchResult: State<SearchResultList>,
     hasError: State<Boolean>,
+    errorType: State<SearchErrorType>,
     component: SearchComponent
 ) {
     when {
+        // An empty field is not a search: no "No results" message.
+        searchQuery.value.isBlank() -> Box(modifier = Modifier.fillMaxSize())
         hasError.value -> {
-            Box(
+            Column(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = String(AppStrings.search.errorConnection),
+                    text = String(errorType.value.toErrorMessage()),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray,
                     textAlign = TextAlign.Center
                 )
+                TextButton(onClick = component::onRetryClicked) {
+                    Text(text = String(AppStrings.search.retry))
+                }
             }
         }
         searchResult.value.list.isEmpty() -> {

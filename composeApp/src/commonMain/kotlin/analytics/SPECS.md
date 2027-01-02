@@ -12,11 +12,12 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
 
 | Event Name              | Parameters                                                  | When to Trigger                             |
 |-------------------------|-------------------------------------------------------------|---------------------------------------------|
-| `word_searched`         | `word: String`, `result_found: Boolean`, `search_source: String`, `is_first_search: Boolean` | When a user performs a word search |
+| `word_searched`         | `word: String`, `result_status: String`, `result_found: Boolean`, `trigger: String`, `query_length: Int`, `search_source: String`, `is_first_search: Boolean`, `error_type: String?` | Once per completed search (see "word_searched semantics" below) |
+| `word_details_load_failed` | `word: String`, `search_source: String`, `result_status: String`, `error_type: String?` | When a word details screen cannot load its entry |
 | `word_opened_from_list` | `word: String`, `source: String` | When a user opens a word from a saved list  |
 | `favorite_added`        | `word: String`                                              | When a user adds a word to favorites        |
 | `favorite_removed`      | `word: String`                                              | When a user removes a word from favorites   |
-| `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button   |
+| `pronunciation_played`  | `word: String`                                              | When a user taps the pronunciation button of a word that has audio (since 1.4.2 the Favorites list shows no button and sends nothing for words without audio) |
 | `random_word_viewed`    | `word: String`                                              | When the "word of the day" is viewed        |
 | `app_open`              | —                                                           | Automatically tracked when the app launches |
 | `screen_view`           | `screen_name: String`                                       | When a user opens any major screen          |
@@ -28,6 +29,36 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
   - `"word_details"` - Word details/definition screen
   - `"favorites"` - Favorites list screen
   - `"settings"` - Settings screen
+
+#### `word_searched` semantics (since Android 1.4.2, versionCode 14)
+
+Before 1.4.2 `word_searched` was sent for intermediate input (every pause of the 1 s typing debounce) and, with `result_found = false` and `search_source = "search_bar"`, every time a word details screen failed to load, whatever screen it was opened from. Compare counts and rates only within one app version; 1.4.1 and 1.4.2 numbers are not comparable.
+
+From 1.4.2 exactly one `word_searched` is sent per **completed search**:
+
+- The query is normalized first (trimmed, lowercased). Empty or whitespace-only input is never searched or sent. `word` is always non-empty.
+- A search *settles* when its suggestions, or its failure, arrive for the normalized query (after the 1 s typing pause, or at once on the keyboard search action). Settling alone sends nothing.
+- A settled search is sent once, with the `trigger` of the first of:
+  - `submit`: keyboard search action (if the search is still running, it is sent when it settles);
+  - `result_tap`: the user opens a result;
+  - `typing_pause`: the user ends the search with the settled result on screen: clears the field, or leaves the screen (back, or the app goes to the background).
+  - `retry`: the user taps "Try again" on the error state. Only the failed attempt on screen is sent this way, and only if it was not sent already (for example by `submit`).
+- Editing the query to a different normalized query discards an unreported settled search (it was intermediate input). Changing only case or surrounding spaces keeps it.
+- "Try again" starts a new search that counts as a keyboard search action: it is sent with `trigger = submit` when it settles. So an unsubmitted failure followed by a successful retry gives two events: `error` / `retry`, then `found` / `submit`. Each failed retry is sent once as `error` / `submit`.
+- Home suggestion chips open the word directly: that search completes on the details screen with `trigger = suggestion_tap`, `search_source = "home_suggestion"`.
+- Onboarding Try Search sends one event per lookup, with `trigger = submit` or `suggestion_tap`, `search_source = "onboarding_try_search"`.
+
+**Parameters:**
+- `result_status`: `found` (at least one result), `not_found` (no results: no suggestions, and the dictionary has no entry for the word, HTTP 404), `error` (network failure, timeout, HTTP 5xx or another non-404 status, unreadable response). An error is never reported as `not_found`.
+- `result_found`: kept for continuity, always equal to `result_status == "found"`.
+- `trigger`: `submit`, `result_tap`, `typing_pause`, `retry`, `suggestion_tap`. `history` is reserved: recent words open the details screen directly, which is not a search.
+- `query_length`: length of the normalized `word`.
+- `error_type`: only when `result_status = error`: `network`, `server` or `unknown`.
+- `is_first_search`: computed for search-bar searches; `false` for chips and onboarding.
+
+Search-bar searches with `result_status = error` do not increase `words_searched_count` and do not trigger the review prompt.
+
+`word_details_load_failed` replaces the old `word_searched` with `result_found = false` from the details screen. `result_status` is `not_found` for HTTP 404 and `error` otherwise, with `error_type`. As of January 2027 the API answers HTTP 500 for unknown words and for some real words (for example "the"), so those show up as `error` / `server` until the API returns 404. The same applies to search-bar and onboarding searches for words without suggestions.
   - `"auth"` - Authentication screen
   - `"onboarding"` - Onboarding flow
   - `"splash_screen"` - Initial splash screen
@@ -187,7 +218,8 @@ Comprehensive analytics implementation for the Cambridge Dictionary mobile appli
   - `"word_details"` - Clicked related word in word details
   - `"onboarding_try_search"` - Search during onboarding try search step
   - `"unknown"` - Fallback when source cannot be determined
-- `is_first_search`: Whether this is the user's first search (Boolean)
+- `is_first_search`: Whether this is the user's first search-bar search (Boolean)
+- `result_status`, `trigger`, `query_length`, `error_type`: see "word_searched semantics" above
 - `time_since_install_ms`: Time since app installation in milliseconds
 - `first_search_source`: Source of the user's first search
 - `time_since_first_ms`: Time between first and second search in milliseconds

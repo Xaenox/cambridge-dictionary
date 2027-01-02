@@ -34,3 +34,12 @@ class UserCancelledException(
 ) : ApplicationError(message, cause)
 
 fun Throwable.toAnalyticsInfo() = "${this::class.simpleName} \n ${this.message}"
+
+/**
+ * The dictionary API answered with a non-2xx status.
+ * [status] lets callers tell "word not found" (404) from server failures (5xx).
+ */
+class HttpStatusError(
+    val status: Int,
+    message: String = "Dictionary service error (HTTP $status)",
+) : ApplicationError(message)

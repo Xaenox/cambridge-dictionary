@@ -3,9 +3,9 @@ package components
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import error.domain.ErrorHandler
@@ -14,6 +14,8 @@ import settings.SettingsRepository
 import update.UpdateManager
 import update.UpdateInfo
 import utils.AnalyticsScreenProvider
+import utils.componentCoroutineScope
+import utils.safeLaunch
 
 interface SplashScreenComponent : AnalyticsScreenProvider {
     val state: Value<State>
@@ -41,7 +43,7 @@ class DefaultSplashScreenComponent(
     private val onOutput: (SplashScreenComponent.Output) -> Unit
 ) : SplashScreenComponent, ComponentContext by componentContext {
     
-    private val componentScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val componentScope = componentCoroutineScope()
     
     override val state: MutableValue<SplashScreenComponent.State> = 
         MutableValue(SplashScreenComponent.State.Loading)
@@ -52,39 +54,36 @@ class DefaultSplashScreenComponent(
     }
 
     private fun recordInstallTimeIfNeeded() {
-        componentScope.launch {
-            try {
-                if (settingsRepository.getInstallTime() == 0L) {
-                    settingsRepository.setInstallTime(Clock.System.now().toEpochMilliseconds())
-                }
-            } catch (e: Exception) {
-                // Ignore errors - install time is not critical
+        componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
+            if (settingsRepository.getInstallTime() == 0L) {
+                settingsRepository.setInstallTime(Clock.System.now().toEpochMilliseconds())
             }
         }
     }
-    
+
     private fun checkForUpdates() {
-        componentScope.launch {
-            delay(1000) // Show splash for at least 1 second
-            
-            try {
-                val updateInfo = updateManager.checkForUpdate()
-                
-                if (updateInfo.isUpdateRequired) {
-                    state.value = SplashScreenComponent.State.UpdateRequired(updateInfo)
-                } else {
-                    checkOnboardingStatus()
-                }
-            } catch (e: Exception) {
-                componentScope.launch {
-                    errorHandler.handle(e, "SplashScreenComponent", showError = false)
-                }
-                // If update check fails, check onboarding status
+        componentScope.safeLaunch(errorHandler = errorHandler, showError = false) {
+            val updateInfo = loadStartupUpdate()
+            if (updateInfo?.isUpdateRequired == true) {
+                state.value = SplashScreenComponent.State.UpdateRequired(updateInfo)
+            } else {
                 checkOnboardingStatus()
             }
         }
     }
-    
+
+    private suspend fun loadStartupUpdate(): UpdateInfo? = try {
+        coroutineScope {
+            launch { delay(MINIMUM_SPLASH_MILLIS) }
+            updateManager.awaitInitialConfig()
+        }
+        updateManager.checkForUpdate()
+    } catch (error: Exception) {
+        currentCoroutineContext().ensureActive()
+        errorHandler.handle(error, "SplashScreenComponent", showError = false)
+        null
+    }
+
     private suspend fun checkOnboardingStatus() {
         val isOnboardingCompleted = settingsRepository.isOnboardingCompleted()
         state.value = SplashScreenComponent.State.Completed
@@ -102,4 +101,7 @@ class DefaultSplashScreenComponent(
     }
 
     override fun getScreenName(): String = "splash_screen"
+    companion object {
+        private const val MINIMUM_SPLASH_MILLIS = 1_000L
+    }
 }

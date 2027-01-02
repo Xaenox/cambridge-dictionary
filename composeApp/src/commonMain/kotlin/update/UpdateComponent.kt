@@ -5,12 +5,10 @@ import analytics.AnalyticsTracker
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
-import components.SplashScreenComponent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import error.domain.ErrorHandler
+import utils.componentCoroutineScope
+import utils.safeLaunch
 import remoteconfig.RemoteConfigManager
-import utils.Logger
 
 interface UpdateComponent {
     val state: Value<State>
@@ -22,23 +20,26 @@ interface UpdateComponent {
     data class State(
         val updateInfo: UpdateInfo? = null,
         val isVisible: Boolean = false,
-    )
+    ) {
+        val isBlocking: Boolean get() = isVisible && updateInfo?.isUpdateRequired == true
+    }
 }
 
 class DefaultUpdateComponent(
     componentContext: ComponentContext,
     private val updateManager: UpdateManager,
     private val remoteConfigManager: RemoteConfigManager,
-    private val analytics: AnalyticsTracker
+    private val analytics: AnalyticsTracker,
+    private val errorHandler: ErrorHandler
 ) : UpdateComponent, ComponentContext by componentContext {
 
     private val _state = MutableValue(UpdateComponent.State())
     override val state: Value<UpdateComponent.State> = _state
 
-    private val scope = CoroutineScope(Dispatchers.Main)
+    private val scope = componentCoroutineScope()
 
     init {
-        scope.launch {
+        scope.safeLaunch(errorHandler = errorHandler, showError = false) {
             remoteConfigManager.fetchAndActivate { success ->
                 if (success) {
                     checkForUpdate()
@@ -60,7 +61,7 @@ class DefaultUpdateComponent(
     }
 
     override fun checkForUpdate() {
-        try {
+        scope.safeLaunch(errorHandler = errorHandler, showError = false) {
             val updateInfo = updateManager.checkForUpdate()
 
             AnalyticsEvents.trackUpdateCheckPerformed(
@@ -82,18 +83,14 @@ class DefaultUpdateComponent(
                 updateInfo = updateInfo,
                 isVisible = updateInfo.isUpdateRequired || updateInfo.isUpdateAvailable
             )
-        } catch (e: Exception) {
-            Logger.e("Failed to check for update", TAG, e)
         }
 
     }
 
     override fun onDismiss() {
+        if (_state.value.isBlocking) return
         val updateInfo = _state.value.updateInfo
         _state.value = _state.value.copy(updateInfo = updateInfo, isVisible = false)
     }
 
-    companion object {
-        const val TAG = "UpdateComponent"
-    }
 }
