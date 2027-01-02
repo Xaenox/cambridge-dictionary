@@ -123,6 +123,9 @@ kotlin {
         }
         androidUnitTest.dependencies {
             implementation("io.mockk:mockk:1.13.13")
+            // Compose UI tests on the JVM (keyboard handling of the search field)
+            implementation("org.robolectric:robolectric:4.14.1")
+            implementation("androidx.compose.ui:ui-test-junit4-android:1.7.5")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -183,7 +186,14 @@ android {
         buildConfig = true
         compose = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // Robolectric loads manifest receivers; the Amazon IAP receiver (RevenueCat) fails bytecode verification.
+        unitTests.all { it.jvmArgs("-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote") }
+    }
     dependencies {
         debugImplementation(compose.uiTooling)
+        // Test host activity for createComposeRule, debug builds only
+        debugImplementation("androidx.compose.ui:ui-test-manifest:1.7.5")
     }
 }

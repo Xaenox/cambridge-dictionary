@@ -41,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,7 +64,7 @@ fun SearchContent(
     val hasError = component.hasError.subscribeAsState()
 
     val focusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp)
@@ -78,7 +78,10 @@ fun SearchContent(
                 onSearchCleared = component::onSearchCleared,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = {
-                    focusManager.clearFocus()
+                    // Hide the keyboard but keep focus in the field. Clearing focus here lets
+                    // Android refocus the back arrow between a hardware Enter key down and key
+                    // up, and the key up then clicks it and closes the screen.
+                    keyboardController?.hide()
                     component.onSearchSubmitted()
                 }),
                 modifier = Modifier.focusRequester(focusRequester).sharedBounds(
