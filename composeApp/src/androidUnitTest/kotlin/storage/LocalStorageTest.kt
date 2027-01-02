@@ -83,6 +83,20 @@ class LocalStorageTest {
         assertEquals(listOf("Hello", "music", "coffee"), restarted.getLatestWords())
     }
 
+    @Test
+    fun shouldCleanPartOfSpeechTextSavedWithTrailingCommas() = runTest {
+        val storage = storageWith(
+            "love" to """{"word":"love","type":"noun, , verb, ","pronounceURI":""}""",
+            "coffee" to """{"word":"coffee","type":"noun, ","pronounceURI":""}""",
+        )
+
+        assertEquals(
+            mapOf("love" to "noun, verb", "coffee" to "noun"),
+            storage.getAllFavorites().associate { it.word to it.type },
+        )
+        assertEquals("noun, verb", storage.getFavoriteByWord("love")?.type)
+    }
+
     private fun storageWith(vararg records: Pair<String, String>): LocalStorage {
         val preferences = preferencesOf(FAVORITES_KEY to records.map { it.first }.toSet())
             .toMutablePreferences()

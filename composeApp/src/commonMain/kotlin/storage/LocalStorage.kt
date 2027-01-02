@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import error.domain.ErrorHandler
 import favorites.Favorites
+import word.cleanPartsOfSpeech
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
@@ -94,7 +95,7 @@ class LocalStorage(
             ?: preferences[stringPreferencesKey(word)]
         if (encoded.isNullOrEmpty()) return null
         return try {
-            Json.decodeFromString<Favorites>(encoded)
+            Json.decodeFromString<Favorites>(encoded).let { it.copy(type = cleanPartsOfSpeech(it.type)) }
         } catch (error: SerializationException) {
             // Report without attaching the saved word or JSON payload to crash reports.
             errorHandler.handle(

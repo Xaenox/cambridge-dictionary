@@ -15,6 +15,7 @@ Android hotfix on top of the 1.4.1 (build 13) production release.
 - Connection and server problems show an error with a "Try again" button instead of "No results found", in search and in the onboarding Try Search step. Only a real connection problem asks you to check your connection; when the dictionary service fails (for example HTTP 500) a separate "service is not responding" message is shown. This includes words without suggestions.
 - The keyboard search key searches at once, on the on-screen keyboard and with a hardware keyboard Enter, and keeps you on the search screen.
 - Favorites no longer show a speaker button for words without audio (tapping it did nothing).
+- Parts of speech no longer end with a stray comma ("adjective," or "noun, , verb,"), on the word card and in Favorites, including words saved before this update.
 - Recent searches include every word you open, newest first, without repeats pushing older words out. Words found in the onboarding Try Search step are added too.
 - Saved favorites from older versions load again; one damaged entry no longer hides the rest of the list. Favorites can be found and removed regardless of letter case.
 - Startup waits briefly for update requirements and uses saved configuration when offline; a mandatory update received later also blocks the app and cannot be dismissed.

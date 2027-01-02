@@ -6,6 +6,7 @@ import word.WordDetails
 import word.WordExplanation
 import word.WordUsageExamples
 import word.VerbForm
+import word.formatPartsOfSpeech
 
 @Serializable
 data class WordDetailsResponse(
@@ -53,7 +54,7 @@ data class Verb(
 
 fun WordDetailsResponse.convertToWordDetails(isFavorites: Boolean) = WordDetails(
     word = word,
-    type = pos.joinToString { "$it, " },
+    type = formatPartsOfSpeech(pos),
     pronounce = pronunciation.map { it.pron }.first(),
     pronounceURI = pronunciation.map { it.url }.first(),
     explanation = definition.map { definition ->
