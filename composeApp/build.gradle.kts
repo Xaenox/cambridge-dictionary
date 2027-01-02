@@ -10,6 +10,16 @@ val localProperties = Properties().apply {
     }
 }
 
+// Build keys: local.properties for local builds, environment variables in CI.
+fun buildKey(name: String): String =
+    localProperties.getProperty(name) ?: System.getenv(name).orEmpty()
+
+// Release signing: environment variable or Gradle property (-P or ~/.gradle/gradle.properties).
+// Without ANDROID_KEYSTORE_PATH the release build stays unsigned, as before; debug builds never need it.
+fun signingValue(name: String): String? =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+        ?: (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() }
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidApplication)
@@ -157,6 +167,16 @@ android {
         versionCode = 14
         versionName = "1.4.2"
     }
+    signingConfigs {
+        signingValue("ANDROID_KEYSTORE_PATH")?.let { keystorePath ->
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = signingValue("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("ANDROID_KEY_ALIAS")
+                keyPassword = signingValue("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -165,16 +185,17 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
-            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
-            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
-            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
+            signingConfig = signingConfigs.findByName("release")
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${buildKey("REVENUECAT_API_KEY")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${buildKey("GOOGLE_AUTH_SERVER_ID")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${buildKey("AMPLITUDE_API_KEY")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${buildKey("APPSFLYER_API_KEY")}\"")
         }
         getByName("debug") {
-            buildConfigField("String", "REVENUECAT_API_KEY", "\"${localProperties.getProperty("REVENUECAT_API_KEY", "")}\"")
-            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${localProperties.getProperty("GOOGLE_AUTH_SERVER_ID", "")}\"")
-            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${localProperties.getProperty("AMPLITUDE_API_KEY", "")}\"")
-            buildConfigField("String", "APPSFLYER_API_KEY", "\"${localProperties.getProperty("APPSFLYER_API_KEY", "")}\"")
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"${buildKey("REVENUECAT_API_KEY")}\"")
+            buildConfigField("String", "GOOGLE_AUTH_SERVER_ID", "\"${buildKey("GOOGLE_AUTH_SERVER_ID")}\"")
+            buildConfigField("String", "AMPLITUDE_API_KEY", "\"${buildKey("AMPLITUDE_API_KEY")}\"")
+            buildConfigField("String", "APPSFLYER_API_KEY", "\"${buildKey("APPSFLYER_API_KEY")}\"")
         }
     }
 
