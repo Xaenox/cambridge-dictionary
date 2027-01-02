@@ -1,0 +1,178 @@
+# Signed Android release bundle for a version tag.
+#
+# Push a tag named v<versionName> (for example v1.4.2) on the commit to release.
+# The job builds a signed AAB and attaches it to a DRAFT GitHub Release. It does
+# not upload to Google Play: upload the AAB from the release by hand.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-aab:
+    name: Signed release AAB
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 60
+    permissions:
+      contents: write # create the draft GitHub Release
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches versionName
+        run: |
+          gradle_file=composeApp/build.gradle.kts
+          version_name=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$gradle_file")
+          version_code=$(sed -n 's/^ *versionCode = \([0-9][0-9]*\)$/\1/p' "$gradle_file")
+          if [ -z "$version_name" ] || [ -z "$version_code" ]; then
+            echo "::error file=$gradle_file::versionName or versionCode not found"
+            exit 1
+          fi
+          if [ "$TAG" != "v$version_name" ]; then
+            echo "::error::Tag $TAG does not match versionName $version_name (expected tag v$version_name)"
+            exit 1
+          fi
+          echo "Releasing $version_name ($version_code)"
+          {
+            echo "VERSION_NAME=$version_name"
+            echo "VERSION_CODE=$version_code"
+          } >> "$GITHUB_ENV"
+
+      # Fails before building, so a release never ships without signing or app keys
+      # (empty keys would break Google sign-in, analytics and subscriptions).
+      - name: Check release secrets are set
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          GOOGLE_AUTH_SERVER_ID: ${{ secrets.GOOGLE_AUTH_SERVER_ID }}
+          AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
+          APPSFLYER_API_KEY: ${{ secrets.APPSFLYER_API_KEY }}
+        run: |
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
+                      REVENUECAT_API_KEY GOOGLE_AUTH_SERVER_ID AMPLITUDE_API_KEY APPSFLYER_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set in the Production environment"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Runs before any secret is on disk or in the environment.
+      - name: Run unit tests
+        run: ./gradlew :composeApp:testDebugUnitTest
+
+      - name: Decode keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
+          test -s "$RUNNER_TEMP/release-keystore.jks"
+
+      - name: Build signed release AAB
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          GOOGLE_AUTH_SERVER_ID: ${{ secrets.GOOGLE_AUTH_SERVER_ID }}
+          AMPLITUDE_API_KEY: ${{ secrets.AMPLITUDE_API_KEY }}
+          APPSFLYER_API_KEY: ${{ secrets.APPSFLYER_API_KEY }}
+        run: ./gradlew :composeApp:bundleRelease
+
+      # Checks the bundle is signed, and by the key in the Production keystore.
+      # Only public certificate fingerprints are printed.
+      - name: Verify AAB signature
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          aab=composeApp/build/outputs/bundle/release/composeApp-release.aab
+          test -f "$aab"
+          report="$RUNNER_TEMP/jarsigner.txt"
+          if ! jarsigner -verify "$aab" > "$report" 2>&1 || ! grep -q '^jar verified\.' "$report"; then
+            cat "$report"
+            echo "::error::The release AAB is not signed"
+            exit 1
+          fi
+          expected=$(keytool -list -v -keystore "$RUNNER_TEMP/release-keystore.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1)
+          actual=$(keytool -printcert -jarfile "$aab" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1)
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "::error::The AAB is not signed with the Production upload key (AAB certificate SHA-256: ${actual:-none})"
+            exit 1
+          fi
+          echo "AAB signed with the upload certificate, SHA-256 $actual"
+
+      - name: Collect release files
+        run: |
+          out=release-files
+          mkdir -p "$out"
+          cp composeApp/build/outputs/bundle/release/composeApp-release.aab \
+            "$out/words-meaning-$VERSION_NAME-$VERSION_CODE.aab"
+          mapping=composeApp/build/outputs/mapping/release/mapping.txt
+          if [ -f "$mapping" ]; then
+            cp "$mapping" "$out/mapping-$VERSION_NAME-$VERSION_CODE.txt"
+          else
+            echo "::warning::No mapping.txt: R8 is off for release builds (isMinifyEnabled = false)"
+          fi
+          ls -l "$out"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: release-files/
+          if-no-files-found: error
+
+      - name: Attach to a draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          is_draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$is_draft" = "false" ]; then
+            echo "::error::Release $TAG is already published; not changing it"
+            exit 1
+          elif [ "$is_draft" = "true" ]; then
+            gh release upload "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            notes="$RUNNER_TEMP/release-notes.md"
+            sed -n "/^## \[v$VERSION_NAME /,/^## \[/p" CHANGELOG.md | sed '$d' > "$notes"
+            if [ ! -s "$notes" ]; then
+              echo "Android $VERSION_NAME ($VERSION_CODE). See CHANGELOG.md." > "$notes"
+            fi
+            gh release create "$TAG" release-files/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Android $VERSION_NAME ($VERSION_CODE)" --notes-file "$notes"
+          fi
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
